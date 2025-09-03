@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package metisloop.shared.api;
+
+option java_multiple_files = true;
+
+message ResponseStatus {
+  StatusCode code = 1;
+  optional string error_message = 2;
+
+  enum StatusCode {
+    STATUS_CODE_UNSPECIFIED = 0;
+    STATUS_CODE_SUCCESS = 1;
+    STATUS_CODE_FAILURE = 2;
+  }
+}

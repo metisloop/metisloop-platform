@@ -1,0 +1,53 @@
+plugins {
+    id("metisloop.kotlin-build")
+    id("com.google.protobuf")
+}
+
+repositories {
+    mavenCentral()
+}
+
+val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+
+protobuf {
+    protoc {
+        artifact = libs.findLibrary("protobuf.protoc").get().get().toString()
+    }
+    plugins {
+        create("grpc") {
+            artifact = libs.findLibrary("protoc.gen.grpc.java").get().get().toString()
+        }
+        create("grpckt") {
+            artifact = libs.findLibrary("protoc.gen.grpc.kotlin").get().get().toString() + ":jdk8@jar"
+        }
+    }
+    generateProtoTasks {
+        all().forEach { task ->
+            task.builtins {
+                create("kotlin") {
+                    outputSubDir = "kotlin"
+                }
+            }
+            task.plugins {
+                create("grpc") {
+                    outputSubDir = "java"
+                }
+                create("grpckt") {
+                    outputSubDir = "kotlin"
+                }
+            }
+        }
+    }
+}
+
+tasks.withType<Copy> {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+sourceSets {
+    main {
+        proto {
+            srcDir("src/main/proto")
+        }
+    }
+}

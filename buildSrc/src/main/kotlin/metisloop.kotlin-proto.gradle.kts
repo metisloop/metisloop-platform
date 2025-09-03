@@ -1,0 +1,41 @@
+plugins {
+    id("metisloop.kotlin-build")
+    id("com.google.protobuf")
+}
+
+repositories {
+    mavenCentral()
+}
+
+val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+
+dependencies {
+    api(libs.findLibrary("protobuf.kotlin").get())
+}
+
+protobuf {
+    protoc {
+        artifact = libs.findLibrary("protobuf.protoc").get().get().toString()
+    }
+    generateProtoTasks {
+        all().forEach { task ->
+            task.builtins {
+                create("kotlin") {
+                    outputSubDir = "kotlin"
+                }
+            }
+        }
+    }
+}
+
+tasks.withType<Copy> {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+sourceSets {
+    main {
+        proto {
+            srcDir("src/main/proto")
+        }
+    }
+}
