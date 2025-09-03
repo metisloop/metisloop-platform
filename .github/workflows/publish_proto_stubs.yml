@@ -1,0 +1,96 @@
+name: publish proto stubs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'gateways/metis/api/src/main/proto/**'
+      - 'shared/api/src/main/proto/**'
+
+env:
+  GCP_BUCKET_NAME: "metisloop-shd-packages"
+
+permissions:
+  id-token: write
+  contents: read
+
+run-name: "Publish proto stubs v1.0.${{ github.run_number }}"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: shared
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Authenticate to Google Cloud with Workload Identity Federation
+        uses: google-github-actions/auth@v1
+        with:
+          access_token_lifetime: 900s
+          workload_identity_provider: "projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/shd-gh-pool-1/providers/shd-gh-provider"
+          service_account: "shd-gh@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com"
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "21"
+
+      - name: Update APT cache
+        run: sudo apt-get update
+
+      - name: Install Protocol Buffers Compiler (protoc)
+        run: |
+          sudo apt-get install -y protobuf-compiler
+
+      - name: Install Protoc Plugins
+        run: |
+          npm install -g protoc-gen-js
+          npm install -g ts-proto
+          npm install -g grpc-tools
+
+      - name: Generate TypeScript Proto Stubs
+        run: |
+          mkdir dist
+          # Run protoc with the downloaded plugins
+           protoc \
+             --plugin="protoc-gen-ts_proto=$(which protoc-gen-ts_proto)" \
+             --plugin="protoc-gen-grpc=$(which grpc_tools_node_protoc_plugin)" \
+             --ts_proto_opt="addGrpcMetadata=true" \
+             --ts_proto_out="service=grpc-node,mode=grpc-js:./dist" \
+             --js_out="import_style=commonjs,binary:./dist" \
+             --grpc_out="grpc_js:./dist" \
+             --proto_path=gateways/metis/api/src/main/proto \
+             --proto_path=shared/api/src/main/proto \
+             $(find gateways/metis/api/src/main/proto shared/api/src/main/proto -name "*.proto")
+
+      - name: Prepare NPM Package
+        run: |
+          VERSION=1.0.${{ github.run_number }}
+          echo "{
+            \"name\": \"@metisloop/proto-stubs\",
+            \"version\": \"$VERSION\",
+            \"main\": \"index.js\",
+            \"types\": \"index.d.ts\"
+          }" > ./dist/package.json
+
+      - name: Create Tarball for NPM
+        run: |
+          cd dist
+          npm pack
+          cd ..
+
+      - name: Upload Tarball to GCP Bucket
+        run: |
+          VERSION=1.0.${{ github.run_number }}
+          gsutil cp ./dist/*.tgz gs://$GCP_BUCKET_NAME/metis-gateway/$VERSION/
+          echo "Installation URL:"
+          echo "npm install https://storage.googleapis.com/$GCP_BUCKET_NAME/metis-gateway/stubs-$VERSION.tgz"
