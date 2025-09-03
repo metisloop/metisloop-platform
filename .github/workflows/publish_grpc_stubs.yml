@@ -1,4 +1,4 @@
-name: publish proto stubs
+name: publish grpc stubs
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ permissions:
   id-token: write
   contents: read
 
-run-name: "Publish proto stubs v1.0.${{ github.run_number }}"
+run-name: "Publish grpc stubs v1.0.${{ github.run_number }}"
 
 jobs:
   build:
