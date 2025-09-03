@@ -8,15 +8,15 @@ import "metisloop/shared/api/types.proto";
 option java_multiple_files = true;
 
 service ScenarioService {
-  rpc CreateScenario(CreateScenarioRequest) returns (CreateScenarioResponse);
+  rpc CreateScenario(CreateScenarioRequest) returns (CreateScenarioResponse); // Create a new scenario, returns its ID
 
-  rpc ListScenarios(ListScenariosRequest) returns (ListScenariosResponse);
+  rpc ListScenarios(ListScenariosRequest) returns (ListScenariosResponse); // returns all the created scenarios
 
-  rpc ListScenarioRuns(ListScenarioRunsRequest) returns (ListScenarioRunsResponse);
+  rpc RunScenario(RunScenarioRequest) returns (RunScenarioResponse); // run a scenario by its ID, returns the run ID
 
-  rpc RunScenario(RunScenarioRequest) returns (RunScenarioResponse);
+  rpc ListScenarioRuns(ListScenarioRunsRequest) returns (ListScenarioRunsResponse); // list past scenario runs with optional filtering
 
-  rpc StreamScenarioRun(StreamScenarioRunRequest) returns (stream ScenarioRunEvents);
+  rpc StreamScenarioRun(StreamScenarioRunRequest) returns (stream ScenarioRunEvents); // stream historical * real-time events of a scenario run by its run ID
 }
 
 message ListScenariosRequest {}
@@ -95,7 +95,7 @@ message ScenarioRunEvents {
 
     message Assets {
       repeated string screenshot_url = 1; // URL to the screenshot taken after executing the step
-      string gif_url = 2; // URL to the HTML snapshot taken after executing the step
+      string html_snapshot_url = 2; // URL to the HTML snapshot taken after executing the step
       string recording_url = 3; // URL to the video recording of the step execution
     }
   }
