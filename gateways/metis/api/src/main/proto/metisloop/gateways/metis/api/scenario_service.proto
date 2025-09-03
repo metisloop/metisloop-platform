@@ -90,8 +90,8 @@ message ScenarioRunEvents {
     string description = 3; // e.g., "Navigate to login page"
     bool successful = 4; // whether the step was executed successfully
     optional string error_message = 5; // error message if not successful
-    google.protobuf.Timestamp executed_at = 6; // timestamp when the step was executed
-    Assets assets = 7; // assets captured during step execution
+    Assets assets = 6; // assets captured during step execution
+    google.protobuf.Timestamp executed_at = 7; // timestamp when the step was executed
 
     message Assets {
       repeated string screenshot_url = 1; // URL to the screenshot taken after executing the step
@@ -104,7 +104,7 @@ message ScenarioRunEvents {
     string run_id = 1; // UUID of the scenario run
     bool successful = 2; // whether the entire scenario run was successful
     optional string error_message = 3; // error message if not successful
-    google.protobuf.Timestamp completed_at = 4;
+    google.protobuf.Timestamp completed_at = 4; // timestamp when the scenario run completed
   }
 }
 
@@ -157,11 +157,11 @@ message Scenario {
 message ScenarioRun {
   string id = 1; // UUID of the scenario run
   string scenario_id = 2; // UUID of the scenario
-  string initial_url = 3; // initial URL of the scenario
-  bool successful = 4; // whether the entire scenario run was successful
-  google.protobuf.Timestamp started_at = 5; // timestamp when the run started
-  google.protobuf.Timestamp completed_at = 6; // timestamp when the run completed
-  RunStatus status = 7; // current status of the run
+  RunStatus status = 3; // current status of the run
+  string initial_url = 4; // initial URL of the scenario
+  bool successful = 5; // whether the entire scenario run was successful
+  google.protobuf.Timestamp started_at = 6; // timestamp when the run started
+  google.protobuf.Timestamp completed_at = 7; // timestamp when the run completed
 
   enum RunStatus {
     RUN_STATUS_UNSPECIFIED = 0;
