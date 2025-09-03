@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package metisloop.gateways.metis.api;
+
+import "google/protobuf/timestamp.proto";
+import "metisloop/shared/api/types.proto";
+
+option java_multiple_files = true;
+
+service PersonaService {
+  rpc GetPersona(GetPersonaRequest) returns (GetPersonaResponse);
+
+  rpc ListPersonas(ListPersonasRequest) returns (ListPersonasResponse);
+
+  rpc CreatePersona(CreatePersonaRequest) returns (CreatePersonaResponse);
+
+  rpc DeletePersona(DeletePersonaRequest) returns (DeletePersonaResponse);
+}
+
+message DeletePersonaRequest {
+  string id = 1;
+}
+
+message DeletePersonaResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+}
+
+message CreatePersonaRequest {
+  string name = 1;
+  string role = 2;
+  repeated Traits traits = 3;
+}
+
+message CreatePersonaResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  Persona persona = 2;
+}
+
+message ListPersonasRequest {}
+
+message ListPersonasResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated Persona personas = 2;
+}
+
+message GetPersonaRequest {
+  string id = 1;
+}
+
+message GetPersonaResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  Persona persona = 2;
+}
+
+message Persona {
+  string id = 1;
+  string name = 2;
+  repeated Traits traits = 3;
+}
+
+enum Traits {
+  TRAITS_UNSPECIFIED = 0;
+  TRAITS_TECH_SAVY = 1;
+  TRAITS_NOVICE = 2;
+  TRAITS_CURIOUS = 3;
+}

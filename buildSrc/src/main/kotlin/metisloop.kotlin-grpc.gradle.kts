@@ -9,16 +9,25 @@ repositories {
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
+dependencies {
+    api(libs.findLibrary("grpc.kotlin.stub").get())
+    api(libs.findLibrary("grpc.protobuf").get())
+    api(libs.findLibrary("grpc.netty.shaded").get())
+    api(libs.findLibrary("grpc.services").get())
+    api(libs.findLibrary("protobuf.kotlin").get())
+    api(libs.findLibrary("kotlinx.coroutines.core").get())
+}
+
 protobuf {
     protoc {
-        artifact = libs.findLibrary("protobuf.protoc").get().get().toString()
+        artifact = libs.findLibrary("protobuf-protoc").get().get().toString()
     }
     plugins {
         create("grpc") {
-            artifact = libs.findLibrary("protoc.gen.grpc.java").get().get().toString()
+            artifact = libs.findLibrary("protoc-gen-grpc-java").get().get().toString()
         }
         create("grpckt") {
-            artifact = libs.findLibrary("protoc.gen.grpc.kotlin").get().get().toString() + ":jdk8@jar"
+            artifact = libs.findLibrary("protoc-gen-grpc-kotlin").get().get().toString() + ":jdk8@jar"
         }
     }
     generateProtoTasks {
