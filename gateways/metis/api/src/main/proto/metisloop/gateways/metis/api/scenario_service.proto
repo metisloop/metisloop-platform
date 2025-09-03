@@ -1,0 +1,173 @@
+syntax = "proto3";
+
+package metisloop.gateways.metis.api;
+
+import "google/protobuf/timestamp.proto";
+import "metisloop/shared/api/types.proto";
+
+option java_multiple_files = true;
+
+service ScenarioService {
+  rpc CreateScenario(CreateScenarioRequest) returns (CreateScenarioResponse); // Create a new scenario, returns its ID
+
+  rpc ListScenarios(ListScenariosRequest) returns (ListScenariosResponse); // returns all the created scenarios
+
+  rpc RunScenario(RunScenarioRequest) returns (RunScenarioResponse); // run a scenario by its ID, returns the run ID
+
+  rpc ListScenarioRuns(ListScenarioRunsRequest) returns (ListScenarioRunsResponse); // list past scenario runs with optional filtering
+
+  rpc StreamScenarioRun(StreamScenarioRunRequest) returns (stream ScenarioRunEvents); // stream historical * real-time events of a scenario run by its run ID
+}
+
+message ListScenariosRequest {}
+
+message ListScenariosResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated Scenario scenarios = 2;
+}
+
+message ListScenarioRunsRequest {
+  Filter filter = 1;
+
+  message Filter {
+    optional string scenario_id = 1; // UUID of the scenario to filter by
+    optional google.protobuf.Timestamp started_after = 2; // filter runs that started after this timestamp
+    optional google.protobuf.Timestamp started_before = 3; // filter runs that started before this timestamp
+    optional bool successful = 4; // filter runs by success status
+  }
+}
+
+message ListScenarioRunsResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated ScenarioRun scenario_runs = 2;
+}
+
+message StreamScenarioRunRequest {
+  string run_id = 1; // UUID of the scenario run
+}
+
+message ScenarioRunEvents {
+  oneof event {
+    ScenarioRunStarted scenario_run_started = 1;
+    ObjectiveStarted objective_started = 2;
+    ObjectiveCompleted objective_completed = 3;
+    StepGenerated step_generated = 4;
+    StepExecuted step_executed = 5;
+    ScenarioRunCompleted scenario_run_completed = 6;
+  }
+
+  message ScenarioRunStarted {
+    string run_id = 1; // UUID of the scenario run
+    string scenario_id = 2; // UUID of the scenario
+    string initial_url = 3; // initial URL of the scenario
+    google.protobuf.Timestamp started_at = 4; // timestamp when the run started
+  }
+
+  message ObjectiveStarted {
+    string objective_id = 1; // ID of the objective
+    string goal = 2; // e.g., "A user tries to log in with valid credentials"
+    optional string assertion = 3; // e.g., "User should see the dashboard after logging in"
+    google.protobuf.Timestamp started_at = 4; // timestamp when the objective started
+  }
+
+  message ObjectiveCompleted {
+    string objective_id = 1; // ID of the objective
+    bool successful = 2; // whether the objective was completed successfully
+    optional string error_message = 3; // error message if not successful
+    google.protobuf.Timestamp completed_at = 4; // timestamp when the objective completed
+  }
+
+  message StepGenerated {
+    string objective_id = 1; // ID of the objective
+    int32 step_number = 2; // step number in the sequence
+    string description = 3; // e.g., "Navigate to login page"
+    google.protobuf.Timestamp generated_at = 4; // timestamp when the step was generated
+  }
+
+  message StepExecuted {
+    string objective_id = 1; // ID of the objective
+    int32 step_number = 2; // step number in the sequence
+    string description = 3; // e.g., "Navigate to login page"
+    bool successful = 4; // whether the step was executed successfully
+    optional string error_message = 5; // error message if not successful
+    Assets assets = 6; // assets captured during step execution
+    google.protobuf.Timestamp executed_at = 7; // timestamp when the step was executed
+
+    message Assets {
+      repeated string screenshot_url = 1; // URL to the screenshot taken after executing the step
+      string html_snapshot_url = 2; // URL to the HTML snapshot taken after executing the step
+      string recording_url = 3; // URL to the video recording of the step execution
+    }
+  }
+
+  message ScenarioRunCompleted {
+    string run_id = 1; // UUID of the scenario run
+    bool successful = 2; // whether the entire scenario run was successful
+    optional string error_message = 3; // error message if not successful
+    google.protobuf.Timestamp completed_at = 4; // timestamp when the scenario run completed
+  }
+}
+
+message RunScenarioRequest {
+  string scenario_id = 1; // UUID of the scenario to run
+}
+
+message RunScenarioResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  string id = 2; // run ID
+}
+
+message CreateScenarioRequest {
+  string name = 1; // e.g., "Test login flow"
+  string description = 2; // e.g., "A user tries to log in with valid credentials"
+  string persona_id = 3; // UUID of the persona to use
+  string initial_url = 4; // initial URL to start the scenario
+  repeated Objective objectives = 5; // List of objectives for the scenario
+
+  message Objective {
+    string goal = 1; // e.g., "A user tries to log in with valid credentials"
+    optional string assertion = 2; // e.g., "User should see the dashboard after logging in"
+  }
+}
+
+message CreateScenarioResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  string id = 2; // scenario ID
+}
+
+message Scenario {
+  string id = 1; // UUID of the scenario
+  string name = 2; // e.g., "Test login flow"
+  string description = 3; // e.g., "A user tries to log in with valid credentials"
+  string persona_id = 4; // UUID of the persona to use
+  string initial_url = 5; // initial URL to start the scenario
+  repeated Objective objectives = 6; // List of objectives for the scenario
+  google.protobuf.Timestamp created_at = 7; // timestamp when the scenario was created
+  google.protobuf.Timestamp updated_at = 8; // timestamp when the scenario was last updated
+
+  message Objective {
+    string id = 1; // ID of the objective
+    string goal = 2; // e.g., "A user tries to log in with valid credentials"
+    optional string assertion = 3; // e.g., "User should see the dashboard after logging in"
+  }
+
+  ScenarioRun last_run = 9; // details of the last run of this scenario, if any
+}
+
+message ScenarioRun {
+  string id = 1; // UUID of the scenario run
+  string scenario_id = 2; // UUID of the scenario
+  RunStatus status = 3; // current status of the run
+  string initial_url = 4; // initial URL of the scenario
+  bool successful = 5; // whether the entire scenario run was successful
+  google.protobuf.Timestamp started_at = 6; // timestamp when the run started
+  google.protobuf.Timestamp completed_at = 7; // timestamp when the run completed
+
+  enum RunStatus {
+    RUN_STATUS_UNSPECIFIED = 0;
+    RUN_STATUS_QUEUED = 1;
+    RUN_STATUS_IN_PROGRESS = 2;
+    RUN_STATUS_COMPLETED = 3;
+    RUN_STATUS_FAILED = 4;
+  }
+}
