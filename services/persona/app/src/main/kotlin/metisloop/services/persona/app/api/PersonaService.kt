@@ -5,11 +5,14 @@ import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.CreatePersonaResponse
 import metisloop.services.persona.api.DeletePersonaRequest
 import metisloop.services.persona.api.DeletePersonaResponse
+import metisloop.services.persona.api.GetPersonaRequest
+import metisloop.services.persona.api.GetPersonaResponse
 import metisloop.services.persona.api.ListPersonasRequest
 import metisloop.services.persona.api.ListPersonasResponse
 import metisloop.services.persona.api.PersonaServiceGrpcKt
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
+import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
 import metisloop.services.persona.app.PersonaConst
 import metisloop.shared.api.ext.failStatus
@@ -39,6 +42,16 @@ class PersonaService(val eventBus: EventBus) :
             request,
             onError = { error ->
                 deletePersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
+            },
+        )
+
+    override suspend fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
+        sendAndReceiveSafely(
+            eventBus,
+            readPersonaAddress,
+            request,
+            onError = { error ->
+                getPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
             },
         )
 
