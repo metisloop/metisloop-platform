@@ -1,5 +1,3 @@
-CREATE SCHEMA IF NOT EXISTS persona;
-
 -- Enum for traits
 DO $$
 BEGIN

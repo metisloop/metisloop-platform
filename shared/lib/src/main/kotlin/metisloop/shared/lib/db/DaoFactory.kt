@@ -20,6 +20,8 @@ abstract class DaoFactory(private val dslContext: DSLContext) {
     fun createTransactionManager(): TransactionManager {
         return TransactionManager(dslContext)
     }
+
+    fun context() = dslContext
 }
 
 fun createDslContext(

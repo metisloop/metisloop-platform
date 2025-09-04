@@ -11,12 +11,22 @@ import org.jooq.DSLContext
 
 class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
 
+    private fun <T> withTransactionReturning(action: (DSLContext) -> T): T {
+        return dslContext.transactionResult { configuration ->
+            val transaction = configuration.dsl()
+            startTransaction(transaction)
+            val result = action(transaction)
+            endTransaction()
+            result
+        }
+    }
+
     fun insert(
         personaId: Int = Random.nextInt(1000, 999999),
         name: String,
         role: String,
         traits: List<Trait> = emptyList(),
-    ) = withTransaction {
+    ) = withTransactionReturning {
         it.insertInto(PERSONAS)
             .set(PERSONAS.PERSONA_ID, personaId)
             .set(PERSONAS.NAME, name)
