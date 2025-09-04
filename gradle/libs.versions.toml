@@ -1,5 +1,5 @@
 [versions]
-vertx = "5.0.3"
+vertx = "5.0.4"
 grpc = "1.75.0"
 grpcKotlinStub = "1.4.3"
 protobuf = "4.32.0"
