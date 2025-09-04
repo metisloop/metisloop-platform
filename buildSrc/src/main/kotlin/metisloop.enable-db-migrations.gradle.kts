@@ -32,6 +32,12 @@ tasks.register<JavaExec>("generateDbStubs") {
     }
 }
 
+sourceSets {
+    main {
+        kotlin.srcDir("build/generated/source/main/kotlin")
+    }
+}
+
 tasks.named("compileKotlin") {
     dependsOn("generateDbStubs")
 }
