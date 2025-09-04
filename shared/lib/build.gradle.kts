@@ -1,6 +1,6 @@
 plugins {
     id("metisloop.kotlin-proto")
-    alias(libs.plugins.kover)
+    id("metisloop.code-coverage")
 }
 
 dependencies {
