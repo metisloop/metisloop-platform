@@ -1,0 +1,239 @@
+package metisloop.shared.lib.verticle
+
+import com.google.common.base.Stopwatch
+import com.google.protobuf.GeneratedMessage
+import io.vertx.core.eventbus.EventBus
+import io.vertx.core.eventbus.Message
+import io.vertx.core.json.JsonObject
+import io.vertx.kotlin.coroutines.CoroutineVerticle
+import io.vertx.kotlin.coroutines.coAwait
+import java.lang.reflect.ParameterizedType
+import java.lang.reflect.TypeVariable
+import java.time.LocalDateTime
+import java.util.concurrent.TimeUnit
+import kotlin.reflect.KFunction
+import kotlin.reflect.full.callSuspend
+import kotlin.reflect.full.hasAnnotation
+import kotlin.reflect.full.memberFunctions
+import kotlin.reflect.javaType
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toKotlinDuration
+import kotlinx.coroutines.launch
+import metisloop.shared.lib.ErrorResponses
+import metisloop.shared.lib.app.AppManifest
+import metisloop.shared.lib.app.ManifestDetails
+import metisloop.shared.lib.ext.fail
+import org.slf4j.LoggerFactory
+
+abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleContext.DEFAULT) :
+    CoroutineVerticle() {
+    private val logger = LoggerFactory.getLogger(this::class.java)
+    private val messageHandlers = mutableMapOf<Class<*>, suspend (Message<*>) -> Unit>()
+    private lateinit var verticleAddress: String
+    private lateinit var eventBus: EventBus
+
+    override suspend fun start() {
+        super.start()
+        try {
+            eventBus = vertx.eventBus()
+
+            onStarted(config)
+            logInfo("Started verticle: ${myVerticleName()}")
+
+            verticleAddress = resolveAddress(config)
+
+            registerMessageHandlers()
+            subscribeVerticleAddress(verticleAddress)
+        } catch (e: Exception) {
+            logError("Error starting verticle: ${myVerticleName()}", e)
+            throw e
+        }
+    }
+
+    fun verticleAddress() = verticleAddress
+
+    protected fun subscribeVerticleAddress(address: String) {
+        eventBus.localConsumer<Message<*>>(address) { msg -> launch { processMessage(msg) } }
+        logInfo("Registered verticle address: $address")
+    }
+
+    protected fun logger() = logger
+
+    private suspend fun processMessage(msg: Message<*>) {
+        val sw = Stopwatch.createStarted()
+        val msgClass = msg.body()::class.java
+        try {
+            messageHandlers[msgClass]?.invoke(msg)
+                ?: run {
+                    logError("No handler for message ${msgClass.simpleName}")
+                    msg.replyAddress()?.run { msg.fail(ErrorResponses.REQUEST_ERROR_RESPONSE) }
+                }
+        } catch (e: Exception) {
+            logError("Error processing message ${msgClass.simpleName}", e)
+            msg.replyAddress()?.run { msg.fail(ErrorResponses.INTERNAL_ERROR_RESPONSE) }
+        } finally {
+            logInfo(
+                "Message ${msgClass.simpleName} processing took: ${sw.elapsed(TimeUnit.MILLISECONDS)} ms"
+            )
+        }
+    }
+
+    private fun registerMessageHandlers() {
+        this::class
+            .memberFunctions
+            .filter { it.hasAnnotation<MessageHandler>() }
+            .forEach { function ->
+                if (function.parameters.size != 2) {
+                    throw IllegalArgumentException(
+                        "Message handler function must have a single parameter Message<T>: ${function.name}"
+                    )
+                }
+                val messageType =
+                    getMessageType(function)
+                        ?: throw IllegalArgumentException(
+                            "Cannot determine message type for function: ${function.name}"
+                        )
+                messageHandlers[messageType] = createHandler(function)
+            }
+    }
+
+    private fun createHandler(function: KFunction<*>): suspend (Message<*>) -> Unit = { msg ->
+        if (function.isSuspend) {
+            function.callSuspend(this, msg)
+        } else {
+            function.call(this, msg)
+        }
+    }
+
+    @OptIn(ExperimentalStdlibApi::class)
+    private fun getMessageType(function: KFunction<*>): Class<*>? {
+        val parameterized =
+            function.parameters[1].type.javaType as? ParameterizedType ?: return null
+
+        val typeArg = parameterized.actualTypeArguments.firstOrNull() ?: return null
+
+        return when (typeArg) {
+            is Class<*> -> typeArg // concrete type, e.g. GraphContext
+            is TypeVariable<*> -> resolveTypeVariable(typeArg, this::class.java)
+            else -> null
+        }
+    }
+
+    private fun resolveTypeVariable(variable: TypeVariable<*>, concreteClass: Class<*>): Class<*>? {
+        var current: Class<*>? = concreteClass
+
+        while (current != null) {
+            val superType = current.genericSuperclass
+            if (superType is ParameterizedType) {
+                val rawType = superType.rawType as? Class<*> ?: return null
+                val typeParams = rawType.typeParameters
+                val index = typeParams.indexOfFirst { it.name == variable.name }
+                if (index != -1) {
+                    val actualArg = superType.actualTypeArguments[index]
+                    return (actualArg as? Class<*>)
+                        ?: (actualArg as? ParameterizedType)?.rawType as? Class<*>
+                }
+            }
+            current = current.superclass
+        }
+
+        return null
+    }
+
+    protected fun notifySlack(message: String) {
+        logInfo(message)
+        notifySlack(vertx.eventBus(), "${manifest().serviceName}: $message")
+    }
+
+    protected fun alertSlack(message: String) {
+        alertSlack(vertx.eventBus(), "${manifest().serviceName}: $message")
+    }
+
+    protected fun scheduleOnce(delay: Duration, event: GeneratedMessage) {
+        if (verticleCtx.disableTimers) {
+            logInfo("Timers disabled, skipping scheduled event: $event")
+            return
+        }
+        vertx.setTimer(delay.inWholeMilliseconds) { eventBus.send(verticleAddress, event) }
+    }
+
+    protected fun scheduleOnceAt(dateTime: LocalDateTime, event: GeneratedMessage) {
+        if (verticleCtx.disableTimers) {
+            logInfo("Timers disabled, skipping scheduled event: $event")
+            return
+        }
+        val now = LocalDateTime.now()
+        val delay = java.time.Duration.between(now, dateTime)
+        if (delay.isNegative || delay.isZero) {
+            logInfo("Scheduled time is in the past or now, skipping scheduled event: $event")
+            return
+        }
+        scheduleOnce(delay.toKotlinDuration(), event)
+    }
+
+    protected fun schedulePeriodic(
+        scheduledDelay: Duration,
+        event: GeneratedMessage,
+        initialDelay: Duration = (-1).seconds,
+    ) {
+        if (verticleCtx.disableTimers) {
+            logInfo("Timers disabled, skipping scheduled event: $event")
+            return
+        }
+        if (!initialDelay.isNegative()) {
+            logInfo("Scheduling event: $event with initial delay: $initialDelay")
+            scheduleOnce(initialDelay, event)
+        }
+
+        vertx.setPeriodic(scheduledDelay.inWholeMilliseconds) {
+            eventBus.send(verticleAddress, event)
+        }
+    }
+
+    protected suspend fun <RES : GeneratedMessage> request(
+        address: String,
+        request: GeneratedMessage,
+    ): RES = vertx.eventBus().request<RES>(address, request).coAwait().body()
+
+    protected fun send(address: String, request: GeneratedMessage) {
+        vertx.eventBus().send(address, request)
+    }
+
+    protected fun publish(address: String, request: GeneratedMessage) {
+        vertx.eventBus().publish(address, request)
+    }
+
+    protected abstract fun resolveAddress(config: JsonObject): String
+
+    protected open suspend fun onStarted(config: JsonObject) {}
+
+    fun myVerticleId() = deploymentID
+
+    fun myVerticleAddress() = verticleAddress
+
+    private fun myVerticleName(): String? = this::class.simpleName ?: "lambda"
+
+    protected fun manifest(): ManifestDetails = AppManifest.details
+
+    protected open fun logInfo(message: String) = logger.info("[${myVerticleName()}]:  $message")
+
+    protected open fun logWarn(message: String) = logger.warn("[${myVerticleName()}]:  $message")
+
+    protected open fun logError(message: String, exception: Exception? = null) {
+        alertSlack("${myVerticleName()} Error: $message")
+        logger.error(message, exception)
+    }
+}
+
+data class VerticleContext(val disableTimers: Boolean) {
+
+    companion object {
+        val DEFAULT = VerticleContext(false)
+        val DISABLE_TIMERS = VerticleContext(true)
+    }
+}
+
+@Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+annotation class MessageHandler

@@ -11,8 +11,7 @@ import metisloop.shared.lib.verticle.GrpcServerVerticle
 import metisloop.shared.lib.verticle.VerticleDeployer
 import org.slf4j.LoggerFactory
 
-class AppBuilder
-private constructor(private val vertx: Vertx, val defaultConfig: JsonObject) {
+class AppBuilder private constructor(private val vertx: Vertx, val defaultConfig: JsonObject) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
     val verticleDeployer = VerticleDeployer(vertx, defaultConfig)

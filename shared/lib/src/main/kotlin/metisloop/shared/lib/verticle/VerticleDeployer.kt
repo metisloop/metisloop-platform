@@ -5,9 +5,9 @@ import io.vertx.core.ThreadingModel
 import io.vertx.core.Verticle
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
+import kotlin.reflect.KClass
 import kotlinx.coroutines.future.await
 import org.slf4j.LoggerFactory
-import kotlin.reflect.KClass
 
 class VerticleDeployer(private val vertx: Vertx, val defaultConfig: JsonObject = JsonObject()) {
     private val logger = LoggerFactory.getLogger(VerticleDeployer::class.java)

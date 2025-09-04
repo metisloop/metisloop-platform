@@ -4,15 +4,16 @@ import java.io.File
 import java.util.jar.JarFile
 import org.slf4j.LoggerFactory
 
-object Manifest {
-    private val logger = LoggerFactory.getLogger(Manifest::class.java)
+object AppManifest {
+    private val logger = LoggerFactory.getLogger(AppManifest::class.java)
     val details: ManifestDetails by lazy { getManifestDetails() }
 }
 
 private fun getManifestDetails(): ManifestDetails {
-    val logger = LoggerFactory.getLogger(Manifest::class.java)
+    val logger = LoggerFactory.getLogger(AppManifest::class.java)
     return try {
-        val jarPath = File(Manifest::class.java.protectionDomain.codeSource.location.toURI().path)
+        val jarPath =
+            File(AppManifest::class.java.protectionDomain.codeSource.location.toURI().path)
         JarFile(jarPath).use { jarFile ->
             val mainAttributes = jarFile.manifest.mainAttributes
             val serviceName = mainAttributes.getValue("Implementation-Title") ?: "Unknown"

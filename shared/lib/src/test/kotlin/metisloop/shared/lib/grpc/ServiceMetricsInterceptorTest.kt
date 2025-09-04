@@ -8,9 +8,9 @@ import io.grpc.ServerCallHandler
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import org.junit.jupiter.api.Test
 import java.net.SocketAddress
 import kotlin.test.assertNotNull
+import org.junit.jupiter.api.Test
 
 class ServiceMetricsInterceptorTest {
 
@@ -34,10 +34,11 @@ class ServiceMetricsInterceptorTest {
 
         every { call.methodDescriptor } returns methodDescriptor
         every { methodDescriptor.fullMethodName } returns "test.Service/TestMethod"
-        every { call.attributes } returns io.grpc.Attributes.newBuilder()
-            .set(Grpc.TRANSPORT_ATTR_REMOTE_ADDR, remoteAddress)
-            .set(Grpc.TRANSPORT_ATTR_LOCAL_ADDR, localAddress)
-            .build()
+        every { call.attributes } returns
+            io.grpc.Attributes.newBuilder()
+                .set(Grpc.TRANSPORT_ATTR_REMOTE_ADDR, remoteAddress)
+                .set(Grpc.TRANSPORT_ATTR_LOCAL_ADDR, localAddress)
+                .build()
         every { remoteAddress.toString() } returns "127.0.0.1:12345"
         every { localAddress.toString() } returns "127.0.0.1:9090"
         every { next.startCall(any(), any()) } returns listener
