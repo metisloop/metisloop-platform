@@ -33,7 +33,7 @@ abstract class App(val vertxOptions: VertxOptions = VertxOptions()) {
         val config = configRetriever.config.toCompletionStage().toCompletableFuture().get()
 
         val builder = AppBuilder.from(vertx, config)
-        buildApplication(builder, config)
+        buildApp(builder, vertx, config)
 
         val sw = Stopwatch.createStarted()
         builder.start()
@@ -49,5 +49,5 @@ abstract class App(val vertxOptions: VertxOptions = VertxOptions()) {
         vertx.close().get()
     }
 
-    abstract fun buildApplication(builder: AppBuilder, cfg: JsonObject)
+    abstract fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject)
 }

@@ -1,0 +1,41 @@
+package metisloop.services.persona.app.api
+
+import io.vertx.core.eventbus.EventBus
+import metisloop.services.persona.api.CreatePersonaRequest
+import metisloop.services.persona.api.CreatePersonaResponse
+import metisloop.services.persona.api.ListPersonasRequest
+import metisloop.services.persona.api.ListPersonasResponse
+import metisloop.services.persona.api.PersonaServiceGrpcKt
+import metisloop.services.persona.api.createPersonaResponse
+import metisloop.services.persona.api.listPersonasResponse
+import metisloop.services.persona.app.PersonaConst
+import metisloop.shared.api.ext.failStatus
+import metisloop.shared.api.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
+import metisloop.shared.lib.verticle.sendAndReceiveSafely
+
+class PersonaService(val eventBus: EventBus) :
+    PersonaServiceGrpcKt.PersonaServiceCoroutineImplBase() {
+
+    private val writePersonaAddress = PersonaConst.VerticleAddress.WRITE_PERSONA_ADDRESS
+    private val readPersonaAddress = PersonaConst.VerticleAddress.READ_PERSONA_ADDRESS
+
+    override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
+        sendAndReceiveSafely(
+            eventBus,
+            writePersonaAddress,
+            request,
+            onError = { error ->
+                createPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
+            },
+        )
+
+    override suspend fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
+        sendAndReceiveSafely(
+            eventBus,
+            readPersonaAddress,
+            request,
+            onError = { error ->
+                listPersonasResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
+            },
+        )
+}
