@@ -3,6 +3,6 @@ plugins {
 }
 
 dependencies {
-  implementation(project(":shared:lib"))
+  api(project(":shared:lib"))
 }
 

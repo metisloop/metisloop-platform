@@ -42,6 +42,12 @@ class GrpcServerVerticle(
     }
 
     override suspend fun stop() {
-        server?.shutdownNow()
+        server?.shutdown { _, failure ->
+            if (failure == null) {
+                logger.info("gRPC server stopped successfully")
+            } else {
+                logger.error("Failed to stop gRPC server: $failure")
+            }
+        }
     }
 }

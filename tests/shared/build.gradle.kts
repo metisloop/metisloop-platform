@@ -1,0 +1,14 @@
+plugins {
+    id("metisloop.kotlin-proto")
+}
+
+dependencies {
+    api(project(":shared:lib"))
+    api(project(":shared:tools"))
+    api(project(":shared:api"))
+
+    api(project(":services:persona:api"))
+    api(project(":services:persona:app"))
+}
+
+

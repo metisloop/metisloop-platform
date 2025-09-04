@@ -3,7 +3,7 @@ package metisloop.services.persona.app
 object PersonaConst {
 
     object Config {
-        const val APP_CONFIG = "persona-config.json"
+        const val APP_CONFIG = "persona_config.json"
     }
 
     object VerticleAddress {
