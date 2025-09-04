@@ -3,10 +3,13 @@ package metisloop.services.persona.app.api
 import io.vertx.core.eventbus.EventBus
 import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.CreatePersonaResponse
+import metisloop.services.persona.api.DeletePersonaRequest
+import metisloop.services.persona.api.DeletePersonaResponse
 import metisloop.services.persona.api.ListPersonasRequest
 import metisloop.services.persona.api.ListPersonasResponse
 import metisloop.services.persona.api.PersonaServiceGrpcKt
 import metisloop.services.persona.api.createPersonaResponse
+import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
 import metisloop.services.persona.app.PersonaConst
 import metisloop.shared.api.ext.failStatus
@@ -26,6 +29,16 @@ class PersonaService(val eventBus: EventBus) :
             request,
             onError = { error ->
                 createPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
+            },
+        )
+
+    override suspend fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
+        sendAndReceiveSafely(
+            eventBus,
+            writePersonaAddress,
+            request,
+            onError = { error ->
+                deletePersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
             },
         )
 
