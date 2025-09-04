@@ -8,7 +8,7 @@ import org.testcontainers.containers.wait.strategy.Wait
 class KPostgreSQLContainer(imageName: String) :
     PostgreSQLContainer<KPostgreSQLContainer>(imageName)
 
-class DbServer(val version: String = "16.0") {
+class DbServer(val version: String = "17.0") {
 
     private lateinit var postgresContainer: PostgreSQLContainer<KPostgreSQLContainer>
 
