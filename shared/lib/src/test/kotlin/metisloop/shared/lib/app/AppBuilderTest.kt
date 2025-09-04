@@ -7,7 +7,7 @@ import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import io.vertx.junit5.VertxExtension
 import io.vertx.junit5.VertxTestContext
-import io.vertx.kotlin.coroutines.CoroutineVerticle
+import metisloop.shared.lib.verti.TestVerticle
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -19,13 +19,13 @@ import kotlin.test.assertTrue
 class ApplicationBuilderTest {
 
     private lateinit var vertx: Vertx
-    private lateinit var builder: ApplicationBuilder
+    private lateinit var builder: AppBuilder
 
     @BeforeEach
     fun setUp() {
         vertx = Vertx.vertx()
         val config = JsonObject().put("grpc_server", JsonObject().put("port", 9090))
-        builder = ApplicationBuilder.from(vertx, config)
+        builder = AppBuilder.from(vertx, config)
     }
 
     @AfterEach

@@ -1,17 +1,13 @@
-package metisloop.shared.lib.app
+package metisloop.shared.lib.verticle
 
 import io.vertx.core.DeploymentOptions
 import io.vertx.core.ThreadingModel
 import io.vertx.core.Verticle
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
-import kotlin.apply
-import kotlin.collections.plus
-import kotlin.collections.plusAssign
-import kotlin.jvm.java
-import kotlin.reflect.KClass
 import kotlinx.coroutines.future.await
 import org.slf4j.LoggerFactory
+import kotlin.reflect.KClass
 
 class VerticleDeployer(private val vertx: Vertx, val defaultConfig: JsonObject = JsonObject()) {
     private val logger = LoggerFactory.getLogger(VerticleDeployer::class.java)

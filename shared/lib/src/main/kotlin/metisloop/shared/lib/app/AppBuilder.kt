@@ -8,9 +8,10 @@ import io.vertx.core.json.JsonObject
 import kotlinx.coroutines.runBlocking
 import metisloop.shared.lib.grpc.ServiceMetricsInterceptor
 import metisloop.shared.lib.verticle.GrpcServerVerticle
+import metisloop.shared.lib.verticle.VerticleDeployer
 import org.slf4j.LoggerFactory
 
-class ApplicationBuilder
+class AppBuilder
 private constructor(private val vertx: Vertx, val defaultConfig: JsonObject) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -20,7 +21,7 @@ private constructor(private val vertx: Vertx, val defaultConfig: JsonObject) {
     private val grpcInterceptors = mutableListOf<ServerInterceptor>()
 
     companion object {
-        fun from(vertx: Vertx, jsonConfig: JsonObject) = ApplicationBuilder(vertx, jsonConfig)
+        fun from(vertx: Vertx, jsonConfig: JsonObject) = AppBuilder(vertx, jsonConfig)
     }
 
     inline fun <reified T : Verticle> addEventLoop(instances: Int = 1, noinline factory: () -> T) =
