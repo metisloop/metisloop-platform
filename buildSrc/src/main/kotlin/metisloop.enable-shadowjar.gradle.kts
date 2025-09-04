@@ -3,26 +3,41 @@ import java.time.Instant
 
 plugins {
   id("metisloop.setup-repositories")
-  id("com.github.johnrengelman.shadow")
+  id("com.gradleup.shadow")
 }
 
-tasks.named<ShadowJar>("shadowJar") {
-  val mainClass: String by project.extra
+open class ShadowJarExtension {
+    var mainClass: String = ""
+}
 
+val shadowJarConfig = extensions.create<ShadowJarExtension>("shadowJarConfig")
+
+tasks.named<ShadowJar>("shadowJar") {
   archiveBaseName.set(project.name)
   mergeServiceFiles()
-  from("src/main/resources") {
-    include("**/*") // This includes all resources
-  }
+  isZip64 = true
+  
+  // Exclude problematic META-INF entries that might cause the ZIP issue
+  exclude("META-INF/INDEX.LIST")
+  exclude("META-INF/*.SF")
+  exclude("META-INF/*.DSA") 
+  exclude("META-INF/*.RSA")
+  
   manifest {
     attributes(
-      "Main-Class" to mainClass,
+      "Main-Class" to shadowJarConfig.mainClass,
       "Implementation-Title" to project.name,
       "Implementation-Version" to rootProject.version,
       "Built-By" to System.getProperty("user.name"),
       "Build-Jdk" to System.getProperty("java.version"),
       "Build-Timestamp" to Instant.now().toString()
     )
+  }
+  
+  doFirst {
+    if (shadowJarConfig.mainClass.isEmpty()) {
+      throw GradleException("shadowJarConfig.mainClass must be set")
+    }
   }
 }
 

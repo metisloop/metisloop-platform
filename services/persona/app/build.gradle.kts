@@ -8,4 +8,6 @@ dependencies{
     implementation(project(":shared:lib"))
 }
 
-project.extra["mainClass"] = "metisloop.services.persona.PersonaServiceAppKt"
+shadowJarConfig {
+    mainClass = "metisloop.services.persona.PersonaServiceAppKt"
+}
