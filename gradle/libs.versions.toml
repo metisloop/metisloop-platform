@@ -24,8 +24,11 @@ openai = "3.1.2"
 anthropic = "2.6.0"
 mcp-kotlin = "0.6.0"
 opentelemetry = "1.53.0"
+postgresql = "42.7.7"
+flyway = "11.11.0"
 
 # test versions
+testContainers = "1.21.3"
 mockk = "1.14.5"
 junitJupiter = "6.0.0-RC2"
 
@@ -56,10 +59,16 @@ protobuf-kotlin = { module = "com.google.protobuf:protobuf-kotlin", version.ref 
 protobuf-protoc = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
 protobuf-util = { module = "com.google.protobuf:protobuf-java-util", version.ref = "protobuf" }
 
-hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
 dotenv = { module = "io.github.cdimascio:dotenv-kotlin", version.ref = "dotenv" }
 
+# Database
+hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+jooq = { module = "org.jooq:jooq", version.ref = "jooq" }
+jooq-kotlin = { module = "org.jooq:jooq-kotlin", version.ref = "jooq" }
 jooq-codegen = { module = "org.jooq:jooq-codegen", version.ref = "jooq" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
 
 openai = { module = "com.openai:openai-java", version.ref = "openai" }
 anthropic = { module = "com.anthropic:anthropic-java", version.ref = "anthropic" }
@@ -81,7 +90,12 @@ log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", ver
 
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 
+
+
 # Test libraries
+testcontainers-postgresql = { module = "org.testcontainers:postgresql", version.ref = "testContainers" }
+testcontainers-core = { module = "org.testcontainers:testcontainers", version.ref = "testContainers" }
+
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junitJupiter" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junitJupiter" }
