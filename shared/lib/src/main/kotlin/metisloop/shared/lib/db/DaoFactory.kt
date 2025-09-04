@@ -3,8 +3,8 @@ package metisloop.shared.lib.db
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import io.vertx.core.json.JsonObject
-import metisloop.shared.lib.SharedConst
 import kotlin.math.max
+import metisloop.shared.lib.SharedConst
 import org.jooq.DSLContext
 import org.jooq.ExecuteContext
 import org.jooq.ExecuteListener
@@ -17,88 +17,85 @@ import org.slf4j.LoggerFactory
 
 abstract class DaoFactory(private val dslContext: DSLContext) {
 
-  fun createTransactionManager(): TransactionManager {
-    return TransactionManager(dslContext)
-  }
-
+    fun createTransactionManager(): TransactionManager {
+        return TransactionManager(dslContext)
+    }
 }
 
 fun createDslContext(
-
-  config: JsonObject,
-  poolSize: Int,
-  autoCommit: Boolean = false, // autoCommit is false by default
+    config: JsonObject,
+    poolSize: Int,
+    autoCommit: Boolean = false, // autoCommit is false by default
 ): DSLContext {
-  val jdbcUrl = config.getString(SharedConst.Env.JDBC_URL)
-  val jdbcUser = config.getString(SharedConst.Env.JDBC_USER)
-  val jdbcPassword =
-    config.getString(SharedConst.Env.JDBC_PASSWORD)
-  return createDslContextWithPool(jdbcUrl, jdbcUser, jdbcPassword, poolSize, autoCommit)
+    val jdbcUrl = config.getString(SharedConst.Env.JDBC_URL)
+    val jdbcUser = config.getString(SharedConst.Env.JDBC_USER)
+    val jdbcPassword = config.getString(SharedConst.Env.JDBC_PASSWORD)
+    return createDslContextWithPool(jdbcUrl, jdbcUser, jdbcPassword, poolSize, autoCommit)
 }
 
 fun createDslContextWithPool(
-  jdbcUrl: String,
-  jdbcUser: String,
-  jdbcPassword: String,
-  poolSize: Int,
-  autoCommit: Boolean,
+    jdbcUrl: String,
+    jdbcUser: String,
+    jdbcPassword: String,
+    poolSize: Int,
+    autoCommit: Boolean,
 ): DSLContext {
-  val hikari =
-    HikariConfig().apply {
-      this.jdbcUrl = jdbcUrl
-      this.username = jdbcUser
-      this.password = jdbcPassword
-      this.driverClassName = Driver::class.java.name
-      this.maximumPoolSize = max(5, poolSize)
-      this.minimumIdle = minOf(3, poolSize)
-      this.initializationFailTimeout = 0
-      this.isAutoCommit = autoCommit
+    val hikari =
+        HikariConfig().apply {
+            this.jdbcUrl = jdbcUrl
+            this.username = jdbcUser
+            this.password = jdbcPassword
+            this.driverClassName = Driver::class.java.name
+            this.maximumPoolSize = max(5, poolSize)
+            this.minimumIdle = minOf(3, poolSize)
+            this.initializationFailTimeout = 0
+            this.isAutoCommit = autoCommit
 
-      this.connectionTimeout = 30000 // 30 seconds
-      this.idleTimeout = 600000 // 10 minutes
-      this.maxLifetime = 1800000 // 30 minutes
-      this.leakDetectionThreshold = 60000 // Log potential connection leaks
-    }
-  val dataSource = HikariDataSource(hikari)
-  val dslConfig =
-    DefaultConfiguration().apply {
-      set(dataSource)
-      set(SQLDialect.POSTGRES)
-      set(DefaultExecuteListenerProvider(QueryExecutionTimeListener()))
-    }
+            this.connectionTimeout = 30000 // 30 seconds
+            this.idleTimeout = 600000 // 10 minutes
+            this.maxLifetime = 1800000 // 30 minutes
+            this.leakDetectionThreshold = 60000 // Log potential connection leaks
+        }
+    val dataSource = HikariDataSource(hikari)
+    val dslConfig =
+        DefaultConfiguration().apply {
+            set(dataSource)
+            set(SQLDialect.POSTGRES)
+            set(DefaultExecuteListenerProvider(QueryExecutionTimeListener()))
+        }
 
-  val dslContext = DSL.using(dslConfig)
-  try {
-    dslContext.fetch("SELECT current_schema()")
-    return dslContext
-  } catch (e: Exception) {
-    dataSource.close() // Clean up pool on failure
-    throw RuntimeException("Failed to initialize jOOQ and database connection pool", e)
-  }
+    val dslContext = DSL.using(dslConfig)
+    try {
+        dslContext.fetch("SELECT current_schema()")
+        return dslContext
+    } catch (e: Exception) {
+        dataSource.close() // Clean up pool on failure
+        throw RuntimeException("Failed to initialize jOOQ and database connection pool", e)
+    }
 }
 
 class QueryExecutionTimeListener : ExecuteListener {
 
-  private val logger = LoggerFactory.getLogger(QueryExecutionTimeListener::class.java)
-  private val startTime = ThreadLocal<Long>()
+    private val logger = LoggerFactory.getLogger(QueryExecutionTimeListener::class.java)
+    private val startTime = ThreadLocal<Long>()
 
-  override fun executeStart(ctx: ExecuteContext) {
-    startTime.set(System.currentTimeMillis())
-  }
-
-  override fun executeEnd(ctx: ExecuteContext) {
-    try {
-      val start = startTime.get()
-      if (start > 0) {
-        val executionTime = System.currentTimeMillis() - start
-        logger.info("Query executed in $executionTime ms: ${ctx.sql()}")
-      } else {
-        logger.warn("Query execution time not measured - start time not set: ${ctx.sql()}")
-      }
-    } catch (e: Exception) {
-      logger.error("Failed to log query execution time for query: ${ctx.sql()}", e)
-    } finally {
-      startTime.remove()
+    override fun executeStart(ctx: ExecuteContext) {
+        startTime.set(System.currentTimeMillis())
     }
-  }
+
+    override fun executeEnd(ctx: ExecuteContext) {
+        try {
+            val start = startTime.get()
+            if (start > 0) {
+                val executionTime = System.currentTimeMillis() - start
+                logger.info("Query executed in $executionTime ms: ${ctx.sql()}")
+            } else {
+                logger.warn("Query execution time not measured - start time not set: ${ctx.sql()}")
+            }
+        } catch (e: Exception) {
+            logger.error("Failed to log query execution time for query: ${ctx.sql()}", e)
+        } finally {
+            startTime.remove()
+        }
+    }
 }

@@ -13,8 +13,9 @@ BEGIN
 END$$;
 
 -- Main persona table
-CREATE TABLE IF NOT EXISTS persona.persona (
-    id          VARCHAR(255) PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS persona.personas (
+    id          SERIAL PRIMARY KEY,
+    persona_id  INTEGER UNIQUE NOT NULL,
     name        VARCHAR(255) NOT NULL,
     role        VARCHAR(255) NOT NULL,
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
@@ -22,9 +23,10 @@ CREATE TABLE IF NOT EXISTS persona.persona (
 );
 
 -- Join table for repeated traits (with room for future metadata)
-CREATE TABLE IF NOT EXISTS persona.persona_trait (
-    persona_id  VARCHAR(255) NOT NULL REFERENCES persona.persona(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS persona.persona_traits (
+    id          SERIAL PRIMARY KEY,
+    persona_id  INTEGER NOT NULL REFERENCES persona.personas(persona_id) ON DELETE CASCADE,
     trait       persona.trait NOT NULL,
-    PRIMARY KEY (persona_id, trait)
+    UNIQUE (persona_id, trait)
     -- future metadata fields could go here
 );
