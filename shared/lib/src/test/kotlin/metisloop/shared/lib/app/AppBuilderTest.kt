@@ -9,7 +9,7 @@ import io.vertx.junit5.VertxExtension
 import io.vertx.junit5.VertxTestContext
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import metisloop.shared.lib.verti.TestVerticle
+import metisloop.shared.lib.verticle.TestVerticle
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
