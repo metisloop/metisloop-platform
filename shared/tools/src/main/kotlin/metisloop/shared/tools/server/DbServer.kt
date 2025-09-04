@@ -12,7 +12,7 @@ class DbServer(val version: String = "16.0") {
 
     private lateinit var postgresContainer: PostgreSQLContainer<KPostgreSQLContainer>
 
-    fun start(applyMigrations: Boolean = true) {
+    fun start(applyMigrations: Boolean = true, schema: String = "public") {
         val postgresContainer =
             KPostgreSQLContainer("postgres:${version}")
                 .withDatabaseName("metisloop")
@@ -26,6 +26,7 @@ class DbServer(val version: String = "16.0") {
                     postgresContainer.jdbcUrl,
                     postgresContainer.username,
                     postgresContainer.password,
+                    schema,
                 )
                 .migrate()
         }

@@ -5,14 +5,28 @@ plugins {
   id("metisloop.kotlin-build")
 }
 
+open class MigrationBuildExtension {
+    var packageName: String = ""
+    var schema: String = "public"
+}
+
+val migrationBuild = extensions.create<MigrationBuildExtension>("migrationBuild")
+
 tasks.register<JavaExec>("generateDbStubs") {
     group = "build"
     description = "Generates Java stubs from the migration scripts"
     classpath = sourceSets["main"].compileClasspath
     mainClass.set("metisloop.shared.tools.db.GenerateStubsToolKt")
-    args("metisloop.services.persona.db", "build/generated/source/main/kotlin")
-
-    outputs.dir("build/generated/source/main/kotlin/metisloop/services/persona/db") // prevent unnecessary re-execution
+    
+    // Default outputs dir - will be updated based on actual package
+    outputs.dir("build/generated/source/main/kotlin")
+    
+    doFirst {
+        if (migrationBuild.packageName.isEmpty()) {
+            throw GradleException("migrationBuild.packageName must be set")
+        }
+        args(migrationBuild.packageName, "build/generated/source/main/kotlin", migrationBuild.schema)
+    }
 }
 
 tasks.named("compileKotlin") {
