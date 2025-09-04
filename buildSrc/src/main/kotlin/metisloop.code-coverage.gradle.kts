@@ -18,4 +18,14 @@ kover {
     }
 }
 
+tasks.withType<Test> {
+    doFirst {
+        val koverAgentArgsFile = project.layout.buildDirectory.file("tmp/test/kover-agent.args").get().asFile
+        koverAgentArgsFile.parentFile.mkdirs()
+        if (!koverAgentArgsFile.exists()) {
+            koverAgentArgsFile.writeText("")
+        }
+    }
+}
+
 
