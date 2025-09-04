@@ -31,6 +31,7 @@ flyway = "11.11.0"
 testContainers = "1.21.3"
 mockk = "1.14.5"
 junitJupiter = "6.0.0-RC2"
+kover = "0.8.0"
 
 [libraries]
 
@@ -118,3 +119,4 @@ protobuf-gradle = { id = "com.google.protobuf", version.ref = "protobuf-gradle" 
 shadow = { id = "com.github.johnrengelman.shadow", version.ref = "shadow" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 pythonPlugin = { id = "com.pswidersk.python-plugin", version.ref = "python-plugin" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
