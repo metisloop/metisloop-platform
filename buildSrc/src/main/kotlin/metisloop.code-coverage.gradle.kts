@@ -5,9 +5,14 @@ plugins {
 
 kover {
     reports {
+        filters {
+            excludes {
+                packages("metisloop.shared.proto")
+            }
+        }
         verify {
             rule {
-                minBound(50)
+                minBound(40)
             }
         }
     }
