@@ -19,11 +19,12 @@ kover {
 }
 
 tasks.withType<Test> {
+    val koverAgentArgsFile = layout.buildDirectory.file("tmp/test/kover-agent.args")
     doFirst {
-        val koverAgentArgsFile = project.layout.buildDirectory.file("tmp/test/kover-agent.args").get().asFile
-        koverAgentArgsFile.parentFile.mkdirs()
-        if (!koverAgentArgsFile.exists()) {
-            koverAgentArgsFile.writeText("")
+        val agentFile = koverAgentArgsFile.get().asFile
+        agentFile.parentFile.mkdirs()
+        if (!agentFile.exists()) {
+            agentFile.writeText("")
         }
     }
 }
