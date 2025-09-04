@@ -2,12 +2,15 @@ package metisloop.shared.lib.app
 
 import java.io.File
 import java.util.jar.JarFile
+import org.slf4j.LoggerFactory
 
 object Manifest {
+    private val logger = LoggerFactory.getLogger(Manifest::class.java)
     val details: ManifestDetails by lazy { getManifestDetails() }
 }
 
 private fun getManifestDetails(): ManifestDetails {
+    val logger = LoggerFactory.getLogger(Manifest::class.java)
     return try {
         val jarPath = File(Manifest::class.java.protectionDomain.codeSource.location.toURI().path)
         JarFile(jarPath).use { jarFile ->
@@ -16,7 +19,8 @@ private fun getManifestDetails(): ManifestDetails {
             val serverVersion = mainAttributes.getValue("Implementation-Version") ?: "Unknown"
             ManifestDetails(serviceName, serverVersion)
         }
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        logger.warn("Failed to read manifest details: ${e.message}")
         ManifestDetails("Unknown", "Unknown")
     }
 }

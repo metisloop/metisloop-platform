@@ -50,6 +50,9 @@ dependencies {
 
     // Test dependencies
     testImplementation(libs.junit.jupiter.api)
+    testImplementation(libs.vertx.junit5)
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testImplementation("io.mockk:mockk:1.13.8")
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
