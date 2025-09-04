@@ -49,6 +49,11 @@ dependencies {
     api(libs.log4j.slf4j2.impl)
     api(libs.slf4j.api)
 
+    // db
+    api(libs.jooq.codegen)
+    api(libs.hikaricp)
+    api(libs.postgresql)
+
     // Test dependencies
     testImplementation(libs.junit.jupiter.api)
     testImplementation(libs.vertx.junit5)
