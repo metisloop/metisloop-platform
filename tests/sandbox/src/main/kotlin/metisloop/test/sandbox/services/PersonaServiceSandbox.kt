@@ -1,16 +1,16 @@
 package metisloop.test.sandbox.services
 
-import metisloop.test.shared.IntegrationComponents
+import metisloop.test.shared.AppTools
 
 fun main() {
 
-    val components = IntegrationComponents()
+    val appTools = AppTools()
 
-    components.startPersonaService()
+    appTools.startPersonaService()
 
-    val service = components.createPersonaServiceClient().service()
+    val service = appTools.createPersonaServiceClient().service()
 
     service.createPersona("TEST")
 
-    components.shutdownAll()
+    appTools.shutdownAll()
 }

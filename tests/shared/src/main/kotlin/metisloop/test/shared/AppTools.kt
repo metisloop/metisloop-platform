@@ -17,7 +17,7 @@ import metisloop.shared.lib.app.createJsonConfigStore
 
 const val PERSONA_SERVICE_PORT = 8080
 
-class IntegrationComponents {
+class AppTools {
 
     private val startedApps = mutableListOf<App>()
     private val createClients = mutableListOf<AppClient>()
