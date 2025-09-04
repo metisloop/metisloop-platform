@@ -2,6 +2,7 @@ package metisloop.shared.tools.db
 
 import metisloop.shared.tools.server.DbServer
 import org.slf4j.LoggerFactory
+import kotlin.String
 
 fun main(args: Array<String>) {
 
@@ -30,6 +31,7 @@ fun main(args: Array<String>) {
             databaseServer.password(),
             packageName,
             outputDir,
+        listOf("public")
         )
         .generate()
 

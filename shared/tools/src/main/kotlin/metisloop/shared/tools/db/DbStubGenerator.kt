@@ -18,11 +18,12 @@ class DbStubGenerator(
     private val jdbcPassword: String,
     private val targetPackage: String,
     private val targetDirectory: String,
+    private val schemas: List<String>,
 ) {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun generate(schemas: List<String> = listOf("public")) {
+    fun generate() {
         logger.info("Generating jOOQ stubs for database at $jdbcUrl")
         val configuration = buildConfiguration(schemas)
         GenerationTool.generate(configuration)
