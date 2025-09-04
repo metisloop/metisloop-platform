@@ -1,6 +1,6 @@
 plugins {
-    id("metisloop.kotlin-proto")
-    id("metisloop.code-coverage")
+    id("metisloop.enable-protobuf")
+    id("metisloop.enable-code-coverage")
 }
 
 dependencies {

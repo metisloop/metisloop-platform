@@ -2,7 +2,7 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import java.time.Instant
 
 plugins {
-  id("metisloop.repositories")
+  id("metisloop.setup-repositories")
   id("com.github.johnrengelman.shadow")
 }
 

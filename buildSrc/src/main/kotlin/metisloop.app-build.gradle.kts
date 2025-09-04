@@ -1,6 +1,6 @@
 plugins {
-  id("metisloop.kotlin-proto")
-  id("metisloop.shadow-build")
+  id("metisloop.enable-protobuf")
+  id("metisloop.enable-shadowjar")
 }
 
 

@@ -1,6 +1,5 @@
 plugins {
-    id("metisloop.kotlin-build")
-    id("metisloop.migration-build")
+    id("metisloop.db-build")
 }
 
 dependencies {

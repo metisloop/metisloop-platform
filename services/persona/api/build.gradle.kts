@@ -1,5 +1,5 @@
 plugins {
-    id("metisloop.kotlin-grpc")
+    id("metisloop.api-build")
 }
 
 dependencies{

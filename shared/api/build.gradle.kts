@@ -1,5 +1,5 @@
 plugins {
-    id("metisloop.kotlin-proto")
+    id("metisloop.enable-protobuf")
 }
 
 dependencies{

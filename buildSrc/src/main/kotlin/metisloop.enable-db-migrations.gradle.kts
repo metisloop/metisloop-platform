@@ -2,7 +2,7 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import java.time.Instant
 
 plugins {
-  id("metisloop.kotlin-build")
+  id("metisloop.enable-kotlin")
 }
 
 open class MigrationBuildExtension {

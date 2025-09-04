@@ -1,5 +1,5 @@
 plugins {
-    id("metisloop.kotlin-build")
+    id("metisloop.enable-kotlin")
     id("org.jetbrains.kotlinx.kover")
 }
 

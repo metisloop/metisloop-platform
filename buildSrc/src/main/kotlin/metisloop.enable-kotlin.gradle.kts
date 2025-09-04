@@ -1,6 +1,6 @@
 plugins {
     kotlin("jvm")
-    id("metisloop.repositories")
+    id("metisloop.setup-repositories")
     id("com.diffplug.spotless")
 }
 
