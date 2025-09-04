@@ -12,4 +12,5 @@ include("gateways:metis:api")
 
 include("services:persona:api")
 include("services:persona:app")
+include("services:persona:db")
 

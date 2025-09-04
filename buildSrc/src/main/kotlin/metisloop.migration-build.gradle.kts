@@ -15,11 +15,14 @@ val migrationBuild = extensions.create<MigrationBuildExtension>("migrationBuild"
 tasks.register<JavaExec>("generateDbStubs") {
     group = "build"
     description = "Generates Java stubs from the migration scripts"
-    classpath = sourceSets["main"].compileClasspath
+    classpath = sourceSets["main"].compileClasspath + files(sourceSets["main"].output.resourcesDir)
     mainClass.set("metisloop.shared.tools.db.GenerateStubsToolKt")
     
     // Default outputs dir - will be updated based on actual package
     outputs.dir("build/generated/source/main/kotlin")
+    
+    // Ensure resources are processed before generating stubs
+    dependsOn("processResources")
     
     doFirst {
         if (migrationBuild.packageName.isEmpty()) {
