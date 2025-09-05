@@ -7,7 +7,6 @@ import metisloop.services.persona.api.GetPersonaRequest
 import metisloop.services.persona.api.ListPersonasRequest
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
-import metisloop.services.persona.api.persona
 import metisloop.services.persona.app.db.PersonaDaoFactory
 import metisloop.shared.api.ext.failStatus
 import metisloop.shared.api.ext.successStatus
@@ -39,15 +38,7 @@ class PersonaReadVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             )
         }
 
-        val personaId = request.id.toIntOrNull()
-        if (personaId == null) {
-            logError("Invalid persona ID format: ${request.id}")
-            return message.reply(
-                getPersonaResponse {
-                    this.status = failStatus(StatusErrors.VALIDATION_STATUS_ERROR)
-                }
-            )
-        }
+        val personaId = request.id
 
         val personaRecord = personaDao.findByPersonaId(personaId)
         if (personaRecord == null) {
@@ -76,7 +67,7 @@ class PersonaReadVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         val personaRecords = personaDao.findAll()
         val personas =
             personaRecords.map { record ->
-                val traits = personaDao.findTraits(record.personaId ?: 0)
+                val traits = personaDao.findTraits(record.personaId ?: "")
                 PersonaMapper.toProtoPersona(record, traits)
             }
 

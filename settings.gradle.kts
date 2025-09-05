@@ -7,6 +7,7 @@ include("shared:test")
 
 include("tests:sandbox")
 include("tests:shared")
+include("tests:integration")
 
 include("gateways:metis:api")
 include("gateways:metis:app")

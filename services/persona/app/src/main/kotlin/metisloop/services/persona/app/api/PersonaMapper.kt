@@ -1,40 +1,40 @@
 package metisloop.services.persona.app.api
 
-import metisloop.services.persona.api.Traits
+import metisloop.services.persona.api.Trait
 import metisloop.services.persona.api.persona
-import metisloop.services.persona.db.enums.Trait
+import metisloop.services.persona.db.enums.Trait as DbTrait
 import metisloop.services.persona.db.tables.records.PersonasRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
 
 object PersonaMapper {
 
-    fun fromProto(protoTrait: Traits): Trait? {
+    fun fromProto(protoTrait: Trait): DbTrait? {
         return when (protoTrait) {
-            Traits.TRAITS_TECH_SAVVY -> Trait.tech_savvy
-            Traits.TRAITS_NOVICE -> Trait.novice
-            Traits.TRAITS_CURIOUS -> Trait.curious
-            Traits.TRAITS_UNSPECIFIED -> null
+            Trait.TRAIT_TECH_SAVVY -> DbTrait.tech_savvy
+            Trait.TRAIT_NOVICE -> DbTrait.novice
+            Trait.TRAIT_CURIOUS -> DbTrait.curious
+            Trait.TRAIT_UNSPECIFIED -> null
             else -> null
         }
     }
 
-    fun toProto(dbTrait: Trait): Traits {
+    fun toProto(dbTrait: DbTrait): Trait {
         return when (dbTrait) {
-            Trait.tech_savvy -> Traits.TRAITS_TECH_SAVVY
-            Trait.novice -> Traits.TRAITS_NOVICE
-            Trait.curious -> Traits.TRAITS_CURIOUS
+            DbTrait.tech_savvy -> Trait.TRAIT_TECH_SAVVY
+            DbTrait.novice -> Trait.TRAIT_NOVICE
+            DbTrait.curious -> Trait.TRAIT_CURIOUS
         }
     }
 
-    fun fromProtoList(protoTraits: List<Traits>): List<Trait> {
+    fun fromProtoList(protoTraits: List<Trait>): List<DbTrait> {
         return protoTraits.mapNotNull { fromProto(it) }
     }
 
-    fun toProtoList(dbTraits: List<Trait>): List<Traits> {
+    fun toProtoList(dbTraits: List<DbTrait>): List<Trait> {
         return dbTraits.map { toProto(it) }
     }
 
-    fun toProtoPersona(record: PersonasRecord, traits: List<Trait>) = persona {
+    fun toProtoPersona(record: PersonasRecord, traits: List<DbTrait>) = persona {
         this.id = record.personaId?.toString() ?: ""
         this.name = record.name ?: ""
         this.role = record.role ?: ""

@@ -4,7 +4,7 @@ import metisloop.shared.api.ext.requireSuccess
 
 class PersonaService(private val client: PersonaServiceClient) {
 
-    fun createPersona(name: String, role: String, traits: List<Traits>): String {
+    fun createPersona(name: String, role: String, traits: List<Trait>): String {
         val response =
             client.createPersona(
                 createPersonaRequest {

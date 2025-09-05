@@ -17,5 +17,14 @@ class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
     fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
         personaService.createPersona(request)
 
+    fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
+        personaService.getPersona(request)
+
+    fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
+        personaService.deletePersona(request)
+
+    fun listPersona(request: ListPersonasRequest): ListPersonasResponse =
+        personaService.listPersonas(request)
+
     fun service() = PersonaService(this)
 }

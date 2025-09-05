@@ -1,7 +1,7 @@
 package metisloop.services.persona.app.db
 
 import java.time.OffsetDateTime
-import kotlin.random.Random
+import java.util.UUID
 import metisloop.services.persona.db.enums.Trait
 import metisloop.services.persona.db.tables.records.PersonasRecord
 import metisloop.services.persona.db.tables.references.PERSONAS
@@ -22,7 +22,7 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
     }
 
     fun insert(
-        personaId: Int = Random.nextInt(1000, 999999),
+        personaId: String = UUID.randomUUID().toString(),
         name: String,
         role: String,
         traits: List<Trait> = emptyList(),
@@ -47,7 +47,7 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext.selectFrom(PERSONAS).where(PERSONAS.ID.eq(id)).fetchOne()
     }
 
-    fun findByPersonaId(personaId: Int): PersonasRecord? {
+    fun findByPersonaId(personaId: String): PersonasRecord? {
         return dslContext.selectFrom(PERSONAS).where(PERSONAS.PERSONA_ID.eq(personaId)).fetchOne()
     }
 
@@ -63,7 +63,7 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
-    fun findTraits(personaId: Int): List<Trait> {
+    fun findTraits(personaId: String): List<Trait> {
         return dslContext
             .select(PERSONA_TRAITS.TRAIT)
             .from(PERSONA_TRAITS)
@@ -72,7 +72,7 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
             .filterNotNull()
     }
 
-    fun addTrait(personaId: Int, trait: Trait) = withTransaction {
+    fun addTrait(personaId: String, trait: Trait) = withTransaction {
         it.insertInto(PERSONA_TRAITS)
             .set(PERSONA_TRAITS.PERSONA_ID, personaId)
             .set(PERSONA_TRAITS.TRAIT, trait)
@@ -80,7 +80,7 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
             .execute()
     }
 
-    fun removeTrait(personaId: Int, trait: Trait) = withTransaction {
+    fun removeTrait(personaId: String, trait: Trait) = withTransaction {
         it.deleteFrom(PERSONA_TRAITS)
             .where(PERSONA_TRAITS.PERSONA_ID.eq(personaId))
             .and(PERSONA_TRAITS.TRAIT.eq(trait))
@@ -96,7 +96,7 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
         query.where(PERSONAS.ID.eq(id)).execute()
     }
 
-    fun updateByPersonaId(personaId: Int, name: String? = null, role: String? = null) =
+    fun updateByPersonaId(personaId: String, name: String? = null, role: String? = null) =
         withTransaction {
             val query = it.update(PERSONAS).set(PERSONAS.UPDATED_AT, OffsetDateTime.now())
 
@@ -110,7 +110,7 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
         it.deleteFrom(PERSONAS).where(PERSONAS.ID.eq(id)).execute()
     }
 
-    fun deleteByPersonaId(personaId: Int) = withTransaction {
+    fun deleteByPersonaId(personaId: String) = withTransaction {
         it.deleteFrom(PERSONAS).where(PERSONAS.PERSONA_ID.eq(personaId)).execute()
     }
 }

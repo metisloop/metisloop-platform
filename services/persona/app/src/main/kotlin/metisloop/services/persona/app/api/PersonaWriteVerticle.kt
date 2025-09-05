@@ -7,7 +7,6 @@ import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.DeletePersonaRequest
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
-import metisloop.services.persona.api.persona
 import metisloop.services.persona.app.db.PersonaDaoFactory
 import metisloop.shared.api.ext.failStatus
 import metisloop.shared.api.ext.successStatus
@@ -39,15 +38,7 @@ class PersonaWriteVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             )
         }
 
-        val personaId = request.id.toIntOrNull()
-        if (personaId == null) {
-            logError("Invalid persona ID format: ${request.id}")
-            return message.reply(
-                deletePersonaResponse {
-                    this.status = failStatus(StatusErrors.VALIDATION_STATUS_ERROR)
-                }
-            )
-        }
+        val personaId = request.id
 
         val existingPersona = personaDao.findByPersonaId(personaId)
         if (existingPersona == null) {
