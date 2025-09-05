@@ -1,0 +1,85 @@
+name: DEV GCP Deploy
+
+on:
+  # Automatic trigger on pushes to the main branch
+  push:
+    branches:
+      - main
+
+env:
+  ARTIFICATS_LOCATION: ${{ vars.GCP_REGION }}-docker.pkg.dev
+  ARTIFACTS_BUCKET: ${{ vars.GCP_PROJECT_ID }}/dev-repo
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build_and_deploy:
+    name: Build, Push Docker Image, and Deploy to Cloud Run
+    runs-on: ubuntu-latest
+    concurrency: deploy-gcp-dev
+    environment:
+      name: development
+
+    steps:
+      - name: Debug Checkout Ref
+        run: |
+          echo "Ref to be checked out: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}"
+
+      - name: Check out repository code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
+
+      - name: Authenticate to Google Cloud with Workload Identity Federation
+        uses: google-github-actions/auth@v1
+        with:
+          access_token_lifetime: 900s
+          workload_identity_provider: "projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/dev-gh-pool-2/providers/dev-gh-provider"
+          service_account: "dev-gh@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com"
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v1
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Configure Docker
+        run: gcloud auth configure-docker $ARTIFICATS_LOCATION
+
+      - name: Use pre-installed Java 21
+        run: |
+          echo "Using pre-installed Java 21"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> $GITHUB_ENV
+
+      - name: Build shadowJar
+        run: ./gradlew shadowJar
+
+      - name: Build Docker image
+        run: |
+          docker build --target prod -t $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA -f Dockerfile .
+
+      - name: Push Docker image to GCR
+        run: |
+          docker push $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA
+
+      - name: Create env file
+        run: |
+          echo "PLACE_HOLDER: \"true\"" >> env.yaml
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy metis-platform \
+            --image $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA \
+            --region ${{ vars.GCP_REGION }} \
+            --max-instances 1 \
+            --min-instances 0 \
+            --platform managed \
+            --vpc-connector dev-vpc-connector \
+            --vpc-egress all-traffic \
+            --add-cloudsql-instances ${{ vars.GCP_PROJECT_ID }}:${{ vars.GCP_REGION }}:dev-db \
+            --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
+            --ingress internal-and-cloud-load-balancing \
+            --port 3000 \
+            --memory 2Gi \
+            --cpu 1
