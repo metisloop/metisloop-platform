@@ -102,7 +102,13 @@ jobs:
         id: proto-diff
         run: |
           echo "PROTO_DIFF<<EOF" >> $GITHUB_OUTPUT
-          git diff --name-only HEAD^ HEAD -- 'gateways/metis/api/src/main/proto/**' 'shared/api/src/main/proto/**' || true
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # For push events, show files changed in the push
+            git diff --name-only ${{ github.event.before }}..${{ github.event.after }} -- 'gateways/metis/api/src/main/proto/**' 'shared/api/src/main/proto/**' || true
+          else
+            # For manual dispatch, show recent changes
+            git diff --name-only HEAD~1 HEAD -- 'gateways/metis/api/src/main/proto/**' 'shared/api/src/main/proto/**' || true
+          fi
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Notify Slack on Success
