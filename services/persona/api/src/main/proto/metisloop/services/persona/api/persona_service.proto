@@ -28,7 +28,7 @@ message DeletePersonaResponse {
 message CreatePersonaRequest {
   string name = 1;
   string role = 2;
-  repeated Traits traits = 3;
+  repeated Trait traits = 3;
 }
 
 message CreatePersonaResponse {
@@ -62,8 +62,8 @@ message Persona {
 }
 
 enum Trait {
-  TRAITS_UNSPECIFIED = 0;
-  TRAITS_TECH_SAVVY = 1;
-  TRAITS_NOVICE = 2;
-  TRAITS_CURIOUS = 3;
+  TRAIT_UNSPECIFIED = 0;
+  TRAIT_TECH_SAVVY = 1;
+  TRAIT_NOVICE = 2;
+  TRAIT_CURIOUS = 3;
 }
