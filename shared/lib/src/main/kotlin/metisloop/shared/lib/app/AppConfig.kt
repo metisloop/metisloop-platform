@@ -20,7 +20,7 @@ fun createGrpcPortConfigStore(port: Int): ConfigStoreOptions =
 
 fun createDotEnvConfigStore(): ConfigStoreOptions {
     val dotenv = dotenv {
-        ignoreIfMissing = false
+        ignoreIfMissing = true
         ignoreIfMalformed = false
     }
 
