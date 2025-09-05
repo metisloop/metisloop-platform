@@ -17,4 +17,5 @@ dependencies {
     implementation(libs.protobuf.gradle.plugin)
     implementation(libs.shadow.gradle.plugin)
     implementation(libs.spotless.gradle.plugin)
+    implementation(libs.kover.gradle.plugin)
 }

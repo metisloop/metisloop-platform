@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package metisloop.shared.proto;
+
+import "google/protobuf/any.proto";
+
+option java_multiple_files = true;
+
+message ScheduledEvent {
+  string id = 1;
+  map<string, string> metadata = 2;
+}
+
+message NotifySlackEvent {
+  string id = 1;
+  string message = 2;
+}
+
+message AlertSlackEvent {
+  string id = 1;
+  string message = 2;
+}
+
