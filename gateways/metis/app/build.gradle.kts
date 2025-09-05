@@ -1,0 +1,15 @@
+plugins {
+    id("metisloop.app-build")
+}
+dependencies{
+    api(project(":shared:lib"))
+
+    // APIs
+    api(project(":shared:api"))
+    api(project(":services:persona:api"))
+    api(project(":gateways:metis:api"))
+}
+
+shadowJarConfig {
+    mainClass = "metisloop.gateways.metis.MetisGatewayAppKt"
+}

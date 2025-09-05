@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":shared:tools"))
+    api(project(":shared:tools"))
 }
 
 migrationBuild {

@@ -13,7 +13,7 @@ import metisloop.shared.lib.ext.get
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-abstract class App(val vertxOptions: VertxOptions = VertxOptions()) {
+abstract class App(val vertxOptions: VertxOptions) {
 
     protected lateinit var vertx: Vertx
     protected val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -32,6 +32,8 @@ abstract class App(val vertxOptions: VertxOptions = VertxOptions()) {
         val configRetriever = ConfigRetriever.create(vertx, retrieverOption)
         val config = configRetriever.config.toCompletionStage().toCompletableFuture().get()
 
+        beforeApp(config)
+
         val builder = AppBuilder.from(vertx, config)
         buildApp(builder, vertx, config)
 
@@ -47,6 +49,10 @@ abstract class App(val vertxOptions: VertxOptions = VertxOptions()) {
     fun stop() {
         logger.info("Stopping Application")
         vertx.close().get()
+    }
+
+    open fun beforeApp(cfg: JsonObject) {
+        // Override in subclass if needed
     }
 
     abstract fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject)

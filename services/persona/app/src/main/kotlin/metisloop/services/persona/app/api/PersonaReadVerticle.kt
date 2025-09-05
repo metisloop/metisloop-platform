@@ -2,12 +2,12 @@ package metisloop.services.persona.app.api
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import metisloop.services.persona.PersonaConst
 import metisloop.services.persona.api.GetPersonaRequest
 import metisloop.services.persona.api.ListPersonasRequest
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
 import metisloop.services.persona.api.persona
-import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.db.PersonaDaoFactory
 import metisloop.shared.api.ext.failStatus
 import metisloop.shared.api.ext.successStatus

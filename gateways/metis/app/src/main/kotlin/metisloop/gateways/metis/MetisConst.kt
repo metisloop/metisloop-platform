@@ -1,9 +1,9 @@
-package metisloop.services.persona.app
+package metisloop.gateways.metis
 
-object PersonaConst {
+object MetisConst {
 
     object Config {
-        const val APP_CONFIG = "persona_config.json"
+        const val APP_CONFIG = "metis_config.json"
     }
 
     object VerticleAddress {
