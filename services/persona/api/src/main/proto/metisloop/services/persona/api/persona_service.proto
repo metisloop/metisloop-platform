@@ -56,12 +56,12 @@ message Persona {
   string id = 1;
   string name = 2;
   string role = 3;
-  repeated Traits traits = 4;
+  repeated Trait traits = 4;
   google.protobuf.Timestamp created_at = 5;
   google.protobuf.Timestamp updated_at = 6;
 }
 
-enum Traits {
+enum Trait {
   TRAITS_UNSPECIFIED = 0;
   TRAITS_TECH_SAVVY = 1;
   TRAITS_NOVICE = 2;
