@@ -7,7 +7,7 @@ import "metisloop/shared/api/types.proto";
 
 option java_multiple_files = true;
 
-service PersonaService {
+service PersonaGateway {
   rpc GetPersona(GetPersonaRequest) returns (GetPersonaResponse);
 
   rpc ListPersonas(ListPersonasRequest) returns (ListPersonasResponse);

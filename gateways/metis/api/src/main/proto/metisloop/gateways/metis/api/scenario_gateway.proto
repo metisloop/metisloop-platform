@@ -7,7 +7,7 @@ import "metisloop/shared/api/types.proto";
 
 option java_multiple_files = true;
 
-service ScenarioService {
+service ScenarioGateway {
   rpc CreateScenario(CreateScenarioRequest) returns (CreateScenarioResponse); // Create a new scenario, returns its ID
 
   rpc ListScenarios(ListScenariosRequest) returns (ListScenariosResponse); // returns all the created scenarios

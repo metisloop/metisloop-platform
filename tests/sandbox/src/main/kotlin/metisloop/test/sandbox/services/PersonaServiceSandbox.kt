@@ -9,7 +9,7 @@ fun main() = testSafely {
 
     it.startPersonaService(
         _root_ide_package_.metisloop.test.shared.PERSONA_SERVICE_PORT,
-        createDbConfigStore(dbCredentials)
+        createDbConfigStore(dbCredentials),
     )
 
     val service = it.createPersonaServiceClient().service()

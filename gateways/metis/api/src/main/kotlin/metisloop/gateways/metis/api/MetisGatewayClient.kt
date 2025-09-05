@@ -10,8 +10,8 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channel =
         createChannel(channelConfig.getString("host"), channelConfig.getInteger("port"))
 
-    private val personaService: PersonaServiceGrpc.PersonaServiceBlockingStub =
-        PersonaServiceGrpc.newBlockingStub(channel)
+    private val personaService: PersonaGatewayGrpc.PersonaGatewayBlockingStub =
+        PersonaGatewayGrpc.newBlockingStub(channel)
 
     fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
         personaService.createPersona(request)

@@ -4,9 +4,9 @@ import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.gateways.metis.MetisConst.Config.APP_CONFIG
-import metisloop.gateways.metis.app.api.persona.PersonaReadVerticle
-import metisloop.gateways.metis.app.api.persona.PersonaService
-import metisloop.gateways.metis.app.api.persona.PersonaWriteVerticle
+import metisloop.gateways.metis.app.api.persona.PersonaGateway
+import metisloop.gateways.metis.app.api.persona.PersonaReadGateway
+import metisloop.gateways.metis.app.api.persona.PersonaWriteGateway
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
@@ -18,10 +18,10 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
     override fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject) {
         val personaClient = PersonaServiceClient(vertx, cfg)
         builder.apply {
-            addWorker { PersonaReadVerticle(personaClient) }
-            addWorker { PersonaWriteVerticle(personaClient) }
+            addWorker { PersonaReadGateway(personaClient) }
+            addWorker { PersonaWriteGateway(personaClient) }
 
-            addGrpcService(PersonaService(vertx.eventBus()))
+            addGrpcService(PersonaGateway(vertx.eventBus()))
         }
     }
 }
