@@ -94,3 +94,30 @@ jobs:
           gsutil cp ./dist/*.tgz gs://$GCP_BUCKET_NAME/gateways/
           echo "Installation URL:"
           echo "npm install https://storage.googleapis.com/$GCP_BUCKET_NAME/gateways/metis-grpc-stubs-$VERSION.tgz"
+
+      - name: Notify Slack on Success
+        if: success()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: success
+          text: |
+            ✅ GRPC stubs published successfully!
+            
+            📦 **Package:** metis-grpc-stubs v1.0.${{ github.run_number }}
+            🔗 **Install:** `npm install https://storage.googleapis.com/${{ env.GCP_BUCKET_NAME }}/gateways/metis-grpc-stubs-1.0.${{ github.run_number }}.tgz`
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Notify Slack on Failure
+        if: failure()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: failure
+          text: |
+            ❌ GRPC stubs build failed!
+            
+            📝 **Workflow:** ${{ github.workflow }}
+            🌿 **Branch:** ${{ github.ref_name }}
+            🔗 **Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
