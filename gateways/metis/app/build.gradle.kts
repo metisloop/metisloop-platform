@@ -11,5 +11,5 @@ dependencies{
 }
 
 shadowJarConfig {
-    mainClass = "metisloop.gateways.metis.MetisGatewayAppKt"
+    mainClass = "metisloop.gateways.metis.app.MetisGatewayAppKt"
 }

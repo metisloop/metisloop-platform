@@ -9,5 +9,5 @@ dependencies{
 }
 
 shadowJarConfig {
-    mainClass = "metisloop.services.persona.PersonaServiceAppKt"
+    mainClass = "metisloop.services.persona.app.PersonaServiceAppKt"
 }
