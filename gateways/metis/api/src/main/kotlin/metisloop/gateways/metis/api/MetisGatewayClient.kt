@@ -10,11 +10,18 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channel =
         createChannel(channelConfig.getString("host"), channelConfig.getInteger("port"))
 
-    private val personaService: PersonaGatewayGrpc.PersonaGatewayBlockingStub =
+    private val personaGateway: PersonaGatewayGrpc.PersonaGatewayBlockingStub =
         PersonaGatewayGrpc.newBlockingStub(channel)
 
     fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
-        personaService.createPersona(request)
+        personaGateway.createPersona(request)
 
-    fun gateway() = MetisGateway(this)
+    fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
+        personaGateway.getPersona(request)
+
+    fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
+        personaGateway.deletePersona(request)
+
+    fun listPersona(request: ListPersonasRequest): ListPersonasResponse =
+        personaGateway.listPersonas(request)
 }

@@ -1,19 +1,40 @@
 package metisloop.test.sandbox.gateways
 
+import metisloop.gateways.metis.api.Trait
+import metisloop.gateways.metis.api.createPersonaRequest
+import metisloop.gateways.metis.api.getPersonaRequest
+import metisloop.shared.api.ext.requireSuccess
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely {
     val dbCredentials = it.startDatabase()
 
-    it.startMetisGateway()
-
     it.startPersonaService(
-        _root_ide_package_.metisloop.test.shared.PERSONA_SERVICE_PORT,
+        metisloop.test.shared.PERSONA_SERVICE_PORT,
         createDbConfigStore(dbCredentials),
     )
 
-    val gateway = it.createMetisGatewayClient().gateway()
+    it.startMetisGateway()
 
-    gateway.createPersona("TEST")
+    val gatewayClient = it.createMetisGatewayClient()
+
+    val createResponse =
+        gatewayClient.createPersona(
+            createPersonaRequest {
+                this.name = "TEST"
+                this.role = "Test Role"
+                this.traits.add(Trait.TRAIT_NOVICE)
+                this.traits.add(Trait.TRAIT_CURIOUS)
+            }
+        )
+
+    createResponse.status.requireSuccess("Create Persona failed")
+
+    val getResponse =
+        gatewayClient.getPersona(getPersonaRequest { this.id = createResponse.persona.id })
+
+    getResponse.status.requireSuccess("Get Persona failed")
+
+    println(getResponse)
 }
