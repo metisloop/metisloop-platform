@@ -6,6 +6,9 @@ import io.vertx.config.ConfigStoreOptions
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
+import io.vertx.kotlin.coroutines.coAwait
+import java.io.Closeable
+import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.api.MetisGatewayClient
 import metisloop.gateways.metis.app.MetisGatewayApp
 import metisloop.services.persona.PersonaConst
@@ -21,10 +24,11 @@ import metisloop.shared.tools.server.DbServer
 const val METIS_GATEWAY_PORT = 8085
 const val PERSONA_SERVICE_PORT = 8080
 
-class AppTools {
+class TestHarness : Closeable {
 
     private val startedApps = mutableListOf<App>()
-    private val createClients = mutableListOf<AppClient>()
+    private val createdClients = mutableListOf<AppClient>()
+    private val clientVertxInstances = mutableListOf<Vertx>()
     private var dbServer: DbServer? = null
 
     data class DatabaseCredentials(val jdbcUrl: String, val user: String, val password: String)
@@ -64,12 +68,12 @@ class AppTools {
 
     fun createPersonaServiceClient(port: Int = PERSONA_SERVICE_PORT): PersonaServiceClient {
         val (vertx, config) = setupClientVertx(serviceConfigStore("services", "persona", port))
-        return PersonaServiceClient(vertx, config).also { createClients.add(it) }
+        return PersonaServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
     fun createMetisGatewayClient(port: Int = METIS_GATEWAY_PORT): MetisGatewayClient {
         val (vertx, config) = setupClientVertx(serviceConfigStore("gateways", "metis", port))
-        return MetisGatewayClient(vertx, config).also { createClients.add(it) }
+        return MetisGatewayClient(vertx, config).also { createdClients.add(it) }
     }
 
     private fun serviceConfigStore() =
@@ -80,7 +84,7 @@ class AppTools {
                       "persona": { "host": "localhost", "port": $PERSONA_SERVICE_PORT }
                },
                "gateways": {
-                      "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT}
+                      "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT }
                }
              }
         """
@@ -105,15 +109,18 @@ class AppTools {
                     maxWorkerExecuteTime = Long.MAX_VALUE
                 }
             )
+        clientVertxInstances.add(vertx)
+
         val retrieverOption = ConfigRetrieverOptions().apply { addStore(options) }
         val configRetriever = ConfigRetriever.create(vertx, retrieverOption)
         val config = configRetriever.config.toCompletionStage().toCompletableFuture().get()
         return Pair(vertx, config)
     }
 
-    fun shutdownAll() {
-        createClients.forEach { it.stop() }
+    override fun close(): Unit = runBlocking {
+        createdClients.forEach { it.stop() }
         startedApps.forEach { it.stop() }
+        clientVertxInstances.forEach { it.close().coAwait() }
         dbServer?.stop()
     }
 }

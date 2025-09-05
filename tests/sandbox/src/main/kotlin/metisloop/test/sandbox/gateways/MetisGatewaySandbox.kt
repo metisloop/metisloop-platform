@@ -1,8 +1,8 @@
 package metisloop.test.sandbox.gateways
 
-import metisloop.test.shared.runSafetly
+import metisloop.test.shared.testSafely
 
-fun main() = runSafetly {
+fun main() = testSafely {
     it.startMetisGateway()
 
     val gateway = it.createMetisGatewayClient().gateway()

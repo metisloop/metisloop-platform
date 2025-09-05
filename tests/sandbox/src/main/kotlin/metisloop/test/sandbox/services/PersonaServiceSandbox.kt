@@ -1,9 +1,10 @@
 package metisloop.test.sandbox.services
 
+import metisloop.services.persona.api.Traits
 import metisloop.shared.lib.app.createPropertiesConfigStore
-import metisloop.test.shared.runSafetly
+import metisloop.test.shared.testSafely
 
-fun main() = runSafetly {
+fun main() = testSafely {
     val dbCredentials = it.startDatabase()
 
     it.startPersonaService(
@@ -19,5 +20,5 @@ fun main() = runSafetly {
 
     val service = it.createPersonaServiceClient().service()
 
-    service.createPersona("TEST")
+    service.createPersona("TEST", "test", listOf(Traits.TRAITS_NOVICE))
 }
