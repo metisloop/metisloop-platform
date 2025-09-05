@@ -22,8 +22,16 @@ fun main(args: Array<String>) {
     val start = System.currentTimeMillis()
 
     logger.info("Starting database server and run migration .. ")
-    val databaseServer = DbServer()
-    databaseServer.start(schema = schema)
+    val databaseServer = DbServer().start()
+
+    logger.info("Running Migration ")
+    DbMigrator(
+            databaseServer.jdbcUrl(),
+            databaseServer.username(),
+            databaseServer.password(),
+            schema,
+        )
+        .migrate()
 
     logger.info("Generating stubs")
     DbStubGenerator(

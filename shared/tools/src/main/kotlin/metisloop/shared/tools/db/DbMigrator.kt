@@ -7,7 +7,7 @@ class DbMigrator(
     val jdbcUrl: String,
     val jdbcUser: String,
     val jdbcPassword: String,
-    val schema: String = "public",
+    val schema: String,
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -18,6 +18,8 @@ class DbMigrator(
                 .dataSource(jdbcUrl, jdbcUser, jdbcPassword)
                 .locations("classpath:db/migration")
                 .schemas(schema)
+                .defaultSchema(schema)
+                .createSchemas(true)
                 .load()
 
         flyway.migrate()

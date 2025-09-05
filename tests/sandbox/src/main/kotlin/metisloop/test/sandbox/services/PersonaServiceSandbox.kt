@@ -1,16 +1,18 @@
 package metisloop.test.sandbox.services
 
-import metisloop.test.shared.AppTools
+import metisloop.services.persona.api.Traits
+import metisloop.test.shared.createDbConfigStore
+import metisloop.test.shared.testSafely
 
-fun main() {
+fun main() = testSafely {
+    val dbCredentials = it.startDatabase()
 
-    val appTools = AppTools()
+    it.startPersonaService(
+        _root_ide_package_.metisloop.test.shared.PERSONA_SERVICE_PORT,
+        createDbConfigStore(dbCredentials),
+    )
 
-    appTools.startPersonaService()
+    val service = it.createPersonaServiceClient().service()
 
-    val service = appTools.createPersonaServiceClient().service()
-
-    service.createPersona("TEST")
-
-    appTools.shutdownAll()
+    service.createPersona("TEST", "test", listOf(Traits.TRAITS_NOVICE))
 }

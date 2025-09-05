@@ -6,6 +6,7 @@ import io.grpc.DecompressorRegistry
 import io.grpc.ManagedChannel
 import io.vertx.core.Vertx
 import io.vertx.grpc.VertxChannelBuilder
+import io.vertx.kotlin.coroutines.coAwait
 
 abstract class AppClient(private val vertx: Vertx) {
 
@@ -21,8 +22,8 @@ abstract class AppClient(private val vertx: Vertx) {
         return channel
     }
 
-    fun stop() {
-        channel.shutdownNow()
-        vertx.close()
+    suspend fun stop() {
+        channel.shutdown()
+        vertx.close().coAwait()
     }
 }

@@ -1,7 +1,6 @@
 package metisloop.shared.tools.server
 
 import java.time.Duration
-import metisloop.shared.tools.db.DbMigrator
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.containers.wait.strategy.Wait
 
@@ -12,7 +11,7 @@ class DbServer(val version: String = "17.0") {
 
     private lateinit var postgresContainer: PostgreSQLContainer<KPostgreSQLContainer>
 
-    fun start(applyMigrations: Boolean = true, schema: String = "public") {
+    fun start(): DbServer {
         val postgresContainer =
             KPostgreSQLContainer("postgres:${version}")
                 .withDatabaseName("metisloop")
@@ -21,15 +20,7 @@ class DbServer(val version: String = "17.0") {
                 .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofMinutes(2)))
         postgresContainer.start()
         this.postgresContainer = postgresContainer
-        if (applyMigrations) {
-            DbMigrator(
-                    postgresContainer.jdbcUrl,
-                    postgresContainer.username,
-                    postgresContainer.password,
-                    schema,
-                )
-                .migrate()
-        }
+        return this
     }
 
     fun jdbcUrl(): String = postgresContainer.jdbcUrl

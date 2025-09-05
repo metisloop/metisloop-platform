@@ -3,21 +3,19 @@ package metisloop.shared.tools.db
 import java.io.File
 import metisloop.shared.tools.server.DbServer
 
-fun databaseDump(targetFile: String, schemas: List<String> = listOf("public")) {
+fun databaseDump(targetFile: String, schema: String) {
     val dbServer = DbServer()
     dbServer.start()
-    1
     try {
         val migrator =
             DbMigrator(
                 jdbcUrl = dbServer.jdbcUrl(),
                 jdbcUser = dbServer.username(),
                 jdbcPassword = dbServer.password(),
+                schema,
             )
 
         migrator.migrate()
-
-        // Generate pg_dump
 
         val dumpFile = File(targetFile)
         dumpFile.parentFile.mkdirs() // Ensure the directory exists
@@ -35,15 +33,14 @@ fun databaseDump(targetFile: String, schemas: List<String> = listOf("public")) {
                     "--dbname",
                     dbServer.dbName(),
                     "--no-password",
-                ) +
-                    schemas.flatMap { listOf("--schema", it) } +
-                    listOf(
-                        "--schema-only",
-                        "--no-owner",
-                        "--no-privileges",
-                        "--file",
-                        dumpFile.absolutePath,
-                    )
+                    "--schema",
+                    schema,
+                    "--schema-only",
+                    "--no-owner",
+                    "--no-privileges",
+                    "--file",
+                    dumpFile.absolutePath,
+                )
             )
         processBuilder.environment()["PGPASSWORD"] = dbServer.password()
 
@@ -61,8 +58,4 @@ fun databaseDump(targetFile: String, schemas: List<String> = listOf("public")) {
     } finally {
         dbServer.stop()
     }
-}
-
-fun main() {
-    databaseDump("shared/tools/src/main/resources/db/db_dump.sql")
 }

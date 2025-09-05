@@ -1,6 +1,7 @@
 package metisloop.services.persona.app.api
 
 import io.vertx.core.eventbus.EventBus
+import metisloop.services.persona.PersonaConst
 import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.CreatePersonaResponse
 import metisloop.services.persona.api.DeletePersonaRequest
@@ -14,7 +15,6 @@ import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
-import metisloop.services.persona.app.PersonaConst
 import metisloop.shared.api.ext.failStatus
 import metisloop.shared.api.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 import metisloop.shared.lib.verticle.sendAndReceiveSafely

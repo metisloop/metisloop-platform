@@ -2,10 +2,10 @@ plugins {
     id("metisloop.app-build")
 }
 dependencies{
-    implementation(project(":services:persona:api"))
-    implementation(project(":services:persona:db"))
-    implementation(project(":shared:api"))
-    implementation(project(":shared:lib"))
+    api(project(":services:persona:api"))
+    api(project(":services:persona:db"))
+    api(project(":shared:api"))
+    api(project(":shared:lib"))
 }
 
 shadowJarConfig {

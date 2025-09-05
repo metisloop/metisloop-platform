@@ -9,6 +9,7 @@ include("tests:sandbox")
 include("tests:shared")
 
 include("gateways:metis:api")
+include("gateways:metis:app")
 
 include("services:persona:api")
 include("services:persona:app")

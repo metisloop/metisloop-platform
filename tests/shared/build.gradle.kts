@@ -7,8 +7,9 @@ dependencies {
     api(project(":shared:tools"))
     api(project(":shared:api"))
 
-    api(project(":services:persona:api"))
+    // apps
     api(project(":services:persona:app"))
+    api(project(":gateways:metis:app"))
 }
 
 
