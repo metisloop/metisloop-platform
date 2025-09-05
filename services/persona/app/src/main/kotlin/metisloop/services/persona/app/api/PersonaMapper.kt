@@ -1,9 +1,12 @@
 package metisloop.services.persona.app.api
 
 import metisloop.services.persona.api.Traits
+import metisloop.services.persona.api.persona
 import metisloop.services.persona.db.enums.Trait
+import metisloop.services.persona.db.tables.records.PersonasRecord
+import metisloop.shared.lib.ext.asProtoTimestamp
 
-object TraitMapper {
+object PersonaMapper {
 
     fun fromProto(protoTrait: Traits): Trait? {
         return when (protoTrait) {
@@ -29,5 +32,14 @@ object TraitMapper {
 
     fun toProtoList(dbTraits: List<Trait>): List<Traits> {
         return dbTraits.map { toProto(it) }
+    }
+
+    fun toProtoPersona(record: PersonasRecord, traits: List<Trait>) = persona {
+        this.id = record.personaId?.toString() ?: ""
+        this.name = record.name ?: ""
+        this.role = record.role ?: ""
+        this.traits.addAll(toProtoList(traits))
+        record.createdAt?.let { timestamp -> this.createdAt = timestamp.asProtoTimestamp() }
+        record.updatedAt?.let { timestamp -> this.updatedAt = timestamp.asProtoTimestamp() }
     }
 }

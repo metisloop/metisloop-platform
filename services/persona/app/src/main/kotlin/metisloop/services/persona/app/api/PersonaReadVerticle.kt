@@ -12,7 +12,6 @@ import metisloop.services.persona.app.db.PersonaDaoFactory
 import metisloop.shared.api.ext.failStatus
 import metisloop.shared.api.ext.successStatus
 import metisloop.shared.api.status.StatusErrors
-import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -59,18 +58,7 @@ class PersonaReadVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         }
 
         val traits = personaDao.findTraits(personaId)
-        val persona = persona {
-            this.id = personaRecord.personaId?.toString() ?: ""
-            this.name = personaRecord.name ?: ""
-            this.role = personaRecord.role ?: ""
-            this.traits.addAll(TraitMapper.toProtoList(traits))
-            personaRecord.createdAt?.let { timestamp ->
-                this.createdAt = timestamp.asProtoTimestamp()
-            }
-            personaRecord.updatedAt?.let { timestamp ->
-                this.updatedAt = timestamp.asProtoTimestamp()
-            }
-        }
+        val persona = PersonaMapper.toProtoPersona(personaRecord, traits)
 
         message.reply(
             getPersonaResponse {
@@ -89,18 +77,7 @@ class PersonaReadVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         val personas =
             personaRecords.map { record ->
                 val traits = personaDao.findTraits(record.personaId ?: 0)
-                persona {
-                    this.id = record.personaId?.toString() ?: ""
-                    this.name = record.name ?: ""
-                    this.role = record.role ?: ""
-                    this.traits.addAll(TraitMapper.toProtoList(traits))
-                    record.createdAt?.let { timestamp ->
-                        this.createdAt = timestamp.asProtoTimestamp()
-                    }
-                    record.updatedAt?.let { timestamp ->
-                        this.updatedAt = timestamp.asProtoTimestamp()
-                    }
-                }
+                PersonaMapper.toProtoPersona(record, traits)
             }
 
         message.reply(

@@ -14,7 +14,7 @@ dependencies {
     api(libs.testcontainers.core)
     api(libs.testcontainers.postgresql)
 
-    implementation(libs.log4j.api)
-    implementation(libs.log4j.core)
-    implementation(libs.log4j.slf4j.impl)
+    api(libs.log4j.api)
+    api(libs.log4j.core)
+    api(libs.log4j.slf4j.impl)
 }

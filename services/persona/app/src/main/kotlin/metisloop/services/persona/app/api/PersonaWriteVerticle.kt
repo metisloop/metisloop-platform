@@ -12,7 +12,6 @@ import metisloop.services.persona.app.db.PersonaDaoFactory
 import metisloop.shared.api.ext.failStatus
 import metisloop.shared.api.ext.successStatus
 import metisloop.shared.api.status.StatusErrors
-import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -81,7 +80,7 @@ class PersonaWriteVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             )
         }
 
-        val traits = TraitMapper.fromProtoList(request.traitsList)
+        val traits = PersonaMapper.fromProtoList(request.traitsList)
 
         val personaId = personaDao.insert(name = request.name, role = request.role, traits = traits)
 
@@ -90,18 +89,7 @@ class PersonaWriteVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             val personaTraits = personaDao.findTraits(personaId)
             val response = createPersonaResponse {
                 this.status = successStatus()
-                this.persona = persona {
-                    this.id = personaId.toString()
-                    this.name = createdPersona.name ?: ""
-                    this.role = createdPersona.role ?: ""
-                    this.traits.addAll(TraitMapper.toProtoList(personaTraits))
-                    createdPersona.createdAt?.let { timestamp ->
-                        this.createdAt = timestamp.asProtoTimestamp()
-                    }
-                    createdPersona.updatedAt?.let { timestamp ->
-                        this.updatedAt = timestamp.asProtoTimestamp()
-                    }
-                }
+                this.persona = PersonaMapper.toProtoPersona(createdPersona, personaTraits)
             }
             message.reply(response)
         } else {
@@ -128,7 +116,7 @@ class PersonaWriteVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         if (request.role.isBlank()) {
             return "Role cannot be empty"
         }
-        val traits = TraitMapper.fromProtoList(request.traitsList)
+        val traits = PersonaMapper.fromProtoList(request.traitsList)
         if (traits.isEmpty()) {
             return "At least one valid trait must be specified"
         }
