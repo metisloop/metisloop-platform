@@ -1,7 +1,7 @@
 package metisloop.test.sandbox.services
 
 import metisloop.services.persona.api.Traits
-import metisloop.shared.lib.app.createPropertiesConfigStore
+import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely {
@@ -9,13 +9,7 @@ fun main() = testSafely {
 
     it.startPersonaService(
         _root_ide_package_.metisloop.test.shared.PERSONA_SERVICE_PORT,
-        createPropertiesConfigStore(
-            mapOf(
-                "JDBC_URL" to dbCredentials.jdbcUrl,
-                "JDBC_USER" to dbCredentials.user,
-                "JDBC_PASSWORD" to dbCredentials.password,
-            )
-        ),
+        createDbConfigStore(dbCredentials)
     )
 
     val service = it.createPersonaServiceClient().service()
