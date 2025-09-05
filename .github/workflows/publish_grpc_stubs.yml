@@ -25,22 +25,24 @@ jobs:
       name: shared
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Authenticate to Google Cloud with Workload Identity Federation
-        uses: google-github-actions/auth@v1
+        uses: google-github-actions/auth@v2
         with:
           access_token_lifetime: 900s
           workload_identity_provider: "projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/shd-gh-pool-1/providers/shd-gh-provider"
           service_account: "shd-gh@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com"
 
       - name: Set up Google Cloud SDK
-        uses: google-github-actions/setup-gcloud@v1
+        uses: google-github-actions/setup-gcloud@v2
         with:
           project_id: ${{ vars.GCP_PROJECT_ID }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
 
@@ -61,16 +63,16 @@ jobs:
         run: |
           mkdir dist
           # Run protoc with the downloaded plugins
-           protoc \
-             --plugin="protoc-gen-ts_proto=$(which protoc-gen-ts_proto)" \
-             --plugin="protoc-gen-grpc=$(which grpc_tools_node_protoc_plugin)" \
-             --ts_proto_opt="addGrpcMetadata=true" \
-             --ts_proto_out="service=grpc-node,mode=grpc-js:./dist" \
-             --js_out="import_style=commonjs,binary:./dist" \
-             --grpc_out="grpc_js:./dist" \
-             --proto_path=gateways/metis/api/src/main/proto \
-             --proto_path=shared/api/src/main/proto \
-             $(find gateways/metis/api/src/main/proto shared/api/src/main/proto -name "*.proto")
+          protoc \
+            --plugin="protoc-gen-ts_proto=$(which protoc-gen-ts_proto)" \
+            --plugin="protoc-gen-grpc=$(which grpc_tools_node_protoc_plugin)" \
+            --ts_proto_opt="addGrpcMetadata=true" \
+            --ts_proto_out="service=grpc-node,mode=grpc-js:./dist" \
+            --js_out="import_style=commonjs,binary:./dist" \
+            --grpc_out="grpc_js:./dist" \
+            --proto_path=gateways/metis/api/src/main/proto \
+            --proto_path=shared/api/src/main/proto \
+            $(find gateways/metis/api/src/main/proto shared/api/src/main/proto -name "*.proto")
 
       - name: Prepare NPM Package
         run: |
@@ -95,6 +97,14 @@ jobs:
           echo "Installation URL:"
           echo "npm install https://storage.googleapis.com/$GCP_BUCKET_NAME/gateways/metis-grpc-stubs-$VERSION.tgz"
 
+      - name: Get Proto File Changes
+        if: success()
+        id: proto-diff
+        run: |
+          echo "PROTO_DIFF<<EOF" >> $GITHUB_OUTPUT
+          git diff --name-only HEAD^ HEAD -- 'gateways/metis/api/src/main/proto/**' 'shared/api/src/main/proto/**' || true
+          echo "EOF" >> $GITHUB_OUTPUT
+
       - name: Notify Slack on Success
         if: success()
         uses: 8398a7/action-slack@v3
@@ -105,6 +115,11 @@ jobs:
             
             📦 **Package:** metis-grpc-stubs v1.0.${{ github.run_number }}
             🔗 **Install:** `npm install https://storage.googleapis.com/${{ env.GCP_BUCKET_NAME }}/gateways/metis-grpc-stubs-1.0.${{ github.run_number }}.tgz`
+            
+            📝 **Proto Changes:**
+            ```
+            ${{ steps.proto-diff.outputs.PROTO_DIFF }}
+            ```
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
