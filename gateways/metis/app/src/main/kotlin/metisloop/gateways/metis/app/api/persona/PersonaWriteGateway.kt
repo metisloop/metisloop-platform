@@ -6,6 +6,7 @@ import metisloop.gateways.metis.MetisConst
 import metisloop.gateways.metis.api.CreatePersonaRequest
 import metisloop.gateways.metis.api.DeletePersonaRequest
 import metisloop.gateways.metis.api.createPersonaResponse
+import metisloop.gateways.metis.api.deletePersonaResponse
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.persona.api.createPersonaRequest
 import metisloop.services.persona.api.deletePersonaRequest
@@ -50,6 +51,6 @@ class PersonaWriteGateway(private val personaClient: PersonaServiceClient) : Bas
 
         val response = personaClient.deletePersona(deletePersonaRequest { this.id = request.id })
 
-        message.reply(createPersonaResponse { this.status = response.status })
+        message.reply(deletePersonaResponse { this.status = response.status })
     }
 }

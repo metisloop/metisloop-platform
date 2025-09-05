@@ -10,6 +10,8 @@ fun asGatewayPersona(persona: ServicePersona) = persona {
     this.name = persona.name
     this.role = persona.role
     this.traits.addAll(persona.traitsList.map { asGatewayTrait(it) })
+    this.createdAt = persona.createdAt
+    this.updatedAt = persona.updatedAt
 }
 
 fun asGatewayTrait(trait: ServiceTrait) =

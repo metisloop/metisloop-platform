@@ -22,6 +22,6 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
         personaGateway.deletePersona(request)
 
-    fun listPersona(request: ListPersonasRequest): ListPersonasResponse =
+    fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
         personaGateway.listPersonas(request)
 }
