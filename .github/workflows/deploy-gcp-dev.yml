@@ -36,7 +36,7 @@ jobs:
         uses: google-github-actions/auth@v1
         with:
           access_token_lifetime: 900s
-          workload_identity_provider: "projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/dev-gh-pool-2/providers/dev-gh-provider"
+          workload_identity_provider: "projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/dev-gh-pool-1/providers/dev-gh-provider"
           service_account: "dev-gh@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com"
 
       - name: Set up Google Cloud SDK
