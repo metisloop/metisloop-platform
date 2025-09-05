@@ -57,7 +57,7 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build --target prod -t $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA -f Dockerfile .
+          docker build -t $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA -f Dockerfile .
 
       - name: Push Docker image to GCR
         run: |
