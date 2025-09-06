@@ -3,11 +3,11 @@ package metisloop.workflow.graph.verticle
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
 import java.time.OffsetDateTime
+import metisloop.shared.api.ext.pack
 import metisloop.shared.lib.ext.asProtoTimestamp
-import metisloop.shared.lib.ext.pack
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.workflow.graph.proto.NodeResult
-import metisloop.workflow.graph.proto.nodeResult
+import metisloop.workflow.graph.NodeResult
+import metisloop.workflow.graph.nodeResult
 
 @Suppress("unused")
 abstract class PromptNodeVerticle<

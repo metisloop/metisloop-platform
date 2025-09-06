@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package metisloop.workflow.graph.proto;
+package metisloop.workflow.graph;
 
 import "google/protobuf/timestamp.proto";
-import "metisloop/shared/proto/types.proto";
+import "metisloop/shared/api/types.proto";
 
 option java_multiple_files = true;
 
@@ -12,7 +12,7 @@ message NodeResult {
   string node_id = 1;
   NodeResultType node_result_type = 2;
   google.protobuf.Timestamp timestamp = 3;
-  repeated metisloop.shared.proto.ProtoEnvelope events = 4;
+  repeated metisloop.shared.api.ProtoEnvelope events = 4;
   optional NodeError error = 5;
 
   message NodeError {

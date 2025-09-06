@@ -8,8 +8,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.seconds
+import metisloop.shared.api.ext.pack
 import metisloop.shared.lib.ext.get
-import metisloop.shared.lib.ext.pack
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.test.VerticleTestCase

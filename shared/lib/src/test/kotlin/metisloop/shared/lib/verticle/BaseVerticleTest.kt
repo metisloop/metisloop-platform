@@ -7,8 +7,8 @@ import io.vertx.junit5.VertxTestContext
 import io.vertx.kotlin.coroutines.coAwait
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
+import metisloop.shared.lib.ScheduledEvent
 import metisloop.shared.lib.TestFixtures
-import metisloop.shared.proto.ScheduledEvent
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 

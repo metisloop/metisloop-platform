@@ -13,7 +13,6 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.CancelControllerResponse
-import metisloop.workflow.controller.ControllerConst
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.Domain
 import metisloop.workflow.controller.NodeResult
@@ -21,10 +20,11 @@ import metisloop.workflow.controller.NodeResult.NodeError
 import metisloop.workflow.controller.StartControllerRequest
 import metisloop.workflow.controller.StartControllerResponse
 import metisloop.workflow.controller.SubmitInputControllerRequest
+import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.controller.startControllerResponse
 import metisloop.workflow.controller.submitInputControllerResponse
-import metisloop.workflow.controller.workflow.WorkflowPublisher
 import metisloop.workflow.graph.Node
+import metisloop.workflow.graph.NodeConst
 
 @Suppress("unused")
 class ControllerVerticle<
@@ -55,8 +55,8 @@ class ControllerVerticle<
 
     private val pendingInputEvents = mutableMapOf<String, String>() // eventId -> nodeId address
 
-    private val workflowPublisher =
-        WorkflowPublisher(
+    private val controllerPublisher =
+        ControllerPublisher(
             workflowName = context.workflowName,
             workflowId = context.workflowId,
             runId = context.runId,
@@ -98,15 +98,15 @@ class ControllerVerticle<
 
         logInfo("⚡️ Start message → $inputAddress")
 
-        val codec = context.domain
-        val emptyAggregate = codec.createEmptyAggregate()
+        val domain = context.domain
+        val emptyAggregate = domain.createEmptyAggregate()
         latestAggregate.set(emptyAggregate)
 
-        workflowPublisher.publishWorkflowStartedEvent()
-        workflowPublisher.publishNodeStartedEvent(startNode.nodeId)
+        controllerPublisher.publishWorkflowStartedEvent()
+        controllerPublisher.publishNodeStartedEvent(startNode.nodeId)
         currentRunningNodes.add(startNode.nodeId)
 
-        val input = codec.unpackInput(request.input)
+        val input = domain.unpackInput(request.input)
         send(inputAddress, input)
 
         msg.reply(StartControllerResponse.newBuilder().setSuccess(true).build())
@@ -183,7 +183,7 @@ class ControllerVerticle<
         logInfo("Submitting input to address: $inputAddress")
         send(inputAddress, input)
 
-        workflowPublisher.publishNodeInputReceived("blag", request.inputId, request.input)
+        controllerPublisher.publishNodeInputReceived("blag", request.inputId, request.input)
 
         return msg.reply(submitInputControllerResponse { this.success = true })
     }
@@ -196,7 +196,7 @@ class ControllerVerticle<
         val eventId = UUID.randomUUID().toString()
         pendingInputEvents[eventId] = context.inputNodeAddress(node.nodeId)
         logInfo("📬 Input Requested from [${node.nodeId}] with event id: [$eventId]")
-        workflowPublisher.publishNodeInputRequested(node.nodeId, eventId, result.eventsList)
+        controllerPublisher.publishNodeInputRequested(node.nodeId, eventId, result.eventsList)
     }
 
     private fun handleNodeProcessed(
@@ -205,7 +205,7 @@ class ControllerVerticle<
         codec: Domain<INPUT, AGGREGATE, EVENT>,
     ) {
         logInfo("📬 Result from [${node.nodeId}]")
-        workflowPublisher.publishNodeFlowEvents(node.nodeId, result.eventsList)
+        controllerPublisher.publishNodeFlowEvents(node.nodeId, result.eventsList)
         currentRunningNodes.remove(node.nodeId)
         val aggregate = latestAggregate.get()
         if (result.hasError()) {
@@ -213,7 +213,7 @@ class ControllerVerticle<
             return
         }
 
-        workflowPublisher.publishNodeCompletedEvent(node.nodeId)
+        controllerPublisher.publishNodeCompletedEvent(node.nodeId)
 
         // Special cases
         if (node == errorNode) {
@@ -268,7 +268,7 @@ class ControllerVerticle<
 
             if (edge.joinFromAny || seen >= needed) {
                 completionCount.remove(childId)
-                workflowPublisher.publishNodeStartedEvent(childId)
+                controllerPublisher.publishNodeStartedEvent(childId)
                 currentRunningNodes.add(childId)
                 send(context.inputNodeAddress(childId), aggregate)
                 logInfo(
@@ -287,9 +287,9 @@ class ControllerVerticle<
         aggregate: AGGREGATE? = null,
     ) {
         when {
-            success -> workflowPublisher.publishWorkflowCompletedEvent()
+            success -> controllerPublisher.publishWorkflowCompletedEvent()
             cancelled ->
-                workflowPublisher.publishWorkflowCancelledEvent(
+                controllerPublisher.publishWorkflowCancelledEvent(
                     cancellationReason.get() ?: "unknown",
                     forced = false,
                     fromNode,
@@ -300,7 +300,7 @@ class ControllerVerticle<
     }
 
     private fun handleForceCancellation(deploymentIds: List<String>, reason: String) {
-        workflowPublisher.publishWorkflowCancelledEvent(
+        controllerPublisher.publishWorkflowCancelledEvent(
             reason,
             forced = true,
             currentRunningNodes.firstOrNull(),
@@ -325,26 +325,14 @@ class ControllerVerticle<
             if (visited.add(node.nodeId)) {
                 val nodeCfg =
                     config.copy().apply {
-                        put(
-                            ControllerConst.NodeConfig.INPUT_ADDRESS,
-                            context.inputNodeAddress(node.nodeId),
-                        )
-                        put(
-                            ControllerConst.NodeConfig.RESULT_ADDRESS,
-                            context.resultNodeAddress(node.nodeId),
-                        )
-                        put(ControllerConst.NodeConfig.NODE_ID, node.nodeId)
-                        put(ControllerConst.NodeConfig.WORKFLOW_ID, context.workflowId)
-                        put(ControllerConst.NodeConfig.RETRIES, node.retries)
+                        put(NodeConst.INPUT_ADDRESS, context.inputNodeAddress(node.nodeId))
+                        put(NodeConst.RESULT_ADDRESS, context.resultNodeAddress(node.nodeId))
+                        put(NodeConst.NODE_ID, node.nodeId)
+                        put(NodeConst.WORKFLOW_ID, context.workflowId)
+                        put(NodeConst.RETRIES, node.retries)
                     }
 
-                deployer.addWorker(
-                    instances = 1,
-                    config = nodeCfg,
-                    factory = {
-                        node.verticle().also { it.setServiceProvider(context.serviceProvider) }
-                    },
-                )
+                deployer.addWorker(instances = 1, config = nodeCfg, factory = { node.verticle() })
                 logInfo(
                     "✅ Queued deployment for [${node.nodeId}]${if (node == errorNode) " (ERROR NODE)" else ""}"
                 )
@@ -370,18 +358,18 @@ class ControllerVerticle<
         deploymentIds: List<String>,
     ) {
         logInfo("🚨 Error in node [$failedNodeId]: ${error.errorMessage}")
-        workflowPublisher.publishNodeFailedEvent(failedNodeId, error.errorMessage)
+        controllerPublisher.publishNodeFailedEvent(failedNodeId, error.errorMessage)
 
         when {
             errorNode != null && !cancelled.get() -> {
                 logInfo("🔄 Routing to error node [${errorNode.nodeId}]")
-                workflowPublisher.publishNodeStartedEvent(errorNode.nodeId)
+                controllerPublisher.publishNodeStartedEvent(errorNode.nodeId)
                 currentRunningNodes.add(errorNode.nodeId)
                 send(context.inputNodeAddress(errorNode.nodeId), aggregate)
             }
             cancelled.get() -> {
                 logInfo("🛑 Error occurred in cancelled workflow - terminating")
-                workflowPublisher.publishWorkflowCancelledEvent(
+                controllerPublisher.publishWorkflowCancelledEvent(
                     cancellationReason.get() ?: "unknown",
                     forced = false,
                     failedNodeId,
@@ -390,7 +378,7 @@ class ControllerVerticle<
             }
             else -> {
                 logInfo("❌ No error node defined - workflow failed")
-                workflowPublisher.publishWorkflowFailedEvent(failedNodeId, error)
+                controllerPublisher.publishWorkflowFailedEvent(failedNodeId, error)
                 tidyUp(deploymentIds)
             }
         }

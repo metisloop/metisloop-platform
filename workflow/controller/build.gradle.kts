@@ -1,11 +1,13 @@
 plugins {
-    id("metisloop.enable-kotlin")
-    id("metisloop.enable-code-coverage")
+    id("metisloop.enable-protobuf")
 }
 
 dependencies {
     api(project(":shared:lib"))
+    api(project(":shared:test"))
+
     api(project(":workflow:graph"))
+
 }
 
 

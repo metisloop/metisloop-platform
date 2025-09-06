@@ -1,11 +1,11 @@
-package metisloop.shared.lib.ext
+package metisloop.shared.api.ext
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.google.protobuf.Message
 import com.google.protobuf.util.JsonFormat
-import metisloop.shared.proto.ProtoEnvelope
-import metisloop.shared.proto.protoEnvelope
+import metisloop.shared.api.ProtoEnvelope
+import metisloop.shared.api.protoEnvelope
 
 private val objectMapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
 

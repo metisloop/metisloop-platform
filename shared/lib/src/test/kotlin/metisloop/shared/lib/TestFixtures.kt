@@ -1,13 +1,7 @@
 package metisloop.shared.lib
 
 import io.vertx.core.json.JsonObject
-import java.util.UUID
-import metisloop.shared.proto.AlertSlackEvent
-import metisloop.shared.proto.NotifySlackEvent
-import metisloop.shared.proto.ScheduledEvent
-import metisloop.shared.proto.alertSlackEvent
-import metisloop.shared.proto.notifySlackEvent
-import metisloop.shared.proto.scheduledEvent
+import java.util.*
 
 object TestFixtures {
 

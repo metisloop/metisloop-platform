@@ -3,8 +3,8 @@ syntax = "proto3";
 package metisloop.workflow.controller;
 
 import "google/protobuf/timestamp.proto";
-import "metisloop/shared/proto/types.proto";
-import "metisloop/workflow/lifecycle.proto";
+import "metisloop/shared/api/types.proto";
+import "metisloop/workflow/graph/lifecycle.proto";
 
 option java_multiple_files = true;
 
@@ -15,14 +15,14 @@ message ControllerEvent {
   string run_id = 3; // Unique ID for the workflow run (multiple Run instances of the same workflow can exist)
   google.protobuf.Timestamp timestamp = 4;
   oneof event {
-    metisloop.workflow.LifecycleEvent lifecycle_event = 10;
-    metisloop.shared.proto.ProtoEnvelope flow_event = 11;
+    metisloop.workflow.graph.v1.LifecycleEvent lifecycle_event = 10;
+    metisloop.shared.api.ProtoEnvelope flow_event = 11;
   }
 }
 
 // start controller protocol
 message StartControllerRequest {
-  metisloop.shared.proto.ProtoEnvelope input = 1;
+  metisloop.shared.api.ProtoEnvelope input = 1;
   map<string, string> metadata = 2;
 }
 
@@ -45,7 +45,7 @@ message CancelControllerResponse {
 // submit input controller protocol
 message SubmitInputControllerRequest {
   string input_id = 1;
-  metisloop.shared.proto.ProtoEnvelope input = 2;
+  metisloop.shared.api.ProtoEnvelope input = 2;
 }
 
 message SubmitInputControllerResponse {
@@ -58,7 +58,7 @@ message NodeResult {
   string node_id = 1;
   NodeResultType node_result_type = 2;
   google.protobuf.Timestamp timestamp = 3;
-  repeated metisloop.shared.proto.ProtoEnvelope events = 4;
+  repeated metisloop.shared.api.ProtoEnvelope events = 4;
   optional NodeError error = 5;
 
   message NodeError {

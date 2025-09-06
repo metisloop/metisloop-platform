@@ -1,7 +1,6 @@
 package metisloop.workflow.controller
 
 import com.google.protobuf.GeneratedMessage
-import metisloop.workflow.graph.ServiceProvider
 
 data class ControllerContext<
     INPUT : GeneratedMessage,
@@ -14,7 +13,6 @@ data class ControllerContext<
     val controllerAddress: String,
     val eventAddress: String,
     val domain: Domain<INPUT, AGGREGATE, EVENT>,
-    val serviceProvider: ServiceProvider,
 ) {
 
     fun inputNodeAddress(nodeId: String): String =
@@ -34,7 +32,6 @@ data class ControllerContext<
             workflowName: String,
             eventAddress: String,
             codec: Domain<INPUT, AGGREGATE, EVENT>,
-            serviceProvider: ServiceProvider,
         ): ControllerContext<INPUT, AGGREGATE, EVENT> {
             return ControllerContext(
                 workflowId = workflowId,
@@ -43,7 +40,6 @@ data class ControllerContext<
                 controllerAddress = createControllerAddress(runId),
                 eventAddress = eventAddress,
                 domain = codec,
-                serviceProvider = serviceProvider,
             )
         }
     }

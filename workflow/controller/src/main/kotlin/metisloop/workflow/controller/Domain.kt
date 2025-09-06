@@ -1,7 +1,7 @@
 package metisloop.workflow.controller
 
 import com.google.protobuf.GeneratedMessage
-import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.api.ProtoEnvelope
 
 interface Domain<INPUT : GeneratedMessage, AGGREGATE : GeneratedMessage, EVENT : GeneratedMessage> {
     fun unpackAggregate(envelope: ProtoEnvelope): AGGREGATE

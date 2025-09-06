@@ -55,10 +55,10 @@ dependencies {
     api(libs.postgresql)
 
     // Test dependencies
-    testImplementation(libs.junit.jupiter.api)
-    testImplementation(libs.vertx.junit5)
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
-    testImplementation(libs.mockk)
+    testApi(libs.junit.jupiter.api)
+    testApi(libs.vertx.junit5)
+    testApi("org.jetbrains.kotlin:kotlin-test-junit5")
+    testApi(libs.mockk)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)
 }

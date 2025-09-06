@@ -4,9 +4,10 @@ import io.vertx.core.json.JsonObject
 import java.time.OffsetDateTime
 import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.verticle.BaseVerticle
-import metisloop.workflow.graph.proto.NodeResult
-import metisloop.workflow.graph.proto.NodeResultKt.nodeError
-import metisloop.workflow.graph.proto.nodeResult
+import metisloop.workflow.graph.NodeConst
+import metisloop.workflow.graph.NodeResult
+import metisloop.workflow.graph.NodeResultKt.nodeError
+import metisloop.workflow.graph.nodeResult
 
 @Suppress("unused")
 abstract class BaseNodeVerticle : BaseVerticle() {
@@ -83,12 +84,14 @@ abstract class BaseNodeVerticle : BaseVerticle() {
         companion object {
             fun from(cfg: JsonObject) =
                 NodeConfig(
-                    workflowId = cfg.getString("workflowId") ?: error("Missing 'workflowId'"),
-                    nodeId = cfg.getString("nodeId") ?: error("Missing 'nodeId'"),
-                    inputAddress = cfg.getString("inputAddress") ?: error("Missing 'inputAddress'"),
+                    workflowId =
+                        cfg.getString(NodeConst.WORKFLOW_ID) ?: error("Missing 'workflowId'"),
+                    nodeId = cfg.getString(NodeConst.NODE_ID) ?: error("Missing 'nodeId'"),
+                    inputAddress =
+                        cfg.getString(NodeConst.INPUT_ADDRESS) ?: error("Missing 'inputAddress'"),
                     resultAddress =
-                        cfg.getString("resultAddress") ?: error("Missing 'resultAddress'"),
-                    retryCount = cfg.getInteger("retryCount") ?: 0,
+                        cfg.getString(NodeConst.RESULT_ADDRESS) ?: error("Missing 'resultAddress'"),
+                    retryCount = cfg.getInteger(NodeConst.RETRIES) ?: 0,
                 )
         }
     }

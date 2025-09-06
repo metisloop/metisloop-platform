@@ -1,6 +1,7 @@
-package metisloop.workflow.controller
+package metisloop.workflow.controller.ext
 
 import com.google.protobuf.GeneratedMessage
+import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.verticle.ControllerVerticle
 import metisloop.workflow.graph.Node
 import metisloop.workflow.graph.WorkflowGraph

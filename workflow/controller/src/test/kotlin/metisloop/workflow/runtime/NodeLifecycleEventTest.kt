@@ -5,7 +5,7 @@ import io.vertx.junit5.VertxTestContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.seconds
-import metisloop.shared.lib.ext.pack
+import metisloop.shared.api.ext.pack
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext

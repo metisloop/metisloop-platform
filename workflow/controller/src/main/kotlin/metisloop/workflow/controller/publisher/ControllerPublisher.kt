@@ -1,23 +1,23 @@
-package metisloop.workflow.controller.workflow
+package metisloop.workflow.controller.publisher
 
 import java.time.OffsetDateTime
 import java.util.concurrent.atomic.AtomicInteger
+import metisloop.shared.api.ProtoEnvelope
 import metisloop.shared.lib.ext.asProtoTimestamp
-import metisloop.shared.proto.ProtoEnvelope
-import metisloop.workflow.LifecycleEvent
 import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.controller.NodeResult
-import metisloop.workflow.flowCancelled
-import metisloop.workflow.flowCompleted
-import metisloop.workflow.flowFailed
-import metisloop.workflow.flowStarted
-import metisloop.workflow.nodeCompleted
-import metisloop.workflow.nodeFailed
-import metisloop.workflow.nodeInputReceived
-import metisloop.workflow.nodeInputRequested
-import metisloop.workflow.nodeStarted
+import metisloop.workflow.graph.v1.LifecycleEvent
+import metisloop.workflow.graph.v1.flowCancelled
+import metisloop.workflow.graph.v1.flowCompleted
+import metisloop.workflow.graph.v1.flowFailed
+import metisloop.workflow.graph.v1.flowStarted
+import metisloop.workflow.graph.v1.nodeCompleted
+import metisloop.workflow.graph.v1.nodeFailed
+import metisloop.workflow.graph.v1.nodeInputReceived
+import metisloop.workflow.graph.v1.nodeInputRequested
+import metisloop.workflow.graph.v1.nodeStarted
 
-class WorkflowPublisher(
+class ControllerPublisher(
     private val workflowName: String,
     private val workflowId: String,
     private val runId: String,
