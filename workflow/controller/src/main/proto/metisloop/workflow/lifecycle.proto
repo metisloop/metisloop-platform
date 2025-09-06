@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package metisloop.workflow;
+
+import "google/protobuf/timestamp.proto";
+import "metisloop/shared/proto/types.proto";
+
+option java_multiple_files = true;
+
+message LifecycleEvent {
+   oneof event {
+    FlowStarted flow_started = 10;
+    NodeStarted node_started = 11;
+    NodeFlowEvents node_flow_events = 12;
+    NodeInputRequested node_input_requested = 13;
+    NodeInputReceived node_input_received = 14;
+    NodeCompleted node_completed = 15;
+    NodeFailed node_failed = 16;
+    FlowCompleted flow_completed = 17;
+    FlowFailed flow_failed = 18;
+    FlowCancelled flow_cancelled = 19;
+  }
+}
+
+message FlowStarted {}
+
+message NodeStarted {
+  string node_id = 1;
+}
+
+message NodeInputRequested {
+  string node_id = 1;
+  string input_id = 2;
+  repeated metisloop.shared.proto.ProtoEnvelope flow_events = 3;
+}
+
+message NodeInputReceived {
+  string node_id = 1;
+  string input_id = 2;
+  metisloop.shared.proto.ProtoEnvelope input_received = 3;
+}
+
+message NodeFlowEvents {
+  string node_id = 1;
+  repeated metisloop.shared.proto.ProtoEnvelope flow_events = 3;
+}
+
+message NodeCompleted {
+  string node_id = 1;
+  int32 step_number = 2;
+}
+
+message NodeFailed {
+  string node_id = 1;
+  int32 step_number = 2;
+  string error_message = 3;
+}
+
+message FlowCompleted {
+  int32 total_steps = 1;
+}
+
+message FlowFailed {
+  string failed_node_id = 1;
+  int32 step_number = 2;
+  string error_message = 3;
+}
+
+message FlowCancelled {
+  int32 step_number = 1;
+  string reason = 2;
+  bool forced = 3;
+  string cancelled_node_id = 4;
+}

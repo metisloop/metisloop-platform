@@ -16,3 +16,8 @@ include("services:persona:api")
 include("services:persona:app")
 include("services:persona:db")
 
+include("workflow:graph")
+include("workflow:controller")
+
+
+
