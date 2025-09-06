@@ -20,11 +20,11 @@ import metisloop.workflow.controller.SubmitInputControllerRequest
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.controller.startControllerResponse
 import metisloop.workflow.controller.submitInputControllerResponse
-import metisloop.workflow.graph.Domain
+import metisloop.workflow.domain.Domain
+import metisloop.workflow.domain.NodeConst
+import metisloop.workflow.domain.NodeResult
+import metisloop.workflow.domain.NodeResult.NodeError
 import metisloop.workflow.graph.Node
-import metisloop.workflow.graph.NodeConst
-import metisloop.workflow.graph.NodeResult
-import metisloop.workflow.graph.NodeResult.NodeError
 
 @Suppress("unused")
 class ControllerVerticle<

@@ -1,4 +1,4 @@
-package metisloop.workflow.graph
+package metisloop.workflow.domain
 
 object NodeConst {
     const val INPUT_ADDRESS = "inputAddress"

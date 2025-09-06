@@ -1,4 +1,4 @@
-package metisloop.workflow.graph
+package metisloop.workflow.domain
 
 import com.google.protobuf.GeneratedMessage
 import metisloop.shared.api.ProtoEnvelope

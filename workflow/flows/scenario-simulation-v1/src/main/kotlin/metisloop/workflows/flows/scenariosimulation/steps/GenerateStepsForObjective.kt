@@ -1,7 +1,7 @@
 package metisloop.workflows.flows.scenariosimulation.steps
 
 import kotlin.random.Random
-import metisloop.workflow.graph.verticle.StepNodeVerticle
+import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariosimulation.domain.*
 import metisloop.workflows.flows.scenariosimulation.domain.ScenarioSimulationEventKt.stepGenerated
 import metisloop.workflows.flows.scenariosimulation.getCurrentObjective

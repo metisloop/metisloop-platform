@@ -6,10 +6,10 @@ import kotlin.collections.getOrPut
 import kotlin.collections.isNotEmpty
 import kotlin.collections.plusAssign
 import kotlin.let
+import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
 import metisloop.workflow.graph.Node
-import metisloop.workflow.graph.verticle.PromptNodeVerticle
-import metisloop.workflow.graph.verticle.StepNodeVerticle
 
 /**
  * Fluent builder for loop constructs in workflows.

@@ -1,6 +1,6 @@
 package metisloop.workflows.flows.scenariosimulation.steps
 
-import metisloop.workflow.graph.verticle.StartNodeVerticle
+import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflows.flows.scenariosimulation.domain.*
 import metisloop.workflows.flows.scenariosimulation.domain.ScenarioSimulationEventKt.flowStarted
 

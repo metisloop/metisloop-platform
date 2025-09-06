@@ -22,6 +22,17 @@ gateways/{gateway-name}/
 └── app/           # Gateway implementation and service proxying
 ```
 
+### Workflow Module Structure Pattern
+```
+workflow/
+├── domain/        # Core domain abstractions and interfaces
+├── graph/         # Workflow structure and execution engine  
+├── controller/    # Workflow orchestration and lifecycle management
+└── flows/
+    ├── shared/    # Common flow utilities and base classes
+    └── {flow-name}/ # Individual workflow flow implementations
+```
+
 ## Creating a New Service
 
 ### 1. Directory Structure
@@ -960,6 +971,7 @@ package metisloop.workflows.flows.useronboarding
 
 import metisloop.shared.api.ProtoEnvelope
 import metisloop.shared.api.ext.unpack
+import metisloop.workflow.domain.Domain
 import metisloop.workflow.flows.shared.FlowConst
 import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflows.flows.useronboarding.domain.*

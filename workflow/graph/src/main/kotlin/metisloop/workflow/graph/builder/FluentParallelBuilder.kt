@@ -1,10 +1,10 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
+import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
 import metisloop.workflow.graph.Node
-import metisloop.workflow.graph.verticle.PromptNodeVerticle
-import metisloop.workflow.graph.verticle.StepNodeVerticle
 
 /**
  * Fluent builder for parallel execution constructs in workflows.
