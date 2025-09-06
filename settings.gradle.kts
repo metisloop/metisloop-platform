@@ -18,6 +18,8 @@ include("services:persona:db")
 
 include("workflow:graph")
 include("workflow:controller")
+include("workflow:flows:shared")
+include("workflow:flows:scenario-simulation-v1")
 
 
 

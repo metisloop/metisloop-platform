@@ -1,6 +1,11 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
+import kotlin.collections.forEach
+import kotlin.collections.getOrPut
+import kotlin.collections.isNotEmpty
+import kotlin.collections.plusAssign
+import kotlin.let
 import metisloop.workflow.graph.Edge
 import metisloop.workflow.graph.Node
 import metisloop.workflow.graph.verticle.PromptNodeVerticle
@@ -125,6 +130,59 @@ class FluentLoopBuilder<
 
         // Add the route end node to pending route end nodes for convergence
         routeBuilder.lastNode?.let { pendingRouteEndNodes.add(it) }
+
+        return this
+    }
+
+    /**
+     * Defines a nested loop within this loop body.
+     *
+     * @param exitCondition Function that evaluates the aggregate to determine if the nested loop
+     *   should exit
+     * @param build Fluent builder function that defines the nested loop body
+     * @return This loop builder for method chaining
+     */
+    fun loop(
+        exitCondition: (AGGREGATE) -> Boolean,
+        build:
+            (FluentLoopBuilder<INPUT, AGGREGATE, EVENT>) -> FluentLoopBuilder<
+                    INPUT,
+                    AGGREGATE,
+                    EVENT,
+                >,
+    ): FluentLoopBuilder<INPUT, AGGREGATE, EVENT> {
+        val nestedLoopBuilder =
+            FluentLoopBuilder<INPUT, AGGREGATE, EVENT>(parentBuilder, exitCondition)
+        build(nestedLoopBuilder)
+
+        // Create a composite node that represents the entire nested loop
+        val loopNodeId = "nested-loop-${parentBuilder.nodeMap.size}"
+
+        // Connect the nested loop's start node to this loop
+        if (nestedLoopBuilder.startNode != null) {
+            if (startNode == null) {
+                startNode = nestedLoopBuilder.startNode
+            } else {
+                // Connect all pending route end nodes to nested loop start
+                if (pendingRouteEndNodes.isNotEmpty()) {
+                    pendingRouteEndNodes.forEach { routeEndNode ->
+                        routeEndNode.children +=
+                            Edge(nestedLoopBuilder.startNode!!, joinFromAny = true)
+                    }
+                    pendingRouteEndNodes.clear()
+                    routeSourceNode = null
+                } else {
+                    // Normal connection from lastNode to nested loop
+                    lastNode?.let { last ->
+                        last.children +=
+                            Edge(nestedLoopBuilder.startNode!!, stopLoopIf = exitCondition)
+                    }
+                }
+            }
+
+            // Set the nested loop's last node as our current last node
+            lastNode = nestedLoopBuilder.lastNode
+        }
 
         return this
     }
