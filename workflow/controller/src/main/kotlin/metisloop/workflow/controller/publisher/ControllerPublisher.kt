@@ -5,17 +5,17 @@ import java.util.concurrent.atomic.AtomicInteger
 import metisloop.shared.api.ProtoEnvelope
 import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.graph.NodeResult
-import metisloop.workflow.graph.v1.LifecycleEvent
-import metisloop.workflow.graph.v1.flowCancelled
-import metisloop.workflow.graph.v1.flowCompleted
-import metisloop.workflow.graph.v1.flowFailed
-import metisloop.workflow.graph.v1.flowStarted
-import metisloop.workflow.graph.v1.nodeCompleted
-import metisloop.workflow.graph.v1.nodeFailed
-import metisloop.workflow.graph.v1.nodeInputReceived
-import metisloop.workflow.graph.v1.nodeInputRequested
-import metisloop.workflow.graph.v1.nodeStarted
+import metisloop.workflow.domain.LifecycleEvent
+import metisloop.workflow.domain.NodeResult
+import metisloop.workflow.domain.flowCancelled
+import metisloop.workflow.domain.flowCompleted
+import metisloop.workflow.domain.flowFailed
+import metisloop.workflow.domain.flowStarted
+import metisloop.workflow.domain.nodeCompleted
+import metisloop.workflow.domain.nodeFailed
+import metisloop.workflow.domain.nodeInputReceived
+import metisloop.workflow.domain.nodeInputRequested
+import metisloop.workflow.domain.nodeStarted
 
 class ControllerPublisher(
     private val workflowName: String,

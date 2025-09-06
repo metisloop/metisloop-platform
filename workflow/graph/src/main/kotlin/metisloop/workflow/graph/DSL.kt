@@ -1,9 +1,9 @@
 package metisloop.workflow.graph
 
 import com.google.protobuf.GeneratedMessage
+import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.builder.FluentWorkflowBuilder
 import metisloop.workflow.graph.builder.WorkflowBuilderStart
-import metisloop.workflow.graph.verticle.StepNodeVerticle
 
 /**
  * Top-level function to create a workflow using the Fluent API builder pattern.

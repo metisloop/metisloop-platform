@@ -1,13 +1,13 @@
-package metisloop.workflow.graph.verticle
+package metisloop.workflow.domain.verticle
 
 import io.vertx.core.json.JsonObject
 import java.time.OffsetDateTime
 import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.verticle.BaseVerticle
-import metisloop.workflow.graph.NodeConst
-import metisloop.workflow.graph.NodeResult
-import metisloop.workflow.graph.NodeResultKt.nodeError
-import metisloop.workflow.graph.nodeResult
+import metisloop.workflow.domain.NodeConst
+import metisloop.workflow.domain.NodeResult
+import metisloop.workflow.domain.NodeResultKt.nodeError
+import metisloop.workflow.domain.nodeResult
 
 @Suppress("unused")
 abstract class BaseNodeVerticle : BaseVerticle() {

@@ -14,17 +14,17 @@ import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.CancelControllerResponse
 import metisloop.workflow.controller.ControllerContext
-import metisloop.workflow.controller.Domain
 import metisloop.workflow.controller.StartControllerRequest
 import metisloop.workflow.controller.StartControllerResponse
 import metisloop.workflow.controller.SubmitInputControllerRequest
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.controller.startControllerResponse
 import metisloop.workflow.controller.submitInputControllerResponse
+import metisloop.workflow.domain.Domain
+import metisloop.workflow.domain.NodeConst
+import metisloop.workflow.domain.NodeResult
+import metisloop.workflow.domain.NodeResult.NodeError
 import metisloop.workflow.graph.Node
-import metisloop.workflow.graph.NodeConst
-import metisloop.workflow.graph.NodeResult
-import metisloop.workflow.graph.NodeResult.NodeError
 
 @Suppress("unused")
 class ControllerVerticle<

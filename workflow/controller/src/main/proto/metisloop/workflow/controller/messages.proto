@@ -4,7 +4,7 @@ package metisloop.workflow.controller;
 
 import "google/protobuf/timestamp.proto";
 import "metisloop/shared/api/types.proto";
-import "metisloop/workflow/graph/lifecycle.proto";
+import "metisloop/workflow/domain/lifecycle.proto";
 
 option java_multiple_files = true;
 
@@ -15,7 +15,7 @@ message ControllerEvent {
   string run_id = 3; // Unique ID for the workflow run (multiple Run instances of the same workflow can exist)
   google.protobuf.Timestamp timestamp = 4;
   oneof event {
-    metisloop.workflow.graph.v1.LifecycleEvent lifecycle_event = 10;
+    metisloop.workflow.domain.LifecycleEvent lifecycle_event = 10;
     metisloop.shared.api.ProtoEnvelope flow_event = 11;
   }
 }

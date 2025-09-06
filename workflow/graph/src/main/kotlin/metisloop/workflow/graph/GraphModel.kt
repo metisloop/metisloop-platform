@@ -1,7 +1,7 @@
 package metisloop.workflow.graph
 
 import com.google.protobuf.GeneratedMessage
-import metisloop.workflow.graph.verticle.BaseNodeVerticle
+import metisloop.workflow.domain.verticle.BaseNodeVerticle
 
 // --------------------------------------------------
 //  Core Graph Model  (per-node retry budget + error handling)

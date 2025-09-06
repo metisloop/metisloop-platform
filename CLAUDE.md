@@ -22,6 +22,17 @@ gateways/{gateway-name}/
 └── app/           # Gateway implementation and service proxying
 ```
 
+### Workflow Module Structure Pattern
+```
+workflow/
+├── domain/        # Core domain abstractions and interfaces
+├── graph/         # Workflow structure and execution engine  
+├── controller/    # Workflow orchestration and lifecycle management
+└── flows/
+    ├── shared/    # Common flow utilities and base classes
+    └── {flow-name}/ # Individual workflow flow implementations
+```
+
 ## Creating a New Service
 
 ### 1. Directory Structure
@@ -760,3 +771,546 @@ java -jar gateways/mygateway/app/build/libs/mygateway-app-all.jar
 - Database operations wrapped in transactions
 - `withTransaction` and `withTransactionReturning` patterns
 - Automatic rollback on exceptions
+
+## Creating a New Workflow Flow
+
+The workflow system implements an **Event Sourcing + CQRS** pattern with fluent DSL for defining workflow graphs. Each flow follows a strict pattern of domain events, aggregate state, and step verticles.
+
+### Workflow Flow Architecture
+
+```
+workflow/flows/{flow-name}/
+├── build.gradle.kts
+└── src/main/
+    ├── proto/metisloop/workflows/flows/{flowname}/domain/
+    │   ├── input.proto      # Flow input with oneof pattern
+    │   ├── aggregate.proto  # Event-sourced aggregate state
+    │   └── event.proto      # Domain events
+    └── kotlin/metisloop/workflows/flows/{flowname}/
+        ├── {FlowName}Domain.kt         # Event sourcing logic
+        ├── {FlowName}Builder.kt        # Workflow graph definition
+        └── steps/
+            ├── {FlowName}Steps.kt      # Step registry
+            └── Step*.kt                # Individual step implementations
+```
+
+### 1. Directory Structure
+Create the following structure for a new flow (example: `user-onboarding-v1`):
+```
+workflow/flows/user-onboarding-v1/
+├── build.gradle.kts
+└── src/main/
+    ├── proto/metisloop/workflows/flows/useronboarding/domain/
+    │   ├── input.proto
+    │   ├── aggregate.proto
+    │   └── event.proto
+    └── kotlin/metisloop/workflows/flows/useronboarding/
+        ├── UserOnboardingDomain.kt
+        ├── UserOnboardingBuilder.kt
+        └── steps/
+            ├── UserOnboardingSteps.kt
+            ├── InitializeOnboarding.kt
+            ├── ValidateUserInfo.kt
+            └── CompleteOnboarding.kt
+```
+
+### 2. Build Configuration
+
+#### workflow/flows/user-onboarding-v1/build.gradle.kts
+```kotlin
+plugins {
+    id("metisloop.enable-protobuf")
+    id("metisloop.enable-tests")
+}
+
+dependencies {
+    api(project(":workflow:flows:shared"))
+}
+```
+
+### 3. Settings.gradle.kts Update
+Add to `settings.gradle.kts`:
+```kotlin
+include("workflow:flows:user-onboarding-v1")
+```
+
+### 4. Update Flow Registry Constants
+
+#### workflow/flows/shared/src/main/kotlin/metisloop/workflow/flows/shared/FlowConst.kt
+```kotlin
+package metisloop.workflow.flows.shared
+
+object FlowConst {
+    object FlowName {
+        const val SCENARIO_SIMULATION_V1 = "scenario-simulation-v1"
+        const val USER_ONBOARDING_V1 = "user-onboarding-v1"  // Add new flow
+    }
+}
+```
+
+### 5. Protobuf Schema Definitions
+
+#### workflow/flows/user-onboarding-v1/src/main/proto/metisloop/workflows/flows/useronboarding/domain/input.proto
+```protobuf
+syntax = "proto3";
+
+package metisloop.workflows.flows.useronboarding.domain;
+
+option java_multiple_files = true;
+
+message UserOnboardingInput {
+  oneof input {
+    StandardOnboarding standard_onboarding = 1;
+    QuickOnboarding quick_onboarding = 2;
+    // Add more oneof options for different initialization paths
+  }
+
+  message StandardOnboarding {
+    string user_email = 1;
+    string user_name = 2;
+    string company_name = 3;
+    string role = 4;
+  }
+
+  message QuickOnboarding {
+    string user_email = 1;
+    bool skip_optional_steps = 2;
+  }
+}
+```
+
+#### workflow/flows/user-onboarding-v1/src/main/proto/metisloop/workflows/flows/useronboarding/domain/aggregate.proto
+```protobuf
+syntax = "proto3";
+
+package metisloop.workflows.flows.useronboarding.domain;
+
+option java_multiple_files = true;
+
+message UserOnboardingAggregate {
+  string user_email = 1;
+  string user_name = 2;
+  string company_name = 3;
+  string role = 4;
+  bool quick_mode = 5;
+  
+  // Flow state tracking
+  int32 current_step_index = 6;
+  bool onboarding_complete = 7;
+  repeated CompletedStep completed_steps = 8;
+  
+  // Validation state
+  bool email_validated = 9;
+  bool profile_completed = 10;
+  bool terms_accepted = 11;
+
+  message CompletedStep {
+    string step_name = 1;
+    string step_description = 2;
+    bool passed = 3;
+    string result_message = 4;
+  }
+}
+```
+
+#### workflow/flows/user-onboarding-v1/src/main/proto/metisloop/workflows/flows/useronboarding/domain/event.proto
+```protobuf
+syntax = "proto3";
+
+package metisloop.workflows.flows.useronboarding.domain;
+
+option java_multiple_files = true;
+
+message UserOnboardingEvent {
+  oneof event {
+    OnboardingStarted onboarding_started = 1;
+    EmailValidated email_validated = 2;
+    ProfileCompleted profile_completed = 3;
+    TermsAccepted terms_accepted = 4;
+    OnboardingCompleted onboarding_completed = 99;
+  }
+
+  message OnboardingStarted {
+    string user_email = 1;
+    string user_name = 2;
+    string company_name = 3;
+    string role = 4;
+    bool quick_mode = 5;
+  }
+
+  message EmailValidated {
+    string user_email = 1;
+    bool validation_successful = 2;
+    string validation_message = 3;
+  }
+
+  message ProfileCompleted {
+    string user_name = 1;
+    string company_name = 2;
+    string role = 3;
+  }
+
+  message TermsAccepted {
+    string terms_version = 1;
+    string accepted_timestamp = 2;
+  }
+
+  message OnboardingCompleted {
+    string user_email = 1;
+    bool successful = 2;
+    int32 completed_steps = 3;
+  }
+}
+```
+
+### 6. Flow Domain Implementation (Event Sourcing)
+
+#### workflow/flows/user-onboarding-v1/src/main/kotlin/metisloop/workflows/flows/useronboarding/UserOnboardingDomain.kt
+```kotlin
+package metisloop.workflows.flows.useronboarding
+
+import metisloop.shared.api.ProtoEnvelope
+import metisloop.shared.api.ext.unpack
+import metisloop.workflow.domain.Domain
+import metisloop.workflow.flows.shared.FlowConst
+import metisloop.workflow.flows.shared.FlowDomain
+import metisloop.workflows.flows.useronboarding.domain.*
+
+class UserOnboardingDomain :
+    FlowDomain<UserOnboardingInput, UserOnboardingAggregate, UserOnboardingEvent> {
+
+    override fun workflowName() = FlowConst.FlowName.USER_ONBOARDING_V1
+
+    override fun unpackInput(envelope: ProtoEnvelope) =
+        envelope.unpack(UserOnboardingInput.parser())
+
+    override fun unpackAggregate(envelope: ProtoEnvelope) =
+        envelope.unpack(UserOnboardingAggregate.parser())
+
+    override fun unpackEvent(envelope: ProtoEnvelope) =
+        envelope.unpack(UserOnboardingEvent.parser())
+
+    override fun createEmptyAggregate(): UserOnboardingAggregate =
+        userOnboardingAggregate {}
+
+    override fun applyEvent(
+        aggregate: UserOnboardingAggregate,
+        event: UserOnboardingEvent,
+    ): UserOnboardingAggregate {
+        return when {
+            event.hasOnboardingStarted() -> apply(aggregate, event.onboardingStarted)
+            event.hasEmailValidated() -> apply(aggregate, event.emailValidated)
+            event.hasProfileCompleted() -> apply(aggregate, event.profileCompleted)
+            event.hasTermsAccepted() -> apply(aggregate, event.termsAccepted)
+            event.hasOnboardingCompleted() -> apply(aggregate, event.onboardingCompleted)
+            else -> aggregate
+        }
+    }
+
+    private fun apply(
+        aggregate: UserOnboardingAggregate,
+        event: UserOnboardingEvent.OnboardingStarted,
+    ): UserOnboardingAggregate = userOnboardingAggregate {
+        this.userEmail = event.userEmail
+        this.userName = event.userName
+        this.companyName = event.companyName
+        this.role = event.role
+        this.quickMode = event.quickMode
+        this.currentStepIndex = 0
+        this.onboardingComplete = false
+        this.emailValidated = false
+        this.profileCompleted = false
+        this.termsAccepted = false
+    }
+
+    private fun apply(
+        aggregate: UserOnboardingAggregate,
+        event: UserOnboardingEvent.EmailValidated,
+    ): UserOnboardingAggregate = aggregate.copy {
+        this.emailValidated = event.validationSuccessful
+        this.currentStepIndex = 1
+        this.completedSteps.add(
+            UserOnboardingAggregateKt.completedStep {
+                this.stepName = "Email Validation"
+                this.stepDescription = "Validate user email address"
+                this.passed = event.validationSuccessful
+                this.resultMessage = event.validationMessage
+            }
+        )
+    }
+
+    private fun apply(
+        aggregate: UserOnboardingAggregate,
+        event: UserOnboardingEvent.ProfileCompleted,
+    ): UserOnboardingAggregate = aggregate.copy {
+        this.userName = event.userName
+        this.companyName = event.companyName
+        this.role = event.role
+        this.profileCompleted = true
+        this.currentStepIndex = 2
+        this.completedSteps.add(
+            UserOnboardingAggregateKt.completedStep {
+                this.stepName = "Profile Completion"
+                this.stepDescription = "Complete user profile information"
+                this.passed = true
+                this.resultMessage = "Profile completed successfully"
+            }
+        )
+    }
+
+    private fun apply(
+        aggregate: UserOnboardingAggregate,
+        event: UserOnboardingEvent.TermsAccepted,
+    ): UserOnboardingAggregate = aggregate.copy {
+        this.termsAccepted = true
+        this.currentStepIndex = 3
+        this.completedSteps.add(
+            UserOnboardingAggregateKt.completedStep {
+                this.stepName = "Terms Acceptance"
+                this.stepDescription = "Accept terms and conditions"
+                this.passed = true
+                this.resultMessage = "Terms accepted: ${event.termsVersion}"
+            }
+        )
+    }
+
+    private fun apply(
+        aggregate: UserOnboardingAggregate,
+        event: UserOnboardingEvent.OnboardingCompleted,
+    ): UserOnboardingAggregate = aggregate.copy {
+        this.onboardingComplete = true
+    }
+}
+```
+
+### 7. Workflow Graph Builder (Fluent DSL)
+
+#### workflow/flows/user-onboarding-v1/src/main/kotlin/metisloop/workflows/flows/useronboarding/UserOnboardingBuilder.kt
+```kotlin
+package metisloop.workflows.flows.useronboarding
+
+import metisloop.workflow.flows.shared.FlowBuilder
+import metisloop.workflow.flows.shared.FlowConst
+import metisloop.workflow.graph.buildWorkflow
+import metisloop.workflows.flows.useronboarding.domain.*
+import metisloop.workflows.flows.useronboarding.steps.UserOnboardingSteps
+
+class UserOnboardingBuilder :
+    FlowBuilder<UserOnboardingInput, UserOnboardingAggregate, UserOnboardingEvent> {
+
+    override fun name() = FlowConst.FlowName.USER_ONBOARDING_V1
+
+    override fun build() =
+        buildWorkflow<
+                UserOnboardingInput,
+                UserOnboardingAggregate,
+                UserOnboardingEvent,
+            >()
+            .start("initialize") { steps.initialize }
+            .step("validate-email") { steps.validateEmail }
+            .route({ it.quickMode }) { quickRoute ->
+                // Quick onboarding path
+                quickRoute.step("accept-terms-quick") { steps.acceptTermsQuick }
+            } otherwise { standardRoute ->
+                // Standard onboarding path
+                standardRoute.step("complete-profile") { steps.completeProfile }
+                standardRoute.step("accept-terms") { steps.acceptTerms }
+            }
+            .finish("complete-onboarding") { steps.completeOnboarding }
+            .build()
+
+    private val steps = UserOnboardingSteps()
+}
+
+// Extension functions for workflow conditions
+internal fun UserOnboardingAggregate.quickMode(): Boolean = this.quickMode
+
+internal fun UserOnboardingAggregate.isEmailValidated(): Boolean = this.emailValidated
+
+internal fun UserOnboardingAggregate.isProfileComplete(): Boolean = this.profileCompleted
+```
+
+### 8. Step Implementations
+
+#### workflow/flows/user-onboarding-v1/src/main/kotlin/metisloop/workflows/flows/useronboarding/steps/UserOnboardingSteps.kt
+```kotlin
+package metisloop.workflows.flows.useronboarding.steps
+
+class UserOnboardingSteps {
+    val initialize = InitializeOnboarding()
+    val validateEmail = ValidateUserEmail()
+    val completeProfile = CompleteUserProfile()
+    val acceptTerms = AcceptTerms()
+    val acceptTermsQuick = AcceptTermsQuick()
+    val completeOnboarding = CompleteOnboarding()
+}
+```
+
+#### workflow/flows/user-onboarding-v1/src/main/kotlin/metisloop/workflows/flows/useronboarding/steps/InitializeOnboarding.kt
+```kotlin
+package metisloop.workflows.flows.useronboarding.steps
+
+import metisloop.workflow.graph.verticle.StartNodeVerticle
+import metisloop.workflows.flows.useronboarding.domain.*
+import metisloop.workflows.flows.useronboarding.domain.UserOnboardingEventKt.onboardingStarted
+
+class InitializeOnboarding :
+    StartNodeVerticle<UserOnboardingInput, UserOnboardingEvent>() {
+
+    override fun onStart(input: UserOnboardingInput): List<UserOnboardingEvent> =
+        buildList {
+            when {
+                input.hasStandardOnboarding() -> {
+                    val standard = input.standardOnboarding
+                    add(
+                        userOnboardingEvent {
+                            this.onboardingStarted = onboardingStarted {
+                                this.userEmail = standard.userEmail
+                                this.userName = standard.userName
+                                this.companyName = standard.companyName
+                                this.role = standard.role
+                                this.quickMode = false
+                            }
+                        }
+                    )
+                }
+                input.hasQuickOnboarding() -> {
+                    val quick = input.quickOnboarding
+                    add(
+                        userOnboardingEvent {
+                            this.onboardingStarted = onboardingStarted {
+                                this.userEmail = quick.userEmail
+                                this.userName = ""
+                                this.companyName = ""
+                                this.role = ""
+                                this.quickMode = true
+                            }
+                        }
+                    )
+                }
+            }
+        }
+}
+```
+
+#### workflow/flows/user-onboarding-v1/src/main/kotlin/metisloop/workflows/flows/useronboarding/steps/ValidateUserEmail.kt
+```kotlin
+package metisloop.workflows.flows.useronboarding.steps
+
+import metisloop.workflow.graph.verticle.StepNodeVerticle
+import metisloop.workflows.flows.useronboarding.domain.*
+import metisloop.workflows.flows.useronboarding.domain.UserOnboardingEventKt.emailValidated
+
+class ValidateUserEmail :
+    StepNodeVerticle<UserOnboardingAggregate, UserOnboardingEvent>() {
+
+    override fun onStep(aggregate: UserOnboardingAggregate): List<UserOnboardingEvent> =
+        buildList {
+            // Simulate email validation logic
+            val isValidEmail = aggregate.userEmail.contains("@") && 
+                              aggregate.userEmail.contains(".")
+            
+            add(
+                userOnboardingEvent {
+                    this.emailValidated = emailValidated {
+                        this.userEmail = aggregate.userEmail
+                        this.validationSuccessful = isValidEmail
+                        this.validationMessage = if (isValidEmail) {
+                            "Email validation successful"
+                        } else {
+                            "Invalid email format"
+                        }
+                    }
+                }
+            )
+        }
+}
+```
+
+### 9. Key Workflow Patterns
+
+#### Event Sourcing Pattern
+- **Events**: Immutable facts about what happened
+- **Aggregate**: Current state rebuilt from events
+- **Domain**: Applies events to reconstruct state
+- **Copy Functions**: Ensure immutable state updates
+
+#### Fluent Workflow DSL
+- **buildWorkflow<INPUT, AGGREGATE, EVENT>()**: Entry point
+- **start()**: Required first step (StartNodeVerticle)
+- **step()**: Regular workflow step (StepNodeVerticle)
+- **route()**: Conditional branching with otherwise clause
+- **loop()**: Conditional loops with break conditions
+- **parallel()**: Concurrent step execution
+- **finish()**: Terminal step
+
+#### Oneof Input Pattern
+- **Multiple Entry Points**: Different ways to start the same workflow
+- **Type Safety**: Compile-time validation of input handling
+- **Extensibility**: Easy to add new initialization modes
+- **Pattern Matching**: Use `hasXxx()` methods to handle different inputs
+
+### 10. Essential Workflow Commands
+
+```bash
+# Generate protobuf code for workflow
+./gradlew :workflow:flows:user-onboarding-v1:generateProto
+
+# Build workflow module
+./gradlew :workflow:flows:user-onboarding-v1:build
+
+# Run workflow tests
+./gradlew :workflow:flows:user-onboarding-v1:test
+```
+
+### 11. Workflow Testing Pattern
+
+```kotlin
+class UserOnboardingFlowTest {
+    @Test
+    fun `should complete standard onboarding flow`() {
+        val domain = UserOnboardingDomain()
+        val builder = UserOnboardingBuilder()
+        val workflow = builder.build()
+        
+        val input = userOnboardingInput {
+            this.standardOnboarding = standardOnboarding {
+                this.userEmail = "test@example.com"
+                this.userName = "Test User"
+                this.companyName = "Test Company"
+                this.role = "Developer"
+            }
+        }
+        
+        // Test workflow execution logic
+        val initialAggregate = domain.createEmptyAggregate()
+        // ... test event application and workflow steps
+    }
+}
+```
+
+### 12. Key Architectural Principles
+
+#### Workflow Event Sourcing
+- All state changes captured as events
+- Aggregate state is rebuilt from event history
+- Events are immutable and append-only
+- Domain logic isolated in event application
+
+#### Type-Safe Workflow Definition
+- Fluent DSL provides compile-time safety
+- Generic type parameters enforce consistency
+- Builder pattern prevents invalid workflow graphs
+- Clear separation of workflow structure and step logic
+
+#### Step Verticle Patterns
+- **StartNodeVerticle**: Handles workflow initialization from input
+- **StepNodeVerticle**: Processes aggregate state and emits events
+- **PromptNodeVerticle**: Handles user input and external interactions
+- Event emission drives state transitions
+
+#### Conditional Flow Control
+- **Route**: Branch based on aggregate state conditions
+- **Loop**: Repeat steps while condition is true
+- **Parallel**: Execute multiple steps concurrently
+- **Finish**: Terminal step for workflow completion

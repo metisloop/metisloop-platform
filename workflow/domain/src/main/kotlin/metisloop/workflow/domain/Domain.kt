@@ -1,4 +1,4 @@
-package metisloop.workflow.controller
+package metisloop.workflow.domain
 
 import com.google.protobuf.GeneratedMessage
 import metisloop.shared.api.ProtoEnvelope

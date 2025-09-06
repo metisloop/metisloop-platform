@@ -1,6 +1,7 @@
 package metisloop.workflow.controller
 
 import com.google.protobuf.GeneratedMessage
+import metisloop.workflow.domain.Domain
 
 data class ControllerContext<
     INPUT : GeneratedMessage,

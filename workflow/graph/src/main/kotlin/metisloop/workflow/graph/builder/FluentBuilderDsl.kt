@@ -1,10 +1,10 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
+import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.StartNodeVerticle
+import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.WorkflowGraph
-import metisloop.workflow.graph.verticle.PromptNodeVerticle
-import metisloop.workflow.graph.verticle.StartNodeVerticle
-import metisloop.workflow.graph.verticle.StepNodeVerticle
 
 /**
  * Type-safe workflow builder interface that enforces starting with a `start()` call.

@@ -1,4 +1,4 @@
-package metisloop.workflow.graph.verticle
+package metisloop.workflow.domain.verticle
 
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
@@ -6,8 +6,8 @@ import java.time.OffsetDateTime
 import metisloop.shared.api.ext.pack
 import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.workflow.graph.NodeResult
-import metisloop.workflow.graph.nodeResult
+import metisloop.workflow.domain.NodeResult
+import metisloop.workflow.domain.nodeResult
 
 /**
  * Special node verticle for handling workflow startup. Unlike regular nodes, this node receives the
