@@ -25,7 +25,7 @@ anthropic = "2.6.0"
 mcp-kotlin = "0.6.0"
 opentelemetry = "1.53.0"
 postgresql = "42.7.7"
-flyway = "11.11.0"
+flyway = "11.12.0"
 
 # test versions
 testContainers = "1.21.3"
