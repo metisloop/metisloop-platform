@@ -15,7 +15,7 @@ abstract class BaseNodeVerticle : BaseVerticle() {
     protected lateinit var nodeConfig: NodeConfig
 
     init {
-        logInfo("starting $this")
+        super.logInfo("starting $this")
     }
 
     override suspend fun onStarted(config: JsonObject) {

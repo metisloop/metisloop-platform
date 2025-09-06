@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import metisloop.shared.api.ProtoEnvelope
 import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.controller.NodeResult
+import metisloop.workflow.graph.NodeResult
 import metisloop.workflow.graph.v1.LifecycleEvent
 import metisloop.workflow.graph.v1.flowCancelled
 import metisloop.workflow.graph.v1.flowCompleted

@@ -1,5 +1,6 @@
 plugins {
     id("metisloop.enable-protobuf")
+    id("metisloop.enable-tests")
     id("metisloop.enable-code-coverage")
 }
 
@@ -53,17 +54,5 @@ dependencies {
     api(libs.jooq.codegen)
     api(libs.hikaricp)
     api(libs.postgresql)
-
-    // Test dependencies
-    testApi(libs.junit.jupiter.api)
-    testApi(libs.vertx.junit5)
-    testApi("org.jetbrains.kotlin:kotlin-test-junit5")
-    testApi(libs.mockk)
-    testRuntimeOnly(libs.junit.jupiter.engine)
-    testRuntimeOnly(libs.junit.platform.launcher)
-}
-
-tasks.test {
-    useJUnitPlatform()
 }
 

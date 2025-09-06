@@ -52,22 +52,3 @@ message SubmitInputControllerResponse {
   bool success = 1;
   optional string error_message = 2;
 }
-
-// node messages
-message NodeResult {
-  string node_id = 1;
-  NodeResultType node_result_type = 2;
-  google.protobuf.Timestamp timestamp = 3;
-  repeated metisloop.shared.api.ProtoEnvelope events = 4;
-  optional NodeError error = 5;
-
-  message NodeError {
-    string error_message = 1;
-  }
-
-  enum NodeResultType {
-    NODE_RESULT_TYPE_UNSPECIFIED = 0;
-    NODE_RESULT_PROCESSED = 1;
-    NODE_RESULT_INPUT_REQUESTED = 2;
-  }
-}

@@ -10,12 +10,11 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
+import metisloop.workflow.controller.ext.toController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
-import metisloop.workflow.graph.SimpleServiceProvider
 import metisloop.workflow.graph.buildWorkflow
 import metisloop.workflow.graph.lambda
-import metisloop.workflow.graph.toController
 import metisloop.workflow.graph.verticle.PromptNodeVerticle
 import metisloop.workflow.graph.verticle.StartNodeVerticle
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -52,7 +51,6 @@ class InputNodeTest : VerticleTestCase() {
             workflowId = executionId,
             eventAddress = eventAddress,
             codec = createDomain(),
-            serviceProvider = SimpleServiceProvider(),
         )
 
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
