@@ -1,8 +1,6 @@
 syntax = "proto3";
 
-package metisloop.shared.proto;
-
-import "google/protobuf/any.proto";
+package metisloop.shared.lib;
 
 option java_multiple_files = true;
 

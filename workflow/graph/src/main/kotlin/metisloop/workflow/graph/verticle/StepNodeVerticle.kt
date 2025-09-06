@@ -1,0 +1,30 @@
+package metisloop.workflow.graph.verticle
+
+import com.google.protobuf.GeneratedMessage
+import io.vertx.core.eventbus.Message
+import java.time.OffsetDateTime
+import metisloop.shared.api.ext.pack
+import metisloop.shared.lib.ext.asProtoTimestamp
+import metisloop.shared.lib.verticle.MessageHandler
+import metisloop.workflow.graph.NodeResult
+import metisloop.workflow.graph.nodeResult
+
+@Suppress("unused")
+abstract class StepNodeVerticle<AGGREGATE : GeneratedMessage, EVENT : GeneratedMessage> :
+    BaseNodeVerticle() {
+
+    @MessageHandler
+    fun onAggregate(msg: Message<AGGREGATE>) = doSafely {
+        val events = onStep(msg.body())
+        val nodeResult = nodeResult {
+            this.nodeId = nodeConfig.nodeId
+            this.nodeResultType = NodeResult.NodeResultType.NODE_RESULT_PROCESSED
+            this.events.addAll(events.map { it.pack() })
+            this.timestamp = OffsetDateTime.now().asProtoTimestamp()
+        }
+        publish(nodeConfig.resultAddress, nodeResult)
+        logInfo("processed – published to ${nodeConfig.resultAddress} with ${events.size} events")
+    }
+
+    abstract fun onStep(aggregate: AGGREGATE): List<EVENT>
+}

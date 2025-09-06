@@ -66,7 +66,9 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
         try {
             messageHandlers[msgClass]?.invoke(msg)
                 ?: run {
-                    logError("No handler for message ${msgClass.simpleName}")
+                    logError(
+                        "[${this::class.simpleName}] No handler for message ${msgClass.simpleName}"
+                    )
                     msg.replyAddress()?.run { msg.fail(ErrorResponses.REQUEST_ERROR_RESPONSE) }
                 }
         } catch (e: Exception) {

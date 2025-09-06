@@ -1,8 +1,16 @@
 plugins {
-  id("metisloop.enable-kotlin")
+  id("metisloop.enable-tests")
 }
 
 dependencies {
-  api(project(":shared:lib"))
+    implementation(project(":shared:lib"))
+
+    implementation(libs.junit.jupiter.api)
+    implementation(libs.junit.jupiter.engine)
+    implementation(libs.vertx.junit5)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 

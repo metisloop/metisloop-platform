@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package test.metisloop.workflow.flows;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+
+message TestInput {
+  oneof input {
+    InitialisationInput initialisation = 1;
+    InputResponse response = 2;
+  }
+
+  message InitialisationInput {
+    string name = 1;
+  }
+
+  message InputResponse {
+    string prompt = 1;
+  }
+}
+
+message TestAggregate {
+  int32 counter = 1;
+  string user_name = 2;
+  string user_response = 3;
+  bool input_requested = 4;
+  bool input_received = 5;
+}
+
+message TestEvent {
+  oneof event {
+    WorkflowInitialized workflow_initialized = 1;
+    InputRequested input_requested = 2;
+    InputReceived input_received = 3;
+  }
+
+  message WorkflowInitialized {
+    string name = 1;
+  }
+
+  message InputRequested {
+    string prompt = 1;
+  }
+
+  message InputReceived {
+    string response = 1;
+  }
+}

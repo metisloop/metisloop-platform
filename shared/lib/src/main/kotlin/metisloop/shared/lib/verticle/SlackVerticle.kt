@@ -5,11 +5,11 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.util.UUID
 import kotlin.jvm.java
+import metisloop.shared.lib.AlertSlackEvent
+import metisloop.shared.lib.NotifySlackEvent
 import metisloop.shared.lib.SharedConst
-import metisloop.shared.proto.AlertSlackEvent
-import metisloop.shared.proto.NotifySlackEvent
-import metisloop.shared.proto.alertSlackEvent
-import metisloop.shared.proto.notifySlackEvent
+import metisloop.shared.lib.alertSlackEvent
+import metisloop.shared.lib.notifySlackEvent
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
