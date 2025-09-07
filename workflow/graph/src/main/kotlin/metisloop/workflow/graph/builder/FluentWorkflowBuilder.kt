@@ -277,9 +277,9 @@ class FluentWorkflowBuilder<
         val allEndNodes = listOfNotNull(loopBuilder.lastNode) + loopBuilder.pendingRouteEndNodes
 
         allEndNodes.forEach { endNode ->
-            // Create the loop back edge (continue if condition is false)
+            // Create the loop back edge (stop when exit condition is true)
             loopBuilder.startNode?.let { start ->
-                endNode.children += Edge(start, stopLoopIf = { !exitCondition(it) }, joinFromAny = true)
+                endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true)
             }
         }
 

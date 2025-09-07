@@ -162,9 +162,9 @@ class FluentLoopBuilder<
         if (nestedLoopBuilder.startNode != null) {
             val allEndNodes = listOfNotNull(nestedLoopBuilder.lastNode) + nestedLoopBuilder.pendingRouteEndNodes
             allEndNodes.forEach { endNode ->
-                // Create the loop back edge (continue if condition is false)
+                // Create the loop back edge (stop when exit condition is true)
                 nestedLoopBuilder.startNode?.let { start ->
-                    endNode.children += Edge(start, stopLoopIf = { !exitCondition(it) }, joinFromAny = true)
+                    endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true)
                 }
             }
         }
@@ -186,7 +186,7 @@ class FluentLoopBuilder<
                     // Normal connection from lastNode to nested loop
                     lastNode?.let { last ->
                         last.children +=
-                            Edge(nestedLoopBuilder.startNode!!, stopLoopIf = { !exitCondition(it) })
+                            Edge(nestedLoopBuilder.startNode!!, stopLoopIf = exitCondition)
                     }
                 }
             }
