@@ -7,14 +7,14 @@ import io.vertx.config.ConfigStoreOptions
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
+import java.lang.AutoCloseable
 import java.util.concurrent.TimeUnit
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.ext.get
-import okio.Closeable
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-abstract class App(val vertxOptions: VertxOptions) : Closeable {
+abstract class App(val vertxOptions: VertxOptions) : AutoCloseable {
 
     protected lateinit var vertx: Vertx
     protected val logger: Logger = LoggerFactory.getLogger(this::class.java)

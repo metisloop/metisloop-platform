@@ -9,9 +9,8 @@ import io.vertx.grpc.VertxChannelBuilder
 import io.vertx.kotlin.coroutines.coAwait
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
-import okio.Closeable
 
-abstract class AppClient(private val vertx: Vertx) : Closeable {
+abstract class AppClient(private val vertx: Vertx) : AutoCloseable {
 
     private lateinit var channel: ManagedChannel
 

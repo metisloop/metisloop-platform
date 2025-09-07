@@ -18,11 +18,11 @@ import org.slf4j.LoggerFactory
 val logger: Logger = LoggerFactory.getLogger("sendAndReceiveSafely")
 const val ERROR_MESSAGE = "Internal server error"
 
-inline fun <REQ, RES> observeSafely(
-    noinline onNext: (RES) -> Unit = { println("Received event: $it") },
-    noinline onError: (t: Throwable) -> Unit = { println("Stream error: ${it.message}") },
-    noinline onComplete: () -> Unit = { println("Stream completed") },
-): CancellableObserver<REQ, RES> {
+fun <RES> observeSafely(
+    onNext: (RES) -> Unit = { println("Received event: $it") },
+    onError: (t: Throwable) -> Unit = { println("Stream error: ${it.message}") },
+    onComplete: () -> Unit = { println("Stream completed") },
+): CancellableObserver<Any, RES> {
     return CancellableObserver(onNext = onNext, onError = onError, onComplete = onComplete)
 }
 

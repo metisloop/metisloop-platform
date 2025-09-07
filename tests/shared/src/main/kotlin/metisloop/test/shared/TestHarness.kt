@@ -140,10 +140,10 @@ class TestHarness : Closeable {
     }
 
     override fun close(): Unit = runBlocking {
-        logger.info("Shutting down clients...")
-        createdClients.forEach { it.close() }
         logger.info("Shutting down apps...")
         startedApps.forEach { it.close() }
+        logger.info("Shutting down clients...")
+        createdClients.forEach { it.close() }
         logger.info("Shutting down database...")
         dbServer?.stop()
     }

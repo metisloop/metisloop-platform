@@ -44,7 +44,7 @@ class FlowRunner(
         val flowService = harness.createFlowServiceClient().service()
 
         observer =
-            observeSafely<Any, FlowRunEvent>(
+            observeSafely(
                 onNext = { streamEvent ->
                     logEvent(streamEvent)
                     handleInput(streamEvent, flowService)
@@ -74,9 +74,8 @@ class FlowRunner(
         logger.info("\n\nSTARTED FLOW WITH RUN ID: $runId \n\n")
 
         logger.info("Waiting for workflow to finish...")
-        delay(500000)
         while (!workflowFinished.get()) {
-            delay(5000)
+            delay(500)
         }
         observer.cancel()
         logger.info("Workflow Finished!")
