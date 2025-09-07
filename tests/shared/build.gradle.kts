@@ -10,6 +10,9 @@ dependencies {
     // apps
     api(project(":services:persona:app"))
     api(project(":services:flow:app"))
+
+    api(project(":workflow:flows:scenario-simulation-v1"))
+
     api(project(":gateways:metis:app"))
 }
 

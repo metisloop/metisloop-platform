@@ -17,8 +17,7 @@ import metisloop.services.flow.api.SubmitFlowRunInputResponse
 import metisloop.shared.proto.client.AppClient
 
 class FlowServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
-    private val channelConfig: JsonObject =
-        config.getJsonObject("workflow").getJsonObject("service")
+    private val channelConfig: JsonObject = config.getJsonObject("services").getJsonObject("flow")
 
     private val channel =
         createChannel(channelConfig.getString("host"), channelConfig.getInteger("port"))

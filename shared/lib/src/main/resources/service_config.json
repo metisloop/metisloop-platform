@@ -1,6 +1,7 @@
 {
   "services": {
-    "persona": { "host": "localhost", "port": 8085 }
+    "persona": { "host": "localhost", "port": 8085 },
+    "flow": { "host": "localhost", "port": 8090 }
   },
   "gateways": {
     "metis": { "host": "localhost", "port": 8080 }

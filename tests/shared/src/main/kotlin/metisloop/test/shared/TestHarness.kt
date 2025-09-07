@@ -90,7 +90,7 @@ class TestHarness : Closeable {
     }
 
     fun createFlowServiceClient(port: Int = FLOW_SERVICE_PORT): FlowServiceClient {
-        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "persona", port))
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "flow", port))
         return FlowServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
@@ -104,7 +104,8 @@ class TestHarness : Closeable {
             """
             {
                "services": {
-                      "persona": { "host": "localhost", "port": $PERSONA_SERVICE_PORT }
+                      "persona": { "host": "localhost", "port": $PERSONA_SERVICE_PORT },
+                      "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT }
                },
                "gateways": {
                       "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT }
