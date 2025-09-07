@@ -279,7 +279,7 @@ class FluentWorkflowBuilder<
         allEndNodes.forEach { endNode ->
             // Create the loop back edge (continue if condition is false)
             loopBuilder.startNode?.let { start ->
-                endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true)
+                endNode.children += Edge(start, stopLoopIf = { !exitCondition(it) }, joinFromAny = true)
             }
         }
 
