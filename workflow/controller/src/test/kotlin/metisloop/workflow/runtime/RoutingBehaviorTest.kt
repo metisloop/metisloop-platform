@@ -9,7 +9,7 @@ import metisloop.shared.api.ext.pack
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
-import metisloop.workflow.controller.ext.toController
+import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflow.graph.buildWorkflow
@@ -76,7 +76,7 @@ class RoutingBehaviorTest : VerticleTestCase() {
                 codec = createDomain(),
             )
 
-        return routingWorkflow.toController(ctrCtx)
+        return routingWorkflow.buildController(ctrCtx)
     }
 
     @Test

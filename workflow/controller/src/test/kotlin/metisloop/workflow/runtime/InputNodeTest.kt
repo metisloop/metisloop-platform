@@ -10,7 +10,7 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.controller.ext.toController
+import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
@@ -95,7 +95,7 @@ class InputNodeTest : VerticleTestCase() {
                 }
                 .build()
 
-        return workflow.toController(ctrContext)
+        return workflow.buildController(ctrContext)
     }
 
     @Test

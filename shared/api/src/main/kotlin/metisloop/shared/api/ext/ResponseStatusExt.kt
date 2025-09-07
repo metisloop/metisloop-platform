@@ -3,11 +3,18 @@ package metisloop.shared.api.ext
 import metisloop.shared.api.ResponseStatus
 import metisloop.shared.api.responseStatus
 import metisloop.shared.api.status.StatusError
+import metisloop.shared.api.status.StatusErrors.NOT_FOUND_STATUS_ERROR
 
 fun failStatus(message: StatusError) = responseStatus {
     code = message.code
     errorMessage = message.message
 }
+
+fun notFoundStatus() = failStatus(NOT_FOUND_STATUS_ERROR)
+
+fun validationFailedStatus() = failStatus(NOT_FOUND_STATUS_ERROR)
+
+fun internalErrorStatus() = failStatus(NOT_FOUND_STATUS_ERROR)
 
 fun successStatus() = responseStatus { code = ResponseStatus.StatusCode.STATUS_CODE_SUCCESS }
 

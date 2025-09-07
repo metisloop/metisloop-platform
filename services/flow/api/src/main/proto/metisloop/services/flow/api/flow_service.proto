@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package metisloop.services.flow.api;
+
+import "google/protobuf/timestamp.proto";
+import "metisloop/shared/api/types.proto";
+import "metisloop/workflow/domain/lifecycle.proto";
+
+option java_multiple_files = true;
+
+service FlowService {
+  // Manage definitions
+  rpc CreateFlow(CreateFlowRequest) returns (CreateFlowResponse);
+
+  // Manage executions
+  rpc StartFlowRun(StartFlowRunRequest) returns (StartFlowRunResponse);
+  rpc StreamFlowRun(StreamFlowRunRequest) returns (stream FlowRunEvent);
+  rpc SubmitFlowRunInput(SubmitFlowRunInputRequest) returns (SubmitFlowRunInputResponse);
+  rpc CancelFlowRun(CancelFlowRunRequest) returns (CancelFlowRunResponse);
+}
+message SubmitFlowRunInputRequest {
+  string run_id = 1;
+  string input_id = 2;
+  metisloop.shared.api.ProtoEnvelope input = 3;
+}
+
+message SubmitFlowRunInputResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+}
+
+message CreateFlowRequest {
+  string flow_name = 1;
+  metisloop.shared.api.ProtoEnvelope input = 2;
+}
+
+message CreateFlowResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional string flow_id = 2;
+}
+
+message StartFlowRunRequest {
+  string flow_id = 1;
+}
+
+message StartFlowRunResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional string run_id = 2;
+}
+
+message CancelFlowRunRequest {
+  string run_id = 2;
+}
+
+message CancelFlowRunResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+}
+
+message StreamFlowRunRequest {
+  string run_id = 1;
+}
+
+message FlowRunEvent {
+  string flow_name = 1;
+  string flow_id = 2;
+  string run_id = 3;
+  oneof event {
+    metisloop.workflow.domain.LifecycleEvent lifecycle_event = 4;
+    metisloop.shared.api.ProtoEnvelope flow_event = 5;
+  }
+}
+
+

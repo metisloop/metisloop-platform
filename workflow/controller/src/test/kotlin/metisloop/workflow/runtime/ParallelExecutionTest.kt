@@ -15,7 +15,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.controller.ext.toController
+import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflow.graph.buildWorkflow
@@ -91,7 +91,7 @@ class ParallelExecutionTest : VerticleTestCase() {
                 }
                 .build()
 
-        return workflow.toController(ctrContext)
+        return workflow.buildController(ctrContext)
     }
 
     @Test
