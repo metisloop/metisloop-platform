@@ -4,12 +4,12 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.util.*
 import metisloop.services.flow.WorkflowConst.VerticleAddress
-import metisloop.shared.api.ProtoEnvelope
-import metisloop.shared.api.ext.notFoundStatus
-import metisloop.shared.api.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer
+import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.proto.ext.notFoundStatus
+import metisloop.shared.proto.ext.successStatus
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.cancelControllerRequest
 import metisloop.workflow.controller.createControllerAddress

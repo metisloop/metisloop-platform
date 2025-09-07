@@ -3,6 +3,7 @@ syntax = "proto3";
 package metisloop.workflow.graph;
 
 import "google/protobuf/timestamp.proto";
+import "metisloop/shared/proto/types.proto";
 import "metisloop/shared/api/types.proto";
 
 option java_multiple_files = true;

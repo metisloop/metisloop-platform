@@ -7,8 +7,8 @@ import metisloop.services.flow.api.createFlowRequest
 import metisloop.services.flow.api.startFlowRunRequest
 import metisloop.services.flow.api.streamFlowRunRequest
 import metisloop.services.flow.api.submitFlowRunInputRequest
-import metisloop.shared.api.ext.isSuccess
-import metisloop.shared.api.ext.pack
+import metisloop.shared.proto.ext.isSuccess
+import metisloop.shared.proto.ext.pack
 
 class FlowService(val client: FlowServiceClient) {
 

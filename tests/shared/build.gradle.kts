@@ -5,7 +5,7 @@ plugins {
 dependencies {
     api(project(":shared:lib"))
     api(project(":shared:tools"))
-    api(project(":shared:api"))
+    api(project(":shared:proto"))
 
     // apps
     api(project(":services:persona:app"))

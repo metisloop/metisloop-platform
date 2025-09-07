@@ -3,9 +3,9 @@ package metisloop.workflow.domain.verticle
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
 import java.time.OffsetDateTime
-import metisloop.shared.api.ext.pack
 import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.verticle.MessageHandler
+import metisloop.shared.proto.ext.pack
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.nodeResult
 

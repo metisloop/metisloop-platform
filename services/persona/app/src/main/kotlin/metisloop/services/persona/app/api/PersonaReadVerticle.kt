@@ -8,11 +8,11 @@ import metisloop.services.persona.api.ListPersonasRequest
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
 import metisloop.services.persona.app.db.PersonaDaoFactory
-import metisloop.shared.api.ext.failStatus
-import metisloop.shared.api.ext.successStatus
-import metisloop.shared.api.status.StatusErrors
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
+import metisloop.shared.proto.ext.failStatus
+import metisloop.shared.proto.ext.successStatus
+import metisloop.shared.proto.status.StatusErrors
 
 @Suppress("unused")
 class PersonaReadVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {

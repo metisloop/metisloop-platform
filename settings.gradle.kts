@@ -1,6 +1,6 @@
 rootProject.name = "metisloop-platform"
 
-include("shared:api")
+include("shared:proto")
 include("shared:tools")
 include("shared:lib")
 include("shared:test")

@@ -17,6 +17,3 @@ message ResponseStatus {
   }
 }
 
-message ProtoEnvelope {
-  bytes payload = 1;
-}

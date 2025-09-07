@@ -1,6 +1,6 @@
 package metisloop.services.persona.api
 
-import metisloop.shared.api.ext.requireSuccess
+import metisloop.shared.proto.ext.requireSuccess
 
 class PersonaService(private val client: PersonaServiceClient) {
 

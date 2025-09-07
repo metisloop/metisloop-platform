@@ -1,8 +1,8 @@
 package metisloop.workflows.flows.scenariosimulation
 
 import com.google.protobuf.kotlin.unpack
-import metisloop.shared.api.ProtoEnvelope
-import metisloop.shared.api.ext.unpack
+import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.proto.ext.unpack
 import metisloop.workflow.flows.shared.FlowConst
 import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflows.flows.scenariosimulation.domain.*

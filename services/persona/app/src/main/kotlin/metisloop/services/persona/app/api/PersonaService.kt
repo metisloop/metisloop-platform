@@ -15,9 +15,9 @@ import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
-import metisloop.shared.api.ext.failStatus
-import metisloop.shared.api.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 import metisloop.shared.lib.verticle.sendAndReceiveSafely
+import metisloop.shared.proto.ext.failStatus
+import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 
 class PersonaService(val eventBus: EventBus) :
     PersonaServiceGrpcKt.PersonaServiceCoroutineImplBase() {

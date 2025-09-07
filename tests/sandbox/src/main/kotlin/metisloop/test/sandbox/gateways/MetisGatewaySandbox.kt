@@ -3,7 +3,7 @@ package metisloop.test.sandbox.gateways
 import metisloop.gateways.metis.api.Trait
 import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.getPersonaRequest
-import metisloop.shared.api.ext.requireSuccess
+import metisloop.shared.proto.ext.requireSuccess
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 

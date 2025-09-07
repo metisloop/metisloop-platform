@@ -3,6 +3,7 @@ syntax = "proto3";
 package metisloop.services.flow.api;
 
 import "google/protobuf/timestamp.proto";
+import "metisloop/shared/proto/types.proto";
 import "metisloop/shared/api/types.proto";
 import "metisloop/workflow/domain/lifecycle.proto";
 
@@ -21,7 +22,7 @@ service FlowService {
 message SubmitFlowRunInputRequest {
   string run_id = 1;
   string input_id = 2;
-  metisloop.shared.api.ProtoEnvelope input = 3;
+  metisloop.shared.proto.ProtoEnvelope input = 3;
 }
 
 message SubmitFlowRunInputResponse {
@@ -30,7 +31,7 @@ message SubmitFlowRunInputResponse {
 
 message CreateFlowRequest {
   string flow_name = 1;
-  metisloop.shared.api.ProtoEnvelope input = 2;
+  metisloop.shared.proto.ProtoEnvelope input = 2;
 }
 
 message CreateFlowResponse {
@@ -65,7 +66,7 @@ message FlowRunEvent {
   string run_id = 3;
   oneof event {
     metisloop.workflow.domain.LifecycleEvent lifecycle_event = 4;
-    metisloop.shared.api.ProtoEnvelope flow_event = 5;
+    metisloop.shared.proto.ProtoEnvelope flow_event = 5;
   }
 }
 

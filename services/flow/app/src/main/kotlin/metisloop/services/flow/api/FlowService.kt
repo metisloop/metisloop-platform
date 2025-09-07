@@ -4,9 +4,9 @@ import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
 import metisloop.services.flow.WorkflowConst.VerticleAddress
 import metisloop.services.flow.command.streamWorkflowCommand
-import metisloop.shared.api.ext.internalErrorStatus
 import metisloop.shared.lib.verticle.sendAndReceiveSafely
 import metisloop.shared.lib.verticle.streamSafely
+import metisloop.shared.proto.ext.internalErrorStatus
 
 class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCoroutineImplBase() {
 

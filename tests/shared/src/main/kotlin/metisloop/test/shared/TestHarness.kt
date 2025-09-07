@@ -14,11 +14,11 @@ import metisloop.gateways.metis.app.MetisGatewayApp
 import metisloop.services.persona.PersonaConst
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.persona.app.PersonaServiceApp
-import metisloop.shared.api.client.AppClient
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.createDotEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
+import metisloop.shared.proto.client.AppClient
 import metisloop.shared.tools.server.DbServer
 
 const val METIS_GATEWAY_PORT = 8085
