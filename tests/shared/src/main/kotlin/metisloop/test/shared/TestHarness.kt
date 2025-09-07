@@ -6,29 +6,36 @@ import io.vertx.config.ConfigStoreOptions
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
-import io.vertx.kotlin.coroutines.coAwait
 import java.io.Closeable
 import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.api.MetisGatewayClient
 import metisloop.gateways.metis.app.MetisGatewayApp
+import metisloop.services.flow.FlowConst
+import metisloop.services.flow.api.client.FlowServiceClient
+import metisloop.services.flow.app.FlowServiceApp
+import metisloop.services.model.ModelServiceConst
+import metisloop.services.model.api.client.ModelServiceClient
+import metisloop.services.model.app.ModelServiceApp
 import metisloop.services.persona.PersonaConst
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.persona.app.PersonaServiceApp
-import metisloop.shared.api.client.AppClient
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.createDotEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
+import metisloop.shared.lib.verticle.logger
+import metisloop.shared.proto.client.AppClient
 import metisloop.shared.tools.server.DbServer
 
 const val METIS_GATEWAY_PORT = 8085
 const val PERSONA_SERVICE_PORT = 8080
+const val FLOW_SERVICE_PORT = 8090
+const val MODEL_SERVICE_PORT = 8095
 
 class TestHarness : Closeable {
 
     private val startedApps = mutableListOf<App>()
     private val createdClients = mutableListOf<AppClient>()
-    private val clientVertxInstances = mutableListOf<Vertx>()
     private var dbServer: DbServer? = null
 
     data class DatabaseCredentials(val jdbcUrl: String, val user: String, val password: String)
@@ -41,6 +48,34 @@ class TestHarness : Closeable {
             dbServer!!.password(),
         )
     }
+
+    fun startModelService(
+        port: Int = MODEL_SERVICE_PORT,
+        vararg additionalStores: ConfigStoreOptions,
+    ) =
+        ModelServiceApp()
+            .also { startedApps.add(it) }
+            .start(
+                createDotEnvConfigStore(),
+                createFileConfigStore(ModelServiceConst.Config.APP_CONFIG),
+                createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
+                serviceConfigStore(),
+                *additionalStores,
+            )
+
+    fun startFlowService(
+        port: Int = FLOW_SERVICE_PORT,
+        vararg additionalStores: ConfigStoreOptions,
+    ) =
+        FlowServiceApp()
+            .also { startedApps.add(it) }
+            .start(
+                createDotEnvConfigStore(),
+                createFileConfigStore(FlowConst.Config.APP_CONFIG),
+                createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
+                serviceConfigStore(),
+                *additionalStores,
+            )
 
     fun startPersonaService(
         port: Int = PERSONA_SERVICE_PORT,
@@ -66,9 +101,19 @@ class TestHarness : Closeable {
                 serviceConfigStore(),
             )
 
+    fun createModelServiceClient(port: Int = MODEL_SERVICE_PORT): ModelServiceClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "model", port))
+        return ModelServiceClient(vertx, config).also { createdClients.add(it) }
+    }
+
     fun createPersonaServiceClient(port: Int = PERSONA_SERVICE_PORT): PersonaServiceClient {
         val (vertx, config) = setupClientVertx(serviceConfigStore("services", "persona", port))
         return PersonaServiceClient(vertx, config).also { createdClients.add(it) }
+    }
+
+    fun createFlowServiceClient(port: Int = FLOW_SERVICE_PORT): FlowServiceClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "flow", port))
+        return FlowServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
     fun createMetisGatewayClient(port: Int = METIS_GATEWAY_PORT): MetisGatewayClient {
@@ -81,7 +126,9 @@ class TestHarness : Closeable {
             """
             {
                "services": {
-                      "persona": { "host": "localhost", "port": $PERSONA_SERVICE_PORT }
+                      "persona": { "host": "localhost", "port": $PERSONA_SERVICE_PORT },
+                      "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT },
+                      "model": { "host": "localhost", "port": $MODEL_SERVICE_PORT }
                },
                "gateways": {
                       "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT }
@@ -109,7 +156,6 @@ class TestHarness : Closeable {
                     maxWorkerExecuteTime = Long.MAX_VALUE
                 }
             )
-        clientVertxInstances.add(vertx)
 
         val retrieverOption = ConfigRetrieverOptions().apply { addStore(options) }
         val configRetriever = ConfigRetriever.create(vertx, retrieverOption)
@@ -118,9 +164,11 @@ class TestHarness : Closeable {
     }
 
     override fun close(): Unit = runBlocking {
-        createdClients.forEach { it.stop() }
-        startedApps.forEach { it.stop() }
-        clientVertxInstances.forEach { it.close().coAwait() }
+        logger.info("Shutting down apps...")
+        startedApps.forEach { it.close() }
+        logger.info("Shutting down clients...")
+        createdClients.forEach { it.close() }
+        logger.info("Shutting down database...")
         dbServer?.stop()
     }
 }

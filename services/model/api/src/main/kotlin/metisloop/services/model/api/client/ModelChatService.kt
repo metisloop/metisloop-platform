@@ -1,0 +1,192 @@
+package metisloop.services.model.api.client
+
+import com.fasterxml.jackson.databind.JsonMappingException
+import com.google.protobuf.Struct
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import metisloop.services.model.api.*
+import metisloop.services.model.api.ChatGenerationRequest.*
+import metisloop.services.model.api.ChatGenerationRequestKt.chatMessage
+import metisloop.services.model.api.tools.ToolRegistry
+import metisloop.shared.lib.ModelConstants
+import metisloop.shared.lib.ext.asJsonSchema
+import metisloop.shared.lib.ext.isStringType
+import metisloop.shared.lib.ext.toByteString
+import metisloop.shared.lib.ext.toStruct
+import metisloop.shared.lib.ext.toType
+import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ext.requireSuccess
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+
+@Suppress("FunctionName")
+class ModelChatService(
+    val client: ModelServiceClient,
+    val toolRegistry: ToolRegistry = ToolRegistry(),
+    val defaultOptions: ChatOptions = ChatOptions(),
+) {
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    inline fun <reified T : Any> runChatRequest(
+        messages: List<ChatMessage>,
+        options: ChatOptions = defaultOptions,
+    ): T {
+
+        val jsonSchema = if (!isStringType<T>()) asJsonSchema(T::class).toStruct() else null
+        var attempt = 0
+        var conversationMessages = messages.toMutableList()
+        while (true) {
+            val chatRequest = _buildChatRequest(conversationMessages, options, jsonSchema)
+
+            val response =
+                client.submitGeneration(
+                    SubmitGenerationRequest.newBuilder()
+                        .setVendor(options.vendor)
+                        .setModel(options.model)
+                        .setGenerationType(GenerationType.CHAT)
+                        .setChatRequest(chatRequest)
+                        .build()
+                )
+
+            response.status.requireSuccess("Failed to submit generation request")
+            require(response.responsesList.isNotEmpty()) {
+                "No responses received from model adapter"
+            }
+
+            val chatResponse = _extractChatResponse(response)
+
+            when {
+                chatResponse.toolCallsList.isNotEmpty() -> {
+                    _handleToolCalls(chatResponse, conversationMessages)
+                }
+
+                chatResponse.hasJsonResponse() -> {
+                    try {
+                        return chatResponse.jsonResponse.toType(T::class)
+                    } catch (e: JsonMappingException) {
+                        attempt++
+                        if (attempt <= options.maxRetries) {
+                            logger.warn(
+                                "JSON deserialization failed on attempt $attempt/${options.maxRetries}. Retrying... Error: ${e.message}"
+                            )
+                            conversationMessages =
+                                messages.toMutableList() // reset the conversation messages
+                            continue
+                        } else {
+                            logger.error(
+                                "JSON deserialization failed after ${options.maxRetries} attempts. Giving up."
+                            )
+                            throw e
+                        }
+                    }
+                }
+
+                chatResponse.hasTextResponse() -> {
+                    if (isStringType<T>()) {
+                        return chatResponse.textResponse as T
+                    }
+                    conversationMessages.add(
+                        textMessage(chatResponse.textResponse, ChatMessage.Role.ASSISTANT)
+                    )
+                }
+
+                else -> error("Chat response has no content")
+            }
+        }
+    }
+
+    fun _buildChatRequest(
+        conversationMessages: List<ChatMessage>,
+        options: ChatOptions,
+        jsonSchema: Struct?,
+    ): ChatGenerationRequest =
+        newBuilder()
+            .apply {
+                addAllMessages(conversationMessages)
+                addAllTools(toolRegistry.tools())
+                jsonSchema?.let { setResponseJsonSchema(jsonSchema) }
+                options.systemMessage?.let { setSystemMessage(it) }
+                options.maxTokens?.let { setMaxTokens(it) }
+                options.temperature?.let { setTemperature(it) }
+            }
+            .build()
+
+    fun _extractChatResponse(
+        response: SubmitGenerationResponse
+    ): SubmitGenerationResponse.ChatResponse {
+        val chatResponses = response.responsesList.filter { it.hasChatResponse() }
+        require(chatResponses.size == 1) {
+            "Expected exactly one chat response, but received ${chatResponses.size}"
+        }
+        return chatResponses.first().chatResponse
+    }
+
+    fun _handleToolCalls(
+        chatResponse: SubmitGenerationResponse.ChatResponse,
+        conversationMessages: MutableList<ChatMessage>,
+    ) {
+        val content = if (chatResponse.hasTextResponse()) chatResponse.textResponse else null
+        conversationMessages.add(toolCallMessage(chatResponse.toolCallsList, content))
+
+        for (toolCall in chatResponse.toolCallsList) {
+            val toolResult =
+                runBlocking(Dispatchers.IO) {
+                    logger.info("Calling tool $toolCall")
+                    toolRegistry.executeTool(toolCall)
+                }
+            conversationMessages.add(toolResponseMessage(toolCall.id, toolResult))
+        }
+    }
+
+    data class ChatOptions(
+        val vendor: ModelVendor = ModelVendor.MODEL_VENDOR_OPENAI,
+        val model: String = ModelConstants.OpenAI.Chat.GPT_4O_MINI,
+        val systemMessage: String? = null,
+        val maxTokens: Int? = null,
+        val temperature: Double? = null,
+        val maxRetries: Int = 5,
+    )
+
+    private fun toolCallMessage(toolCalls: List<ToolCall>, text: String? = null) = chatMessage {
+        this.role = ChatMessage.Role.ASSISTANT
+        text?.let { this.text = it }
+        this.toolCalls.addAll(toolCalls)
+    }
+
+    private fun toolResponseMessage(toolCallId: String, text: String) = chatMessage {
+        this.role = ChatMessage.Role.TOOL
+        this.text = text
+        this.toolCallId = toolCallId
+    }
+}
+
+fun singleTextMessage(prompt: String, role: ChatMessage.Role = ChatMessage.Role.USER) =
+    listOf(textMessage(prompt, role))
+
+fun singleMixedMessage(
+    text: String,
+    imageData: ByteArray,
+    role: ChatMessage.Role = ChatMessage.Role.USER,
+) =
+    listOf(
+        chatMessage {
+            this.text = text
+            this.imageData = imageData.toByteString()
+            this.role = role
+        }
+    )
+
+fun textMessage(text: String, role: ChatMessage.Role = ChatMessage.Role.USER) = chatMessage {
+    this.text = text
+    this.role = role
+}
+
+fun mixedMessage(
+    text: String,
+    imageData: ByteArray,
+    role: ChatMessage.Role = ChatMessage.Role.USER,
+): ChatMessage = chatMessage {
+    this.text = text
+    this.imageData = imageData.toByteString()
+    this.role = role
+}

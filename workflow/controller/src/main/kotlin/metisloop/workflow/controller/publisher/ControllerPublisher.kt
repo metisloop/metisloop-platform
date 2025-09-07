@@ -2,8 +2,8 @@ package metisloop.workflow.controller.publisher
 
 import java.time.OffsetDateTime
 import java.util.concurrent.atomic.AtomicInteger
-import metisloop.shared.api.ProtoEnvelope
 import metisloop.shared.lib.ext.asProtoTimestamp
+import metisloop.shared.proto.ProtoEnvelope
 import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.domain.LifecycleEvent
 import metisloop.workflow.domain.NodeResult

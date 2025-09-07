@@ -5,11 +5,18 @@ plugins {
 dependencies {
     api(project(":shared:lib"))
     api(project(":shared:tools"))
-    api(project(":shared:api"))
+    api(project(":shared:proto"))
+
+    // gateways
+    api(project(":gateways:metis:app"))
 
     // apps
     api(project(":services:persona:app"))
-    api(project(":gateways:metis:app"))
+    api(project(":services:flow:app"))
+    api(project(":services:model:app"))
+
+    // flows
+    api(project(":workflow:flows:scenario-runner-v1"))
 }
 
 

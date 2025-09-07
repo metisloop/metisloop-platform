@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package metisloop.services.model.api;
+
+import "google/protobuf/struct.proto";
+import "metisloop/shared/proto/types.proto";
+import "metisloop/shared/api/types.proto";
+
+option java_multiple_files = true;
+
+service ModelService {
+  rpc SubmitGeneration(SubmitGenerationRequest) returns (SubmitGenerationResponse);
+}
+
+message SubmitGenerationRequest {
+  metisloop.shared.proto.ModelVendor vendor = 1;
+  string model = 2;
+  GenerationType generation_type = 3;
+
+  oneof generation_request {
+    ChatGenerationRequest chat_request = 4;
+    ImageGenerationRequest image_request = 5;
+  }
+}
+
+message ChatGenerationRequest {
+  repeated ChatMessage messages = 1;
+  optional int32 max_tokens = 2;
+  optional double temperature = 3;
+  optional google.protobuf.Struct response_json_schema = 4;
+  optional string system_message = 5;
+  repeated Tool tools = 6;
+
+  message ChatMessage {
+    Role role = 1;
+    optional string text = 2;
+    optional bytes image_data = 3; // For vision models
+    repeated ToolCall tool_calls = 4; // For assistant messages with tool calls
+    optional string tool_call_id = 5; // For tool response messages
+
+    enum Role {
+      ROLE_UNSPECIFIED = 0;
+      USER = 1;
+      ASSISTANT = 2;
+      TOOL = 3; // For tool response messages
+    }
+  }
+}
+
+message ImageGenerationRequest {
+  string prompt = 1;
+  optional string size = 2; // "1024x1024", "512x512", etc.
+  optional string quality = 3; // "standard", "hd"
+  optional int32 n = 4; // Number of images to generate
+  optional string style = 5; // "vivid", "natural"
+  optional bytes input_image_data = 6; // Input image for image-to-image generation
+}
+
+message SubmitGenerationResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated GenerationResponse responses = 2;
+
+  message GenerationResponse {
+    oneof response {
+      ChatResponse chat_response = 1;
+      ImageResponse image_response = 2;
+    }
+  }
+
+  message ChatResponse {
+    oneof content {
+      google.protobuf.Struct json_response = 1;
+      string text_response = 2;
+    }
+    repeated ToolCall tool_calls = 3; // Tool calls requested by the assistant
+  }
+
+  message ImageResponse {
+    bytes image_data = 1;
+    optional string image_url = 2; // Some APIs return URLs
+    optional ImageMetadata metadata = 3;
+  }
+
+  message ImageMetadata {
+    optional string revised_prompt = 1;
+    optional int64 size_bytes = 2;
+    optional string content_type = 3;
+  }
+}
+
+message Tool {
+  string name = 1;
+  optional string description = 2;
+  map<string, ParameterSchema> parameter_schemas = 3;
+}
+
+message ParameterSchema {
+  string type = 1;
+  optional string description = 2;
+  optional ParameterSchema items = 3; // For array types
+  map<string, ParameterSchema> properties = 4; // For object types
+  repeated string required = 5; // For object types
+  repeated string enum_values = 6; // For enum types
+}
+
+message ToolCall {
+  string id = 1;
+  string name = 2;
+  map<string, string> arguments = 3; // Function arguments as key-value pairs
+}
+
+enum GenerationType {
+  GENERATION_TYPE_UNSPECIFIED = 0;
+  CHAT = 1;
+  IMAGE = 2;
+}

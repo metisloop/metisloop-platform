@@ -1,6 +1,7 @@
 package metisloop.shared.lib.verticle
 
-import io.grpc.stub.StreamObserver
+import io.grpc.stub.ClientCallStreamObserver
+import io.grpc.stub.ClientResponseObserver
 import io.vertx.core.eventbus.DeliveryOptions
 import io.vertx.core.eventbus.EventBus
 import io.vertx.core.eventbus.MessageConsumer
@@ -17,24 +18,42 @@ import org.slf4j.LoggerFactory
 val logger: Logger = LoggerFactory.getLogger("sendAndReceiveSafely")
 const val ERROR_MESSAGE = "Internal server error"
 
-inline fun <RES> observeSafely(
-    crossinline onNext: (RES) -> Unit = { println("Received event: $it") },
-    crossinline onError: (t: Throwable) -> Unit = { println("Stream error: ${it.message}") },
-    crossinline onComplete: () -> Unit = { println("Stream completed") },
-) =
-    object : StreamObserver<RES> {
-        override fun onNext(value: RES) {
-            onNext(value)
-        }
+fun <RES> observeSafely(
+    onNext: (RES) -> Unit = { println("Received event: $it") },
+    onError: (t: Throwable) -> Unit = { println("Stream error: ${it.message}") },
+    onComplete: () -> Unit = { println("Stream completed") },
+): CancellableObserver<Any, RES> {
+    return CancellableObserver(onNext = onNext, onError = onError, onComplete = onComplete)
+}
 
-        override fun onError(t: Throwable) {
-            onError(t)
-        }
+class CancellableObserver<REQ, RES>(
+    private val onNext: (RES) -> Unit,
+    private val onError: (Throwable) -> Unit,
+    private val onComplete: () -> Unit,
+) : ClientResponseObserver<REQ, RES> {
 
-        override fun onCompleted() {
-            onComplete()
-        }
+    private var requestStream: ClientCallStreamObserver<REQ>? = null
+
+    override fun beforeStart(requestStream: ClientCallStreamObserver<REQ>) {
+        this.requestStream = requestStream
     }
+
+    override fun onNext(value: RES) {
+        this.onNext.invoke(value)
+    }
+
+    override fun onError(t: Throwable) {
+        this.onError.invoke(t)
+    }
+
+    override fun onCompleted() {
+        this.onComplete.invoke()
+    }
+
+    fun cancel(reason: String = "Client cancelled") {
+        requestStream?.cancel(reason, null)
+    }
+}
 
 inline fun <REQ, reified RES> streamSafely(
     eventBus: EventBus,

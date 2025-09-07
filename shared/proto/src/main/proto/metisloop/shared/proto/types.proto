@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package metisloop.shared.proto;
+
+option java_multiple_files = true;
+
+message ProtoEnvelope {
+  bytes payload = 1;
+}
+
+enum ModelVendor {
+  MODEL_VENDOR_UNSPECIFIED = 0;
+  MODEL_VENDOR_OPENAI = 1;
+  MODEL_VENDOR_ANTHROPIC = 2;
+  MODEL_VENDOR_GROQ = 3;
+}

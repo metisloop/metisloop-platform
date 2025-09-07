@@ -5,12 +5,12 @@ import io.vertx.junit5.VertxTestContext
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration.Companion.seconds
-import metisloop.shared.api.ext.pack
 import metisloop.shared.lib.verticle.BaseVerticle
+import metisloop.shared.proto.ext.pack
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.controller.ext.toController
+import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
@@ -95,7 +95,7 @@ class InputNodeTest : VerticleTestCase() {
                 }
                 .build()
 
-        return workflow.toController(ctrContext)
+        return workflow.buildController(ctrContext)
     }
 
     @Test

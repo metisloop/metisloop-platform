@@ -8,14 +8,14 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.seconds
-import metisloop.shared.api.ext.pack
 import metisloop.shared.lib.ext.get
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
+import metisloop.shared.proto.ext.pack
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.controller.ext.toController
+import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflow.graph.buildWorkflow
@@ -70,7 +70,7 @@ class WorkflowBuilderTest : VerticleTestCase() {
                 .finish("workflow-completed") { countingVerticle(stepCounter) }
                 .build()
 
-        return workflow.toController(ctrContext)
+        return workflow.buildController(ctrContext)
     }
 
     @Test

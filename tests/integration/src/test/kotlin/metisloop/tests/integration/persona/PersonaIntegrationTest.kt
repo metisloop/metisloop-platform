@@ -5,8 +5,8 @@ import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.deletePersonaRequest
 import metisloop.gateways.metis.api.getPersonaRequest
 import metisloop.gateways.metis.api.listPersonasRequest
-import metisloop.shared.api.ext.isSuccess
-import metisloop.shared.api.ext.requireSuccess
+import metisloop.shared.proto.ext.isSuccess
+import metisloop.shared.proto.ext.requireSuccess
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 import org.junit.jupiter.api.Assertions.*

@@ -3,6 +3,7 @@ syntax = "proto3";
 package metisloop.workflow.controller;
 
 import "google/protobuf/timestamp.proto";
+import "metisloop/shared/proto/types.proto";
 import "metisloop/shared/api/types.proto";
 import "metisloop/workflow/domain/lifecycle.proto";
 
@@ -16,13 +17,13 @@ message ControllerEvent {
   google.protobuf.Timestamp timestamp = 4;
   oneof event {
     metisloop.workflow.domain.LifecycleEvent lifecycle_event = 10;
-    metisloop.shared.api.ProtoEnvelope flow_event = 11;
+    metisloop.shared.proto.ProtoEnvelope flow_event = 11;
   }
 }
 
 // start controller protocol
 message StartControllerRequest {
-  metisloop.shared.api.ProtoEnvelope input = 1;
+  metisloop.shared.proto.ProtoEnvelope input = 1;
   map<string, string> metadata = 2;
 }
 
@@ -45,7 +46,7 @@ message CancelControllerResponse {
 // submit input controller protocol
 message SubmitInputControllerRequest {
   string input_id = 1;
-  metisloop.shared.api.ProtoEnvelope input = 2;
+  metisloop.shared.proto.ProtoEnvelope input = 2;
 }
 
 message SubmitInputControllerResponse {

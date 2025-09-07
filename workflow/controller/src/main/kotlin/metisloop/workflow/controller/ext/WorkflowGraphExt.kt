@@ -7,7 +7,7 @@ import metisloop.workflow.graph.Node
 import metisloop.workflow.graph.WorkflowGraph
 
 @Suppress("UNCHECKED_CAST")
-fun WorkflowGraph<*, *, *>.toController(ctx: ControllerContext<*, *, *>) =
+fun WorkflowGraph<*, *, *>.buildController(ctx: ControllerContext<*, *, *>) =
     ControllerVerticle(
         ctx as ControllerContext<GeneratedMessage, GeneratedMessage, GeneratedMessage>,
         nodes as List<Node<GeneratedMessage, GeneratedMessage, GeneratedMessage>>,

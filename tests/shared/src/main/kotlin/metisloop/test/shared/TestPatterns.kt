@@ -1,9 +1,10 @@
 package metisloop.test.shared
 
+import kotlinx.coroutines.runBlocking
 import metisloop.shared.lib.app.createPropertiesConfigStore
 
-fun testSafely(block: (TestHarness) -> Unit) {
-    TestHarness().use { harness -> block(harness) }
+fun testSafely(block: suspend (TestHarness) -> Unit) {
+    runBlocking { TestHarness().use { harness -> block(harness) } }
 }
 
 fun createDbConfigStore(dbCredentials: TestHarness.DatabaseCredentials) =

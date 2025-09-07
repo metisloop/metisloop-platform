@@ -8,11 +8,11 @@ import metisloop.services.persona.api.DeletePersonaRequest
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.app.db.PersonaDaoFactory
-import metisloop.shared.api.ext.failStatus
-import metisloop.shared.api.ext.successStatus
-import metisloop.shared.api.status.StatusErrors
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
+import metisloop.shared.proto.ext.failStatus
+import metisloop.shared.proto.ext.successStatus
+import metisloop.shared.proto.status.StatusErrors
 
 @Suppress("unused")
 class PersonaWriteVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {

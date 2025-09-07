@@ -1,6 +1,6 @@
 rootProject.name = "metisloop-platform"
 
-include("shared:api")
+include("shared:proto")
 include("shared:tools")
 include("shared:lib")
 include("shared:test")
@@ -16,11 +16,17 @@ include("services:persona:api")
 include("services:persona:app")
 include("services:persona:db")
 
+include("services:flow:api")
+include("services:flow:app")
+
+include("services:model:api")
+include("services:model:app")
+
 include("workflow:domain")
 include("workflow:graph")
 include("workflow:controller")
 include("workflow:flows:shared")
-include("workflow:flows:scenario-simulation-v1")
+include("workflow:flows:scenario-runner-v1")
 
 
 

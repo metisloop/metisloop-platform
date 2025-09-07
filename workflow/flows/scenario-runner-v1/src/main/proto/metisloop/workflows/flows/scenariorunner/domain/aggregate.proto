@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.scenariorunner.domain;
+
+option java_multiple_files = true;
+
+message ScenarioRunnerAggregate {
+  repeated ScenarioObjective objectives = 1;
+  RunnerPersona persona = 2;
+  repeated ObjectiveStatus objective_statuses = 3;
+  int32 current_objective_index = 4;
+  int32 current_step_index = 5;
+  bool runner_complete = 6;
+  int32 total_objectives = 7;
+  int32 passed_objectives = 8;
+  int32 total_steps = 9;
+  int32 passed_steps = 10;
+
+  message ScenarioObjective {
+    string description = 1;
+    string validation_target = 2;
+  }
+
+  message RunnerPersona {
+    string description = 1;
+    repeated string traits = 2;
+  }
+
+  message ObjectiveStatus {
+    int32 objective_index = 1;
+    string objective_description = 2;
+    bool completed = 3;
+    bool passed = 4;
+    repeated StepResult steps = 5;
+    int32 total_steps_for_objective = 6;
+  }
+
+  message StepResult {
+    int32 step_index = 1;
+    string step_name = 2;
+    string step_description = 3;
+    bool executed = 4;
+    bool passed = 5;
+    string result_message = 6;
+  }
+}

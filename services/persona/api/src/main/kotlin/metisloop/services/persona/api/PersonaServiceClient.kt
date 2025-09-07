@@ -2,7 +2,7 @@ package metisloop.services.persona.api
 
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
-import metisloop.shared.api.client.AppClient
+import metisloop.shared.proto.client.AppClient
 
 class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channelConfig: JsonObject =
