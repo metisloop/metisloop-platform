@@ -1,0 +1,107 @@
+package metisloop.services.scenario.app.api
+
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import metisloop.services.scenario.api.Scenario
+import metisloop.services.scenario.api.ScenarioRun
+import metisloop.services.scenario.api.scenario
+import metisloop.services.scenario.api.scenarioRun
+import metisloop.shared.lib.ext.asProtoTimestamp
+
+object ScenarioMapper {
+
+    // TODO: Replace with actual database record types when database schema is implemented
+    // These are placeholder data classes for now
+    data class ScenarioRecord(
+        val scenarioId: String,
+        val name: String,
+        val description: String,
+        val personaId: String,
+        val initialUrl: String,
+        val createdAt: java.time.Instant? = null,
+        val updatedAt: java.time.Instant? = null,
+    )
+
+    data class ObjectiveRecord(
+        val id: String,
+        val scenarioId: String,
+        val goal: String,
+        val assertion: String?,
+    )
+
+    data class RunRecord(
+        val runId: String,
+        val scenarioId: String,
+        val status: String,
+        val initialUrl: String,
+        val successful: Boolean,
+        val startedAt: java.time.Instant? = null,
+        val completedAt: java.time.Instant? = null,
+    )
+
+    fun toProtoScenario(
+        record: ScenarioRecord,
+        objectives: List<ObjectiveRecord>,
+        lastRun: RunRecord? = null,
+    ) = scenario {
+        this.id = record.scenarioId
+        this.name = record.name
+        this.description = record.description
+        this.personaId = record.personaId
+        this.initialUrl = record.initialUrl
+        record.createdAt?.let { timestamp ->
+            this.createdAt = LocalDateTime.ofInstant(timestamp, ZoneOffset.UTC).asProtoTimestamp()
+        }
+        record.updatedAt?.let { timestamp ->
+            this.updatedAt = LocalDateTime.ofInstant(timestamp, ZoneOffset.UTC).asProtoTimestamp()
+        }
+
+        // Add objectives
+        objectives.forEach { objective ->
+            this.objectives.add(
+                Scenario.Objective.newBuilder()
+                    .setId(objective.id)
+                    .setGoal(objective.goal)
+                    .apply { objective.assertion?.let { setAssertion(it) } }
+                    .build()
+            )
+        }
+
+        // Add last run if available
+        lastRun?.let { run -> this.lastRun = toProtoScenarioRun(run) }
+    }
+
+    fun toProtoScenarioRun(record: RunRecord) = scenarioRun {
+        this.id = record.runId
+        this.scenarioId = record.scenarioId
+        this.status = mapRunStatus(record.status)
+        this.initialUrl = record.initialUrl
+        this.successful = record.successful
+        record.startedAt?.let { timestamp ->
+            this.startedAt = LocalDateTime.ofInstant(timestamp, ZoneOffset.UTC).asProtoTimestamp()
+        }
+        record.completedAt?.let { timestamp ->
+            this.completedAt = LocalDateTime.ofInstant(timestamp, ZoneOffset.UTC).asProtoTimestamp()
+        }
+    }
+
+    private fun mapRunStatus(status: String): ScenarioRun.RunStatus {
+        return when (status.uppercase()) {
+            "QUEUED" -> ScenarioRun.RunStatus.RUN_STATUS_QUEUED
+            "IN_PROGRESS" -> ScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS
+            "COMPLETED" -> ScenarioRun.RunStatus.RUN_STATUS_COMPLETED
+            "FAILED" -> ScenarioRun.RunStatus.RUN_STATUS_FAILED
+            else -> ScenarioRun.RunStatus.RUN_STATUS_UNSPECIFIED
+        }
+    }
+
+    fun fromProtoRunStatus(status: ScenarioRun.RunStatus): String {
+        return when (status) {
+            ScenarioRun.RunStatus.RUN_STATUS_QUEUED -> "QUEUED"
+            ScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS -> "IN_PROGRESS"
+            ScenarioRun.RunStatus.RUN_STATUS_COMPLETED -> "COMPLETED"
+            ScenarioRun.RunStatus.RUN_STATUS_FAILED -> "FAILED"
+            else -> "UNSPECIFIED"
+        }
+    }
+}

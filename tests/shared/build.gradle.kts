@@ -14,6 +14,7 @@ dependencies {
     api(project(":services:persona:app"))
     api(project(":services:flow:app"))
     api(project(":services:model:app"))
+    api(project(":services:scenario:app"))
 
     // flows
     api(project(":workflow:flows:scenario-runner-v1"))
