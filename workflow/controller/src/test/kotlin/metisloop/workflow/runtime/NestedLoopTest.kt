@@ -148,6 +148,7 @@ class NestedLoopTest : VerticleTestCase() {
             assertTrue(generateStepsExecuted.get(), "Generate steps should execute") 
             assertTrue(innerStepExecuted.get(), "Inner step should execute")
             assertTrue(completeObjectiveExecuted.get(), "Complete objective should execute")
+            assertTrue(finishExecuted.get(), "Finish should execute")
         }
 
         testCtx.completeNow()

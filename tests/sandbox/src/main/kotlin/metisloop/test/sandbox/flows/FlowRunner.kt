@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.delay
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.client.FlowService
+import metisloop.shared.lib.verticle.CancellableObserver
 import metisloop.shared.lib.verticle.observeSafely
 import metisloop.test.shared.TestHarness
 import metisloop.workflow.domain.LifecycleEvent
@@ -30,6 +31,7 @@ class FlowRunner(
     private val logger = LoggerFactory.getLogger(this::class.java)
 
     private val workflowFinished = AtomicBoolean(false)
+    private lateinit var observer: CancellableObserver<*, FlowRunEvent>
 
     init {
         eventsFile.writeText("=== ${flowDomain.workflowName()} Events Log ===\n")
@@ -41,40 +43,41 @@ class FlowRunner(
 
         val flowService = harness.createFlowServiceClient().service()
 
-        val observer =
-            observeSafely<FlowRunEvent>(
-                onComplete = {
-                    val message = "✅ Stream completed successfully."
-                    println(message)
-                    eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
-                    workflowFinished.set(true)
-                },
-                onError = {
-                    val message = "❌ Error occurred: $it"
-                    println(message)
-                    eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
-                    workflowFinished.set(true)
-                },
-                onNext = { streamEvent ->
-                    logEvent(streamEvent)
-                    handleInput(streamEvent, flowService)
+        observer = observeSafely<Any, FlowRunEvent>(
+            onNext = { streamEvent ->
+                logEvent(streamEvent)
+                handleInput(streamEvent, flowService)
 
-                    if (streamEvent.hasLifecycleEvent()) {
-                        val lifecycleEvent = streamEvent.lifecycleEvent
-                        if (lifecycleEvent.hasFlowCompleted() || lifecycleEvent.hasFlowFailed()) {
-                            workflowFinished.set(true)
-                        }
+                if (streamEvent.hasLifecycleEvent()) {
+                    val lifecycleEvent = streamEvent.lifecycleEvent
+                    if (lifecycleEvent.hasFlowCompleted() || lifecycleEvent.hasFlowFailed()) {
+                        workflowFinished.set(true)
                     }
-                },
-            )
+                }
+            },
+            onError = {
+                val message = "❌ Error occurred: $it"
+                println(message)
+                eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
+                workflowFinished.set(true)
+            },
+            onComplete = {
+                val message = "✅ Stream completed successfully."
+                println(message)
+                eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
+                workflowFinished.set(true)
+            }
+        )
 
         val runId = flowService.createAndRunFlow(flowName, flowInput, observer)
         logger.info("\n\nSTARTED FLOW WITH RUN ID: $runId \n\n")
 
         logger.info("Waiting for workflow to finish...")
+        delay(500000)
         while (!workflowFinished.get()) {
-            delay(500)
+            delay(5000)
         }
+        observer.cancel()
         logger.info("Workflow Finished!")
     }
 

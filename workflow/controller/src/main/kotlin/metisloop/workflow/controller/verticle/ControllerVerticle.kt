@@ -43,6 +43,7 @@ class ControllerVerticle<
     private val cancellationReason = AtomicReference<String>()
     private val currentRunningNodes = ConcurrentHashMap.newKeySet<String>()
     private val latestAggregate = AtomicReference<AGGREGATE>()
+    private val cleanupInProgress = AtomicBoolean(false)
 
     private val deploymentIds = mutableListOf<String>()
 
@@ -226,20 +227,30 @@ class ControllerVerticle<
             return
         }
 
-        // Normal children routing
-        routeChildren(node, aggregate)
-
-        // Check for workflow completion
-        if (node.nodeId in terminalNodeIds && terminalDone.add(node.nodeId)) {
+        // Check for workflow completion BEFORE routing children to prevent race condition
+        val isTerminalNode = node.nodeId in terminalNodeIds && terminalDone.add(node.nodeId)
+        val shouldFinish = isTerminalNode && terminalDone.containsAll(terminalNodeIds)
+        
+        if (shouldFinish) {
+            // Set cleanup flag to prevent any new messages from being sent
+            cleanupInProgress.set(true)
             logInfo(
                 "✅ Terminal [${node.nodeId}] done (${terminalDone.size}/${terminalNodeIds.size})"
             )
-            if (terminalDone.containsAll(terminalNodeIds)) {
-                if (cancelled.get()) {
-                    finishWorkflow(cancelled = true, fromNode = node.nodeId, aggregate = aggregate)
-                } else {
-                    finishWorkflow(success = true)
-                }
+            if (cancelled.get()) {
+                finishWorkflow(cancelled = true, fromNode = node.nodeId, aggregate = aggregate)
+            } else {
+                finishWorkflow(success = true)
+            }
+        } else {
+            // Only route children if workflow is not completing
+            routeChildren(node, aggregate)
+            
+            // Log terminal node progress if applicable
+            if (isTerminalNode) {
+                logInfo(
+                    "✅ Terminal [${node.nodeId}] done (${terminalDone.size}/${terminalNodeIds.size})"
+                )
             }
         }
     }
@@ -251,6 +262,10 @@ class ControllerVerticle<
 
             if (cancelled.get()) {
                 logInfo("🛑 Skipping edge [${node.nodeId}] → [$childId] due to cancellation")
+                return@forEach
+            }
+            if (cleanupInProgress.get()) {
+                logInfo("🧹 Skipping edge [${node.nodeId}] → [$childId] due to cleanup in progress")
                 return@forEach
             }
             if (edge.stopLoopIf?.invoke(aggregate) == true) {
@@ -431,10 +446,15 @@ class ControllerVerticle<
         logInfo(
             "🎉 Workflow ${context.workflowName} (execution ${context.workflowId}) complete. Cleaning up…"
         )
-        deploymentIds.forEach { id ->
-            logInfo("🧹 Undeploying $id")
-            vertx.undeploy(id)
+        
+        // Allow a brief moment for any in-flight messages to be processed
+        // before undeploying nodes to prevent "consumer not registered" warnings
+        vertx.setTimer(50) {
+            deploymentIds.forEach { id ->
+                logInfo("🧹 Undeploying $id")
+                vertx.undeploy(id)
+            }
+            vertx.undeploy(deploymentID)
         }
-        vertx.undeploy(deploymentID)
     }
 }
