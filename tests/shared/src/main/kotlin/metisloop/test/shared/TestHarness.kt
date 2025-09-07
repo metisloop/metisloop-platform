@@ -21,6 +21,7 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.createDotEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
+import metisloop.shared.lib.verticle.logger
 import metisloop.shared.proto.client.AppClient
 import metisloop.shared.tools.server.DbServer
 
@@ -32,7 +33,6 @@ class TestHarness : Closeable {
 
     private val startedApps = mutableListOf<App>()
     private val createdClients = mutableListOf<AppClient>()
-    private val clientVertxInstances = mutableListOf<Vertx>()
     private var dbServer: DbServer? = null
 
     data class DatabaseCredentials(val jdbcUrl: String, val user: String, val password: String)
@@ -133,7 +133,6 @@ class TestHarness : Closeable {
                     maxWorkerExecuteTime = Long.MAX_VALUE
                 }
             )
-        clientVertxInstances.add(vertx)
 
         val retrieverOption = ConfigRetrieverOptions().apply { addStore(options) }
         val configRetriever = ConfigRetriever.create(vertx, retrieverOption)
@@ -142,9 +141,11 @@ class TestHarness : Closeable {
     }
 
     override fun close(): Unit = runBlocking {
+        logger.info("Shutting down clients...")
         createdClients.forEach { it.close() }
+        logger.info("Shutting down apps...")
         startedApps.forEach { it.close() }
-        clientVertxInstances.forEach { it.close().coAwait() }
+        logger.info("Shutting down database...")
         dbServer?.stop()
     }
 }
