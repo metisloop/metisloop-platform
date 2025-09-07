@@ -4,8 +4,12 @@ plugins {
 dependencies {
     api(project(":shared:proto"))
     api(project(":shared:lib"))
+
+    api(project(":services:model:api"))
+
+    implementation(libs.openai)
 }
 
 shadowJarConfig {
-    mainClass = "metisloop.services.model.ModelServiceAppKt"
+    mainClass = "metisloop.services.model.app.ModelServiceAppKt"
 }

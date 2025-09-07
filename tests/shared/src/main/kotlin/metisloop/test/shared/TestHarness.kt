@@ -13,6 +13,9 @@ import metisloop.gateways.metis.app.MetisGatewayApp
 import metisloop.services.flow.FlowConst
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowServiceApp
+import metisloop.services.model.ModelServiceConst
+import metisloop.services.model.api.client.ModelServiceClient
+import metisloop.services.model.app.ModelServiceApp
 import metisloop.services.persona.PersonaConst
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.persona.app.PersonaServiceApp
@@ -27,6 +30,7 @@ import metisloop.shared.tools.server.DbServer
 const val METIS_GATEWAY_PORT = 8085
 const val PERSONA_SERVICE_PORT = 8080
 const val FLOW_SERVICE_PORT = 8090
+const val MODEL_SERVICE_PORT = 8095
 
 class TestHarness : Closeable {
 
@@ -44,6 +48,20 @@ class TestHarness : Closeable {
             dbServer!!.password(),
         )
     }
+
+    fun startModelService(
+        port: Int = MODEL_SERVICE_PORT,
+        vararg additionalStores: ConfigStoreOptions,
+    ) =
+        ModelServiceApp()
+            .also { startedApps.add(it) }
+            .start(
+                createDotEnvConfigStore(),
+                createFileConfigStore(ModelServiceConst.Config.APP_CONFIG),
+                createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
+                serviceConfigStore(),
+                *additionalStores,
+            )
 
     fun startFlowService(
         port: Int = FLOW_SERVICE_PORT,
@@ -83,6 +101,11 @@ class TestHarness : Closeable {
                 serviceConfigStore(),
             )
 
+    fun createModelServiceClient(port: Int = MODEL_SERVICE_PORT): ModelServiceClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "model", port))
+        return ModelServiceClient(vertx, config).also { createdClients.add(it) }
+    }
+
     fun createPersonaServiceClient(port: Int = PERSONA_SERVICE_PORT): PersonaServiceClient {
         val (vertx, config) = setupClientVertx(serviceConfigStore("services", "persona", port))
         return PersonaServiceClient(vertx, config).also { createdClients.add(it) }
@@ -104,7 +127,8 @@ class TestHarness : Closeable {
             {
                "services": {
                       "persona": { "host": "localhost", "port": $PERSONA_SERVICE_PORT },
-                      "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT }
+                      "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT },
+                      "model": { "host": "localhost", "port": $MODEL_SERVICE_PORT }
                },
                "gateways": {
                       "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT }

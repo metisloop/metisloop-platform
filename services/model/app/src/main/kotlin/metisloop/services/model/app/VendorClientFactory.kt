@@ -1,8 +1,9 @@
-package metisloop.services.model
+package metisloop.services.model.app
 
 import com.openai.client.OpenAIClient
 import com.openai.client.okhttp.OpenAIOkHttpClient
 import io.vertx.core.json.JsonObject
+import metisloop.services.model.ModelServiceConst
 import metisloop.services.model.ModelServiceConst.VendorBaseUrls
 import metisloop.shared.proto.ModelVendor
 

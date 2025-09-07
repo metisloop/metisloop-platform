@@ -5,7 +5,7 @@ import metisloop.shared.proto.ModelVendor
 object ModelServiceConst {
 
     object Config {
-        const val COMPONENT_CONFIG = "model_config.json"
+        const val APP_CONFIG = "model_config.json"
     }
 
     object VerticleAddress {

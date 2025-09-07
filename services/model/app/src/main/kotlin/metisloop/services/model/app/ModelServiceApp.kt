@@ -1,20 +1,20 @@
-package metisloop.services.model
+package metisloop.services.model.app
 
+import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
-import metisloop.services.model.ModelServiceConst.Config.COMPONENT_CONFIG
+import metisloop.services.model.ModelServiceConst.Config.APP_CONFIG
 import metisloop.services.model.api.ModelService
 import metisloop.services.model.api.chat.ChatGenerationVerticle
 import metisloop.services.model.api.image.ImageGenerationVerticle
-import metisloop.shared.lib.Application
-import metisloop.shared.lib.ApplicationBuilder
-import metisloop.shared.lib.createEnvConfigStore
-import metisloop.shared.lib.createFileConfigStore
+import metisloop.shared.lib.app.App
+import metisloop.shared.lib.app.AppBuilder
+import metisloop.shared.lib.app.createEnvConfigStore
+import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.proto.ModelVendor
 
-class ModelAdapterApplication(vertxOptions: VertxOptions = VertxOptions()) :
-    Application(vertxOptions) {
-    override fun buildApplication(builder: ApplicationBuilder, cfg: JsonObject) {
+class ModelServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
+    override fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject) {
         builder.apply {
             val vendorClientFactory = VendorClientFactory(cfg)
 
@@ -47,5 +47,5 @@ class ModelAdapterApplication(vertxOptions: VertxOptions = VertxOptions()) :
 }
 
 fun main() {
-    ModelAdapterApplication().start(createEnvConfigStore(), createFileConfigStore(COMPONENT_CONFIG))
+    ModelServiceApp().start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }

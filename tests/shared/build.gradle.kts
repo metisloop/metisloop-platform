@@ -7,13 +7,16 @@ dependencies {
     api(project(":shared:tools"))
     api(project(":shared:proto"))
 
+    // gateways
+    api(project(":gateways:metis:app"))
+
     // apps
     api(project(":services:persona:app"))
     api(project(":services:flow:app"))
+    api(project(":services:model:app"))
 
+    // flows
     api(project(":workflow:flows:scenario-simulation-v1"))
-
-    api(project(":gateways:metis:app"))
 }
 
 

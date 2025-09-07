@@ -5,7 +5,7 @@ import kotlin.time.Duration.Companion.minutes
 import metisloop.services.model.ModelServiceConst
 import metisloop.services.model.api.ModelServiceGrpcKt.ModelServiceCoroutineImplBase
 import metisloop.shared.lib.verticle.sendAndReceiveSafely
-import metisloop.shared.proto.ext.failStatus
+import metisloop.shared.proto.ext.internalErrorStatus
 
 class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBase() {
 
@@ -31,7 +31,7 @@ class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBa
             address,
             request,
             timeout = 10.minutes,
-            onError = { error -> submitGenerationResponse { status = failStatus(error) } },
+            onError = { error -> submitGenerationResponse { status = internalErrorStatus() } },
         )
     }
 
@@ -44,7 +44,7 @@ class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBa
             address,
             request,
             timeout = 10.minutes,
-            onError = { error -> submitGenerationResponse { status = failStatus(error) } },
+            onError = { error -> submitGenerationResponse { status = internalErrorStatus() } },
         )
     }
 }
