@@ -2,9 +2,10 @@ package metisloop.workflows.flows.scenariosimulation
 
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflow.graph.buildWorkflow
+import metisloop.workflow.graph.builder.WorkflowBuilderStart
 import metisloop.workflows.flows.scenariosimulation.domain.*
 import metisloop.workflows.flows.scenariosimulation.steps.ScenarioSimulationSteps
+import com.google.protobuf.GeneratedMessage
 
 class ScenarioSimulationBuilder :
     FlowBuilder<ScenarioSimulationInput, ScenarioSimulationAggregate, ScenarioSimulationEvent> {
@@ -12,11 +13,7 @@ class ScenarioSimulationBuilder :
     override fun name() = FlowName.SCENARIO_SIMULATION_V1
 
     override fun build() =
-        buildWorkflow<
-                ScenarioSimulationInput,
-                ScenarioSimulationAggregate,
-                ScenarioSimulationEvent,
-            >()
+        buildWorkflow()
             .start("initialize") { steps.initialize }
             .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step("generate-steps-for-objective") { steps.generateStepsForObjective }
@@ -29,6 +26,15 @@ class ScenarioSimulationBuilder :
             .build()
 
     private val steps = ScenarioSimulationSteps()
+}
+
+// Extension function to avoid verbose type parameters when the types are already known from FlowBuilder context
+private fun <
+    INPUT : GeneratedMessage,
+    AGGREGATE : GeneratedMessage,
+    EVENT : GeneratedMessage,
+> FlowBuilder<INPUT, AGGREGATE, EVENT>.buildWorkflow(): WorkflowBuilderStart<INPUT, AGGREGATE, EVENT> {
+    return metisloop.workflow.graph.buildWorkflow()
 }
 
 internal fun ScenarioSimulationAggregate.hasMoreObjectivesToProcess(): Boolean =
