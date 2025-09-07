@@ -1,19 +1,22 @@
-package metisloop.test.sandbox.shared
+package metisloop.test.sandbox.flows
 
 import com.google.protobuf.Message
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.Scanner
+import java.util.*
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.delay
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.client.FlowService
 import metisloop.shared.lib.verticle.observeSafely
-import metisloop.test.shared.testSafely
+import metisloop.test.shared.TestHarness
 import metisloop.workflow.domain.LifecycleEvent
 import metisloop.workflow.flows.shared.FlowDomain
 import org.slf4j.LoggerFactory
 
 class FlowRunner(
+    val harness: TestHarness,
     val flowName: String,
     val flowInput: Message,
     val flowDomain: FlowDomain<*, *, *>,
@@ -26,15 +29,17 @@ class FlowRunner(
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
+    private val workflowFinished = AtomicBoolean(false)
+
     init {
         eventsFile.writeText("=== ${flowDomain.workflowName()} Events Log ===\n")
         println("📁 Logging events to: ${eventsFile.absolutePath}")
     }
 
-    fun start() = testSafely {
-        it.startFlowService()
+    suspend fun start() {
+        harness.startFlowService()
 
-        val flowService = it.createFlowServiceClient().service()
+        val flowService = harness.createFlowServiceClient().service()
 
         val observer =
             observeSafely<FlowRunEvent>(
@@ -42,20 +47,35 @@ class FlowRunner(
                     val message = "✅ Stream completed successfully."
                     println(message)
                     eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
+                    workflowFinished.set(true)
                 },
                 onError = {
                     val message = "❌ Error occurred: $it"
                     println(message)
                     eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
+                    workflowFinished.set(true)
                 },
                 onNext = { streamEvent ->
                     logEvent(streamEvent)
                     handleInput(streamEvent, flowService)
+
+                    if (streamEvent.hasLifecycleEvent()) {
+                        val lifecycleEvent = streamEvent.lifecycleEvent
+                        if (lifecycleEvent.hasFlowCompleted() || lifecycleEvent.hasFlowFailed()) {
+                            workflowFinished.set(true)
+                        }
+                    }
                 },
             )
 
         val runId = flowService.createAndRunFlow(flowName, flowInput, observer)
         logger.info("\n\nSTARTED FLOW WITH RUN ID: $runId \n\n")
+
+        logger.info("Waiting for workflow to finish...")
+        while (!workflowFinished.get()) {
+            delay(500)
+        }
+        logger.info("Workflow Finished!")
     }
 
     private fun handleInput(streamEvent: FlowRunEvent, flowService: FlowService) {
