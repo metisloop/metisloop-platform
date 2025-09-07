@@ -16,7 +16,7 @@ class DbMigrator(
         val flyway =
             Flyway.configure()
                 .dataSource(jdbcUrl, jdbcUser, jdbcPassword)
-                .locations("classpath:db/migration")
+                .locations("classpath:db/migration/$schema")
                 .schemas(schema)
                 .defaultSchema(schema)
                 .createSchemas(true)
