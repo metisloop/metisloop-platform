@@ -22,6 +22,10 @@ include("services:flow:app")
 include("services:model:api")
 include("services:model:app")
 
+include("services:scenario:api")
+include("services:scenario:app")
+include("services:scenario:db")
+
 include("workflow:domain")
 include("workflow:graph")
 include("workflow:controller")

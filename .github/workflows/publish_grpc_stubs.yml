@@ -11,6 +11,9 @@ on:
 
 env:
   GCP_BUCKET_NAME: "metisloop-shd-packages"
+  PROTO_PATH_GATEWAY: "gateways/metis/api/src/main/proto"
+  PROTO_PATH_SHARED: "shared/proto/src/main/proto/metisloop/shared/api"
+  PROTO_PATH_SHARED_ROOT: "shared/proto/src/main/proto"
 
 permissions:
   id-token: write
@@ -62,7 +65,6 @@ jobs:
       - name: Generate TypeScript Proto Stubs
         run: |
           mkdir dist
-          # Run protoc with the downloaded plugins
           protoc \
             --plugin="protoc-gen-ts_proto=$(which protoc-gen-ts_proto)" \
             --plugin="protoc-gen-grpc=$(which grpc_tools_node_protoc_plugin)" \
@@ -70,9 +72,9 @@ jobs:
             --ts_proto_out="service=grpc-node,mode=grpc-js:./dist" \
             --js_out="import_style=commonjs,binary:./dist" \
             --grpc_out="grpc_js:./dist" \
-            --proto_path=gateways/metis/api/src/main/proto \
-            --proto_path=shared/proto/src/main/proto \
-            $(find gateways/metis/api/src/main/proto shared/proto/src/main/proto/metisloop/shared/api -name "*.proto")
+            --proto_path=${{ env.PROTO_PATH_GATEWAY }} \
+            --proto_path=${{ env.PROTO_PATH_SHARED_ROOT }} \
+            $(find ${{ env.PROTO_PATH_GATEWAY }} ${{ env.PROTO_PATH_SHARED }} -name "*.proto")
 
       - name: Prepare NPM Package
         run: |
@@ -101,14 +103,28 @@ jobs:
         if: success()
         id: proto-diff
         run: |
-          echo "PROTO_DIFF<<EOF" >> $GITHUB_OUTPUT
+          DIFF=""
           if [ "${{ github.event_name }}" = "push" ]; then
-            # For push events, show files changed in the push
-            git diff --name-only ${{ github.event.before }}..${{ github.event.after }} -- 'gateways/metis/api/src/main/proto/**' 'shared/proto/src/main/proto/**' || true
+            DIFF=$(git diff --name-only ${{ github.event.before }}..${{ github.event.after }} \
+              -- "${{ env.PROTO_PATH_GATEWAY }}/**" "${{ env.PROTO_PATH_SHARED }}/**" || true)
           else
-            # For manual dispatch, show recent changes
-            git diff --name-only HEAD~1 HEAD -- 'gateways/metis/api/src/main/proto/**' 'shared/proto/src/main/proto/**' || true
+            LAST_COMMIT=$(git rev-parse HEAD)
+            PARENT_COMMIT=$(git rev-parse "$LAST_COMMIT^" 2>/dev/null || echo "")
+            if [ -n "$PARENT_COMMIT" ]; then
+              DIFF=$(git diff --name-only $PARENT_COMMIT $LAST_COMMIT \
+                -- "${{ env.PROTO_PATH_GATEWAY }}/**" "${{ env.PROTO_PATH_SHARED }}/**" || true)
+            else
+              DIFF=$(git show --name-only --pretty="" $LAST_COMMIT \
+                -- "${{ env.PROTO_PATH_GATEWAY }}/**" "${{ env.PROTO_PATH_SHARED }}/**" || true)
+            fi
           fi
+
+          if [ -z "$DIFF" ]; then
+            DIFF="No proto changes detected."
+          fi
+
+          echo "PROTO_DIFF<<EOF" >> $GITHUB_OUTPUT
+          echo "$DIFF" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Notify Slack on Success
