@@ -1,6 +1,6 @@
 package metisloop.services.flow
 
-object WorkflowConst {
+object FlowConst {
 
     object Config {
         const val APP_CONFIG = "app_config.json"

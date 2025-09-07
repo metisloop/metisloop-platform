@@ -8,8 +8,10 @@ import io.vertx.core.Vertx
 import io.vertx.grpc.VertxChannelBuilder
 import io.vertx.kotlin.coroutines.coAwait
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
+import okio.Closeable
 
-abstract class AppClient(private val vertx: Vertx) {
+abstract class AppClient(private val vertx: Vertx) : Closeable {
 
     private lateinit var channel: ManagedChannel
 
@@ -23,9 +25,11 @@ abstract class AppClient(private val vertx: Vertx) {
         return channel
     }
 
-    suspend fun stop() {
-        channel.shutdown()
-        channel.awaitTermination(500, TimeUnit.MILLISECONDS)
-        vertx.close().coAwait()
+    override fun close() {
+        runBlocking {
+            channel.shutdown()
+            channel.awaitTermination(500, TimeUnit.MILLISECONDS)
+            vertx.close().coAwait()
+        }
     }
 }

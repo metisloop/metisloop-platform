@@ -9,6 +9,7 @@ dependencies {
 
     // apps
     api(project(":services:persona:app"))
+    api(project(":services:flow:app"))
     api(project(":gateways:metis:app"))
 }
 

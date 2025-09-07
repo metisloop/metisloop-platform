@@ -1,16 +1,15 @@
 package metisloop.workflows.flows.scenariosimulation
 
-import com.google.protobuf.kotlin.unpack
 import metisloop.shared.proto.ProtoEnvelope
 import metisloop.shared.proto.ext.unpack
-import metisloop.workflow.flows.shared.FlowConst
 import metisloop.workflow.flows.shared.FlowDomain
+import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariosimulation.domain.*
 
 class ScenarioSimulationDomain :
     FlowDomain<ScenarioSimulationInput, ScenarioSimulationAggregate, ScenarioSimulationEvent> {
 
-    override fun workflowName() = FlowConst.FlowName.SCENARIO_SIMULATION_V1
+    override fun workflowName() = FlowName.SCENARIO_SIMULATION_V1
 
     override fun unpackInput(envelope: ProtoEnvelope) =
         envelope.unpack(ScenarioSimulationInput.parser())

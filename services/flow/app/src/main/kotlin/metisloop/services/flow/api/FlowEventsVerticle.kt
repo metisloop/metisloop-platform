@@ -2,7 +2,7 @@ package metisloop.services.flow.api
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.WorkflowConst
+import metisloop.services.flow.FlowConst
 import metisloop.services.flow.command.StreamWorkflowCommand
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -18,7 +18,7 @@ class FlowEventsVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
     private val runIdToWorkflowName = mutableMapOf<String, String>()
 
     override fun resolveAddress(config: JsonObject): String {
-        return WorkflowConst.VerticleAddress.WORKFLOW_EVENTS_ADDRESS
+        return FlowConst.VerticleAddress.WORKFLOW_EVENTS_ADDRESS
     }
 
     @MessageHandler

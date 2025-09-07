@@ -1,9 +1,9 @@
-package metisloop.services.flow
+package metisloop.services.flow.app
 
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.WorkflowConst.Config.APP_CONFIG
+import metisloop.services.flow.FlowConst.Config.APP_CONFIG
 import metisloop.services.flow.api.FlowCommandVerticle
 import metisloop.services.flow.api.FlowEventsVerticle
 import metisloop.services.flow.api.FlowService
@@ -15,7 +15,7 @@ import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflows.flows.scenariosimulation.ScenarioSimulationBuilder
 import metisloop.workflows.flows.scenariosimulation.ScenarioSimulationDomain
 
-class FlowServiceApplication(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
+class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
     override fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject) {
 
@@ -34,6 +34,6 @@ class FlowServiceApplication(vertxOptions: VertxOptions = VertxOptions()) : App(
 
 fun main() {
     val options: VertxOptions = VertxOptions().setEventLoopPoolSize(5).setWorkerPoolSize(10)
-    val application = FlowServiceApplication(options)
+    val application = FlowServiceApp(options)
     application.start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }

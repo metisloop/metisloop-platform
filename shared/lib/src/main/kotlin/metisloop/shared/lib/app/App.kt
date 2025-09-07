@@ -10,10 +10,11 @@ import io.vertx.core.json.JsonObject
 import java.util.concurrent.TimeUnit
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.ext.get
+import okio.Closeable
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-abstract class App(val vertxOptions: VertxOptions) {
+abstract class App(val vertxOptions: VertxOptions) : Closeable {
 
     protected lateinit var vertx: Vertx
     protected val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -42,11 +43,11 @@ abstract class App(val vertxOptions: VertxOptions) {
         sw.stop()
 
         logger.info("System started in ${sw.elapsed(TimeUnit.MILLISECONDS)} millis")
-        Runtime.getRuntime().addShutdownHook(Thread { stop() })
+        Runtime.getRuntime().addShutdownHook(Thread { close() })
         return vertx
     }
 
-    fun stop() {
+    override fun close() {
         logger.info("Stopping Application")
         vertx.close().get()
     }

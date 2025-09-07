@@ -3,7 +3,7 @@ package metisloop.services.flow.api
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.util.*
-import metisloop.services.flow.WorkflowConst.VerticleAddress
+import metisloop.services.flow.FlowConst.VerticleAddress
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer

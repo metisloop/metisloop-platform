@@ -1,7 +1,7 @@
 package metisloop.workflows.flows.scenariosimulation
 
 import metisloop.workflow.flows.shared.FlowBuilder
-import metisloop.workflow.flows.shared.FlowConst
+import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.graph.buildWorkflow
 import metisloop.workflows.flows.scenariosimulation.domain.*
 import metisloop.workflows.flows.scenariosimulation.steps.ScenarioSimulationSteps
@@ -9,7 +9,7 @@ import metisloop.workflows.flows.scenariosimulation.steps.ScenarioSimulationStep
 class ScenarioSimulationBuilder :
     FlowBuilder<ScenarioSimulationInput, ScenarioSimulationAggregate, ScenarioSimulationEvent> {
 
-    override fun name() = FlowConst.FlowName.SCENARIO_SIMULATION_V1
+    override fun name() = FlowName.SCENARIO_SIMULATION_V1
 
     override fun build() =
         buildWorkflow<

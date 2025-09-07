@@ -11,6 +11,9 @@ import java.io.Closeable
 import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.api.MetisGatewayClient
 import metisloop.gateways.metis.app.MetisGatewayApp
+import metisloop.services.flow.FlowConst
+import metisloop.services.flow.api.client.FlowServiceClient
+import metisloop.services.flow.app.FlowServiceApp
 import metisloop.services.persona.PersonaConst
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.persona.app.PersonaServiceApp
@@ -23,6 +26,7 @@ import metisloop.shared.tools.server.DbServer
 
 const val METIS_GATEWAY_PORT = 8085
 const val PERSONA_SERVICE_PORT = 8080
+const val FLOW_SERVICE_PORT = 8090
 
 class TestHarness : Closeable {
 
@@ -41,6 +45,20 @@ class TestHarness : Closeable {
             dbServer!!.password(),
         )
     }
+
+    fun startFlowService(
+        port: Int = FLOW_SERVICE_PORT,
+        vararg additionalStores: ConfigStoreOptions,
+    ) =
+        FlowServiceApp()
+            .also { startedApps.add(it) }
+            .start(
+                createDotEnvConfigStore(),
+                createFileConfigStore(FlowConst.Config.APP_CONFIG),
+                createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
+                serviceConfigStore(),
+                *additionalStores,
+            )
 
     fun startPersonaService(
         port: Int = PERSONA_SERVICE_PORT,
@@ -69,6 +87,11 @@ class TestHarness : Closeable {
     fun createPersonaServiceClient(port: Int = PERSONA_SERVICE_PORT): PersonaServiceClient {
         val (vertx, config) = setupClientVertx(serviceConfigStore("services", "persona", port))
         return PersonaServiceClient(vertx, config).also { createdClients.add(it) }
+    }
+
+    fun createFlowServiceClient(port: Int = FLOW_SERVICE_PORT): FlowServiceClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "persona", port))
+        return FlowServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
     fun createMetisGatewayClient(port: Int = METIS_GATEWAY_PORT): MetisGatewayClient {
@@ -118,8 +141,8 @@ class TestHarness : Closeable {
     }
 
     override fun close(): Unit = runBlocking {
-        createdClients.forEach { it.stop() }
-        startedApps.forEach { it.stop() }
+        createdClients.forEach { it.close() }
+        startedApps.forEach { it.close() }
         clientVertxInstances.forEach { it.close().coAwait() }
         dbServer?.stop()
     }
