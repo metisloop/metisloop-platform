@@ -2,18 +2,18 @@ package metisloop.test.sandbox.flows
 
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.scenariosimulation.ScenarioSimulationDomain
-import metisloop.workflows.flows.scenariosimulation.domain.ScenarioSimulationInputKt.initializationInput
-import metisloop.workflows.flows.scenariosimulation.domain.ScenarioSimulationInputKt.scenarioObjective
-import metisloop.workflows.flows.scenariosimulation.domain.ScenarioSimulationInputKt.simulationPersona
-import metisloop.workflows.flows.scenariosimulation.domain.scenarioSimulationInput
+import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.initializationInput
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.runnerPersona
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.scenarioObjective
+import metisloop.workflows.flows.scenariorunner.domain.scenarioRunnerInput
 
 fun main() = testSafely {
     FlowRunner(
             it,
-            FlowName.SCENARIO_SIMULATION_V1,
+            FlowName.SCENARIO_RUNNER_V1,
             flowInput =
-                scenarioSimulationInput {
+                scenarioRunnerInput {
                     this.initializationInput = initializationInput {
                         this.objectives.addAll(
                             listOf(
@@ -28,7 +28,7 @@ fun main() = testSafely {
                                 },
                             )
                         )
-                        this.persona = simulationPersona {
+                        this.persona = runnerPersona {
                             this.description = "A tech-savvy project manager"
                             this.traits.addAll(
                                 listOf(
@@ -42,10 +42,10 @@ fun main() = testSafely {
                         }
                     }
                 },
-            flowDomain = ScenarioSimulationDomain(),
+            flowDomain = ScenarioRunnerDomain(),
             flowUserInput = { input ->
                 // No user input needed for simulation flow
-                scenarioSimulationInput { this.initializationInput = initializationInput {} }
+                scenarioRunnerInput { this.initializationInput = initializationInput {} }
             },
         )
         .start()

@@ -1,32 +1,31 @@
-package metisloop.workflows.flows.scenariosimulation
+package metisloop.workflows.flows.scenariorunner
 
 import metisloop.shared.proto.ProtoEnvelope
 import metisloop.shared.proto.ext.unpack
 import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.scenariosimulation.domain.*
+import metisloop.workflows.flows.scenariorunner.domain.*
 
-class ScenarioSimulationDomain :
-    FlowDomain<ScenarioSimulationInput, ScenarioSimulationAggregate, ScenarioSimulationEvent> {
+class ScenarioRunnerDomain :
+    FlowDomain<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
 
-    override fun workflowName() = FlowName.SCENARIO_SIMULATION_V1
+    override fun workflowName() = FlowName.SCENARIO_RUNNER_V1
 
     override fun unpackInput(envelope: ProtoEnvelope) =
-        envelope.unpack(ScenarioSimulationInput.parser())
+        envelope.unpack(ScenarioRunnerInput.parser())
 
     override fun unpackAggregate(envelope: ProtoEnvelope) =
-        envelope.unpack(ScenarioSimulationAggregate.parser())
+        envelope.unpack(ScenarioRunnerAggregate.parser())
 
     override fun unpackEvent(envelope: ProtoEnvelope) =
-        envelope.unpack(ScenarioSimulationEvent.parser())
+        envelope.unpack(ScenarioRunnerEvent.parser())
 
-    override fun createEmptyAggregate(): ScenarioSimulationAggregate =
-        scenarioSimulationAggregate {}
+    override fun createEmptyAggregate(): ScenarioRunnerAggregate = scenarioRunnerAggregate {}
 
     override fun applyEvent(
-        aggregate: ScenarioSimulationAggregate,
-        event: ScenarioSimulationEvent,
-    ): ScenarioSimulationAggregate {
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent,
+    ): ScenarioRunnerAggregate {
         return when {
             event.hasFlowStarted() -> apply(aggregate, event.flowStarted)
             event.hasObjectivesProcessed() -> apply(aggregate, event.objectivesProcessed)
@@ -39,26 +38,26 @@ class ScenarioSimulationDomain :
     }
 
     private fun apply(
-        aggregate: ScenarioSimulationAggregate,
-        event: ScenarioSimulationEvent.FlowStarted,
-    ): ScenarioSimulationAggregate = scenarioSimulationAggregate {
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.FlowStarted,
+    ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
         event.objectivesList.forEach { eventObj ->
             this.objectives.add(
-                ScenarioSimulationAggregateKt.scenarioObjective {
+                ScenarioRunnerAggregateKt.scenarioObjective {
                     this.description = eventObj.description
                     this.validationTarget = eventObj.validationTarget
                 }
             )
         }
         this.persona =
-            ScenarioSimulationAggregateKt.simulationPersona {
+            ScenarioRunnerAggregateKt.runnerPersona {
                 this.description = event.persona.description
                 this.traits.addAll(event.persona.traitsList)
             }
         this.totalObjectives = event.objectivesCount
         this.currentObjectiveIndex = 0
         this.currentStepIndex = 0
-        this.simulationComplete = false
+        this.runnerComplete = false
         this.passedObjectives = 0
         this.totalSteps = 0
         this.passedSteps = 0
@@ -66,7 +65,7 @@ class ScenarioSimulationDomain :
         // Initialize objective statuses
         event.objectivesList.forEachIndexed { index, objective ->
             this.objectiveStatuses.add(
-                ScenarioSimulationAggregateKt.objectiveStatus {
+                ScenarioRunnerAggregateKt.objectiveStatus {
                     this.objectiveIndex = index
                     this.objectiveDescription = objective.description
                     this.completed = false
@@ -78,20 +77,20 @@ class ScenarioSimulationDomain :
     }
 
     private fun apply(
-        aggregate: ScenarioSimulationAggregate,
-        event: ScenarioSimulationEvent.ObjectivesProcessed,
-    ): ScenarioSimulationAggregate = aggregate.copy { this.totalSteps = event.totalSteps }
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.ObjectivesProcessed,
+    ): ScenarioRunnerAggregate = aggregate.copy { this.totalSteps = event.totalSteps }
 
     private fun apply(
-        aggregate: ScenarioSimulationAggregate,
-        event: ScenarioSimulationEvent.StepGenerated,
-    ): ScenarioSimulationAggregate =
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.StepGenerated,
+    ): ScenarioRunnerAggregate =
         aggregate.copy {
             val objectiveStatus =
                 this.objectiveStatuses[event.objectiveIndex].copy {
                     this.totalStepsForObjective++
                     this.steps.add(
-                        ScenarioSimulationAggregateKt.stepResult {
+                        ScenarioRunnerAggregateKt.stepResult {
                             this.stepIndex = event.stepIndex
                             this.stepName = event.stepName
                             this.stepDescription = event.stepDescription
@@ -105,9 +104,9 @@ class ScenarioSimulationDomain :
         }
 
     private fun apply(
-        aggregate: ScenarioSimulationAggregate,
-        event: ScenarioSimulationEvent.StepExecuted,
-    ): ScenarioSimulationAggregate =
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.StepExecuted,
+    ): ScenarioRunnerAggregate =
         aggregate.copy {
             val objectiveStatus = this.objectiveStatuses[event.objectiveIndex]
             val updatedSteps =
@@ -138,9 +137,9 @@ class ScenarioSimulationDomain :
         }
 
     private fun apply(
-        aggregate: ScenarioSimulationAggregate,
-        event: ScenarioSimulationEvent.ObjectiveCompleted,
-    ): ScenarioSimulationAggregate =
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.ObjectiveCompleted,
+    ): ScenarioRunnerAggregate =
         aggregate.copy {
             val objectiveStatus =
                 this.objectiveStatuses[event.objectiveIndex].copy {
@@ -158,11 +157,11 @@ class ScenarioSimulationDomain :
         }
 
     private fun apply(
-        aggregate: ScenarioSimulationAggregate,
-        event: ScenarioSimulationEvent.FlowCompleted,
-    ): ScenarioSimulationAggregate =
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.FlowCompleted,
+    ): ScenarioRunnerAggregate =
         aggregate.copy {
-            this.simulationComplete = true
+            this.runnerComplete = true
             this.totalObjectives = event.totalObjectives
             this.passedObjectives = event.passedObjectives
             this.totalSteps = event.totalSteps

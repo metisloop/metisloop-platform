@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package metisloop.workflows.flows.scenariosimulation.domain;
+package metisloop.workflows.flows.scenariorunner.domain;
 
 option java_multiple_files = true;
 
-message ScenarioSimulationEvent {
+message ScenarioRunnerEvent {
   oneof event {
     FlowStarted flow_started = 1;
     ObjectivesProcessed objectives_processed = 2;
@@ -16,7 +16,7 @@ message ScenarioSimulationEvent {
 
   message FlowStarted {
     repeated ScenarioObjective objectives = 1;
-    SimulationPersona persona = 2;
+    RunnerPersona persona = 2;
   }
 
   message ObjectivesProcessed {
@@ -52,7 +52,7 @@ message ScenarioSimulationEvent {
     int32 passed_objectives = 2;
     int32 total_steps = 3;
     int32 passed_steps = 4;
-    bool simulation_successful = 5;
+    bool runner_successful = 5;
   }
 
   message ScenarioObjective {
@@ -60,7 +60,7 @@ message ScenarioSimulationEvent {
     string validation_target = 2;
   }
 
-  message SimulationPersona {
+  message RunnerPersona {
     string description = 1;
     repeated string traits = 2;
   }

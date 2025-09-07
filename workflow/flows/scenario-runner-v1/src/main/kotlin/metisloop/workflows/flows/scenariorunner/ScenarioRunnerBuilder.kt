@@ -1,17 +1,17 @@
-package metisloop.workflows.flows.scenariosimulation
+package metisloop.workflows.flows.scenariorunner
 
 import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.FlowServices
 import metisloop.workflow.graph.builder.WorkflowBuilderStart
-import metisloop.workflows.flows.scenariosimulation.domain.*
-import metisloop.workflows.flows.scenariosimulation.steps.ScenarioSimulationSteps
+import metisloop.workflows.flows.scenariorunner.domain.*
+import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerSteps
 
-class ScenarioSimulationBuilder(flowServices: FlowServices) :
-    FlowBuilder<ScenarioSimulationInput, ScenarioSimulationAggregate, ScenarioSimulationEvent> {
+class ScenarioRunnerBuilder(flowServices: FlowServices) :
+    FlowBuilder<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
 
-    override fun name() = FlowName.SCENARIO_SIMULATION_V1
+    override fun name() = FlowName.SCENARIO_RUNNER_V1
 
     override fun build() =
         buildWorkflow()
@@ -26,7 +26,7 @@ class ScenarioSimulationBuilder(flowServices: FlowServices) :
             .finish("complete-simulation") { steps.completeSimulation }
             .build()
 
-    private val steps = ScenarioSimulationSteps()
+    private val steps = ScenarioRunnerSteps()
 }
 
 // Extension function to avoid verbose type parameters when the types are already known from
@@ -40,10 +40,10 @@ private fun <
     return metisloop.workflow.graph.buildWorkflow()
 }
 
-internal fun ScenarioSimulationAggregate.hasMoreObjectivesToProcess(): Boolean =
+internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
     currentObjectiveIndex < totalObjectives
 
-internal fun ScenarioSimulationAggregate.hasMoreStepsInCurrentObjective(): Boolean =
+internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean =
     if (currentObjectiveIndex < objectiveStatusesCount) {
         val currentObjectiveStatus = objectiveStatusesList[currentObjectiveIndex]
         currentStepIndex < currentObjectiveStatus.totalStepsForObjective
@@ -51,11 +51,11 @@ internal fun ScenarioSimulationAggregate.hasMoreStepsInCurrentObjective(): Boole
         false
     }
 
-internal fun ScenarioSimulationAggregate.getCurrentObjective():
-    ScenarioSimulationAggregate.ScenarioObjective? =
+internal fun ScenarioRunnerAggregate.getCurrentObjective():
+    ScenarioRunnerAggregate.ScenarioObjective? =
     if (currentObjectiveIndex < objectivesCount) objectivesList[currentObjectiveIndex] else null
 
-internal fun ScenarioSimulationAggregate.getCurrentObjectiveStatus():
-    ScenarioSimulationAggregate.ObjectiveStatus? =
+internal fun ScenarioRunnerAggregate.getCurrentObjectiveStatus():
+    ScenarioRunnerAggregate.ObjectiveStatus? =
     if (currentObjectiveIndex < objectiveStatusesCount) objectiveStatusesList[currentObjectiveIndex]
     else null

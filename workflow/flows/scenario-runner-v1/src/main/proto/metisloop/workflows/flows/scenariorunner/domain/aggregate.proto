@@ -1,16 +1,16 @@
 syntax = "proto3";
 
-package metisloop.workflows.flows.scenariosimulation.domain;
+package metisloop.workflows.flows.scenariorunner.domain;
 
 option java_multiple_files = true;
 
-message ScenarioSimulationAggregate {
+message ScenarioRunnerAggregate {
   repeated ScenarioObjective objectives = 1;
-  SimulationPersona persona = 2;
+  RunnerPersona persona = 2;
   repeated ObjectiveStatus objective_statuses = 3;
   int32 current_objective_index = 4;
   int32 current_step_index = 5;
-  bool simulation_complete = 6;
+  bool runner_complete = 6;
   int32 total_objectives = 7;
   int32 passed_objectives = 8;
   int32 total_steps = 9;
@@ -21,7 +21,7 @@ message ScenarioSimulationAggregate {
     string validation_target = 2;
   }
 
-  message SimulationPersona {
+  message RunnerPersona {
     string description = 1;
     repeated string traits = 2;
   }

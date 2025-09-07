@@ -7,21 +7,25 @@ import metisloop.services.flow.FlowConst.Config.APP_CONFIG
 import metisloop.services.flow.api.FlowCommandVerticle
 import metisloop.services.flow.api.FlowEventsVerticle
 import metisloop.services.flow.api.FlowService
+import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.workflow.flows.shared.FlowRegistry
-import metisloop.workflows.flows.scenariosimulation.ScenarioSimulationBuilder
-import metisloop.workflows.flows.scenariosimulation.ScenarioSimulationDomain
+import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflows.flows.scenariorunner.ScenarioRunnerBuilder
+import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
 
 class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
     override fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject) {
 
+        val modelServiceClient = ModelServiceClient(vertx, cfg)
+        val flowService = FlowServices(modelServiceClient)
         val flowRegistry =
             FlowRegistry().apply {
-                register(ScenarioSimulationBuilder(), ScenarioSimulationDomain())
+                register(ScenarioRunnerBuilder(flowService), ScenarioRunnerDomain())
             }
 
         builder.apply {

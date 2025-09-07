@@ -1,7 +1,7 @@
-package metisloop.workflows.flows.scenariosimulation.steps
+package metisloop.workflows.flows.scenariorunner.steps
 
-class ScenarioSimulationSteps {
-    val initialize = InitializeScenarioSimulation()
+class ScenarioRunnerSteps {
+    val initialize = InitializeScenarioRunner()
     val generateStepsForObjective = GenerateStepsForObjective()
     val executeStep = ExecuteStep()
     val completeObjective = CompleteObjective()
