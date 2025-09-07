@@ -18,9 +18,9 @@ class ScenarioSimulationBuilder :
                 ScenarioSimulationEvent,
             >()
             .start("initialize") { steps.initialize }
-            .loop({ it.hasMoreObjectivesToProcess() }) { objLoop ->
+            .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step("generate-steps-for-objective") { steps.generateStepsForObjective }
-                objLoop.loop({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
+                objLoop.loop({ !it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
                     stepLoop.step("execute-step") { steps.executeStep }
                 }
                 objLoop.step("complete-objective") { steps.completeObjective }
