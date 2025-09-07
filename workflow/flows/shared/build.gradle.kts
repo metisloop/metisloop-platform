@@ -7,6 +7,9 @@ dependencies {
     api(project(":shared:lib"))
     api(project(":workflow:domain"))
     api(project(":workflow:graph"))
+
+    // flow services
+    api(project(":services:model:api"))
 }
 
 

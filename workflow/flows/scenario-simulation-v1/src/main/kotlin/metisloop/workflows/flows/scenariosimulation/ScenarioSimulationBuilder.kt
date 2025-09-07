@@ -3,11 +3,12 @@ package metisloop.workflows.flows.scenariosimulation
 import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
+import metisloop.workflow.flows.shared.FlowServices
 import metisloop.workflow.graph.builder.WorkflowBuilderStart
 import metisloop.workflows.flows.scenariosimulation.domain.*
 import metisloop.workflows.flows.scenariosimulation.steps.ScenarioSimulationSteps
 
-class ScenarioSimulationBuilder :
+class ScenarioSimulationBuilder(flowServices: FlowServices) :
     FlowBuilder<ScenarioSimulationInput, ScenarioSimulationAggregate, ScenarioSimulationEvent> {
 
     override fun name() = FlowName.SCENARIO_SIMULATION_V1
