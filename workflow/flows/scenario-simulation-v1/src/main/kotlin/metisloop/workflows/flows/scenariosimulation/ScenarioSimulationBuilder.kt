@@ -1,11 +1,11 @@
 package metisloop.workflows.flows.scenariosimulation
 
+import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.graph.builder.WorkflowBuilderStart
 import metisloop.workflows.flows.scenariosimulation.domain.*
 import metisloop.workflows.flows.scenariosimulation.steps.ScenarioSimulationSteps
-import com.google.protobuf.GeneratedMessage
 
 class ScenarioSimulationBuilder :
     FlowBuilder<ScenarioSimulationInput, ScenarioSimulationAggregate, ScenarioSimulationEvent> {
@@ -28,12 +28,14 @@ class ScenarioSimulationBuilder :
     private val steps = ScenarioSimulationSteps()
 }
 
-// Extension function to avoid verbose type parameters when the types are already known from FlowBuilder context
+// Extension function to avoid verbose type parameters when the types are already known from
+// FlowBuilder context
 private fun <
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
-> FlowBuilder<INPUT, AGGREGATE, EVENT>.buildWorkflow(): WorkflowBuilderStart<INPUT, AGGREGATE, EVENT> {
+> FlowBuilder<INPUT, AGGREGATE, EVENT>.buildWorkflow():
+    WorkflowBuilderStart<INPUT, AGGREGATE, EVENT> {
     return metisloop.workflow.graph.buildWorkflow()
 }
 
