@@ -2,7 +2,6 @@ package metisloop.shared.lib.verticle
 
 import io.grpc.stub.ClientCallStreamObserver
 import io.grpc.stub.ClientResponseObserver
-import io.grpc.stub.StreamObserver
 import io.vertx.core.eventbus.DeliveryOptions
 import io.vertx.core.eventbus.EventBus
 import io.vertx.core.eventbus.MessageConsumer
@@ -24,11 +23,7 @@ inline fun <REQ, RES> observeSafely(
     noinline onError: (t: Throwable) -> Unit = { println("Stream error: ${it.message}") },
     noinline onComplete: () -> Unit = { println("Stream completed") },
 ): CancellableObserver<REQ, RES> {
-    return CancellableObserver(
-        onNext = onNext,
-        onError = onError,
-        onComplete = onComplete,
-    )
+    return CancellableObserver(onNext = onNext, onError = onError, onComplete = onComplete)
 }
 
 class CancellableObserver<REQ, RES>(
@@ -46,11 +41,11 @@ class CancellableObserver<REQ, RES>(
     override fun onNext(value: RES) {
         this.onNext.invoke(value)
     }
-    
+
     override fun onError(t: Throwable) {
         this.onError.invoke(t)
     }
-    
+
     override fun onCompleted() {
         this.onComplete.invoke()
     }

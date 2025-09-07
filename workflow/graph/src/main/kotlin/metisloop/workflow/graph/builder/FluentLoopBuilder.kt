@@ -158,9 +158,11 @@ class FluentLoopBuilder<
         // Create a composite node that represents the entire nested loop
         val loopNodeId = "nested-loop-${parentBuilder.nodeMap.size}"
 
-        // First, create the internal loop-back edges for the nested loop (like FluentWorkflowBuilder does)
+        // First, create the internal loop-back edges for the nested loop (like
+        // FluentWorkflowBuilder does)
         if (nestedLoopBuilder.startNode != null) {
-            val allEndNodes = listOfNotNull(nestedLoopBuilder.lastNode) + nestedLoopBuilder.pendingRouteEndNodes
+            val allEndNodes =
+                listOfNotNull(nestedLoopBuilder.lastNode) + nestedLoopBuilder.pendingRouteEndNodes
             allEndNodes.forEach { endNode ->
                 // Create the loop back edge (stop when exit condition is true)
                 nestedLoopBuilder.startNode?.let { start ->

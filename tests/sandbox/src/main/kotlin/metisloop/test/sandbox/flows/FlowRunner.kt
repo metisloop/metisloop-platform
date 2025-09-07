@@ -43,31 +43,32 @@ class FlowRunner(
 
         val flowService = harness.createFlowServiceClient().service()
 
-        observer = observeSafely<Any, FlowRunEvent>(
-            onNext = { streamEvent ->
-                logEvent(streamEvent)
-                handleInput(streamEvent, flowService)
+        observer =
+            observeSafely<Any, FlowRunEvent>(
+                onNext = { streamEvent ->
+                    logEvent(streamEvent)
+                    handleInput(streamEvent, flowService)
 
-                if (streamEvent.hasLifecycleEvent()) {
-                    val lifecycleEvent = streamEvent.lifecycleEvent
-                    if (lifecycleEvent.hasFlowCompleted() || lifecycleEvent.hasFlowFailed()) {
-                        workflowFinished.set(true)
+                    if (streamEvent.hasLifecycleEvent()) {
+                        val lifecycleEvent = streamEvent.lifecycleEvent
+                        if (lifecycleEvent.hasFlowCompleted() || lifecycleEvent.hasFlowFailed()) {
+                            workflowFinished.set(true)
+                        }
                     }
-                }
-            },
-            onError = {
-                val message = "❌ Error occurred: $it"
-                println(message)
-                eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
-                workflowFinished.set(true)
-            },
-            onComplete = {
-                val message = "✅ Stream completed successfully."
-                println(message)
-                eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
-                workflowFinished.set(true)
-            }
-        )
+                },
+                onError = {
+                    val message = "❌ Error occurred: $it"
+                    println(message)
+                    eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
+                    workflowFinished.set(true)
+                },
+                onComplete = {
+                    val message = "✅ Stream completed successfully."
+                    println(message)
+                    eventsFile.appendText("[${LocalDateTime.now()}] $message\n")
+                    workflowFinished.set(true)
+                },
+            )
 
         val runId = flowService.createAndRunFlow(flowName, flowInput, observer)
         logger.info("\n\nSTARTED FLOW WITH RUN ID: $runId \n\n")

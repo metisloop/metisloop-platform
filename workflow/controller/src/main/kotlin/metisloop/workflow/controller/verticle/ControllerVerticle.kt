@@ -230,7 +230,7 @@ class ControllerVerticle<
         // Check for workflow completion BEFORE routing children to prevent race condition
         val isTerminalNode = node.nodeId in terminalNodeIds && terminalDone.add(node.nodeId)
         val shouldFinish = isTerminalNode && terminalDone.containsAll(terminalNodeIds)
-        
+
         if (shouldFinish) {
             // Set cleanup flag to prevent any new messages from being sent
             cleanupInProgress.set(true)
@@ -245,7 +245,7 @@ class ControllerVerticle<
         } else {
             // Only route children if workflow is not completing
             routeChildren(node, aggregate)
-            
+
             // Log terminal node progress if applicable
             if (isTerminalNode) {
                 logInfo(
@@ -446,7 +446,7 @@ class ControllerVerticle<
         logInfo(
             "🎉 Workflow ${context.workflowName} (execution ${context.workflowId}) complete. Cleaning up…"
         )
-        
+
         // Allow a brief moment for any in-flight messages to be processed
         // before undeploying nodes to prevent "consumer not registered" warnings
         vertx.setTimer(50) {
