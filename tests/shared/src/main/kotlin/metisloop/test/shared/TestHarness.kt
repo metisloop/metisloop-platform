@@ -7,6 +7,7 @@ import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import java.io.Closeable
+import java.lang.AutoCloseable
 import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.api.MetisGatewayClient
 import metisloop.gateways.metis.app.MetisGatewayApp
@@ -22,13 +23,12 @@ import metisloop.services.persona.app.PersonaServiceApp
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.ScenarioServiceClient
 import metisloop.services.scenario.app.ScenarioServiceApp
-import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.createDotEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
 import metisloop.shared.lib.verticle.logger
-import metisloop.shared.proto.client.AppClient
 import metisloop.shared.tools.server.DbServer
+import metisloop.test.shared.servers.MockModelServer
 
 const val METIS_GATEWAY_PORT = 8085
 const val PERSONA_SERVICE_PORT = 8080
@@ -38,8 +38,8 @@ const val SCENARIO_SERVICE_PORT = 8100
 
 class TestHarness : Closeable {
 
-    private val startedApps = mutableListOf<App>()
-    private val createdClients = mutableListOf<AppClient>()
+    private val startedApps = mutableListOf<AutoCloseable>()
+    private val createdClients = mutableListOf<AutoCloseable>()
     private var dbServer: DbServer? = null
 
     data class DatabaseCredentials(val jdbcUrl: String, val user: String, val password: String)
@@ -52,6 +52,9 @@ class TestHarness : Closeable {
             dbServer!!.password(),
         )
     }
+
+    fun startMockModelService(port: Int = MODEL_SERVICE_PORT) =
+        MockModelServer(port).also { startedApps.add(it) }.apply { start() }
 
     fun startModelService(
         port: Int = MODEL_SERVICE_PORT,
