@@ -54,7 +54,7 @@ class WorkflowBuilderTest : VerticleTestCase() {
             FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") { initializeTestWorkflow() }
                 .step("start") { countingVerticle(stepCounter) }
-                .loop({ stepCounter.get() >= 12 }) { loop ->
+                .whileTrue({ stepCounter.get() < 12 }) { loop ->
                     loop
                         .step("sub-flow-1-1") { countingVerticle(stepCounter) }
                         .step("sub-flow-1-2") { countingVerticle(stepCounter) }

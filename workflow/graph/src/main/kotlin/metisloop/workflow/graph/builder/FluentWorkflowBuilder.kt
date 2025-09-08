@@ -45,7 +45,7 @@ import metisloop.workflow.graph.WorkflowGraph
  *   .route { route -> // Default route
  *     route.step("handle-other-payment") { steps.handleOtherPayment }
  *   }
- *   .loop({ it.allItemsProcessed() }) { loop ->
+ *   .whileTrue({ !it.allItemsProcessed() }) { loop ->
  *     loop
  *       .step("pick-next-item") { steps.pickNextItem }
  *       .step("package-item") { steps.packageItem }
@@ -228,13 +228,13 @@ class FluentWorkflowBuilder<
     }
 
     /**
-     * Creates a loop that repeats a sequence of steps until a specified condition is met. The loop
+     * Creates a loop that repeats a sequence of steps while a specified condition is true. The loop
      * body is defined using the fluent builder pattern and can contain steps, routing, and nested
      * structures.
      *
      * Example usage:
      * ```
-     * builder.loop({ it.allItemsProcessed() }) { loop ->
+     * builder.whileTrue({ !it.allItemsProcessed() }) { loop ->
      *   loop
      *     .step("fetch-next-item") { steps.fetchNextItem }
      *     .step("process-item") { steps.processItem }
@@ -248,13 +248,13 @@ class FluentWorkflowBuilder<
      * }
      * ```
      *
-     * @param exitCondition Function that evaluates the aggregate to determine if the loop should
-     *   exit
+     * @param continueCondition Function that evaluates the aggregate to determine if the loop
+     *   should continue
      * @param build Fluent builder function that defines the loop body
      * @return This builder for method chaining
      */
-    override fun loop(
-        exitCondition: (AGGREGATE) -> Boolean,
+    override fun whileTrue(
+        continueCondition: (AGGREGATE) -> Boolean,
         build:
             (FluentLoopBuilder<INPUT, AGGREGATE, EVENT>) -> FluentLoopBuilder<
                     INPUT,
@@ -265,6 +265,9 @@ class FluentWorkflowBuilder<
         require(isInitialized) {
             "Workflow must be started first. Call start() before adding loops."
         }
+
+        // Convert continueCondition to exitCondition for internal use
+        val exitCondition: (AGGREGATE) -> Boolean = { !continueCondition(it) }
 
         val loopBuilder = FluentLoopBuilder<INPUT, AGGREGATE, EVENT>(this, exitCondition)
         build(loopBuilder)
@@ -277,7 +280,8 @@ class FluentWorkflowBuilder<
         val allEndNodes = listOfNotNull(loopBuilder.lastNode) + loopBuilder.pendingRouteEndNodes
 
         allEndNodes.forEach { endNode ->
-            // Create the loop back edge (stop when exit condition is true)
+            // Create the loop back edge (stop when exit condition is true, i.e., when continue
+            // condition is false)
             loopBuilder.startNode?.let { start ->
                 endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true)
             }

@@ -24,19 +24,18 @@ import test.metisloop.workflow.flows.testEvent
 import test.metisloop.workflow.flows.testInput
 
 /**
- * Test case for nested loop functionality similar to the scenario simulation pattern.
+ * Test case for nested whileTrue functionality similar to the scenario simulation pattern.
  *
- * This test validates the corrected nested loop implementation where exit conditions work
- * intuitively.
+ * This test validates the whileTrue implementation where continue conditions work intuitively.
  *
  * CORRECT BEHAVIOR:
- * - shouldExitInnerLoop() returns true → inner loop should EXIT
- * - shouldExitInnerLoop() returns false → inner loop should CONTINUE
+ * - shouldContinueInnerLoop() returns true → inner loop should CONTINUE
+ * - shouldContinueInnerLoop() returns false → inner loop should EXIT
  *
- * The fix ensures that:
- * - Exit conditions are used directly without confusing negation
+ * The implementation ensures that:
+ * - Continue conditions are used directly for intuitive logic
  * - Nested loops have proper loop-back edges for internal iteration
- * - stopLoopIf uses exitCondition directly: stopLoopIf = exitCondition
+ * - stopLoopIf uses inverted continue condition: stopLoopIf = !continueCondition
  */
 class NestedLoopTest : VerticleTestCase() {
 
@@ -81,7 +80,7 @@ class NestedLoopTest : VerticleTestCase() {
         val workflow =
             FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("initialize") { initializeTestWorkflow() }
-                .loop(shouldExitOuterLoop()) { objLoop ->
+                .whileTrue(shouldContinueOuterLoop()) { objLoop ->
                     objLoop
                         .step("generate-steps-for-objective") {
                             lambda<TestAggregate, TestEvent> { context ->
@@ -90,7 +89,7 @@ class NestedLoopTest : VerticleTestCase() {
                                 listOf(testEvent {})
                             }
                         }
-                        .loop(shouldExitInnerLoop()) { stepLoop ->
+                        .whileTrue(shouldContinueInnerLoop()) { stepLoop ->
                             stepLoop.step("execute-step") {
                                 lambda<TestAggregate, TestEvent> { context ->
                                     val currentObj = outerObjectiveCounter.get()
@@ -193,22 +192,20 @@ class NestedLoopTest : VerticleTestCase() {
             }
         }
 
-    // Exit condition: return true when we should STOP the loop
-    // This mirrors the scenario simulation pattern: !hasMoreObjectivesToProcess()
-    private fun shouldExitOuterLoop(): (TestAggregate) -> Boolean = {
+    // Continue condition: return true when we should CONTINUE the loop
+    // This mirrors the scenario simulation pattern: hasMoreObjectivesToProcess()
+    private fun shouldContinueOuterLoop(): (TestAggregate) -> Boolean = {
         val current = outerObjectiveCounter.get()
         val hasMore = current < totalObjectives
-        val shouldExit = !hasMore
-        shouldExit
+        hasMore
     }
 
-    private fun shouldExitInnerLoop(): (TestAggregate) -> Boolean = {
-        // Return true when we should STOP the inner loop
-        // This mirrors: !hasMoreStepsInCurrentObjective()
+    private fun shouldContinueInnerLoop(): (TestAggregate) -> Boolean = {
+        // Return true when we should CONTINUE the inner loop
+        // This mirrors: hasMoreStepsInCurrentObjective()
         val currentObjective = outerObjectiveCounter.get()
         val stepsCompleted = objectiveStepCounts.getOrDefault(currentObjective, 0)
         val hasMoreSteps = stepsCompleted < stepsPerObjective
-        val shouldExit = !hasMoreSteps
-        shouldExit
+        hasMoreSteps
     }
 }

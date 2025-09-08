@@ -138,15 +138,15 @@ class FluentLoopBuilder<
     }
 
     /**
-     * Defines a nested loop within this loop body.
+     * Defines a nested loop within this loop body that continues while a condition is true.
      *
-     * @param exitCondition Function that evaluates the aggregate to determine if the nested loop
-     *   should exit
+     * @param continueCondition Function that evaluates the aggregate to determine if the nested
+     *   loop should continue
      * @param build Fluent builder function that defines the nested loop body
      * @return This loop builder for method chaining
      */
-    fun loop(
-        exitCondition: (AGGREGATE) -> Boolean,
+    fun whileTrue(
+        continueCondition: (AGGREGATE) -> Boolean,
         build:
             (FluentLoopBuilder<INPUT, AGGREGATE, EVENT>) -> FluentLoopBuilder<
                     INPUT,
@@ -154,6 +154,9 @@ class FluentLoopBuilder<
                     EVENT,
                 >,
     ): FluentLoopBuilder<INPUT, AGGREGATE, EVENT> {
+        // Convert continueCondition to exitCondition for internal use
+        val exitCondition: (AGGREGATE) -> Boolean = { !continueCondition(it) }
+
         val nestedLoopBuilder = FluentLoopBuilder(parentBuilder, exitCondition)
         build(nestedLoopBuilder)
 
@@ -162,7 +165,8 @@ class FluentLoopBuilder<
             val allEndNodes =
                 listOfNotNull(nestedLoopBuilder.lastNode) + nestedLoopBuilder.pendingRouteEndNodes
             allEndNodes.forEach { endNode ->
-                // Create the loop back edge (stop when exit condition is true)
+                // Create the loop back edge (stop when exit condition is true, i.e., when continue
+                // condition is false)
                 nestedLoopBuilder.startNode?.let { start ->
                     endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true)
                 }

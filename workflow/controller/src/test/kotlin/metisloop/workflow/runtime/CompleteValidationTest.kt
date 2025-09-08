@@ -84,7 +84,7 @@ class CompleteValidationTest {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
                     }
                 }
-                .loop({ false }) { loop ->
+                .whileTrue({ true }) { loop ->
                     loop
                         .step("process-step") {
                             lambda<TestAggregate, TestEvent> { context -> listOf(testEvent {}) }

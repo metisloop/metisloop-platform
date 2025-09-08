@@ -60,7 +60,7 @@ class LoopRoutingTest : VerticleTestCase() {
                         listOf(testEvent {})
                     }
                 }
-                .loop({ stepBeforeRoutingCounter.get() >= 3 }) { loop ->
+                .whileTrue({ stepBeforeRoutingCounter.get() < 3 }) { loop ->
                     loop
                         .step("step-browser-agent") {
                             lambda<TestAggregate, TestEvent> { context ->

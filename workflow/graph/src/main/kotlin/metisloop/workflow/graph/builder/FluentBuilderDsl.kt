@@ -64,9 +64,9 @@ sealed interface WorkflowBuilderActive<
         action: () -> PromptNodeVerticle<INPUT, AGGREGATE, EVENT>,
     ): WorkflowBuilderActive<INPUT, AGGREGATE, EVENT>
 
-    /** Creates a loop that repeats a sequence of steps until a specified exit condition is met. */
-    fun loop(
-        exitCondition: (AGGREGATE) -> Boolean,
+    /** Creates a loop that repeats a sequence of steps while a specified condition is true. */
+    fun whileTrue(
+        continueCondition: (AGGREGATE) -> Boolean,
         build:
             (FluentLoopBuilder<INPUT, AGGREGATE, EVENT>) -> FluentLoopBuilder<
                     INPUT,

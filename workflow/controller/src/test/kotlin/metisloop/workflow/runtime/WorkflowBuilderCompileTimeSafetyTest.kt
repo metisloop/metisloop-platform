@@ -40,9 +40,9 @@ class WorkflowBuilderCompileTimeSafetyTest {
         */
 
         /*
-        // ❌ This should NOT compile - loop() cannot be called directly after buildWorkflow()
+        // ❌ This should NOT compile - whileTrue() cannot be called directly after buildWorkflow()
         val invalidWorkflow2 = buildWorkflow<TestInput, TestAggregate, TestEvent>()
-            .loop({ true }) { loop ->
+            .whileTrue({ true }) { loop ->
                 loop.step("process") { lambda<TestAggregate, TestEvent> { listOf(testEvent {}) } }
             }
             .build()
@@ -90,7 +90,7 @@ class WorkflowBuilderCompileTimeSafetyTest {
                 }
                 .step("step1") { lambda<TestAggregate, TestEvent> { listOf(testEvent {}) } }
                 .step("step2") { lambda<TestAggregate, TestEvent> { listOf(testEvent {}) } }
-                .loop({ true }) { loop ->
+                .whileTrue({ false }) { loop ->
                     loop.step("loop-step") {
                         lambda<TestAggregate, TestEvent> { listOf(testEvent {}) }
                     }

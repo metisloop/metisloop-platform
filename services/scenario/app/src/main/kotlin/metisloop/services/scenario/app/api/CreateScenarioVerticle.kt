@@ -9,6 +9,7 @@ import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
+import metisloop.services.scenario.app.api.ScenarioMapper.fromProtoScenarioType
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -65,7 +66,7 @@ class CreateScenarioVerticle(
                     name = request.name,
                     description = request.description,
                     personaId = request.personaId,
-                    scenarioType = ScenarioMapper.fromProtoScenarioType(request.scenarioType),
+                    scenarioType = fromProtoScenarioType(request.scenarioType),
                     initialUrl = request.initialUrl,
                     scenarioId = scenarioId,
                 )

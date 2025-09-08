@@ -20,7 +20,7 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
     override fun build() =
         buildFlow()
             .start("initialize") { steps.initialize }
-            .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
+            .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step("start-objective") { steps.startObjective }
                 objLoop.route({ it.isExploratory() }) { route ->
                     route.step("generate-exploratory-steps") { steps.generateExploratorySteps }
@@ -28,7 +28,7 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
                 objLoop.route({ it.isRegression() }) { route ->
                     route.step("publish-regression-steps") { steps.publishRegressionSteps }
                 }
-                objLoop.loop({ !it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
+                objLoop.whileTrue({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
                     stepLoop.step("start-step") { steps.startStep }
                     // work will be done here
                     stepLoop.step("complete-step") { steps.completeStep }
