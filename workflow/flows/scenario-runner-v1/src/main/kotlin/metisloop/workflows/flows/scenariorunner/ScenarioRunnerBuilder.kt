@@ -18,20 +18,20 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
     override fun build() =
         buildFlow()
             .start("initialize") { steps.initialize }
-            .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
-                objLoop.step("start-objective") { steps.startObjective }
-                objLoop.route({ it.isExploratory() }) {
-                    it.step("generate-exploratory-steps") { steps.generateExploratorySteps }
-                }
-                objLoop.route({ it.isRegression() }) {
-                    it.step("publish-regression-steps") { steps.publishRegressionSteps }
-                }
-                objLoop.loop({ !it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
-                    stepLoop.step("start-step") { steps.startStep }
-                    // work will be done here
-                    stepLoop.step("complete-step") { steps.completeStep }
-                }
-                objLoop.step("complete-objective") { steps.completeObjective }
+            .loop({ !it.hasMoreObjectivesToProcess() }) {
+                it.step("start-objective") { steps.startObjective }
+                    .route({ it.isExploratory() }) {
+                        it.step("generate-exploratory-steps") { steps.generateExploratorySteps }
+                    }
+                    .route({ it.isRegression() }) {
+                        it.step("publish-regression-steps") { steps.publishRegressionSteps }
+                    }
+                    .loop({ !it.hasMoreStepsInCurrentObjective() }) {
+                        it.step("start-step") { steps.startStep }
+                            // work will be done here
+                            .step("complete-step") { steps.completeStep }
+                    }
+                    .step("complete-objective") { steps.completeObjective }
             }
             .onError("handle-error") { steps.handleScenarioError }
             .finish("complete-simulation") { steps.completeSimulation }
