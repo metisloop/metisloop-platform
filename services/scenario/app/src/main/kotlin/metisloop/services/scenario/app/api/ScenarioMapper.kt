@@ -97,18 +97,26 @@ object ScenarioMapper {
         }
     }
 
-    private fun mapScenarioType(scenarioType: DbScenarioType?): metisloop.services.scenario.api.ScenarioType {
+    private fun mapScenarioType(
+        scenarioType: DbScenarioType?
+    ): metisloop.services.scenario.api.ScenarioType {
         return when (scenarioType) {
-            DbScenarioType.exploratory -> metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY
-            DbScenarioType.regression -> metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_REGRESSION
+            DbScenarioType.exploratory ->
+                metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY
+            DbScenarioType.regression ->
+                metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_REGRESSION
             null -> metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED
         }
     }
 
-    fun fromProtoScenarioType(scenarioType: metisloop.services.scenario.api.ScenarioType): DbScenarioType {
+    fun fromProtoScenarioType(
+        scenarioType: metisloop.services.scenario.api.ScenarioType
+    ): DbScenarioType {
         return when (scenarioType) {
-            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY -> DbScenarioType.exploratory
-            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_REGRESSION -> DbScenarioType.regression
+            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY ->
+                DbScenarioType.exploratory
+            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_REGRESSION ->
+                DbScenarioType.regression
             else -> throw IllegalArgumentException("SCENARIO_TYPE_UNSPECIFIED is not allowed")
         }
     }

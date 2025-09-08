@@ -8,7 +8,6 @@ import metisloop.gateways.metis.api.RunScenarioRequest
 import metisloop.gateways.metis.api.createScenarioResponse
 import metisloop.gateways.metis.api.runScenarioResponse
 import metisloop.services.scenario.api.ScenarioServiceClient
-import metisloop.services.scenario.api.createScenarioRequest
 import metisloop.services.scenario.api.runScenarioRequest
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -25,8 +24,7 @@ class ScenarioWriteGateway(private val scenarioClient: ScenarioServiceClient) : 
         val request = message.body()
         logInfo("Received request to create scenario: $request")
 
-        val response =
-            scenarioClient.createScenario(asServiceCreateRequest(request))
+        val response = scenarioClient.createScenario(asServiceCreateRequest(request))
 
         message.reply(
             createScenarioResponse {

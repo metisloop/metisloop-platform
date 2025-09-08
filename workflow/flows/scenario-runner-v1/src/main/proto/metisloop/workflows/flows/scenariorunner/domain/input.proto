@@ -6,34 +6,23 @@ option java_multiple_files = true;
 
 message ScenarioRunnerInput {
   oneof input {
-    RegressionInput regression_input = 1;
-    ExploratoryInput exploratory_input = 1;
+    InitializationInput initialization_input = 1;
   }
 
-  message RegressionInput {
-    repeated RegressionObjective objectives = 1;
+  message InitializationInput {
+    repeated ScenarioObjective objectives = 1;
     RunnerPersona persona = 2;
-
-    message RegressionObjective {
-      string description = 1;
-      string validation_target = 2;
-      repeated RegressionStep steps = 3;
-    }
-
-    message RegressionStep {
-      string name = 1;
-      string description = 2;
-    }
   }
 
-  message ExploratoryInput {
-    repeated ExploratoryObjective objectives = 1;
-    RunnerPersona persona = 2;
+  message ScenarioObjective {
+    string description = 1;
+    string validation_target = 2;
+    repeated Step steps = 3;
+  }
 
-    message ExploratoryObjective {
-      string description = 1;
-      string validation_target = 2;
-    }
+  message Step {
+    string name = 1;
+    string description = 2;
   }
 
   message RunnerPersona {

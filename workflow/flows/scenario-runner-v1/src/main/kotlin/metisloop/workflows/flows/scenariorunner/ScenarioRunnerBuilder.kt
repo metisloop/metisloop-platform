@@ -29,8 +29,6 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
     private val steps = ScenarioRunnerSteps()
 }
 
-
-
 internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
     currentObjectiveIndex < totalObjectives
 

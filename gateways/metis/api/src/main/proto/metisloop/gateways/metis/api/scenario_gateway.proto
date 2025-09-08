@@ -147,6 +147,7 @@ message Scenario {
   repeated Objective objectives = 7; // List of objectives for the scenario
   google.protobuf.Timestamp created_at = 8; // timestamp when the scenario was created
   google.protobuf.Timestamp updated_at = 9; // timestamp when the scenario was last updated
+  optional ScenarioRun last_run = 10; // details of the last run of this scenario, if any
 
   message Objective {
     string id = 1; // ID of the objective
@@ -154,7 +155,6 @@ message Scenario {
     optional string expectation = 3; // e.g., "User should see the dashboard after logging in"
   }
 
-  ScenarioRun last_run = 9; // details of the last run of this scenario, if any
 }
 
 message ScenarioRun {

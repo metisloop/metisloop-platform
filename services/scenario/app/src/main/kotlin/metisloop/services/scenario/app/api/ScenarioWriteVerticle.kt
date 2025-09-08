@@ -153,7 +153,10 @@ class ScenarioWriteVerticle(
         if (request.personaId.isBlank()) {
             return "Persona ID cannot be empty"
         }
-        if (request.scenarioType == metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED) {
+        if (
+            request.scenarioType ==
+                metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED
+        ) {
             return "Scenario type must be specified (SCENARIO_TYPE_UNSPECIFIED is not allowed)"
         }
         if (request.initialUrl.isBlank()) {

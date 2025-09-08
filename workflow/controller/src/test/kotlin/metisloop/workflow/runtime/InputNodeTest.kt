@@ -13,10 +13,10 @@ import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
+import metisloop.workflow.domain.lambda
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.createBuilder
-import metisloop.workflow.graph.lambda
+import metisloop.workflow.graph.builder.FluentWorkflowBuilder
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import test.metisloop.workflow.flows.TestAggregate
@@ -57,7 +57,7 @@ class InputNodeTest : VerticleTestCase() {
 
         // Create workflow with input node
         val workflow =
-            createBuilder<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") { initializeTestWorkflow() }
                 .prompt("request-user-input") {
                     object : PromptNodeVerticle<TestInput, TestAggregate, TestEvent>() {

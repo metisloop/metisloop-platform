@@ -1,8 +1,8 @@
 package metisloop.workflow.runtime
 
+import metisloop.workflow.domain.lambda
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.createBuilder
-import metisloop.workflow.graph.lambda
+import metisloop.workflow.graph.builder.FluentWorkflowBuilder
 import org.junit.jupiter.api.Test
 import test.metisloop.workflow.flows.TestAggregate
 import test.metisloop.workflow.flows.TestEvent
@@ -20,7 +20,7 @@ class WorkflowBuilderCompileTimeSafetyTest {
     fun `workflow builder enforces start-first pattern at compile time`() {
         // Valid: Must start with .start()
         val validWorkflow =
-            createBuilder<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -82,7 +82,7 @@ class WorkflowBuilderCompileTimeSafetyTest {
 
         // Valid workflow with multiple steps after start()
         val complexValidWorkflow =
-            createBuilder<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
