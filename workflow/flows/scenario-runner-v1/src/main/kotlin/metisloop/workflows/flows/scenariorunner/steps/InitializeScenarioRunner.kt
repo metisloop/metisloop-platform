@@ -8,12 +8,12 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
 
     override fun onStart(input: ScenarioRunnerInput): List<ScenarioRunnerEvent> = buildList {
         when {
-            input.hasInitializationInput() -> {
-                val initInput = input.initializationInput
+            input.hasRegressionInput() -> {
+                val regressionInput = input.regressionInput
                 add(
                     scenarioRunnerEvent {
                         this.flowStarted = flowStarted {
-                            initInput.objectivesList.forEach { inputObj ->
+                            regressionInput.objectivesList.forEach { inputObj ->
                                 this.objectives.add(
                                     ScenarioRunnerEventKt.scenarioObjective {
                                         this.description = inputObj.description
@@ -31,8 +31,31 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
                             }
                             this.persona =
                                 ScenarioRunnerEventKt.runnerPersona {
-                                    this.description = initInput.persona.description
-                                    this.traits.addAll(initInput.persona.traitsList)
+                                    this.description = regressionInput.persona.description
+                                    this.traits.addAll(regressionInput.persona.traitsList)
+                                }
+                        }
+                    }
+                )
+            }
+            input.hasExploratoryInput() -> {
+                val exploratoryInput = input.exploratoryInput
+                add(
+                    scenarioRunnerEvent {
+                        this.flowStarted = flowStarted {
+                            exploratoryInput.objectivesList.forEach { inputObj ->
+                                this.objectives.add(
+                                    ScenarioRunnerEventKt.scenarioObjective {
+                                        this.description = inputObj.description
+                                        this.validationTarget = inputObj.validationTarget
+                                        // No steps for exploratory - they will be generated
+                                    }
+                                )
+                            }
+                            this.persona =
+                                ScenarioRunnerEventKt.runnerPersona {
+                                    this.description = exploratoryInput.persona.description
+                                    this.traits.addAll(exploratoryInput.persona.traitsList)
                                 }
                         }
                     }

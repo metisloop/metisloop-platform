@@ -3,9 +3,9 @@ package metisloop.test.sandbox.flows
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.initializationInput
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.ExploratoryInputKt.exploratoryObjective
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.exploratoryInput
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.runnerPersona
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.scenarioObjective
 import metisloop.workflows.flows.scenariorunner.domain.scenarioRunnerInput
 
 fun main() = testSafely {
@@ -14,15 +14,15 @@ fun main() = testSafely {
             FlowName.SCENARIO_RUNNER_V1,
             flowInput =
                 scenarioRunnerInput {
-                    this.initializationInput = initializationInput {
+                    this.exploratoryInput = exploratoryInput {
                         this.objectives.addAll(
                             listOf(
-                                scenarioObjective {
+                                exploratoryObjective {
                                     this.description =
                                         "User can successfully login to the application"
                                     this.validationTarget = "Login page displays welcome message"
                                 },
-                                scenarioObjective {
+                                exploratoryObjective {
                                     this.description = "User can navigate to dashboard"
                                     this.validationTarget = "Dashboard shows user statistics"
                                 },
@@ -34,19 +34,13 @@ fun main() = testSafely {
                                 listOf(
                                     "curious",
                                     "detail-oriented",
-                                    "tech-savvy",
-                                    "methodical",
-                                    "goal-focused",
                                 )
                             )
                         }
                     }
                 },
             flowDomain = ScenarioRunnerDomain(),
-            flowUserInput = { input ->
-                // No user input needed for simulation flow
-                scenarioRunnerInput { this.initializationInput = initializationInput {} }
-            },
+            flowUserInput = null,
         )
         .start()
 }

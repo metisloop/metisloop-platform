@@ -18,6 +18,12 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
         buildFlow()
             .start("initialize") { steps.initialize }
             .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
+                objLoop.route({ it.isExploratory() }) {
+                    it.step("generate-exploratory-steps") { steps.generateExploratorySteps }
+                }
+                objLoop.route({ it.isRegression() }) {
+                    it.step("publish-regression-steps") { steps.publishRegressionSteps }
+                }
                 objLoop.loop({ !it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
                     stepLoop.step("execute-step") { steps.executeStep }
                 }
@@ -26,7 +32,7 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
             .finish("complete-simulation") { steps.completeSimulation }
             .build()
 
-    private val steps = ScenarioRunnerSteps()
+    private val steps = ScenarioRunnerSteps(flowServices)
 }
 
 internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
@@ -48,3 +54,13 @@ internal fun ScenarioRunnerAggregate.getCurrentObjectiveStatus():
     ScenarioRunnerAggregate.ObjectiveStatus? =
     if (currentObjectiveIndex < objectiveStatusesCount) objectiveStatusesList[currentObjectiveIndex]
     else null
+
+internal fun ScenarioRunnerAggregate.isExploratory(): Boolean {
+    val currentObjective = getCurrentObjective()
+    return currentObjective?.stepsCount == 0
+}
+
+internal fun ScenarioRunnerAggregate.isRegression(): Boolean {
+    val currentObjective = getCurrentObjective()
+    return currentObjective?.stepsCount != 0
+}
