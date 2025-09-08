@@ -4,6 +4,11 @@ package metisloop.workflows.flows.scenariorunner.domain;
 
 option java_multiple_files = true;
 
+enum ScenarioType {
+  REGRESSION = 0;
+  EXPLORATORY = 1;
+}
+
 message ScenarioRunnerAggregate {
   repeated ScenarioObjective objectives = 1;
   RunnerPersona persona = 2;
@@ -14,6 +19,8 @@ message ScenarioRunnerAggregate {
   int32 passed_objectives = 7;
   int32 total_steps = 8;
   int32 passed_steps = 9;
+  ScenarioType scenario_type = 10;
+  repeated RegressionObjectiveWithSteps original_regression_objectives = 11;
 
   message ScenarioObjective {
     string id = 1;
@@ -49,5 +56,10 @@ message ScenarioRunnerAggregate {
     bool executed = 4;
     bool passed = 5;
     string result_message = 6;
+  }
+
+  message RegressionObjectiveWithSteps {
+    string objective_id = 1;
+    repeated Step original_steps = 2;
   }
 }

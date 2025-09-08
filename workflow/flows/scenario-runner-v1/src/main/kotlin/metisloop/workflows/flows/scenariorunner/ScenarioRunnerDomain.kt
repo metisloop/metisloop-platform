@@ -27,36 +27,95 @@ class ScenarioRunnerDomain :
         event: ScenarioRunnerEvent,
     ): ScenarioRunnerAggregate {
         return when {
-            event.hasFlowStarted() -> apply(aggregate, event.flowStarted)
+            event.hasRegressionScenarioStarted() ->
+                apply(aggregate, event.regressionScenarioStarted)
+            event.hasExploratoryScenarioStarted() ->
+                apply(aggregate, event.exploratoryScenarioStarted)
             event.hasObjectiveStarted() -> apply(aggregate, event.objectiveStarted)
             event.hasStepPrepared() -> apply(aggregate, event.stepPrepared)
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
-            event.hasFlowCompleted() -> apply(aggregate, event.flowCompleted)
+            event.hasScenarioCompleted() -> apply(aggregate, event.scenarioCompleted)
             else -> aggregate
         }
     }
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.FlowStarted,
+        event: ScenarioRunnerEvent.RegressionScenarioStarted,
     ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
+        // Set scenario type
+        this.scenarioType = ScenarioType.REGRESSION
+
         event.objectivesList.forEach { eventObj ->
             this.objectives.add(
                 ScenarioRunnerAggregateKt.scenarioObjective {
                     this.id = eventObj.id
                     this.description = eventObj.description
                     this.validationTarget = eventObj.validationTarget
-                    eventObj.stepsList.forEach { eventStep ->
-                        this.steps.add(
-                            ScenarioRunnerAggregateKt.step {
-                                this.id = eventStep.id
-                                this.name = eventStep.name
-                                this.description = eventStep.description
-                            }
-                        )
+                    // No steps added here - they will come from StepPrepared events
+                }
+            )
+
+            // Store original steps for PublishRegressionSteps to access
+            if (eventObj.stepsCount > 0) {
+                this.originalRegressionObjectives.add(
+                    ScenarioRunnerAggregateKt.regressionObjectiveWithSteps {
+                        this.objectiveId = eventObj.id
+                        eventObj.stepsList.forEach { step ->
+                            this.originalSteps.add(
+                                ScenarioRunnerAggregateKt.step {
+                                    this.id = step.id
+                                    this.name = step.name
+                                    this.description = step.description
+                                }
+                            )
+                        }
                     }
+                )
+            }
+        }
+        this.persona =
+            ScenarioRunnerAggregateKt.runnerPersona {
+                this.description = event.persona.description
+                this.traits.addAll(event.persona.traitsList)
+            }
+        this.totalObjectives = event.objectivesCount
+        this.currentObjectiveIndex = 0
+        this.runnerComplete = false
+        this.passedObjectives = 0
+        this.totalSteps = 0 // Will be updated as steps are prepared
+        this.passedSteps = 0
+
+        // Initialize objective statuses without steps
+        event.objectivesList.forEach { objective ->
+            this.objectiveStatuses.add(
+                ScenarioRunnerAggregateKt.objectiveStatus {
+                    this.objectiveId = objective.id
+                    this.objectiveDescription = objective.description
+                    this.completed = false
+                    this.passed = false
+                    this.totalStepsForObjective = 0 // Will be updated as steps are prepared
+                }
+            )
+        }
+    }
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.ExploratoryScenarioStarted,
+    ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
+        // Set scenario type
+        this.scenarioType = ScenarioType.EXPLORATORY
+
+        event.objectivesList.forEach { eventObj ->
+            this.objectives.add(
+                ScenarioRunnerAggregateKt.scenarioObjective {
+                    this.id = eventObj.id
+                    this.description = eventObj.description
+                    this.validationTarget = eventObj.validationTarget
+                    // No steps added here - they will come from StepPrepared events
                 }
             )
         }
@@ -69,10 +128,10 @@ class ScenarioRunnerDomain :
         this.currentObjectiveIndex = 0
         this.runnerComplete = false
         this.passedObjectives = 0
-        this.totalSteps = event.objectivesList.sumOf { it.stepsCount }
+        this.totalSteps = 0 // Will be updated as steps are prepared
         this.passedSteps = 0
 
-        // Initialize objective statuses
+        // Initialize objective statuses without steps
         event.objectivesList.forEach { objective ->
             this.objectiveStatuses.add(
                 ScenarioRunnerAggregateKt.objectiveStatus {
@@ -80,20 +139,7 @@ class ScenarioRunnerDomain :
                     this.objectiveDescription = objective.description
                     this.completed = false
                     this.passed = false
-                    this.totalStepsForObjective = objective.stepsCount
-                    // Initialize steps for this objective
-                    objective.stepsList.forEach { step ->
-                        this.steps.add(
-                            ScenarioRunnerAggregateKt.stepResult {
-                                this.stepId = step.id
-                                this.stepName = step.name
-                                this.stepDescription = step.description
-                                this.executed = false
-                                this.passed = false
-                                this.resultMessage = ""
-                            }
-                        )
-                    }
+                    this.totalStepsForObjective = 0 // Will be updated as steps are prepared
                 }
             )
         }
@@ -235,7 +281,7 @@ class ScenarioRunnerDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.FlowCompleted,
+        event: ScenarioRunnerEvent.ScenarioCompleted,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             this.runnerComplete = true

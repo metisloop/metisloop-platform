@@ -6,17 +6,23 @@ option java_multiple_files = true;
 
 message ScenarioRunnerEvent {
   oneof event {
-    FlowStarted flow_started = 1;
-    ObjectiveStarted objective_started = 2;
-    StepPrepared step_prepared = 3;
-    StepStarted step_started = 4;
-    StepCompleted step_completed = 5;
-    ObjectiveCompleted objective_completed = 6;
+    RegressionScenarioStarted regression_scenario_started = 1;
+    ExploratoryScenarioStarted exploratory_scenario_started = 2;
+    ObjectiveStarted objective_started = 3;
+    StepPrepared step_prepared = 4;
+    StepStarted step_started = 5;
+    StepCompleted step_completed = 6;
+    ObjectiveCompleted objective_completed = 7;
     ScenarioError scenario_error = 98;
-    FlowCompleted flow_completed = 99;
+    ScenarioCompleted scenario_completed = 99;
   }
 
-  message FlowStarted {
+  message RegressionScenarioStarted {
+    repeated ScenarioObjective objectives = 1;
+    ScenarioPersona persona = 2;
+  }
+
+  message ExploratoryScenarioStarted {
     repeated ScenarioObjective objectives = 1;
     ScenarioPersona persona = 2;
   }
@@ -58,7 +64,7 @@ message ScenarioRunnerEvent {
     string stack_trace = 3;
   }
 
-  message FlowCompleted {
+  message ScenarioCompleted {
     int32 total_objectives = 1;
     int32 passed_objectives = 2;
     int32 total_steps = 3;

@@ -7,6 +7,7 @@ import metisloop.workflow.flows.shared.buildFlow
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInput
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioType
 import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerSteps
 
 class ScenarioRunnerBuilder(flowServices: FlowServices) :
@@ -43,7 +44,7 @@ internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
     currentObjectiveIndex < totalObjectives
 
 internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean {
-    val currentObjective = getCurrentObjective() ?: return false
+    getCurrentObjective() ?: return false
     val currentObjectiveStatus = getCurrentObjectiveStatus() ?: return false
 
     return if (isRegression()) {
@@ -65,11 +66,9 @@ internal fun ScenarioRunnerAggregate.getCurrentObjectiveStatus():
     else null
 
 internal fun ScenarioRunnerAggregate.isExploratory(): Boolean {
-    val currentObjective = getCurrentObjective()
-    return currentObjective?.stepsCount == 0
+    return scenarioType == ScenarioType.EXPLORATORY
 }
 
 internal fun ScenarioRunnerAggregate.isRegression(): Boolean {
-    val currentObjective = getCurrentObjective()
-    return currentObjective?.stepsCount ?: 0 > 0
+    return scenarioType == ScenarioType.REGRESSION
 }

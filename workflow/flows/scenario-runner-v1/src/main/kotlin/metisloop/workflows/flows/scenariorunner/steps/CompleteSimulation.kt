@@ -2,7 +2,7 @@ package metisloop.workflows.flows.scenariorunner.steps
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.flowCompleted
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.scenarioCompleted
 
 class CompleteSimulation : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
@@ -18,7 +18,7 @@ class CompleteSimulation : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRun
 
         add(
             scenarioRunnerEvent {
-                this.flowCompleted = flowCompleted {
+                this.scenarioCompleted = scenarioCompleted {
                     this.totalObjectives = totalObjectives
                     this.passedObjectives = passedObjectives
                     this.totalSteps = totalSteps

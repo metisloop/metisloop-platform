@@ -2,36 +2,51 @@ package metisloop.workflows.flows.scenariorunner.steps
 
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.flowStarted
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.exploratoryScenarioStarted
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.regressionScenarioStarted
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.scenarioObjective
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.step
 
 class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunnerEvent>() {
 
     override fun onStart(input: ScenarioRunnerInput): List<ScenarioRunnerEvent> = buildList {
-        val (objectives, persona) = input.extractInputs()
-        add(
-            scenarioRunnerEvent {
-                flowStarted = flowStarted {
-                    this.persona = persona
-                    this.objectives.addAll(objectives)
-                }
+        when {
+            input.hasRegressionInput() -> {
+                val (objectives, persona) = input.extractRegressionInputs()
+                add(
+                    scenarioRunnerEvent {
+                        regressionScenarioStarted = regressionScenarioStarted {
+                            this.persona = persona
+                            this.objectives.addAll(objectives)
+                        }
+                    }
+                )
             }
-        )
+            input.hasExploratoryInput() -> {
+                val (objectives, persona) = input.extractExploratoryInputs()
+                add(
+                    scenarioRunnerEvent {
+                        exploratoryScenarioStarted = exploratoryScenarioStarted {
+                            this.persona = persona
+                            this.objectives.addAll(objectives)
+                        }
+                    }
+                )
+            }
+            else -> error("Either regressionInput or exploratoryInput must be provided")
+        }
     }
 
-    private fun ScenarioRunnerInput.extractInputs():
+    private fun ScenarioRunnerInput.extractRegressionInputs():
         Pair<List<ScenarioRunnerEvent.ScenarioObjective>, ScenarioRunnerEvent.ScenarioPersona> =
-        when {
-            hasRegressionInput() ->
-                regressionInput.let {
-                    createRegressionObjectives(it.objectivesList) to createPersona(it.persona)
-                }
-            hasExploratoryInput() ->
-                exploratoryInput.let {
-                    createExploratoryObjectives(it.objectivesList) to createPersona(it.persona)
-                }
-            else -> error("Either regressionInput or exploratoryInput must be provided")
+        regressionInput.let {
+            createRegressionObjectives(it.objectivesList) to createPersona(it.persona)
+        }
+
+    private fun ScenarioRunnerInput.extractExploratoryInputs():
+        Pair<List<ScenarioRunnerEvent.ScenarioObjective>, ScenarioRunnerEvent.ScenarioPersona> =
+        exploratoryInput.let {
+            createExploratoryObjectives(it.objectivesList) to createPersona(it.persona)
         }
 
     private fun createExploratoryObjectives(objectives: List<ScenarioRunnerInput.Objective>) =
@@ -52,6 +67,8 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
                 this.id = regressionObj.objective.id
                 this.description = regressionObj.objective.description
                 this.validationTarget = regressionObj.objective.validationTarget
+                // Include steps for RegressionScenarioStarted event - they will be stored
+                // separately in aggregate
                 regressionObj.stepsList.forEach { inputStep ->
                     this.steps.add(
                         step {
