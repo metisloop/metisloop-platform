@@ -9,7 +9,7 @@ import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.Reg
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.RegressionInputKt.objective
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.RegressionInputKt.regressionObjective
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.regressionInput
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.runnerPersona
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.scenarioPersona
 import metisloop.workflows.flows.scenariorunner.domain.scenarioRunnerInput
 import org.junit.jupiter.api.Test
 
@@ -32,7 +32,7 @@ class RegressionScenarioRunnerTest {
             }
         }
 
-    private fun createPersona() = runnerPersona {
+    private fun createPersona() = scenarioPersona {
         this.description = "A tech-savvy project manager"
         this.traits.addAll(listOf("curious", "detail-oriented"))
     }

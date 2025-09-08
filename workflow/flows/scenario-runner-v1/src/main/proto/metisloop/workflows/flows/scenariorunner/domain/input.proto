@@ -12,7 +12,7 @@ message ScenarioRunnerInput {
 
   message RegressionInput {
     repeated RegressionObjective objectives = 1;
-    RunnerPersona persona = 2;
+    ScenarioPersona persona = 2;
 
     message RegressionObjective {
       Objective objective = 1;
@@ -34,7 +34,7 @@ message ScenarioRunnerInput {
 
   message ExploratoryInput {
     repeated Objective objectives = 1;
-    RunnerPersona persona = 2;
+    ScenarioPersona persona = 2;
   }
 
   message Objective {
@@ -43,7 +43,7 @@ message ScenarioRunnerInput {
     string validation_target = 3;
   }
 
-  message RunnerPersona {
+  message ScenarioPersona {
     string description = 1;
     repeated string traits = 2;
   }

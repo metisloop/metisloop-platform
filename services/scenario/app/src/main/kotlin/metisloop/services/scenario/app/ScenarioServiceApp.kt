@@ -6,9 +6,10 @@ import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.services.scenario.ScenarioConst.Config.APP_CONFIG
+import metisloop.services.scenario.app.api.CreateScenarioVerticle
+import metisloop.services.scenario.app.api.RunScenarioVerticle
 import metisloop.services.scenario.app.api.ScenarioReadVerticle
 import metisloop.services.scenario.app.api.ScenarioService
-import metisloop.services.scenario.app.api.ScenarioWriteVerticle
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.ScenarioDbConst
 import metisloop.shared.lib.SharedConst
@@ -40,7 +41,8 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
         val modelServiceClient = ModelServiceClient(vertx, cfg)
 
         builder.apply {
-            addWorker { ScenarioWriteVerticle(daoFactory, flowServiceClient, modelServiceClient) }
+            addWorker { RunScenarioVerticle(daoFactory, flowServiceClient) }
+            addWorker { CreateScenarioVerticle(daoFactory, flowServiceClient, modelServiceClient) }
             addWorker { ScenarioReadVerticle(daoFactory) }
             addGrpcService(ScenarioService(vertx.eventBus()))
         }

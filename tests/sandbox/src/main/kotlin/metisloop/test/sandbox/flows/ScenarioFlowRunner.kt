@@ -5,7 +5,7 @@ import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.exploratoryInput
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.objective
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.runnerPersona
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.scenarioPersona
 import metisloop.workflows.flows.scenariorunner.domain.scenarioRunnerInput
 
 fun main() = testSafely {
@@ -25,7 +25,7 @@ fun main() = testSafely {
                                 }
                             )
                         )
-                        this.persona = runnerPersona {
+                        this.persona = scenarioPersona {
                             this.description = "A tech-savvy project manager"
                             this.traits.addAll(listOf("curious", "detail-oriented"))
                         }

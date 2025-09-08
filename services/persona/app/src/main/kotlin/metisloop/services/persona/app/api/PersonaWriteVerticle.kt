@@ -8,7 +8,7 @@ import metisloop.services.persona.api.DeletePersonaRequest
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.db.PersonaDaoFactory
-import metisloop.shared.lib.db.createEntityId
+import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus
@@ -76,7 +76,7 @@ class PersonaWriteVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
         val traits = PersonaMapper.fromProtoList(request.traitsList)
 
-        val personaId = createEntityId()
+        val personaId = createUUID()
         transactionManager.withDaos(personaDao, traitDao) {
             personaDao.insert(name = request.name, role = request.role, personaId = personaId)
             traitDao.addTraits(personaId, traits)

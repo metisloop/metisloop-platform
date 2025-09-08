@@ -27,7 +27,7 @@ import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 class ScenarioService(val eventBus: EventBus) :
     ScenarioServiceGrpcKt.ScenarioServiceCoroutineImplBase() {
 
-    private val writeScenarioAddress = ScenarioConst.VerticleAddress.WRITE_SCENARIO_ADDRESS
+    private val writeScenarioAddress = ScenarioConst.VerticleAddress.RUN_SCENARIO_ADDRESS
     private val readScenarioAddress = ScenarioConst.VerticleAddress.READ_SCENARIO_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =

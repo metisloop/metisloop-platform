@@ -21,20 +21,20 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
     }
 
     private fun ScenarioRunnerInput.extractInputs():
-        Pair<List<ScenarioRunnerEvent.ScenarioObjective>, ScenarioRunnerEvent.RunnerPersona> =
+        Pair<List<ScenarioRunnerEvent.ScenarioObjective>, ScenarioRunnerEvent.ScenarioPersona> =
         when {
             hasRegressionInput() ->
                 regressionInput.let {
-                    createObjectives(it.objectivesList) to createPersona(it.persona)
+                    createRegressionObjectives(it.objectivesList) to createPersona(it.persona)
                 }
             hasExploratoryInput() ->
                 exploratoryInput.let {
-                    createObjectives(it.objectivesList) to createPersona(it.persona)
+                    createExploratoryObjectives(it.objectivesList) to createPersona(it.persona)
                 }
             else -> error("Either regressionInput or exploratoryInput must be provided")
         }
 
-    private fun createObjectives(objectives: List<ScenarioRunnerInput.Objective>) =
+    private fun createExploratoryObjectives(objectives: List<ScenarioRunnerInput.Objective>) =
         objectives.map { inputObj ->
             scenarioObjective {
                 this.id = inputObj.id
@@ -44,7 +44,7 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
             }
         }
 
-    private fun createObjectives(
+    private fun createRegressionObjectives(
         objectives: List<ScenarioRunnerInput.RegressionInput.RegressionObjective>
     ) =
         objectives.map { regressionObj ->
@@ -65,9 +65,9 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
         }
 
     private fun createPersona(
-        persona: ScenarioRunnerInput.RunnerPersona
-    ): ScenarioRunnerEvent.RunnerPersona =
-        ScenarioRunnerEventKt.runnerPersona {
+        persona: ScenarioRunnerInput.ScenarioPersona
+    ): ScenarioRunnerEvent.ScenarioPersona =
+        ScenarioRunnerEventKt.scenarioPersona {
             this.description = persona.description
             this.traits.addAll(persona.traitsList)
         }

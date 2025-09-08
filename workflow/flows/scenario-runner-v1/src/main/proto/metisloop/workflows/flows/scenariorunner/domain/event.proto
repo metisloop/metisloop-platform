@@ -18,7 +18,7 @@ message ScenarioRunnerEvent {
 
   message FlowStarted {
     repeated ScenarioObjective objectives = 1;
-    RunnerPersona persona = 2;
+    ScenarioPersona persona = 2;
   }
 
   message ObjectiveStarted {
@@ -79,7 +79,7 @@ message ScenarioRunnerEvent {
     string description = 3;
   }
 
-  message RunnerPersona {
+  message ScenarioPersona {
     string description = 1;
     repeated string traits = 2;
   }
