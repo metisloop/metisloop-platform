@@ -8,9 +8,10 @@ message ScenarioRunnerEvent {
   oneof event {
     FlowStarted flow_started = 1;
     ObjectiveStarted objective_started = 2;
-    StepGenerated step_generated = 3;
-    StepExecuted step_executed = 4;
-    ObjectiveCompleted objective_completed = 5;
+    StepPrepared step_prepared = 3;
+    StepStarted step_started = 4;
+    StepCompleted step_completed = 5;
+    ObjectiveCompleted objective_completed = 6;
     ScenarioError scenario_error = 98;
     FlowCompleted flow_completed = 99;
   }
@@ -25,12 +26,17 @@ message ScenarioRunnerEvent {
     string objective_description = 2;
   }
 
-  message StepGenerated {
+  message StepPrepared{
     string objective_id = 1;
     Step generated_step = 2;
   }
 
-  message StepExecuted {
+  message StepStarted{
+    string objective_id = 1;
+    string step_id = 2;
+  }
+
+  message StepCompleted {
     string objective_id = 1;
     string step_id = 2;
     string step_name = 3;

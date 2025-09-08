@@ -5,7 +5,7 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.FlowServices
 import metisloop.workflow.flows.shared.generateId
 import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepGenerated
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepPrepared
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 
 class GenerateExploratorySteps(private val flowServices: FlowServices) :
@@ -27,7 +27,7 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
         response.steps.forEach { step ->
             add(
                 scenarioRunnerEvent {
-                    this.stepGenerated = stepGenerated {
+                    this.stepPrepared = stepPrepared {
                         this.objectiveId = objectiveId
                         this.generatedStep =
                             ScenarioRunnerEventKt.step {

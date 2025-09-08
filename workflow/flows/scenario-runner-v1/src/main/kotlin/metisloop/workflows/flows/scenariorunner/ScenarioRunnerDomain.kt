@@ -29,8 +29,9 @@ class ScenarioRunnerDomain :
         return when {
             event.hasFlowStarted() -> apply(aggregate, event.flowStarted)
             event.hasObjectiveStarted() -> apply(aggregate, event.objectiveStarted)
-            event.hasStepGenerated() -> apply(aggregate, event.stepGenerated)
-            event.hasStepExecuted() -> apply(aggregate, event.stepExecuted)
+            event.hasStepPrepared() -> apply(aggregate, event.stepPrepared)
+            event.hasStepStarted() -> apply(aggregate, event.stepStarted)
+            event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
             event.hasFlowCompleted() -> apply(aggregate, event.flowCompleted)
             else -> aggregate
@@ -105,7 +106,7 @@ class ScenarioRunnerDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.StepGenerated,
+        event: ScenarioRunnerEvent.StepPrepared,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             // Add the single generated step to the objective
@@ -161,7 +162,12 @@ class ScenarioRunnerDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.StepExecuted,
+        event: ScenarioRunnerEvent.StepStarted,
+    ): ScenarioRunnerAggregate = aggregate // No state changes needed for StepStarted
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.StepCompleted,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             val updatedObjectiveStatuses =

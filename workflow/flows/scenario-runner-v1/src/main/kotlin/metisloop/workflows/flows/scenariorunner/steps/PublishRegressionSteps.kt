@@ -2,7 +2,7 @@ package metisloop.workflows.flows.scenariorunner.steps
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepGenerated
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepPrepared
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 
 class PublishRegressionSteps : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
@@ -17,10 +17,11 @@ class PublishRegressionSteps : StepNodeVerticle<ScenarioRunnerAggregate, Scenari
         currentObjective.stepsList.forEach { step ->
             add(
                 scenarioRunnerEvent {
-                    this.stepGenerated = stepGenerated {
+                    this.stepPrepared = stepPrepared {
                         this.objectiveId = objectiveId
                         this.generatedStep =
                             ScenarioRunnerEventKt.step {
+                                this.id = step.id
                                 this.name = step.name
                                 this.description = step.description
                             }

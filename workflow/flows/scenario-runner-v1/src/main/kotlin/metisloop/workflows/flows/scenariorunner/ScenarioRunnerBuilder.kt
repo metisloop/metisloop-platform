@@ -26,7 +26,9 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
                     it.step("publish-regression-steps") { steps.publishRegressionSteps }
                 }
                 objLoop.loop({ !it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
-                    stepLoop.step("execute-step") { steps.executeStep }
+                    stepLoop.step("start-step") { steps.startStep }
+                    // work will be done here
+                    stepLoop.step("complete-step") { steps.completeStep }
                 }
                 objLoop.step("complete-objective") { steps.completeObjective }
             }
