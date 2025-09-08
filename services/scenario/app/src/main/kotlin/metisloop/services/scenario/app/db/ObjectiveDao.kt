@@ -27,7 +27,7 @@ class ObjectiveDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
-    fun insert(scenarioId: String, goal: String, expectation: String? = null, objectiveId: String) =
+    fun insert(scenarioId: String, objectiveId: String, goal: String, expectation: String? = null) =
         withTransaction {
             it.insertInto(OBJECTIVES)
                 .set(OBJECTIVES.OBJECTIVE_ID, objectiveId)

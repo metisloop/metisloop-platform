@@ -13,6 +13,9 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val personaGateway: PersonaGatewayGrpc.PersonaGatewayBlockingStub =
         PersonaGatewayGrpc.newBlockingStub(channel)
 
+    private val scenarioGateway: ScenarioGatewayGrpc.ScenarioGatewayBlockingStub =
+        ScenarioGatewayGrpc.newBlockingStub(channel)
+
     fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
         personaGateway.createPersona(request)
 
@@ -24,4 +27,16 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
 
     fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
         personaGateway.listPersonas(request)
+
+    fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
+        scenarioGateway.createScenario(request)
+
+    fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
+        scenarioGateway.listScenarios(request)
+
+    fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
+        scenarioGateway.runScenario(request)
+
+    fun listScenarioRuns(request: ListScenarioRunsRequest): ListScenarioRunsResponse =
+        scenarioGateway.listScenarioRuns(request)
 }

@@ -8,16 +8,6 @@ import org.jooq.DSLContext
 
 class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
 
-    private fun <T> withTransactionReturning(action: (DSLContext) -> T): T {
-        return dslContext.transactionResult { configuration ->
-            val transaction = configuration.dsl()
-            startTransaction(transaction)
-            val result = action(transaction)
-            endTransaction()
-            result
-        }
-    }
-
     fun findAll(): List<ScenariosRecord> {
         return dslContext.selectFrom(SCENARIOS).orderBy(SCENARIOS.CREATED_AT.desc()).fetch()
     }
@@ -35,7 +25,7 @@ class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
         personaId: String,
         initialUrl: String,
         scenarioId: String,
-    ): String = withTransactionReturning {
+    ) = withTransaction {
         it.insertInto(SCENARIOS)
             .set(SCENARIOS.SCENARIO_ID, scenarioId)
             .set(SCENARIOS.NAME, name)
@@ -43,8 +33,6 @@ class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
             .set(SCENARIOS.PERSONA_ID, personaId)
             .set(SCENARIOS.INITIAL_URL, initialUrl)
             .execute()
-
-        scenarioId
     }
 
     fun findById(id: Int): ScenariosRecord? {

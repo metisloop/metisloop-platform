@@ -43,6 +43,7 @@ class ScenarioWriteVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
 
         try {
             val scenarioId = createEntityId()
+            logInfo("Creating scenario with ID: $scenarioId")
             transactionManager.withDaos(scenarioDao, objectiveDao) {
                 scenarioDao.insert(
                     name = request.name,
@@ -53,13 +54,17 @@ class ScenarioWriteVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
                 )
 
                 // Insert objectives in same transaction
-                request.objectivesList.forEach { objective ->
+                request.objectivesList.forEachIndexed { index, objective ->
+                    val objectiveId = createEntityId()
+                    logInfo(
+                        "Creating objective $index with ID: $objectiveId for scenario: $scenarioId"
+                    )
                     objectiveDao.insert(
                         scenarioId = scenarioId,
+                        objectiveId = objectiveId,
                         goal = objective.goal,
                         expectation =
                             if (objective.hasExpectation()) objective.expectation else null,
-                        objectiveId = createEntityId(),
                     )
                 }
             }
