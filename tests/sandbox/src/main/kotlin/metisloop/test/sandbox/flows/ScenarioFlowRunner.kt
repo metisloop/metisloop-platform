@@ -22,12 +22,7 @@ fun main() = testSafely {
                                     this.description =
                                         "User can successfully login to the application"
                                     this.validationTarget = "Login page displays welcome message"
-                                },
-                                objective {
-                                    this.id = "456"
-                                    this.description = "User can navigate to dashboard"
-                                    this.validationTarget = "Dashboard shows user statistics"
-                                },
+                                }
                             )
                         )
                         this.persona = runnerPersona {
