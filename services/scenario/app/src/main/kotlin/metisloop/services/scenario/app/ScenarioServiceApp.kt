@@ -7,7 +7,7 @@ import metisloop.services.scenario.ScenarioConst.Config.APP_CONFIG
 import metisloop.services.scenario.app.api.ScenarioReadVerticle
 import metisloop.services.scenario.app.api.ScenarioService
 import metisloop.services.scenario.app.api.ScenarioWriteVerticle
-import metisloop.services.scenario.app.db.ScenarioDaoFactory
+import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.ScenarioDbConst
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.App

@@ -7,7 +7,7 @@ import metisloop.services.persona.PersonaConst.Config.APP_CONFIG
 import metisloop.services.persona.app.api.PersonaReadVerticle
 import metisloop.services.persona.app.api.PersonaService
 import metisloop.services.persona.app.api.PersonaWriteVerticle
-import metisloop.services.persona.app.db.PersonaDaoFactory
+import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.services.persona.db.PersonaDbConst
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.App

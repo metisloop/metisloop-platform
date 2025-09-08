@@ -1,4 +1,4 @@
-package metisloop.services.persona.app.db
+package metisloop.services.persona.db
 
 import metisloop.shared.lib.db.DaoFactory
 import org.jooq.DSLContext

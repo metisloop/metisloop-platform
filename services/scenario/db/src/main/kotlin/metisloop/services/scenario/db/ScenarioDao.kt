@@ -1,4 +1,4 @@
-package metisloop.services.scenario.app.db
+package metisloop.services.scenario.db
 
 import java.time.OffsetDateTime
 import metisloop.services.scenario.db.tables.records.ScenariosRecord

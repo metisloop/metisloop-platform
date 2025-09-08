@@ -1,4 +1,4 @@
-package metisloop.services.persona.app.db
+package metisloop.services.persona.db
 
 import java.time.OffsetDateTime
 import metisloop.services.persona.db.tables.records.PersonasRecord

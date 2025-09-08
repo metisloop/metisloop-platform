@@ -1,4 +1,4 @@
-package metisloop.services.persona.app.db
+package metisloop.services.persona.db
 
 import metisloop.services.persona.db.enums.Trait
 import metisloop.services.persona.db.tables.references.PERSONA_TRAITS

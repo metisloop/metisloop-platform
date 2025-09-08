@@ -7,7 +7,7 @@ import metisloop.services.persona.api.GetPersonaRequest
 import metisloop.services.persona.api.ListPersonasRequest
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
-import metisloop.services.persona.app.db.PersonaDaoFactory
+import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus

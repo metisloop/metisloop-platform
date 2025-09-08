@@ -7,7 +7,7 @@ import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.createScenarioResponse
 import metisloop.services.scenario.api.runScenarioResponse
-import metisloop.services.scenario.app.db.ScenarioDaoFactory
+import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.shared.lib.db.createEntityId
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler

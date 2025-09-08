@@ -7,7 +7,7 @@ import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.DeletePersonaRequest
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
-import metisloop.services.persona.app.db.PersonaDaoFactory
+import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.shared.lib.db.createEntityId
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler

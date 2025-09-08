@@ -9,7 +9,7 @@ import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.api.scenarioRunEvents
-import metisloop.services.scenario.app.db.ScenarioDaoFactory
+import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus

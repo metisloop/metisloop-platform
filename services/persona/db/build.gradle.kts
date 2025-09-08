@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(project(":shared:tools"))
+    api(project(":shared:lib"))
 }
 
 migrationBuild {
