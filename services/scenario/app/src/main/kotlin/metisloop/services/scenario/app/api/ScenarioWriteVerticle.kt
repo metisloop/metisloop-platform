@@ -2,6 +2,8 @@ package metisloop.services.scenario.app.api
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import metisloop.services.flow.api.client.FlowServiceClient
+import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.RunScenarioRequest
@@ -16,11 +18,17 @@ import metisloop.shared.proto.ext.successStatus
 import metisloop.shared.proto.status.StatusErrors
 
 @Suppress("unused")
-class ScenarioWriteVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
+class ScenarioWriteVerticle(
+    daoFactory: ScenarioDaoFactory,
+    flowServiceClient: FlowServiceClient,
+    modelServiceClient: ModelServiceClient,
+) : BaseVerticle() {
 
     private val scenarioDao = daoFactory.createScenarioDao()
     private val objectiveDao = daoFactory.createObjectiveDao()
     private val transactionManager = daoFactory.createTransactionManager()
+
+    private val flowService = flowServiceClient.service()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.WRITE_SCENARIO_ADDRESS

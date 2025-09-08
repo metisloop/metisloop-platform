@@ -29,7 +29,6 @@ class ScenarioRunnerDomain :
         return when {
             event.hasFlowStarted() -> apply(aggregate, event.flowStarted)
             event.hasObjectivesProcessed() -> apply(aggregate, event.objectivesProcessed)
-            event.hasStepGenerated() -> apply(aggregate, event.stepGenerated)
             event.hasStepExecuted() -> apply(aggregate, event.stepExecuted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
             event.hasFlowCompleted() -> apply(aggregate, event.flowCompleted)
@@ -46,6 +45,14 @@ class ScenarioRunnerDomain :
                 ScenarioRunnerAggregateKt.scenarioObjective {
                     this.description = eventObj.description
                     this.validationTarget = eventObj.validationTarget
+                    eventObj.stepsList.forEach { eventStep ->
+                        this.steps.add(
+                            ScenarioRunnerAggregateKt.step {
+                                this.name = eventStep.name
+                                this.description = eventStep.description
+                            }
+                        )
+                    }
                 }
             )
         }
@@ -59,7 +66,7 @@ class ScenarioRunnerDomain :
         this.currentStepIndex = 0
         this.runnerComplete = false
         this.passedObjectives = 0
-        this.totalSteps = 0
+        this.totalSteps = event.objectivesList.sumOf { it.stepsCount }
         this.passedSteps = 0
 
         // Initialize objective statuses
@@ -70,7 +77,20 @@ class ScenarioRunnerDomain :
                     this.objectiveDescription = objective.description
                     this.completed = false
                     this.passed = false
-                    this.totalStepsForObjective = 0
+                    this.totalStepsForObjective = objective.stepsCount
+                    // Initialize steps for this objective
+                    objective.stepsList.forEachIndexed { stepIndex, step ->
+                        this.steps.add(
+                            ScenarioRunnerAggregateKt.stepResult {
+                                this.stepIndex = stepIndex
+                                this.stepName = step.name
+                                this.stepDescription = step.description
+                                this.executed = false
+                                this.passed = false
+                                this.resultMessage = ""
+                            }
+                        )
+                    }
                 }
             )
         }
@@ -80,28 +100,6 @@ class ScenarioRunnerDomain :
         aggregate: ScenarioRunnerAggregate,
         event: ScenarioRunnerEvent.ObjectivesProcessed,
     ): ScenarioRunnerAggregate = aggregate.copy { this.totalSteps = event.totalSteps }
-
-    private fun apply(
-        aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.StepGenerated,
-    ): ScenarioRunnerAggregate =
-        aggregate.copy {
-            val objectiveStatus =
-                this.objectiveStatuses[event.objectiveIndex].copy {
-                    this.totalStepsForObjective++
-                    this.steps.add(
-                        ScenarioRunnerAggregateKt.stepResult {
-                            this.stepIndex = event.stepIndex
-                            this.stepName = event.stepName
-                            this.stepDescription = event.stepDescription
-                            this.executed = false
-                            this.passed = false
-                            this.resultMessage = ""
-                        }
-                    )
-                }
-            this.objectiveStatuses[event.objectiveIndex] = objectiveStatus
-        }
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,

@@ -8,7 +8,6 @@ message ScenarioRunnerEvent {
   oneof event {
     FlowStarted flow_started = 1;
     ObjectivesProcessed objectives_processed = 2;
-    StepGenerated step_generated = 3;
     StepExecuted step_executed = 4;
     ObjectiveCompleted objective_completed = 5;
     FlowCompleted flow_completed = 99;
@@ -22,13 +21,6 @@ message ScenarioRunnerEvent {
   message ObjectivesProcessed {
     int32 total_objectives = 1;
     int32 total_steps = 2;
-  }
-
-  message StepGenerated {
-    int32 objective_index = 1;
-    int32 step_index = 2;
-    string step_name = 3;
-    string step_description = 4;
   }
 
   message StepExecuted {
@@ -58,6 +50,12 @@ message ScenarioRunnerEvent {
   message ScenarioObjective {
     string description = 1;
     string validation_target = 2;
+    repeated Step steps = 3;
+  }
+
+  message Step {
+    string name = 1;
+    string description = 2;
   }
 
   message RunnerPersona {

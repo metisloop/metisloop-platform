@@ -17,7 +17,6 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
         buildWorkflow()
             .start("initialize") { steps.initialize }
             .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
-                objLoop.step("generate-steps-for-objective") { steps.generateStepsForObjective }
                 objLoop.loop({ !it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
                     stepLoop.step("execute-step") { steps.executeStep }
                 }
@@ -44,9 +43,9 @@ internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
     currentObjectiveIndex < totalObjectives
 
 internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean =
-    if (currentObjectiveIndex < objectiveStatusesCount) {
-        val currentObjectiveStatus = objectiveStatusesList[currentObjectiveIndex]
-        currentStepIndex < currentObjectiveStatus.totalStepsForObjective
+    if (currentObjectiveIndex < objectivesCount) {
+        val currentObjective = objectivesList[currentObjectiveIndex]
+        currentStepIndex < currentObjective.stepsCount
     } else {
         false
     }

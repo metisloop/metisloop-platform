@@ -18,6 +18,14 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
                                     ScenarioRunnerEventKt.scenarioObjective {
                                         this.description = inputObj.description
                                         this.validationTarget = inputObj.validationTarget
+                                        inputObj.stepsList.forEach { inputStep ->
+                                            this.steps.add(
+                                                ScenarioRunnerEventKt.step {
+                                                    this.name = inputStep.name
+                                                    this.description = inputStep.description
+                                                }
+                                            )
+                                        }
                                     }
                                 )
                             }

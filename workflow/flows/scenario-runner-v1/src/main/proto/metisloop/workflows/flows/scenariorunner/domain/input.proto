@@ -17,6 +17,12 @@ message ScenarioRunnerInput {
   message ScenarioObjective {
     string description = 1;
     string validation_target = 2;
+    repeated Step steps = 3;
+  }
+
+  message Step {
+    string name = 1;
+    string description = 2;
   }
 
   message RunnerPersona {
