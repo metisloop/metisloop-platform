@@ -9,12 +9,11 @@ message ScenarioRunnerAggregate {
   RunnerPersona persona = 2;
   repeated ObjectiveStatus objective_statuses = 3;
   int32 current_objective_index = 4;
-  int32 current_step_index = 5;
-  bool runner_complete = 6;
-  int32 total_objectives = 7;
-  int32 passed_objectives = 8;
-  int32 total_steps = 9;
-  int32 passed_steps = 10;
+  bool runner_complete = 5;
+  int32 total_objectives = 6;
+  int32 passed_objectives = 7;
+  int32 total_steps = 8;
+  int32 passed_steps = 9;
 
   message ScenarioObjective {
     string id = 1;
@@ -24,8 +23,9 @@ message ScenarioRunnerAggregate {
   }
 
   message Step {
-    string name = 1;
-    string description = 2;
+    string id = 1;
+    string name = 2;
+    string description = 3;
   }
 
   message RunnerPersona {
@@ -43,7 +43,7 @@ message ScenarioRunnerAggregate {
   }
 
   message StepResult {
-    int32 step_index = 1;
+    string step_id = 1;
     string step_name = 2;
     string step_description = 3;
     bool executed = 4;

@@ -18,6 +18,7 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
         buildFlow()
             .start("initialize") { steps.initialize }
             .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
+                objLoop.step("start-objective") { steps.startObjective }
                 objLoop.route({ it.isExploratory() }) {
                     it.step("generate-exploratory-steps") { steps.generateExploratorySteps }
                 }
@@ -39,13 +40,10 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
 internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
     currentObjectiveIndex < totalObjectives
 
-internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean =
-    if (currentObjectiveIndex < objectivesCount) {
-        val currentObjective = objectivesList[currentObjectiveIndex]
-        currentStepIndex < currentObjective.stepsCount
-    } else {
-        false
-    }
+internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean {
+    val currentObjectiveStatus = getCurrentObjectiveStatus() ?: return false
+    return currentObjectiveStatus.stepsList.any { !it.executed }
+}
 
 internal fun ScenarioRunnerAggregate.getCurrentObjective():
     ScenarioRunnerAggregate.ScenarioObjective? =

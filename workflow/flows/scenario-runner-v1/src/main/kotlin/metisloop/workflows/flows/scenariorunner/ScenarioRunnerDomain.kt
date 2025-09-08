@@ -28,7 +28,7 @@ class ScenarioRunnerDomain :
     ): ScenarioRunnerAggregate {
         return when {
             event.hasFlowStarted() -> apply(aggregate, event.flowStarted)
-            event.hasObjectivesProcessed() -> apply(aggregate, event.objectivesProcessed)
+            event.hasObjectiveStarted() -> apply(aggregate, event.objectiveStarted)
             event.hasStepGenerated() -> apply(aggregate, event.stepGenerated)
             event.hasStepExecuted() -> apply(aggregate, event.stepExecuted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
@@ -50,6 +50,7 @@ class ScenarioRunnerDomain :
                     eventObj.stepsList.forEach { eventStep ->
                         this.steps.add(
                             ScenarioRunnerAggregateKt.step {
+                                this.id = eventStep.id
                                 this.name = eventStep.name
                                 this.description = eventStep.description
                             }
@@ -65,7 +66,6 @@ class ScenarioRunnerDomain :
             }
         this.totalObjectives = event.objectivesCount
         this.currentObjectiveIndex = 0
-        this.currentStepIndex = 0
         this.runnerComplete = false
         this.passedObjectives = 0
         this.totalSteps = event.objectivesList.sumOf { it.stepsCount }
@@ -81,10 +81,10 @@ class ScenarioRunnerDomain :
                     this.passed = false
                     this.totalStepsForObjective = objective.stepsCount
                     // Initialize steps for this objective
-                    objective.stepsList.forEachIndexed { stepIndex, step ->
+                    objective.stepsList.forEach { step ->
                         this.steps.add(
                             ScenarioRunnerAggregateKt.stepResult {
-                                this.stepIndex = stepIndex
+                                this.stepId = step.id
                                 this.stepName = step.name
                                 this.stepDescription = step.description
                                 this.executed = false
@@ -100,8 +100,8 @@ class ScenarioRunnerDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.ObjectivesProcessed,
-    ): ScenarioRunnerAggregate = aggregate.copy { this.totalSteps = event.totalSteps }
+        event: ScenarioRunnerEvent.ObjectiveStarted,
+    ): ScenarioRunnerAggregate = aggregate // No state changes needed for ObjectiveStarted
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
@@ -115,6 +115,7 @@ class ScenarioRunnerDomain :
                         objective.copy {
                             this.steps.add(
                                 ScenarioRunnerAggregateKt.step {
+                                    this.id = event.generatedStep.id
                                     this.name = event.generatedStep.name
                                     this.description = event.generatedStep.description
                                 }
@@ -137,7 +138,7 @@ class ScenarioRunnerDomain :
                             this.totalStepsForObjective = currentStepCount + 1
                             this.steps.add(
                                 ScenarioRunnerAggregateKt.stepResult {
-                                    this.stepIndex = currentStepCount
+                                    this.stepId = event.generatedStep.id
                                     this.stepName = event.generatedStep.name
                                     this.stepDescription = event.generatedStep.description
                                     this.executed = false
@@ -167,8 +168,8 @@ class ScenarioRunnerDomain :
                 aggregate.objectiveStatusesList.map { objectiveStatus ->
                     if (objectiveStatus.objectiveId == event.objectiveId) {
                         val updatedSteps =
-                            objectiveStatus.stepsList.mapIndexed { index, step ->
-                                if (index == event.stepIndex) {
+                            objectiveStatus.stepsList.map { step ->
+                                if (step.stepId == event.stepId) {
                                     step.copy {
                                         this.executed = true
                                         this.passed = event.passed
@@ -190,7 +191,6 @@ class ScenarioRunnerDomain :
 
             this.objectiveStatuses.clear()
             this.objectiveStatuses.addAll(updatedObjectiveStatuses)
-            this.currentStepIndex = event.stepIndex + 1
 
             if (event.passed) {
                 this.passedSteps++
@@ -221,7 +221,6 @@ class ScenarioRunnerDomain :
             val currentObjectiveIndex =
                 aggregate.objectivesList.indexOfFirst { it.id == event.objectiveId }
             this.currentObjectiveIndex = currentObjectiveIndex + 1
-            this.currentStepIndex = 0
 
             if (event.overallPassed) {
                 this.passedObjectives++

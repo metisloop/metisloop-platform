@@ -13,11 +13,10 @@ class ExecuteStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEven
         val currentObjectiveStatus = aggregate.getCurrentObjectiveStatus() ?: return emptyList()
         val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
         val objectiveId = currentObjective.id
-        val stepIndex = aggregate.currentStepIndex
 
-        if (stepIndex >= currentObjectiveStatus.stepsCount) return emptyList()
-
-        val step = currentObjectiveStatus.stepsList[stepIndex]
+        // Find the next unexecuted step
+        val step =
+            currentObjectiveStatus.stepsList.firstOrNull { !it.executed } ?: return emptyList()
 
         // Simulate random pass/fail (configurable probability - 70% pass rate by default)
         val passed = Random.nextDouble() < 0.7
@@ -32,7 +31,7 @@ class ExecuteStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEven
             scenarioRunnerEvent {
                 this.stepExecuted = stepExecuted {
                     this.objectiveId = objectiveId
-                    this.stepIndex = stepIndex
+                    this.stepId = step.stepId
                     this.stepName = step.stepName
                     this.passed = passed
                     this.resultMessage = resultMessage
