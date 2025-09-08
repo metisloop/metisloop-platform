@@ -30,12 +30,7 @@ fun main() = testSafely {
                         )
                         this.persona = runnerPersona {
                             this.description = "A tech-savvy project manager"
-                            this.traits.addAll(
-                                listOf(
-                                    "curious",
-                                    "detail-oriented",
-                                )
-                            )
+                            this.traits.addAll(listOf("curious", "detail-oriented"))
                         }
                     }
                 },
