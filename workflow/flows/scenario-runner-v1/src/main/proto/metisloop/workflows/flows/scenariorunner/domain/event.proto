@@ -11,6 +11,7 @@ message ScenarioRunnerEvent {
     StepsGenerated steps_generated = 3;
     StepExecuted step_executed = 4;
     ObjectiveCompleted objective_completed = 5;
+    ScenarioError scenario_error = 98;
     FlowCompleted flow_completed = 99;
   }
 
@@ -43,6 +44,12 @@ message ScenarioRunnerEvent {
     bool overall_passed = 3;
     int32 total_steps = 4;
     int32 passed_steps = 5;
+  }
+
+  message ScenarioError {
+    string error_message = 1;
+    string error_step = 2;
+    string stack_trace = 3;
   }
 
   message FlowCompleted {

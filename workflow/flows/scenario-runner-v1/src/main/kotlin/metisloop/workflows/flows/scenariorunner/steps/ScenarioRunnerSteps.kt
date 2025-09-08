@@ -9,4 +9,5 @@ class ScenarioRunnerSteps(flowServices: FlowServices) {
     val executeStep = ExecuteStep()
     val completeObjective = CompleteObjective()
     val completeSimulation = CompleteSimulation()
+    val handleScenarioError = HandleScenarioError()
 }

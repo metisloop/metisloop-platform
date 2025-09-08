@@ -29,6 +29,7 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
                 }
                 objLoop.step("complete-objective") { steps.completeObjective }
             }
+            .onError("handle-error") { steps.handleScenarioError }
             .finish("complete-simulation") { steps.completeSimulation }
             .build()
 
