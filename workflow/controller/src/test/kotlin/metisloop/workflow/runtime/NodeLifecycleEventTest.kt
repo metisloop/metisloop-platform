@@ -15,7 +15,7 @@ import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.buildWorkflow
+import metisloop.workflow.graph.createBuilder
 import metisloop.workflow.graph.lambda
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -55,7 +55,7 @@ class NodeLifecycleEventTest : VerticleTestCase() {
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
         // Create workflow with multiple node types to test lifecycle events
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            createBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init-node") { initializeTestWorkflow() }
                 .step("processing-node") {
                     lambda<TestAggregate, TestEvent> { aggregate ->

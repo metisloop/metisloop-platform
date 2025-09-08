@@ -26,15 +26,7 @@ class ScenarioWriteGateway(private val scenarioClient: ScenarioServiceClient) : 
         logInfo("Received request to create scenario: $request")
 
         val response =
-            scenarioClient.createScenario(
-                createScenarioRequest {
-                    this.name = request.name
-                    this.description = request.description
-                    this.personaId = request.personaId
-                    this.initialUrl = request.initialUrl
-                    this.objectives.addAll(request.objectivesList.map { asServiceObjective(it) })
-                }
-            )
+            scenarioClient.createScenario(asServiceCreateRequest(request))
 
         message.reply(
             createScenarioResponse {

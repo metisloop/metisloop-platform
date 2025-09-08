@@ -1,11 +1,12 @@
 package metisloop.workflows.flows.scenariorunner
 
-import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.FlowServices
-import metisloop.workflow.graph.builder.WorkflowBuilderStart
-import metisloop.workflows.flows.scenariorunner.domain.*
+import metisloop.workflow.flows.shared.buildFlow
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerAggregate
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEvent
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInput
 import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerSteps
 
 class ScenarioRunnerBuilder(flowServices: FlowServices) :
@@ -14,7 +15,7 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
     override fun name() = FlowName.SCENARIO_RUNNER_V1
 
     override fun build() =
-        buildWorkflow()
+        buildFlow()
             .start("initialize") { steps.initialize }
             .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.loop({ !it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
@@ -28,16 +29,7 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
     private val steps = ScenarioRunnerSteps()
 }
 
-// Extension function to avoid verbose type parameters when the types are already known from
-// FlowBuilder context
-private fun <
-    INPUT : GeneratedMessage,
-    AGGREGATE : GeneratedMessage,
-    EVENT : GeneratedMessage,
-> FlowBuilder<INPUT, AGGREGATE, EVENT>.buildWorkflow():
-    WorkflowBuilderStart<INPUT, AGGREGATE, EVENT> {
-    return metisloop.workflow.graph.buildWorkflow()
-}
+
 
 internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
     currentObjectiveIndex < totalObjectives

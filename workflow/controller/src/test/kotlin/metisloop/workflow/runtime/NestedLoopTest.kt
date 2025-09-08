@@ -12,7 +12,7 @@ import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.buildWorkflow
+import metisloop.workflow.graph.createBuilder
 import metisloop.workflow.graph.lambda
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -79,7 +79,7 @@ class NestedLoopTest : VerticleTestCase() {
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
         // Create nested loop structure similar to ScenarioSimulationBuilder
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            createBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("initialize") { initializeTestWorkflow() }
                 .loop(shouldExitOuterLoop()) { objLoop ->
                     objLoop

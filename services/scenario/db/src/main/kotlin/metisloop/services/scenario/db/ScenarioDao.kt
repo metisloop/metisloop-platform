@@ -1,6 +1,7 @@
 package metisloop.services.scenario.db
 
 import java.time.OffsetDateTime
+import metisloop.services.scenario.db.enums.ScenarioType
 import metisloop.services.scenario.db.tables.records.ScenariosRecord
 import metisloop.services.scenario.db.tables.references.SCENARIOS
 import metisloop.shared.lib.db.Dao
@@ -23,6 +24,7 @@ class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
         name: String,
         description: String,
         personaId: String,
+        scenarioType: ScenarioType,
         initialUrl: String,
         scenarioId: String,
     ) = withTransaction {
@@ -31,6 +33,7 @@ class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
             .set(SCENARIOS.NAME, name)
             .set(SCENARIOS.DESCRIPTION, description)
             .set(SCENARIOS.PERSONA_ID, personaId)
+            .set(SCENARIOS.SCENARIO_TYPE, scenarioType)
             .set(SCENARIOS.INITIAL_URL, initialUrl)
             .execute()
     }

@@ -18,7 +18,7 @@ import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.buildWorkflow
+import metisloop.workflow.graph.createBuilder
 import metisloop.workflow.graph.lambda
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -51,7 +51,7 @@ class WorkflowBuilderTest : VerticleTestCase() {
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
 
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            createBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") { initializeTestWorkflow() }
                 .step("start") { countingVerticle(stepCounter) }
                 .loop({ stepCounter.get() >= 12 }) { loop ->

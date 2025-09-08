@@ -1,7 +1,7 @@
 package metisloop.workflow.runtime
 
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.buildWorkflow
+import metisloop.workflow.graph.createBuilder
 import metisloop.workflow.graph.lambda
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -17,7 +17,7 @@ class CompleteValidationTest {
     fun `workflow without complete step should throw validation error`() {
         val exception =
             assertThrows<IllegalArgumentException> {
-                buildWorkflow<TestInput, TestAggregate, TestEvent>()
+                createBuilder<TestInput, TestAggregate, TestEvent>()
                     .start("init") {
                         object : StartNodeVerticle<TestInput, TestEvent>() {
                             override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -37,7 +37,7 @@ class CompleteValidationTest {
     fun `workflow with complete step should build successfully`() {
         // This should not throw
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            createBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -58,7 +58,7 @@ class CompleteValidationTest {
     fun `workflow with multiple complete steps should build successfully`() {
         // This should not throw
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            createBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -78,7 +78,7 @@ class CompleteValidationTest {
     fun `workflow with complete in loop should build successfully`() {
         // This should not throw
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            createBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()

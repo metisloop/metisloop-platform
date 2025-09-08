@@ -13,6 +13,7 @@ fun asGatewayScenario(scenario: ServiceScenario) = scenario {
     this.name = scenario.name
     this.description = scenario.description
     this.personaId = scenario.personaId
+    this.scenarioType = asGatewayScenarioType(scenario.scenarioType)
     this.initialUrl = scenario.initialUrl
     this.objectives.addAll(scenario.objectivesList.map { asGatewayObjective(it) })
     this.createdAt = scenario.createdAt
@@ -54,6 +55,40 @@ fun asServiceObjective(objective: GatewayCreateRequest.Objective) =
             }
         }
         .build()
+
+fun asServiceCreateRequest(request: GatewayCreateRequest) =
+    ServiceCreateRequest.newBuilder()
+        .setName(request.name)
+        .setDescription(request.description)
+        .setPersonaId(request.personaId)
+        .setScenarioType(asServiceScenarioType(request.scenarioType))
+        .setInitialUrl(request.initialUrl)
+        .addAllObjectives(request.objectivesList.map { asServiceObjective(it) })
+        .build()
+
+fun asGatewayScenarioType(scenarioType: metisloop.services.scenario.api.ScenarioType) =
+    when (scenarioType) {
+        metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED ->
+            metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED
+        metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY ->
+            metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY
+        metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_REGRESSION ->
+            metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_REGRESSION
+        metisloop.services.scenario.api.ScenarioType.UNRECOGNIZED ->
+            metisloop.gateways.metis.api.ScenarioType.UNRECOGNIZED
+    }
+
+fun asServiceScenarioType(scenarioType: metisloop.gateways.metis.api.ScenarioType) =
+    when (scenarioType) {
+        metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED ->
+            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED
+        metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY ->
+            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY
+        metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_REGRESSION ->
+            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_REGRESSION
+        metisloop.gateways.metis.api.ScenarioType.UNRECOGNIZED ->
+            metisloop.services.scenario.api.ScenarioType.UNRECOGNIZED
+    }
 
 fun asGatewayRunStatus(status: ServiceScenarioRun.RunStatus) =
     when (status) {

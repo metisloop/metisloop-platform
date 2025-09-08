@@ -29,6 +29,7 @@ class ScenarioWriteVerticle(
     private val transactionManager = daoFactory.createTransactionManager()
 
     private val flowService = flowServiceClient.service()
+    private val modelService = modelServiceClient.chatService()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.WRITE_SCENARIO_ADDRESS
@@ -57,6 +58,7 @@ class ScenarioWriteVerticle(
                     name = request.name,
                     description = request.description,
                     personaId = request.personaId,
+                    scenarioType = ScenarioMapper.fromProtoScenarioType(request.scenarioType),
                     initialUrl = request.initialUrl,
                     scenarioId = scenarioId,
                 )
@@ -150,6 +152,9 @@ class ScenarioWriteVerticle(
         }
         if (request.personaId.isBlank()) {
             return "Persona ID cannot be empty"
+        }
+        if (request.scenarioType == metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED) {
+            return "Scenario type must be specified (SCENARIO_TYPE_UNSPECIFIED is not allowed)"
         }
         if (request.initialUrl.isBlank()) {
             return "Initial URL cannot be empty"

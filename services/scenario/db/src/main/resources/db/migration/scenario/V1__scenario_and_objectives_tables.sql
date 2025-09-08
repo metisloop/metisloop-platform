@@ -1,3 +1,14 @@
+-- Enum for scenario types
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'scenario_type') THEN
+        CREATE TYPE scenario.scenario_type AS ENUM (
+            'exploratory',
+            'regression'
+        );
+    END IF;
+END$$;
+
 -- Main scenario table
 CREATE TABLE IF NOT EXISTS scenarios (
     id          SERIAL PRIMARY KEY,
@@ -5,6 +16,7 @@ CREATE TABLE IF NOT EXISTS scenarios (
     name        VARCHAR(255) NOT NULL,
     description TEXT,
     persona_id  VARCHAR(40) NOT NULL,
+    scenario_type scenario_type NOT NULL,
     initial_url VARCHAR(500),
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()

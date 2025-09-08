@@ -12,7 +12,7 @@ import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.buildWorkflow
+import metisloop.workflow.graph.createBuilder
 import metisloop.workflow.graph.lambda
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -52,7 +52,7 @@ class LoopRoutingTest : VerticleTestCase() {
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
         // Create identical workflow structure to DesignTaskFlowBuilder
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            createBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") { initializeTestWorkflow() }
                 .step("init-browser-agent") {
                     lambda<TestAggregate, TestEvent> { context ->
