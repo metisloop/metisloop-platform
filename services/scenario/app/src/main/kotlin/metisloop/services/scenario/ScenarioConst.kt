@@ -8,7 +8,7 @@ object ScenarioConst {
 
     object VerticleAddress {
         const val RUN_SCENARIO_ADDRESS = "scenario.run.address"
-        const val RUN_CREATE_ADDRESS = "scenario.create.address"
+        const val CREATE_SCENARIO_ADDRESS = "scenario.create.address"
         const val READ_SCENARIO_ADDRESS = "scenario.read.address"
     }
 }

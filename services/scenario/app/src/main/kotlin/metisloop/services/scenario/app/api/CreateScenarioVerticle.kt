@@ -33,7 +33,7 @@ class CreateScenarioVerticle(
     private val modelService = modelServiceClient.chatService()
 
     override fun resolveAddress(config: JsonObject): String {
-        return ScenarioConst.VerticleAddress.RUN_CREATE_ADDRESS
+        return ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS
     }
 
     @MessageHandler
