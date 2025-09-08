@@ -1,5 +1,6 @@
 package metisloop.tests.integration.scenario
 
+import metisloop.gateways.metis.api.ScenarioType
 import metisloop.gateways.metis.api.createScenarioRequest
 import metisloop.gateways.metis.api.listScenariosRequest
 import metisloop.shared.proto.ext.requireSuccess
@@ -51,6 +52,7 @@ class ScenarioIntegrationTest {
                         this.description = "Test user login functionality"
                         this.personaId = personaId
                         this.initialUrl = "https://example.com/login"
+                        this.scenarioType = ScenarioType.SCENARIO_TYPE_EXPLORATORY
                         this.objectives.add(
                             metisloop.gateways.metis.api.CreateScenarioRequest.Objective
                                 .newBuilder()
@@ -80,6 +82,7 @@ class ScenarioIntegrationTest {
                         this.name = "Test Registration Flow"
                         this.description = "Test new user registration"
                         this.personaId = personaId
+                        this.scenarioType = ScenarioType.SCENARIO_TYPE_EXPLORATORY
                         this.initialUrl = "https://example.com/register"
                         this.objectives.add(
                             metisloop.gateways.metis.api.CreateScenarioRequest.Objective
