@@ -43,8 +43,16 @@ internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
     currentObjectiveIndex < totalObjectives
 
 internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean {
+    val currentObjective = getCurrentObjective() ?: return false
     val currentObjectiveStatus = getCurrentObjectiveStatus() ?: return false
-    return currentObjectiveStatus.stepsList.any { !it.executed }
+
+    return if (isRegression()) {
+        // For regression, steps come from the objective itself
+        currentObjectiveStatus.stepsList.any { !it.executed }
+    } else {
+        // For exploratory, steps are generated and stored in status
+        currentObjectiveStatus.stepsList.any { !it.executed }
+    }
 }
 
 internal fun ScenarioRunnerAggregate.getCurrentObjective():
@@ -63,5 +71,5 @@ internal fun ScenarioRunnerAggregate.isExploratory(): Boolean {
 
 internal fun ScenarioRunnerAggregate.isRegression(): Boolean {
     val currentObjective = getCurrentObjective()
-    return currentObjective?.stepsCount != 0
+    return currentObjective?.stepsCount ?: 0 > 0
 }

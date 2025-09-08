@@ -13,13 +13,14 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
                 add(
                     scenarioRunnerEvent {
                         this.flowStarted = flowStarted {
-                            regressionInput.objectivesList.forEach { inputObj ->
+                            regressionInput.objectivesList.forEach { regressionObj ->
                                 this.objectives.add(
                                     ScenarioRunnerEventKt.scenarioObjective {
-                                        this.id = inputObj.id
-                                        this.description = inputObj.description
-                                        this.validationTarget = inputObj.validationTarget
-                                        regressionInput.stepsList.forEach { inputStep ->
+                                        this.id = regressionObj.objective.id
+                                        this.description = regressionObj.objective.description
+                                        this.validationTarget =
+                                            regressionObj.objective.validationTarget
+                                        regressionObj.stepsList.forEach { inputStep ->
                                             this.steps.add(
                                                 ScenarioRunnerEventKt.step {
                                                     this.name = inputStep.name

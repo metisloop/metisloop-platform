@@ -79,7 +79,7 @@ class FlowRunner(
         while (!workflowFinished.get()) {
             delay(500)
         }
-        //observer.cancel()
+        // observer.cancel()
         logger.info("Workflow Finished!")
     }
 
@@ -94,7 +94,7 @@ class FlowRunner(
 
     private fun logEvent(streamEvent: FlowRunEvent) {
         val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS"))
-        
+
         if (streamEvent.hasFlowEvent()) {
             val flowEvent = flowDomain.unpackEvent(streamEvent.flowEvent)
             eventsFile.appendText("[$timestamp] ===== Flow Event =====\n")
