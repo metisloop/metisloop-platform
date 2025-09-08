@@ -106,34 +106,36 @@ class RegressionScenarioRunnerTest {
         flowObserver.awaitFinish(2000)
 
         val flowEvents = flowObserver.flowEvents()
-        // KNOWN BUG: Test expects 21 events (all steps executed) but only gets 15
-        // The workflow prepares all steps for each objective but only executes the first step
-        // TODO: Fix step execution loop to execute ALL prepared steps, not just the first one
-        assertEquals(15, flowEvents.size)
+        // Fixed: All prepared steps should execute
+        assertEquals(21, flowEvents.size)
         
         // Flow started
         assertTrue { flowEvents[0].hasFlowStarted() }
         
-        // First objective (2 steps) - all steps prepared, but ONLY 1st step executed (BUG!)
+        // First objective (2 steps) - all steps prepared, then all steps execute
         assertTrue { flowEvents[1].hasObjectiveStarted() }
         assertTrue { flowEvents[2].hasStepPrepared() } // step 1 prepared
         assertTrue { flowEvents[3].hasStepPrepared() } // step 2 prepared
         assertTrue { flowEvents[4].hasStepStarted() }  // step 1 started
         assertTrue { flowEvents[5].hasStepCompleted() } // step 1 completed
-        // BUG: step 2 should execute here but doesn't
-        assertTrue { flowEvents[6].hasObjectiveCompleted() } // objective completed prematurely
+        assertTrue { flowEvents[6].hasStepStarted() }  // step 2 started
+        assertTrue { flowEvents[7].hasStepCompleted() } // step 2 completed
+        assertTrue { flowEvents[8].hasObjectiveCompleted() } // objective completed
         
-        // Second objective (3 steps) - all steps prepared, but ONLY 1st step executed (BUG!)
-        assertTrue { flowEvents[7].hasObjectiveStarted() }
-        assertTrue { flowEvents[8].hasStepPrepared() } // step 1 prepared
-        assertTrue { flowEvents[9].hasStepPrepared() } // step 2 prepared
-        assertTrue { flowEvents[10].hasStepPrepared() } // step 3 prepared
-        assertTrue { flowEvents[11].hasStepStarted() }  // step 1 started
-        assertTrue { flowEvents[12].hasStepCompleted() } // step 1 completed
-        // BUG: steps 2&3 should execute here but don't
-        assertTrue { flowEvents[13].hasObjectiveCompleted() } // objective completed prematurely
+        // Second objective (3 steps) - all steps prepared, then all steps execute
+        assertTrue { flowEvents[9].hasObjectiveStarted() }
+        assertTrue { flowEvents[10].hasStepPrepared() } // step 1 prepared
+        assertTrue { flowEvents[11].hasStepPrepared() } // step 2 prepared
+        assertTrue { flowEvents[12].hasStepPrepared() } // step 3 prepared
+        assertTrue { flowEvents[13].hasStepStarted() }  // step 1 started
+        assertTrue { flowEvents[14].hasStepCompleted() } // step 1 completed
+        assertTrue { flowEvents[15].hasStepStarted() }  // step 2 started
+        assertTrue { flowEvents[16].hasStepCompleted() } // step 2 completed
+        assertTrue { flowEvents[17].hasStepStarted() }  // step 3 started
+        assertTrue { flowEvents[18].hasStepCompleted() } // step 3 completed
+        assertTrue { flowEvents[19].hasObjectiveCompleted() } // objective completed
         
         // Flow completed
-        assertTrue { flowEvents[14].hasFlowCompleted() }
+        assertTrue { flowEvents[20].hasFlowCompleted() }
     }
 }
