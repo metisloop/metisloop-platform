@@ -1,11 +1,6 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
-import kotlin.collections.forEach
-import kotlin.collections.getOrPut
-import kotlin.collections.isNotEmpty
-import kotlin.collections.plusAssign
-import kotlin.let
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
@@ -18,10 +13,10 @@ import metisloop.workflow.graph.Node
  * Loop bodies can contain steps, routing, and nested structures.
  */
 class FluentLoopBuilder<
-    INPUT : GeneratedMessage,
-    AGGREGATE : GeneratedMessage,
-    EVENT : GeneratedMessage,
->(
+        INPUT : GeneratedMessage,
+        AGGREGATE : GeneratedMessage,
+        EVENT : GeneratedMessage,
+        >(
     private val parentBuilder: FluentWorkflowBuilder<INPUT, AGGREGATE, EVENT>,
     private val exitCondition: (AGGREGATE) -> Boolean,
 ) {
@@ -108,9 +103,9 @@ class FluentLoopBuilder<
         condition: (AGGREGATE) -> Boolean = { true },
         build:
             (FluentRouteBuilder<INPUT, AGGREGATE, EVENT>) -> FluentRouteBuilder<
-                    INPUT,
-                    AGGREGATE,
-                    EVENT,
+                INPUT,
+                AGGREGATE,
+                EVENT,
                 >,
     ): FluentLoopBuilder<INPUT, AGGREGATE, EVENT> {
         val routeBuilder =
@@ -146,20 +141,16 @@ class FluentLoopBuilder<
         exitCondition: (AGGREGATE) -> Boolean,
         build:
             (FluentLoopBuilder<INPUT, AGGREGATE, EVENT>) -> FluentLoopBuilder<
-                    INPUT,
-                    AGGREGATE,
-                    EVENT,
+                INPUT,
+                AGGREGATE,
+                EVENT,
                 >,
     ): FluentLoopBuilder<INPUT, AGGREGATE, EVENT> {
         val nestedLoopBuilder =
             FluentLoopBuilder<INPUT, AGGREGATE, EVENT>(parentBuilder, exitCondition)
         build(nestedLoopBuilder)
 
-        // Create a composite node that represents the entire nested loop
-        val loopNodeId = "nested-loop-${parentBuilder.nodeMap.size}"
-
-        // First, create the internal loop-back edges for the nested loop (like
-        // FluentWorkflowBuilder does)
+        // First, create the internal loop-back edges for the nested loop
         if (nestedLoopBuilder.startNode != null) {
             val allEndNodes =
                 listOfNotNull(nestedLoopBuilder.lastNode) + nestedLoopBuilder.pendingRouteEndNodes
@@ -187,14 +178,20 @@ class FluentLoopBuilder<
                 } else {
                     // Normal connection from lastNode to nested loop
                     lastNode?.let { last ->
-                        last.children +=
-                            Edge(nestedLoopBuilder.startNode!!, stopLoopIf = exitCondition)
+                        last.children += Edge(nestedLoopBuilder.startNode!!)
                     }
                 }
             }
 
-            // Set the nested loop's last node as our current last node
-            lastNode = nestedLoopBuilder.lastNode
+            // Propagate nested exits to outer for proper loop-back coverage
+            nestedLoopBuilder.pendingRouteEndNodes.forEach { pendingRouteEndNodes.add(it) }
+            lastNode = if (nestedLoopBuilder.lastNode != null) {
+                // If no pending routes, treat nested last as outer last
+                nestedLoopBuilder.lastNode
+            } else {
+                // If nested ends with unresolved routes, don't set lastNode (use pending for convergence)
+                null
+            }
         }
 
         return this
