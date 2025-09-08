@@ -8,7 +8,6 @@ import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
 class CompleteObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
-
         val currentObjectiveStatus = aggregate.getCurrentObjectiveStatus() ?: return emptyList()
         val objectiveId = currentObjectiveStatus.objectiveId
 

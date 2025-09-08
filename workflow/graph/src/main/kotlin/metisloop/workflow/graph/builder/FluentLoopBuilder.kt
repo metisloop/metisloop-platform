@@ -13,10 +13,10 @@ import metisloop.workflow.graph.Node
  * Loop bodies can contain steps, routing, and nested structures.
  */
 class FluentLoopBuilder<
-        INPUT : GeneratedMessage,
-        AGGREGATE : GeneratedMessage,
-        EVENT : GeneratedMessage,
-        >(
+    INPUT : GeneratedMessage,
+    AGGREGATE : GeneratedMessage,
+    EVENT : GeneratedMessage,
+>(
     private val parentBuilder: FluentWorkflowBuilder<INPUT, AGGREGATE, EVENT>,
     private val exitCondition: (AGGREGATE) -> Boolean,
 ) {
@@ -24,6 +24,8 @@ class FluentLoopBuilder<
     internal var lastNode: Node<INPUT, AGGREGATE, EVENT>? = null
     internal val pendingRouteEndNodes = mutableListOf<Node<INPUT, AGGREGATE, EVENT>>()
     private var routeSourceNode: Node<INPUT, AGGREGATE, EVENT>? = null
+
+    internal var pendingNestedLoopBuilder: FluentLoopBuilder<INPUT, AGGREGATE, EVENT>? = null
 
     /**
      * Defines a processing step within the loop body.
@@ -48,6 +50,12 @@ class FluentLoopBuilder<
                 }
                 pendingRouteEndNodes.clear()
                 routeSourceNode = null
+            }
+            if (pendingNestedLoopBuilder != null) {
+                val nestedLoopBuilder = pendingNestedLoopBuilder!!
+                nestedLoopBuilder.lastNode!!.children +=
+                    Edge(node, condition = nestedLoopBuilder.exitCondition, joinFromAny = true)
+                pendingNestedLoopBuilder = null
             } else {
                 // Normal connection from lastNode to this step
                 lastNode?.let { last -> last.children += Edge(node) }
@@ -103,9 +111,9 @@ class FluentLoopBuilder<
         condition: (AGGREGATE) -> Boolean = { true },
         build:
             (FluentRouteBuilder<INPUT, AGGREGATE, EVENT>) -> FluentRouteBuilder<
-                INPUT,
-                AGGREGATE,
-                EVENT,
+                    INPUT,
+                    AGGREGATE,
+                    EVENT,
                 >,
     ): FluentLoopBuilder<INPUT, AGGREGATE, EVENT> {
         val routeBuilder =
@@ -141,13 +149,12 @@ class FluentLoopBuilder<
         exitCondition: (AGGREGATE) -> Boolean,
         build:
             (FluentLoopBuilder<INPUT, AGGREGATE, EVENT>) -> FluentLoopBuilder<
-                INPUT,
-                AGGREGATE,
-                EVENT,
+                    INPUT,
+                    AGGREGATE,
+                    EVENT,
                 >,
     ): FluentLoopBuilder<INPUT, AGGREGATE, EVENT> {
-        val nestedLoopBuilder =
-            FluentLoopBuilder<INPUT, AGGREGATE, EVENT>(parentBuilder, exitCondition)
+        val nestedLoopBuilder = FluentLoopBuilder(parentBuilder, exitCondition)
         build(nestedLoopBuilder)
 
         // First, create the internal loop-back edges for the nested loop
@@ -177,21 +184,22 @@ class FluentLoopBuilder<
                     routeSourceNode = null
                 } else {
                     // Normal connection from lastNode to nested loop
-                    lastNode?.let { last ->
-                        last.children += Edge(nestedLoopBuilder.startNode!!)
-                    }
+                    lastNode?.let { last -> last.children += Edge(nestedLoopBuilder.startNode!!) }
                 }
             }
 
             // Propagate nested exits to outer for proper loop-back coverage
             nestedLoopBuilder.pendingRouteEndNodes.forEach { pendingRouteEndNodes.add(it) }
-            lastNode = if (nestedLoopBuilder.lastNode != null) {
-                // If no pending routes, treat nested last as outer last
-                nestedLoopBuilder.lastNode
-            } else {
-                // If nested ends with unresolved routes, don't set lastNode (use pending for convergence)
-                null
-            }
+            lastNode =
+                if (nestedLoopBuilder.lastNode != null) {
+                    // If no pending routes, treat nested last as outer last
+                    nestedLoopBuilder.lastNode
+                } else {
+                    // If nested ends with unresolved routes, don't set lastNode (use pending for
+                    // convergence)
+                    null
+                }
+            this.pendingNestedLoopBuilder = nestedLoopBuilder
         }
 
         return this

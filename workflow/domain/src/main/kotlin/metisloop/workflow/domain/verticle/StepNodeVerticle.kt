@@ -15,6 +15,7 @@ abstract class StepNodeVerticle<AGGREGATE : GeneratedMessage, EVENT : GeneratedM
 
     @MessageHandler
     fun onAggregate(msg: Message<AGGREGATE>) = doSafely {
+        logInfo("processing message at ${nodeConfig.inputAddress}")
         val events = onStep(msg.body())
         val nodeResult = nodeResult {
             this.nodeId = nodeConfig.nodeId

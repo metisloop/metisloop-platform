@@ -4,7 +4,6 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.domain.*
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepPrepared
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
-import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
 
 class PublishRegressionSteps : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 

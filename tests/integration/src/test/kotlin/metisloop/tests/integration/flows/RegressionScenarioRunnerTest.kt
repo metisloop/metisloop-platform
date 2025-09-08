@@ -111,22 +111,11 @@ class RegressionScenarioRunnerTest {
             flowObserver.observe(),
         )
 
-        flowObserver.awaitFinish(2000)
+        flowObserver.awaitFinish(10000)
 
         val flowEvents = flowObserver.flowEvents()
-        // Print actual events for debugging
-        flowEvents.forEachIndexed { index, event ->
-            logger.info("Event $index: ${event.eventCase}")
-        }
-        logger.info("Total events: ${flowEvents.size}")
 
-        // Check if we have correct number of events. If our fix worked, we should have:
-        // 1 RegressionScenarioStarted + 2 ObjectiveStarted + 5 StepPrepared + 10 StepStart/Complete
-        // + 2 ObjectiveCompleted + 1 ScenarioCompleted = 21
-        // But if we're missing StepPrepared events due to a bug, we'll see fewer
-        // TODO: Fix remaining duplicate OBJECTIVE_COMPLETED and missing second objective steps
-        // Expected: 21 events, Currently getting: 12 events  
-        // assertEquals(21, flowEvents.size)
+        assertEquals(21, flowEvents.size)
 
         // Regression scenario started
         assertTrue { flowEvents[0].hasRegressionScenarioStarted() }
