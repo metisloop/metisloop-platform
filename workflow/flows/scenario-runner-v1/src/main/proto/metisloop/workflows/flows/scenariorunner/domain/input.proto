@@ -11,13 +11,14 @@ message ScenarioRunnerInput {
   }
 
   message RegressionInput {
-    repeated RegressionObjective objectives = 1;
+    repeated Objective objectives = 1;
+    repeated RegressionStep steps = 4;
     RunnerPersona persona = 2;
 
-    message RegressionObjective {
-      string description = 1;
-      string validation_target = 2;
-      repeated RegressionStep steps = 3;
+    message Objective {
+      string id = 1;
+      string description = 2;
+      string validation_target = 3;
     }
 
     message RegressionStep {
@@ -27,13 +28,14 @@ message ScenarioRunnerInput {
   }
 
   message ExploratoryInput {
-    repeated ExploratoryObjective objectives = 1;
+    repeated Objective objectives = 1;
     RunnerPersona persona = 2;
+  }
 
-    message ExploratoryObjective {
-      string description = 1;
-      string validation_target = 2;
-    }
+  message Objective {
+    string id = 1;
+    string description = 2;
+    string validation_target = 3;
   }
 
   message RunnerPersona {

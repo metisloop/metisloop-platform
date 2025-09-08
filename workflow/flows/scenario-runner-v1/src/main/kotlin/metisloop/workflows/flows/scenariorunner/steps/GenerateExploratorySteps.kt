@@ -4,7 +4,7 @@ import metisloop.services.model.api.client.singleTextMessage
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.FlowServices
 import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepsGenerated
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepGenerated
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 
 class GenerateExploratorySteps(private val flowServices: FlowServices) :
@@ -12,7 +12,7 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
         val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
-        val objectiveIndex = aggregate.currentObjectiveIndex
+        val objectiveId = currentObjective.id
 
         // Only generate steps if current objective has no steps (exploratory mode)
         if (currentObjective.stepsCount > 0) return emptyList()
@@ -23,22 +23,20 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
 
         val response: StepsResponse = chatService.runChatRequest(singleTextMessage(prompt))
 
-        val generatedSteps =
-            response.steps.map { step ->
-                ScenarioRunnerEventKt.step {
-                    this.name = step.name
-                    this.description = step.description
+        response.steps.forEach { step ->
+            add(
+                scenarioRunnerEvent {
+                    this.stepGenerated = stepGenerated {
+                        this.objectiveId = objectiveId
+                        this.generatedStep =
+                            ScenarioRunnerEventKt.step {
+                                this.name = step.name
+                                this.description = step.description
+                            }
+                    }
                 }
-            }
-
-        add(
-            scenarioRunnerEvent {
-                this.stepsGenerated = stepsGenerated {
-                    this.objectiveIndex = objectiveIndex
-                    this.generatedSteps.addAll(generatedSteps)
-                }
-            }
-        )
+            )
+        }
     }
 
     private fun buildStepGenerationPrompt(

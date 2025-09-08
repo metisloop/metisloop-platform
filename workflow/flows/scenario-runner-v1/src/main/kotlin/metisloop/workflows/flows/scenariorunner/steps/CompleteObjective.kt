@@ -9,7 +9,7 @@ class CompleteObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunn
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
         val currentObjectiveStatus = aggregate.getCurrentObjectiveStatus() ?: return emptyList()
-        val objectiveIndex = aggregate.currentObjectiveIndex
+        val objectiveId = currentObjectiveStatus.objectiveId
 
         // Calculate overall pass/fail for this objective
         val passedSteps = currentObjectiveStatus.stepsList.count { it.passed }
@@ -21,7 +21,7 @@ class CompleteObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunn
         add(
             scenarioRunnerEvent {
                 this.objectiveCompleted = objectiveCompleted {
-                    this.objectiveIndex = objectiveIndex
+                    this.objectiveId = objectiveId
                     this.objectiveDescription = currentObjectiveStatus.objectiveDescription
                     this.overallPassed = overallPassed
                     this.totalSteps = totalSteps

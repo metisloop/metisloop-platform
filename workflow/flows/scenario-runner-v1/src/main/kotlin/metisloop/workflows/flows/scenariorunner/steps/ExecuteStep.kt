@@ -4,13 +4,15 @@ import kotlin.random.Random
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.domain.*
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepExecuted
+import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
 
 class ExecuteStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
         val currentObjectiveStatus = aggregate.getCurrentObjectiveStatus() ?: return emptyList()
-        val objectiveIndex = aggregate.currentObjectiveIndex
+        val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
+        val objectiveId = currentObjective.id
         val stepIndex = aggregate.currentStepIndex
 
         if (stepIndex >= currentObjectiveStatus.stepsCount) return emptyList()
@@ -29,7 +31,7 @@ class ExecuteStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEven
         add(
             scenarioRunnerEvent {
                 this.stepExecuted = stepExecuted {
-                    this.objectiveIndex = objectiveIndex
+                    this.objectiveId = objectiveId
                     this.stepIndex = stepIndex
                     this.stepName = step.stepName
                     this.passed = passed

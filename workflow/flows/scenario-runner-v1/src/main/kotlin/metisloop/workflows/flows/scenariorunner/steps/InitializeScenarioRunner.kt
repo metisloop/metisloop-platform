@@ -16,9 +16,10 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
                             regressionInput.objectivesList.forEach { inputObj ->
                                 this.objectives.add(
                                     ScenarioRunnerEventKt.scenarioObjective {
+                                        this.id = inputObj.id
                                         this.description = inputObj.description
                                         this.validationTarget = inputObj.validationTarget
-                                        inputObj.stepsList.forEach { inputStep ->
+                                        regressionInput.stepsList.forEach { inputStep ->
                                             this.steps.add(
                                                 ScenarioRunnerEventKt.step {
                                                     this.name = inputStep.name
@@ -46,6 +47,7 @@ class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, Scenario
                             exploratoryInput.objectivesList.forEach { inputObj ->
                                 this.objectives.add(
                                     ScenarioRunnerEventKt.scenarioObjective {
+                                        this.id = inputObj.id
                                         this.description = inputObj.description
                                         this.validationTarget = inputObj.validationTarget
                                         // No steps for exploratory - they will be generated

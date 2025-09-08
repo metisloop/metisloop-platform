@@ -17,9 +17,10 @@ message ScenarioRunnerAggregate {
   int32 passed_steps = 10;
 
   message ScenarioObjective {
-    string description = 1;
-    string validation_target = 2;
-    repeated Step steps = 3;
+    string id = 1;
+    string description = 2;
+    string validation_target = 3;
+    repeated Step steps = 4;
   }
 
   message Step {
@@ -33,7 +34,7 @@ message ScenarioRunnerAggregate {
   }
 
   message ObjectiveStatus {
-    int32 objective_index = 1;
+    string objective_id = 1;
     string objective_description = 2;
     bool completed = 3;
     bool passed = 4;
