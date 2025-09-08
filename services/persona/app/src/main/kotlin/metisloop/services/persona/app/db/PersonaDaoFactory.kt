@@ -6,4 +6,6 @@ import org.jooq.DSLContext
 class PersonaDaoFactory(dslContext: DSLContext) : DaoFactory(dslContext) {
 
     fun createPersonaDao() = PersonaDao(context())
+
+    fun createTraitDao() = TraitDao(context())
 }

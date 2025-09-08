@@ -20,6 +20,7 @@ import metisloop.shared.proto.status.StatusErrors
 class ScenarioReadVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
 
     private val scenarioDao = daoFactory.createScenarioDao()
+    private val objectiveDao = daoFactory.createObjectiveDao()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.READ_SCENARIO_ADDRESS
@@ -34,9 +35,8 @@ class ScenarioReadVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
             val scenarioRecords = scenarioDao.findAll()
             val scenarios =
                 scenarioRecords.map { record ->
-                    val objectives = scenarioDao.findObjectives(record.scenarioId)
-                    val lastRun = scenarioDao.findLastRun(record.scenarioId)
-                    ScenarioMapper.toProtoScenario(record, objectives, lastRun)
+                    val objectives = objectiveDao.findByScenarioId(record.scenarioId ?: "")
+                    ScenarioMapper.toProtoScenario(record, objectives)
                 }
 
             message.reply(
@@ -62,8 +62,8 @@ class ScenarioReadVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
 
         try {
             val filter = if (request.hasFilter()) request.filter else null
-            val runRecords = scenarioDao.findRuns(filter)
-            val runs = runRecords.map { ScenarioMapper.toProtoScenarioRun(it) }
+            // TODO: Implement scenario runs functionality
+            val runs = emptyList<metisloop.services.scenario.api.ScenarioRun>()
 
             message.reply(
                 listScenarioRunsResponse {

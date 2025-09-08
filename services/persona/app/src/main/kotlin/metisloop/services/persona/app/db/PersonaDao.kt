@@ -1,11 +1,8 @@
 package metisloop.services.persona.app.db
 
 import java.time.OffsetDateTime
-import java.util.UUID
-import metisloop.services.persona.db.enums.Trait
 import metisloop.services.persona.db.tables.records.PersonasRecord
 import metisloop.services.persona.db.tables.references.PERSONAS
-import metisloop.services.persona.db.tables.references.PERSONA_TRAITS
 import metisloop.shared.lib.db.Dao
 import org.jooq.DSLContext
 
@@ -21,24 +18,12 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
         }
     }
 
-    fun insert(
-        personaId: String = UUID.randomUUID().toString(),
-        name: String,
-        role: String,
-        traits: List<Trait> = emptyList(),
-    ) = withTransactionReturning {
+    fun insert(name: String, role: String, personaId: String) = withTransactionReturning {
         it.insertInto(PERSONAS)
             .set(PERSONAS.PERSONA_ID, personaId)
             .set(PERSONAS.NAME, name)
             .set(PERSONAS.ROLE, role)
             .execute()
-
-        traits.forEach { trait ->
-            it.insertInto(PERSONA_TRAITS)
-                .set(PERSONA_TRAITS.PERSONA_ID, personaId)
-                .set(PERSONA_TRAITS.TRAIT, trait)
-                .execute()
-        }
 
         personaId
     }
@@ -61,30 +46,6 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
             .where(PERSONAS.NAME.eq(name))
             .orderBy(PERSONAS.CREATED_AT.desc())
             .fetch()
-    }
-
-    fun findTraits(personaId: String): List<Trait> {
-        return dslContext
-            .select(PERSONA_TRAITS.TRAIT)
-            .from(PERSONA_TRAITS)
-            .where(PERSONA_TRAITS.PERSONA_ID.eq(personaId))
-            .fetch(PERSONA_TRAITS.TRAIT)
-            .filterNotNull()
-    }
-
-    fun addTrait(personaId: String, trait: Trait) = withTransaction {
-        it.insertInto(PERSONA_TRAITS)
-            .set(PERSONA_TRAITS.PERSONA_ID, personaId)
-            .set(PERSONA_TRAITS.TRAIT, trait)
-            .onConflictDoNothing()
-            .execute()
-    }
-
-    fun removeTrait(personaId: String, trait: Trait) = withTransaction {
-        it.deleteFrom(PERSONA_TRAITS)
-            .where(PERSONA_TRAITS.PERSONA_ID.eq(personaId))
-            .and(PERSONA_TRAITS.TRAIT.eq(trait))
-            .execute()
     }
 
     fun update(id: Int, name: String? = null, role: String? = null) = withTransaction {

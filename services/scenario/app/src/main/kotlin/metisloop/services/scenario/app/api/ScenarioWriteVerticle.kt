@@ -2,13 +2,13 @@ package metisloop.services.scenario.app.api
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import java.util.*
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.createScenarioResponse
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.db.ScenarioDaoFactory
+import metisloop.shared.lib.db.createEntityId
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus
@@ -19,6 +19,8 @@ import metisloop.shared.proto.status.StatusErrors
 class ScenarioWriteVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
 
     private val scenarioDao = daoFactory.createScenarioDao()
+    private val objectiveDao = daoFactory.createObjectiveDao()
+    private val transactionManager = daoFactory.createTransactionManager()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.WRITE_SCENARIO_ADDRESS
@@ -40,14 +42,27 @@ class ScenarioWriteVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
         }
 
         try {
-            val scenarioId =
+            val scenarioId = createEntityId()
+            transactionManager.withDaos(scenarioDao, objectiveDao) {
                 scenarioDao.insert(
                     name = request.name,
                     description = request.description,
                     personaId = request.personaId,
                     initialUrl = request.initialUrl,
-                    objectives = request.objectivesList,
+                    scenarioId = scenarioId,
                 )
+
+                // Insert objectives in same transaction
+                request.objectivesList.forEach { objective ->
+                    objectiveDao.insert(
+                        scenarioId = scenarioId,
+                        goal = objective.goal,
+                        expectation =
+                            if (objective.hasExpectation()) objective.expectation else null,
+                        objectiveId = createEntityId(),
+                    )
+                }
+            }
 
             message.reply(
                 createScenarioResponse {
@@ -92,7 +107,8 @@ class ScenarioWriteVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
             }
 
             // 2. Create a new run record
-            val runId = scenarioDao.insertRun(request.scenarioId, scenario.initialUrl)
+            // TODO: Trigger scenario run via flow service instead of persisting
+            val runId = createEntityId()
 
             // TODO: 3. Queue the scenario for execution (possibly via flow service)
 

@@ -1,46 +1,32 @@
 package metisloop.services.scenario.app.db
 
-import java.time.Instant
-import java.util.*
-import metisloop.services.scenario.api.CreateScenarioRequest
-import metisloop.services.scenario.api.ListScenarioRunsRequest
-import metisloop.services.scenario.app.api.ScenarioMapper
+import java.time.OffsetDateTime
+import metisloop.services.scenario.db.tables.records.ScenariosRecord
+import metisloop.services.scenario.db.tables.references.SCENARIOS
+import metisloop.shared.lib.db.Dao
+import org.jooq.DSLContext
 
-/**
- * Placeholder DAO implementation for Scenario service. This provides basic in-memory operations
- * until the actual database schema is implemented.
- *
- * TODO: Replace with actual database operations using jOOQ when schema is ready.
- */
-class ScenarioDao {
+class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
 
-    // Placeholder data storage - replace with actual database operations
-    private val scenarios = mutableMapOf<String, ScenarioMapper.ScenarioRecord>()
-    private val objectives = mutableMapOf<String, MutableList<ScenarioMapper.ObjectiveRecord>>()
-    private val runs = mutableMapOf<String, ScenarioMapper.RunRecord>()
-    private val scenarioRuns =
-        mutableMapOf<String, MutableList<String>>() // scenarioId -> list of runIds
-
-    fun findAll(): List<ScenarioMapper.ScenarioRecord> {
-        // TODO: Implement actual database query
-        return scenarios.values.toList()
+    private fun <T> withTransactionReturning(action: (DSLContext) -> T): T {
+        return dslContext.transactionResult { configuration ->
+            val transaction = configuration.dsl()
+            startTransaction(transaction)
+            val result = action(transaction)
+            endTransaction()
+            result
+        }
     }
 
-    fun findByScenarioId(scenarioId: String): ScenarioMapper.ScenarioRecord? {
-        // TODO: Implement actual database query
-        return scenarios[scenarioId]
+    fun findAll(): List<ScenariosRecord> {
+        return dslContext.selectFrom(SCENARIOS).orderBy(SCENARIOS.CREATED_AT.desc()).fetch()
     }
 
-    fun findObjectives(scenarioId: String): List<ScenarioMapper.ObjectiveRecord> {
-        // TODO: Implement actual database query
-        return objectives[scenarioId] ?: emptyList()
-    }
-
-    fun findLastRun(scenarioId: String): ScenarioMapper.RunRecord? {
-        // TODO: Implement actual database query
-        val runIds = scenarioRuns[scenarioId] ?: return null
-        val lastRunId = runIds.lastOrNull() ?: return null
-        return runs[lastRunId]
+    fun findByScenarioId(scenarioId: String): ScenariosRecord? {
+        return dslContext
+            .selectFrom(SCENARIOS)
+            .where(SCENARIOS.SCENARIO_ID.eq(scenarioId))
+            .fetchOne()
     }
 
     fun insert(
@@ -48,99 +34,42 @@ class ScenarioDao {
         description: String,
         personaId: String,
         initialUrl: String,
-        objectives: List<CreateScenarioRequest.Objective>,
-    ): String {
-        // TODO: Implement actual database insert
-        val scenarioId = UUID.randomUUID().toString()
-        val now = Instant.now()
+        scenarioId: String,
+    ): String = withTransactionReturning {
+        it.insertInto(SCENARIOS)
+            .set(SCENARIOS.SCENARIO_ID, scenarioId)
+            .set(SCENARIOS.NAME, name)
+            .set(SCENARIOS.DESCRIPTION, description)
+            .set(SCENARIOS.PERSONA_ID, personaId)
+            .set(SCENARIOS.INITIAL_URL, initialUrl)
+            .execute()
 
-        val record =
-            ScenarioMapper.ScenarioRecord(
-                scenarioId = scenarioId,
-                name = name,
-                description = description,
-                personaId = personaId,
-                initialUrl = initialUrl,
-                createdAt = now,
-                updatedAt = now,
-            )
-
-        scenarios[scenarioId] = record
-
-        // Insert objectives
-        val objectiveRecords =
-            objectives.map { objective ->
-                ScenarioMapper.ObjectiveRecord(
-                    id = UUID.randomUUID().toString(),
-                    scenarioId = scenarioId,
-                    goal = objective.goal,
-                    assertion = objective.assertion.takeIf { it.isNotBlank() },
-                )
-            }
-        this.objectives[scenarioId] = objectiveRecords.toMutableList()
-
-        return scenarioId
+        scenarioId
     }
 
-    fun findRuns(filter: ListScenarioRunsRequest.Filter?): List<ScenarioMapper.RunRecord> {
-        // TODO: Implement actual database query with filtering
-        var filteredRuns = runs.values.toList()
-
-        filter?.let { f ->
-            if (f.hasScenarioId()) {
-                filteredRuns = filteredRuns.filter { it.scenarioId == f.scenarioId }
-            }
-            if (f.hasSuccessful()) {
-                filteredRuns = filteredRuns.filter { it.successful == f.successful }
-            }
-            // TODO: Add timestamp filtering when needed
-        }
-
-        return filteredRuns
+    fun findById(id: Int): ScenariosRecord? {
+        return dslContext.selectFrom(SCENARIOS).where(SCENARIOS.ID.eq(id)).fetchOne()
     }
 
-    fun insertRun(scenarioId: String, initialUrl: String): String {
-        // TODO: Implement actual database insert
-        val runId = UUID.randomUUID().toString()
-        val now = Instant.now()
+    fun updateByScenarioId(
+        scenarioId: String,
+        name: String? = null,
+        description: String? = null,
+        personaId: String? = null,
+        initialUrl: String? = null,
+    ) = withTransaction {
+        val query = it.update(SCENARIOS).set(SCENARIOS.UPDATED_AT, OffsetDateTime.now())
 
-        val record =
-            ScenarioMapper.RunRecord(
-                runId = runId,
-                scenarioId = scenarioId,
-                status = "QUEUED",
-                initialUrl = initialUrl,
-                successful = false,
-                startedAt = now,
-            )
+        name?.let { n -> query.set(SCENARIOS.NAME, n) }
+        description?.let { d -> query.set(SCENARIOS.DESCRIPTION, d) }
+        personaId?.let { p -> query.set(SCENARIOS.PERSONA_ID, p) }
+        initialUrl?.let { u -> query.set(SCENARIOS.INITIAL_URL, u) }
 
-        runs[runId] = record
-        scenarioRuns.getOrPut(scenarioId) { mutableListOf() }.add(runId)
-
-        return runId
+        query.where(SCENARIOS.SCENARIO_ID.eq(scenarioId)).execute()
     }
 
-    fun updateRunStatus(runId: String, status: String, successful: Boolean = false) {
-        // TODO: Implement actual database update
-        val existing = runs[runId] ?: return
-        val updated =
-            existing.copy(
-                status = status,
-                successful = successful,
-                completedAt =
-                    if (status in listOf("COMPLETED", "FAILED")) Instant.now()
-                    else existing.completedAt,
-            )
-        runs[runId] = updated
-    }
-
-    fun deleteByScenarioId(scenarioId: String) {
-        // TODO: Implement actual database delete with cascading
-        scenarios.remove(scenarioId)
-        objectives.remove(scenarioId)
-
-        // Remove all runs for this scenario
-        scenarioRuns[scenarioId]?.forEach { runId -> runs.remove(runId) }
-        scenarioRuns.remove(scenarioId)
+    fun deleteByScenarioId(scenarioId: String) = withTransaction {
+        // Objectives will be deleted automatically due to CASCADE constraint
+        it.deleteFrom(SCENARIOS).where(SCENARIOS.SCENARIO_ID.eq(scenarioId)).execute()
     }
 }

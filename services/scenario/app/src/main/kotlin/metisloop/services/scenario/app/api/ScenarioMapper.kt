@@ -6,6 +6,8 @@ import metisloop.services.scenario.api.Scenario
 import metisloop.services.scenario.api.ScenarioRun
 import metisloop.services.scenario.api.scenario
 import metisloop.services.scenario.api.scenarioRun
+import metisloop.services.scenario.db.tables.records.ObjectivesRecord
+import metisloop.services.scenario.db.tables.records.ScenariosRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
 
 object ScenarioMapper {
@@ -39,36 +41,33 @@ object ScenarioMapper {
         val completedAt: java.time.Instant? = null,
     )
 
-    fun toProtoScenario(
-        record: ScenarioRecord,
-        objectives: List<ObjectiveRecord>,
-        lastRun: RunRecord? = null,
-    ) = scenario {
-        this.id = record.scenarioId
-        this.name = record.name
-        this.description = record.description
-        this.personaId = record.personaId
-        this.initialUrl = record.initialUrl
+    fun toProtoScenario(record: ScenariosRecord, objectives: List<ObjectivesRecord>) = scenario {
+        this.id = record.scenarioId ?: ""
+        this.name = record.name ?: ""
+        this.description = record.description ?: ""
+        this.personaId = record.personaId ?: ""
+        this.initialUrl = record.initialUrl ?: ""
         record.createdAt?.let { timestamp ->
-            this.createdAt = LocalDateTime.ofInstant(timestamp, ZoneOffset.UTC).asProtoTimestamp()
+            this.createdAt =
+                timestamp.atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime().asProtoTimestamp()
         }
         record.updatedAt?.let { timestamp ->
-            this.updatedAt = LocalDateTime.ofInstant(timestamp, ZoneOffset.UTC).asProtoTimestamp()
+            this.updatedAt =
+                timestamp.atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime().asProtoTimestamp()
         }
 
         // Add objectives
         objectives.forEach { objective ->
             this.objectives.add(
                 Scenario.Objective.newBuilder()
-                    .setId(objective.id)
-                    .setGoal(objective.goal)
-                    .apply { objective.assertion?.let { setExpectation(it) } }
+                    .setId(objective.objectiveId ?: "")
+                    .setGoal(objective.goal ?: "")
+                    .apply { objective.expectation?.let { setExpectation(it) } }
                     .build()
             )
         }
 
-        // Add last run if available
-        lastRun?.let { run -> this.lastRun = toProtoScenarioRun(run) }
+        // TODO: ScenarioRun will be built real-time from flow service, no persistence needed
     }
 
     fun toProtoScenarioRun(record: RunRecord) = scenarioRun {
