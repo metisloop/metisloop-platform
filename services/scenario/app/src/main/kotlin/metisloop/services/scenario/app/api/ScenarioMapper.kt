@@ -62,7 +62,7 @@ object ScenarioMapper {
                 Scenario.Objective.newBuilder()
                     .setId(objective.id)
                     .setGoal(objective.goal)
-                    .apply { objective.assertion?.let { setAssertion(it) } }
+                    .apply { objective.assertion?.let { setExpectation(it) } }
                     .build()
             )
         }

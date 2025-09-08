@@ -19,11 +19,11 @@ fun main() = testSafely {
         listOf(
             CreateScenarioRequest.Objective.newBuilder()
                 .setGoal("Navigate to login page")
-                .setAssertion("Login form should be visible")
+                .setExpectation("Login form should be visible")
                 .build(),
             CreateScenarioRequest.Objective.newBuilder()
                 .setGoal("Enter valid credentials")
-                .setAssertion("User should be redirected to dashboard")
+                .setExpectation("User should be redirected to dashboard")
                 .build(),
         )
 

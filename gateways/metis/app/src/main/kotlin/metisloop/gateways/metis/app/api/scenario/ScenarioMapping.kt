@@ -39,8 +39,8 @@ fun asGatewayObjective(objective: ServiceScenario.Objective) =
         .setId(objective.id)
         .setGoal(objective.goal)
         .apply {
-            if (objective.hasAssertion()) {
-                setAssertion(objective.assertion)
+            if (objective.hasExpectation()) {
+                setExpectation(objective.expectation)
             }
         }
         .build()
@@ -49,8 +49,8 @@ fun asServiceObjective(objective: GatewayCreateRequest.Objective) =
     ServiceCreateRequest.Objective.newBuilder()
         .setGoal(objective.goal)
         .apply {
-            if (objective.hasAssertion()) {
-                setAssertion(objective.assertion)
+            if (objective.hasExpectation()) {
+                setExpectation(objective.expectation)
             }
         }
         .build()
