@@ -1,11 +1,12 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
-import metisloop.services.model.api.client.singleTextMessage
 import metisloop.shared.lib.createUUID
 import metisloop.workflow.domain.verticle.StepNodeVerticle
+import metisloop.workflow.flows.prompt.PromptRunner
+import metisloop.workflow.flows.prompt.template.StepGenerationContext
+import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
+import metisloop.workflow.flows.prompt.template.StepsResponse
 import metisloop.workflow.flows.shared.FlowServices
-import metisloop.workflow.flows.prompt.StepGenerationContext
-import metisloop.workflow.flows.prompt.StepGenerationPromptTemplate
 import metisloop.workflows.flows.scenariorunner.domain.*
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepPrepared
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
@@ -20,8 +21,6 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
         // Only generate steps if current objective has no steps (exploratory mode)
         if (currentObjective.stepsCount > 0) return emptyList()
 
-        val chatService = flowServices.modelServiceClient.chatService()
-
         val promptTemplate = StepGenerationPromptTemplate()
         val context =
             StepGenerationContext(
@@ -30,9 +29,9 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
                 personaDescription = aggregate.persona.description,
                 personaTraits = aggregate.persona.traitsList,
             )
-        val prompt = promptTemplate.render(context)
 
-        val response: StepsResponse = chatService.runChatRequest(singleTextMessage(prompt))
+        val response: StepsResponse =
+            PromptRunner.run(promptTemplate, context, flowServices.modelServiceClient)
 
         response.steps.forEach { step ->
             add(
@@ -51,7 +50,3 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
         }
     }
 }
-
-data class StepsResponse(val steps: List<Step>)
-
-data class Step(val name: String, val description: String)

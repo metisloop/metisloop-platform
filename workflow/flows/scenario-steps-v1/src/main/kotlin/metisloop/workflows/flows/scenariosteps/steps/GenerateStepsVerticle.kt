@@ -1,18 +1,17 @@
 package metisloop.workflows.flows.scenariosteps.steps
 
-import metisloop.services.model.api.client.singleTextMessage
 import metisloop.workflow.domain.verticle.StepNodeVerticle
+import metisloop.workflow.flows.prompt.PromptRunner
+import metisloop.workflow.flows.prompt.template.StepGenerationContext
+import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
+import metisloop.workflow.flows.prompt.template.StepsResponse
 import metisloop.workflow.flows.shared.FlowServices
-import metisloop.workflow.flows.prompt.StepGenerationContext
-import metisloop.workflow.flows.prompt.StepGenerationPromptTemplate
 import metisloop.workflows.flows.scenariosteps.domain.*
 
 class GenerateStepsVerticle(private val flowServices: FlowServices) :
     StepNodeVerticle<ScenarioStepsAggregate, ScenarioStepsEvent>() {
 
     override fun onStep(aggregate: ScenarioStepsAggregate): List<ScenarioStepsEvent> = buildList {
-        val chatService = flowServices.modelServiceClient.chatService()
-
         val promptTemplate = StepGenerationPromptTemplate()
         val context =
             StepGenerationContext(
@@ -21,9 +20,9 @@ class GenerateStepsVerticle(private val flowServices: FlowServices) :
                 personaDescription = aggregate.persona.description,
                 personaTraits = aggregate.persona.traitsList,
             )
-        val prompt = promptTemplate.render(context)
 
-        val response: StepsResponse = chatService.runChatRequest(singleTextMessage(prompt))
+        val response: StepsResponse =
+            PromptRunner.run(promptTemplate, context, flowServices.modelServiceClient)
 
         val steps =
             response.steps.map { step ->
@@ -41,7 +40,3 @@ class GenerateStepsVerticle(private val flowServices: FlowServices) :
         )
     }
 }
-
-data class StepsResponse(val steps: List<StepData>)
-
-data class StepData(val name: String, val description: String)

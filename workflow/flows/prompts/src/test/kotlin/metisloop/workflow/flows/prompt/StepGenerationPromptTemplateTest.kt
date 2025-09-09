@@ -7,9 +7,10 @@ class StepGenerationPromptTemplateTest {
 
     @Test
     fun `should render step generation prompt with context data`() {
-        val template = StepGenerationPromptTemplate()
+        val template =
+            _root_ide_package_.metisloop.workflow.flows.prompt.model.StepGenerationPromptTemplate()
         val context =
-            StepGenerationContext(
+            _root_ide_package_.metisloop.workflow.flows.prompt.model.StepGenerationContext(
                 objectiveDescription = "Test user login functionality",
                 validationTarget = "https://example.com/login",
                 personaDescription = "QA Engineer",
