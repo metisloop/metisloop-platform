@@ -35,3 +35,17 @@ CREATE TABLE IF NOT EXISTS objectives (
 
 -- Index for performance on foreign key lookups
 CREATE INDEX IF NOT EXISTS idx_objectives_scenario_id ON objectives(scenario_id);
+
+-- Regression steps table with foreign key to objectives
+CREATE TABLE IF NOT EXISTS regression_steps (
+    id              SERIAL PRIMARY KEY,
+    objective_id    VARCHAR(40) NOT NULL REFERENCES objectives(objective_id) ON DELETE CASCADE,
+    step_id         VARCHAR(40) NOT NULL,
+    step_name       VARCHAR(255) NOT NULL,
+    step_description TEXT,
+    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- Index for performance on foreign key lookups
+CREATE INDEX IF NOT EXISTS idx_regression_steps_objective_id ON regression_steps(objective_id);

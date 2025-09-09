@@ -26,6 +26,7 @@ import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
 class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: FlowServiceClient) :
     BaseVerticle() {
 
+    private val regressionStepsDao = daoFactory.createRegressionStepsDao()
     private val scenarioDao = daoFactory.createScenarioDao()
     private val objectiveDao = daoFactory.createObjectiveDao()
     private val transactionManager = daoFactory.createTransactionManager()
@@ -51,9 +52,30 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
             )
         }
 
+        val objectivesWithId = request.objectivesList.map {
+            val objectiveId = createUUID()
+            ObjectiveWithId(objectiveId, it)
+        }
+
+
+        val regressionStepsWithIds : List<StepWithIds> = if (request.scenarioType == ScenarioType.SCENARIO_TYPE_REGRESSION) {
+            objectivesWithId.map {
+                it.objectiveId to generateRegressionSteps(it.objective)
+            }.flatMap {
+                val objectiveId = it.first
+                it.second.map { step ->
+                    val stepId = createUUID()
+                    StepWithIds(stepId,objectiveId,step)
+                }
+            }
+        } else {
+            emptyList()
+        }
+
+
         val scenarioId = createUUID()
         logInfo("Creating scenario with ID: $scenarioId")
-        transactionManager.withDaos(scenarioDao, objectiveDao) {
+        transactionManager.withDaos(scenarioDao, objectiveDao, regressionStepsDao) {
             scenarioDao.insert(
                 name = request.name,
                 description = request.description,
@@ -64,51 +86,73 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
             )
 
             // Insert objectives in same transaction
-            request.objectivesList.forEachIndexed { index, objective ->
-                val objectiveId = createUUID()
-                logInfo("Creating objective $index with ID: $objectiveId for scenario: $scenarioId")
+            objectivesWithId.forEachIndexed { index, objectiveWithId ->
+                logInfo("Creating objective $index with ID: ${objectiveWithId.objectiveId} for scenario: $scenarioId")
+                val objective = objectiveWithId.objective
                 objectiveDao.insert(
                     scenarioId = scenarioId,
-                    objectiveId = objectiveId,
+                    objectiveId = objectiveWithId.objectiveId,
                     goal = objective.goal,
                     expectation = if (objective.hasExpectation()) objective.expectation else null,
                 )
             }
+
+            regressionStepsWithIds.forEach { stepWithIds ->
+                val objectiveId = stepWithIds.objectiveId
+                val stepId  = stepWithIds.stepId
+                val step = stepWithIds.step
+                logInfo("Persisting step $${step.name} for objective $objectiveId with id $stepId")
+                regressionStepsDao.insert(
+                    objectiveId,
+                    stepId,
+                    step.name,
+                    step.description
+                )
+            }
         }
+
 
         val runnerInput =
             when (request.scenarioType) {
                 ScenarioType.SCENARIO_TYPE_EXPLORATORY -> {
-                    ExploratoryInputBuilder()
+                    val builder = ExploratoryInputBuilder()
                         .setPeronsa("tech savvy QA tester", listOf("curious"))
-                        .addObjective(
-                            "id",
-                            "login to landing page of website",
-                            "landing page of website is available",
+                    objectivesWithId.forEach { objectivesWithId ->
+                        builder.addObjective(
+                            objectivesWithId.objectiveId,
+                            objectivesWithId.objective.goal,
+                            objectivesWithId.objective.expectation,
                         )
-                        .build()
+                    }
+                    builder.build()
                 }
 
                 ScenarioType.SCENARIO_TYPE_REGRESSION -> {
-                    // for each objective, generate steps, allocate unique id, persist them and link
-                    // to objective
-                    // val steps = generateScenarioSteps()
-                    RegressionInputBuilder()
+                    val objectiveIdToSteps = regressionStepsWithIds.groupBy { it.objectiveId }
+                    val builder = RegressionInputBuilder()
                         .setPeronsa("tech savvy QA tester", listOf("curious"))
-                        .addObjective(
-                            "id1",
-                            "login to landing page of website",
-                            "landing page of website is available",
+                    objectivesWithId.forEach { objectivesWithId ->
+                        val objectiveId = objectivesWithId.objectiveId
+                        builder.addObjective(
+                            objectiveId,
+                            objectivesWithId.objective.goal,
+                            objectivesWithId.objective.expectation,
                         )
-                        .addStep("id1", "s1", "navigate to site", "navigate to https://demo")
-                        .build()
-                }
+                        objectiveIdToSteps[objectiveId]?.forEach { stepWithIds ->
+                            builder.addStep(stepWithIds.objectiveId, stepWithIds.stepId, stepWithIds.step.name, stepWithIds.step.description)
+                        }
+                    }
 
+                    builder.build()
+                }
                 else ->
                     throw IllegalStateException(
                         "Unexpected Scenario Type : ${request.scenarioType}"
                     )
             }
+
+
+
 
         val flowId = flowService.createFlow(FlowName.SCENARIO_RUNNER_V1, runnerInput)
 
@@ -149,11 +193,11 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
         return null
     }
 
-    private suspend fun generateScenarioSteps(): List<ScenarioStepsEvent.Step> {
+    private suspend fun generateRegressionSteps(objective: CreateScenarioRequest.Objective): List<ScenarioStepsEvent.Step> {
         val input =
             ScenarioStepsInputBuilder()
                 .setPeronsa("QA Engineer", listOf("tech-savy"))
-                .setObjective("Test user login functionality", "Login in page appears")
+                .setObjective(objective.goal, objective.expectation)
                 .build()
 
         FlowEventsObserver(ScenarioStepsEvent.parser()).use { observer ->
@@ -165,4 +209,8 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
         }
         return emptyList()
     }
+
+    data class ObjectiveWithId(val objectiveId: String, val objective: CreateScenarioRequest.Objective)
+
+    data class StepWithIds(val stepId: String, val objectiveId: String, val step: ScenarioStepsEvent.Step)
 }
