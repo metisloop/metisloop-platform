@@ -1,4 +1,4 @@
-package metisloop.workflow.flows.shared.prompt
+package metisloop.workflow.flows.prompt
 
 /** Base interface for prompt templates that can be rendered with context data */
 interface PromptTemplate<T> {

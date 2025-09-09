@@ -1,4 +1,4 @@
-package metisloop.workflow.flows.shared.prompt
+package metisloop.workflow.flows.prompt
 
 /** Context data for step generation prompts */
 data class StepGenerationContext(

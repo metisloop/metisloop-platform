@@ -1,4 +1,4 @@
-package metisloop.workflow.flows.shared.lib
+package metisloop.workflow.flows.shared
 
 class FlowRegistry {
 

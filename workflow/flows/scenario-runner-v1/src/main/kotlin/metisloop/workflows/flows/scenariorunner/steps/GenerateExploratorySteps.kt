@@ -3,9 +3,9 @@ package metisloop.workflows.flows.scenariorunner.steps
 import metisloop.services.model.api.client.singleTextMessage
 import metisloop.shared.lib.createUUID
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflow.flows.shared.lib.FlowServices
-import metisloop.workflow.flows.shared.prompt.StepGenerationContext
-import metisloop.workflow.flows.shared.prompt.StepGenerationPromptTemplate
+import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflow.flows.prompt.StepGenerationContext
+import metisloop.workflow.flows.prompt.StepGenerationPromptTemplate
 import metisloop.workflows.flows.scenariorunner.domain.*
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepPrepared
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective

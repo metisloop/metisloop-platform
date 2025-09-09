@@ -1,4 +1,4 @@
-package metisloop.workflow.flows.shared.lib
+package metisloop.workflow.flows.shared
 
 import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.graph.builder.FluentWorkflowBuilder

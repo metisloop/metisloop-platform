@@ -1,4 +1,4 @@
-package metisloop.workflow.flows.shared.prompt
+package metisloop.workflow.flows.prompt
 
 /** A simple string-based prompt template that supports parameter substitution */
 class StringPromptTemplate(private val template: String) : PromptTemplate<Map<String, Any>> {

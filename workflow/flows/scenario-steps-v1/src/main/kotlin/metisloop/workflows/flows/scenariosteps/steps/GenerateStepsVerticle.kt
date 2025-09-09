@@ -2,9 +2,9 @@ package metisloop.workflows.flows.scenariosteps.steps
 
 import metisloop.services.model.api.client.singleTextMessage
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflow.flows.shared.lib.FlowServices
-import metisloop.workflow.flows.shared.prompt.StepGenerationContext
-import metisloop.workflow.flows.shared.prompt.StepGenerationPromptTemplate
+import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflow.flows.prompt.StepGenerationContext
+import metisloop.workflow.flows.prompt.StepGenerationPromptTemplate
 import metisloop.workflows.flows.scenariosteps.domain.*
 
 class GenerateStepsVerticle(private val flowServices: FlowServices) :

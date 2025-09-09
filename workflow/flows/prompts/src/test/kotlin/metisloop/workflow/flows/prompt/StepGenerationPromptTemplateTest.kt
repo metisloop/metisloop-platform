@@ -1,4 +1,4 @@
-package metisloop.workflow.flows.shared.prompt
+package metisloop.workflow.flows.prompt
 
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test

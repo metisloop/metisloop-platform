@@ -1,6 +1,6 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
-import metisloop.workflow.flows.shared.lib.FlowServices
+import metisloop.workflow.flows.shared.FlowServices
 
 class ScenarioRunnerSteps(flowServices: FlowServices) {
     val initialize = InitializeScenarioRunner()

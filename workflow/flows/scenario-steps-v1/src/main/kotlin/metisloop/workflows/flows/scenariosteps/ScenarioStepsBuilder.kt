@@ -1,9 +1,9 @@
 package metisloop.workflows.flows.scenariosteps
 
-import metisloop.workflow.flows.shared.lib.FlowBuilder
-import metisloop.workflow.flows.shared.lib.FlowName
-import metisloop.workflow.flows.shared.lib.FlowServices
-import metisloop.workflow.flows.shared.lib.buildFlow
+import metisloop.workflow.flows.shared.FlowBuilder
+import metisloop.workflow.flows.shared.FlowName
+import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflow.flows.shared.buildFlow
 import metisloop.workflows.flows.scenariosteps.domain.*
 import metisloop.workflows.flows.scenariosteps.steps.ScenarioStepsSteps
 

@@ -13,7 +13,7 @@ import metisloop.shared.lib.verticle.CancellableObserver
 import metisloop.shared.lib.verticle.observeSafely
 import metisloop.test.shared.TestHarness
 import metisloop.workflow.domain.LifecycleEvent
-import metisloop.workflow.flows.shared.lib.FlowDomain
+import metisloop.workflow.flows.shared.FlowDomain
 import org.slf4j.LoggerFactory
 
 class FlowRunner(
