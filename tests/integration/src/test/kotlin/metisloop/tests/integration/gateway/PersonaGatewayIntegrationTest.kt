@@ -45,7 +45,9 @@ class PersonaGatewayIntegrationTest {
             Assertions.assertTrue(createResponse.persona.id.isNotEmpty())
             Assertions.assertEquals("Test User", createResponse.persona.name)
             Assertions.assertEquals("Software Engineer", createResponse.persona.role)
-            Assertions.assertTrue(createResponse.persona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
+            Assertions.assertTrue(
+                createResponse.persona.traitsList.contains(Trait.TRAIT_TECH_SAVVY)
+            )
             Assertions.assertTrue(createResponse.persona.traitsList.contains(Trait.TRAIT_CURIOUS))
             Assertions.assertEquals(2, createResponse.persona.traitsList.size as Any)
 

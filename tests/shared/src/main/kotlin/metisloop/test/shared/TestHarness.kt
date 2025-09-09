@@ -15,6 +15,7 @@ import metisloop.services.flow.FlowConst
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowServiceApp
 import metisloop.services.model.ModelServiceConst
+import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.services.model.app.ModelServiceApp
 import metisloop.services.persona.PersonaConst
@@ -28,6 +29,7 @@ import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
 import metisloop.shared.lib.patterns.logger
 import metisloop.shared.tools.server.DbServer
+import metisloop.test.shared.servers.ChatGenerator
 import metisloop.test.shared.servers.MockModelServer
 
 const val METIS_GATEWAY_PORT = 8085
@@ -53,8 +55,10 @@ class TestHarness : Closeable {
         )
     }
 
-    fun startMockModelService(port: Int = MODEL_SERVICE_PORT) =
-        MockModelServer(port).also { startedApps.add(it) }.apply { start() }
+    fun startMockModelService(
+        port: Int = MODEL_SERVICE_PORT,
+        chatGenerator: ChatGenerator = { chatResponse {} },
+    ) = MockModelServer(port, chatGenerator).also { startedApps.add(it) }.apply { start() }
 
     fun startModelService(
         port: Int = MODEL_SERVICE_PORT,
