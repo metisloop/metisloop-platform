@@ -1,4 +1,4 @@
-package metisloop.services.scenario.app
+package metisloop.services.scenario.app.verticle
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
@@ -10,6 +10,7 @@ import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.api.scenarioRunEvents
+import metisloop.services.scenario.app.ScenarioMapper
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler

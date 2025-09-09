@@ -7,6 +7,8 @@ import metisloop.services.scenario.api.CreateScenarioRequest as ServiceCreateReq
 import metisloop.services.scenario.api.ListScenarioRunsRequest
 import metisloop.services.scenario.api.Scenario as ServiceScenario
 import metisloop.services.scenario.api.ScenarioRun as ServiceScenarioRun
+import metisloop.services.scenario.api.ScenarioRunEvents as ServiceScenarioRunEvents
+import metisloop.services.scenario.api.StreamScenarioRunRequest as ServiceStreamRequest
 
 fun asGatewayScenario(scenario: ServiceScenario) = scenario {
     this.id = scenario.id
@@ -123,3 +125,85 @@ fun asServiceFilter(filter: metisloop.gateways.metis.api.ListScenarioRunsRequest
             }
         }
         .build()
+
+fun asServiceStreamRequest(request: metisloop.gateways.metis.api.StreamScenarioRunRequest) =
+    ServiceStreamRequest.newBuilder().setRunId(request.runId).build()
+
+fun asGatewayScenarioRunEvents(serviceEvents: ServiceScenarioRunEvents) =
+    metisloop.gateways.metis.api.scenarioRunEvents {
+        when (serviceEvents.eventCase) {
+            ServiceScenarioRunEvents.EventCase.SCENARIO_RUN_STARTED -> {
+                val event = serviceEvents.scenarioRunStarted
+                this.scenarioRunStarted =
+                    metisloop.gateways.metis.api.ScenarioRunEvents.ScenarioRunStarted.newBuilder()
+                        .setRunId(event.runId)
+                        .setScenarioId(event.scenarioId)
+                        .setInitialUrl(event.initialUrl)
+                        .setStartedAt(event.startedAt)
+                        .build()
+            }
+            ServiceScenarioRunEvents.EventCase.OBJECTIVE_STARTED -> {
+                val event = serviceEvents.objectiveStarted
+                this.objectiveStarted =
+                    metisloop.gateways.metis.api.ScenarioRunEvents.ObjectiveStarted.newBuilder()
+                        .setObjectiveId(event.objectiveId)
+                        .setGoal(event.goal)
+                        .apply { if (event.hasAssertion()) setAssertion(event.assertion) }
+                        .setStartedAt(event.startedAt)
+                        .build()
+            }
+            ServiceScenarioRunEvents.EventCase.OBJECTIVE_COMPLETED -> {
+                val event = serviceEvents.objectiveCompleted
+                this.objectiveCompleted =
+                    metisloop.gateways.metis.api.ScenarioRunEvents.ObjectiveCompleted.newBuilder()
+                        .setObjectiveId(event.objectiveId)
+                        .setSuccessful(event.successful)
+                        .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
+                        .setCompletedAt(event.completedAt)
+                        .build()
+            }
+            ServiceScenarioRunEvents.EventCase.STEP_GENERATED -> {
+                val event = serviceEvents.stepGenerated
+                this.stepGenerated =
+                    metisloop.gateways.metis.api.ScenarioRunEvents.StepGenerated.newBuilder()
+                        .setObjectiveId(event.objectiveId)
+                        .setStepNumber(event.stepNumber)
+                        .setDescription(event.description)
+                        .setGeneratedAt(event.generatedAt)
+                        .build()
+            }
+            ServiceScenarioRunEvents.EventCase.STEP_EXECUTED -> {
+                val event = serviceEvents.stepExecuted
+                this.stepExecuted =
+                    metisloop.gateways.metis.api.ScenarioRunEvents.StepExecuted.newBuilder()
+                        .setObjectiveId(event.objectiveId)
+                        .setStepNumber(event.stepNumber)
+                        .setDescription(event.description)
+                        .setSuccessful(event.successful)
+                        .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
+                        .setAssets(
+                            metisloop.gateways.metis.api.ScenarioRunEvents.StepExecuted.Assets
+                                .newBuilder()
+                                .addAllScreenshotUrl(event.assets.screenshotUrlList)
+                                .setHtmlSnapshotUrl(event.assets.htmlSnapshotUrl)
+                                .setRecordingUrl(event.assets.recordingUrl)
+                                .build()
+                        )
+                        .setExecutedAt(event.executedAt)
+                        .build()
+            }
+            ServiceScenarioRunEvents.EventCase.SCENARIO_RUN_COMPLETED -> {
+                val event = serviceEvents.scenarioRunCompleted
+                this.scenarioRunCompleted =
+                    metisloop.gateways.metis.api.ScenarioRunEvents.ScenarioRunCompleted.newBuilder()
+                        .setRunId(event.runId)
+                        .setSuccessful(event.successful)
+                        .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
+                        .setCompletedAt(event.completedAt)
+                        .build()
+            }
+            ServiceScenarioRunEvents.EventCase.EVENT_NOT_SET -> {
+                // Empty event
+            }
+        }
+    }

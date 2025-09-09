@@ -2,6 +2,10 @@ package metisloop.gateways.metis.app.api.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import metisloop.gateways.metis.MetisConst
 import metisloop.gateways.metis.api.ListScenarioRunsRequest
 import metisloop.gateways.metis.api.ListScenariosRequest
@@ -12,6 +16,7 @@ import metisloop.gateways.metis.api.scenarioRunEvents
 import metisloop.services.scenario.api.ScenarioServiceClient
 import metisloop.services.scenario.api.listScenarioRunsRequest
 import metisloop.services.scenario.api.listScenariosRequest
+import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -61,25 +66,32 @@ class ScenarioReadGateway(private val scenarioClient: ScenarioServiceClient) : B
     @MessageHandler
     suspend fun onStreamScenarioRunRequest(message: Message<StreamScenarioRunRequest>) {
         val request = message.body()
-        logInfo("Received request to stream scenario run: $request")
+        val streamAddress = message.headers()[STREAM_REPLY_ADDRESS]
+
+        logInfo(
+            "Received request to stream scenario run: $request with reply address $streamAddress"
+        )
 
         try {
-            // TODO: Implement actual scenario run streaming logic
-            // This is a placeholder for streaming implementation
-            // In reality, this would need to handle streaming differently
-            // as this is a synchronous message handler
+            val serviceRequest = asServiceStreamRequest(request)
 
-            message.reply(
-                scenarioRunEvents {
-                    // Placeholder empty event
+            withTimeout(5.minutes) {
+                withContext(Dispatchers.IO) {
+                    val eventIterator = scenarioClient.streamScenarioRun(serviceRequest)
+
+                    for (serviceEvent in eventIterator) {
+                        val gatewayEvent = asGatewayScenarioRunEvents(serviceEvent)
+                        send(streamAddress, gatewayEvent)
+                    }
                 }
-            )
+            }
         } catch (e: Exception) {
             logError("Error streaming scenario run", e)
-            message.reply(
+            send(
+                streamAddress,
                 scenarioRunEvents {
-                    // Error event placeholder
-                }
+                    // Send empty event on error
+                },
             )
         }
     }

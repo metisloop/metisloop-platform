@@ -18,8 +18,8 @@ import metisloop.gateways.metis.api.createScenarioResponse
 import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
 import metisloop.gateways.metis.api.runScenarioResponse
-import metisloop.gateways.metis.api.scenarioRunEvents
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
+import metisloop.shared.lib.patterns.streamSafely
 import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 
@@ -28,6 +28,7 @@ class ScenarioGateway(val eventBus: EventBus) :
 
     private val writeScenarioAddress = MetisConst.VerticleAddress.WRITE_SCENARIO_ADDRESS
     private val readScenarioAddress = MetisConst.VerticleAddress.READ_SCENARIO_ADDRESS
+    private val streamScenarioRunAddress = MetisConst.VerticleAddress.STREAM_SCENARIO_RUN_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
         sendAndReceiveSafely(
@@ -71,17 +72,6 @@ class ScenarioGateway(val eventBus: EventBus) :
             },
         )
 
-    override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvents> {
-        // TODO: Implement actual streaming logic
-        // This should stream real-time and historical events for a scenario run
-        // For now, return a placeholder flow
-        return kotlinx.coroutines.flow.flow {
-            // Placeholder: emit a single event
-            emit(
-                scenarioRunEvents {
-                    // Empty event for now
-                }
-            )
-        }
-    }
+    override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvents> =
+        streamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
 }

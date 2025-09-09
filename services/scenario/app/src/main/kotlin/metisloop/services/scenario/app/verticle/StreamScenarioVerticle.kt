@@ -1,8 +1,9 @@
-package metisloop.services.scenario.app
+package metisloop.services.scenario.app.verticle
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.time.OffsetDateTime
+import kotlin.time.Duration.Companion.minutes
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.scenario.ScenarioConst
@@ -56,6 +57,8 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
             scenarioRun.flowRunId!!,
             observer.observe(handleFlowEvent(streamAddress, scenarioRun)),
         )
+
+        observer.awaitFinish(5.minutes)
     }
 
     private fun handleFlowEvent(
