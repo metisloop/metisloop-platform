@@ -59,11 +59,7 @@ class RegressionInputBuilder {
         return this
     }
 
-    fun buildObjective(
-        id: String,
-        description: String,
-        expectation: String,
-    ): RegressionInputBuilder {
+    fun addObjective(id: String, description: String, expectation: String): RegressionInputBuilder {
         idToObjective[id] =
             regressionInputObjective {
                     this.objective = inputObjective {
