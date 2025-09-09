@@ -9,9 +9,9 @@ import metisloop.services.model.api.ChatGenerationRequest.*
 import metisloop.services.model.api.ChatGenerationRequestKt.chatMessage
 import metisloop.services.model.api.tools.ToolRegistry
 import metisloop.shared.lib.ModelConstants
-import metisloop.shared.lib.ext.asJsonSchema
 import metisloop.shared.lib.ext.isStringType
 import metisloop.shared.lib.ext.toByteString
+import metisloop.shared.lib.ext.toJsonSchema
 import metisloop.shared.lib.ext.toStruct
 import metisloop.shared.lib.ext.toType
 import metisloop.shared.proto.ModelVendor
@@ -32,7 +32,7 @@ class ModelChatService(
         options: ChatOptions = defaultOptions,
     ): T {
 
-        val jsonSchema = if (!isStringType<T>()) asJsonSchema(T::class).toStruct() else null
+        val jsonSchema = if (!isStringType<T>()) toJsonSchema(T::class).toStruct() else null
         var attempt = 0
         var conversationMessages = messages.toMutableList()
         while (true) {
