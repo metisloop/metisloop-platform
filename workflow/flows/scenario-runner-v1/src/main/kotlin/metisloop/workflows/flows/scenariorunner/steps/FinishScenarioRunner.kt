@@ -4,7 +4,7 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenarioCompleted
 
-class CompleteSimulation : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
+class FinishScenarioRunner : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
         // Calculate final statistics

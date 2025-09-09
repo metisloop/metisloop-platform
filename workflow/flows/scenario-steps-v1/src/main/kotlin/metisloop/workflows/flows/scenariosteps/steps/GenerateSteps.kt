@@ -8,7 +8,7 @@ import metisloop.workflow.flows.prompt.template.StepsResponse
 import metisloop.workflow.flows.shared.FlowServices
 import metisloop.workflows.flows.scenariosteps.v1.*
 
-class GenerateStepsVerticle(private val flowServices: FlowServices) :
+class GenerateSteps(private val flowServices: FlowServices) :
     StepNodeVerticle<ScenarioStepsAggregate, ScenarioStepsEvent>() {
 
     override fun onStep(aggregate: ScenarioStepsAggregate): List<ScenarioStepsEvent> = buildList {

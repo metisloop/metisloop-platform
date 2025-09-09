@@ -3,7 +3,7 @@ package metisloop.workflows.flows.scenariosteps.steps
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflows.flows.scenariosteps.v1.*
 
-class StartFlowVerticle : StartNodeVerticle<ScenarioStepsInput, ScenarioStepsEvent>() {
+class StartScenarioSteps : StartNodeVerticle<ScenarioStepsInput, ScenarioStepsEvent>() {
 
     override fun onStart(input: ScenarioStepsInput): List<ScenarioStepsEvent> = buildList {
         add(

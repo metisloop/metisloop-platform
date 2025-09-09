@@ -3,7 +3,7 @@ package metisloop.workflows.flows.scenariosteps.steps
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariosteps.v1.*
 
-class FinishFlowVerticle : StepNodeVerticle<ScenarioStepsAggregate, ScenarioStepsEvent>() {
+class FinishScenarioSteps : StepNodeVerticle<ScenarioStepsAggregate, ScenarioStepsEvent>() {
 
     override fun onStep(aggregate: ScenarioStepsAggregate): List<ScenarioStepsEvent> = buildList {
         add(

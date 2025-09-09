@@ -7,7 +7,7 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.regress
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenarioObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.step
 
-class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunnerEvent>() {
+class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunnerEvent>() {
 
     override fun onStart(input: ScenarioRunnerInput): List<ScenarioRunnerEvent> = buildList {
         when {

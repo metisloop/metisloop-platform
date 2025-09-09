@@ -3,13 +3,13 @@ package metisloop.workflows.flows.scenariorunner.steps
 import metisloop.workflow.flows.shared.FlowServices
 
 class ScenarioRunnerSteps(flowServices: FlowServices) {
-    val initialize = InitializeScenarioRunner()
+    val startScenarioRunner = StartScenarioRunner()
     val startObjective = StartObjective()
     val generateExploratorySteps = GenerateExploratorySteps(flowServices)
     val publishRegressionSteps = PublishRegressionSteps()
-    val startStep = StartStep()
-    val completeStep = CompleteStep()
+    val startScenarioStep = StartScenarioStep()
+    val completeScenarioStep = CompleteScenarioStep()
     val completeObjective = CompleteObjective()
-    val completeSimulation = CompleteSimulation()
+    val finishScenarioRunner = FinishScenarioRunner()
     val handleScenarioError = HandleScenarioError()
 }
