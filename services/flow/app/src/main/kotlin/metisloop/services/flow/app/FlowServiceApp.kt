@@ -4,9 +4,6 @@ import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.FlowConst.Config.APP_CONFIG
-import metisloop.services.flow.api.FlowCommandVerticle
-import metisloop.services.flow.api.FlowEventsVerticle
-import metisloop.services.flow.api.FlowService
 import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
@@ -16,6 +13,8 @@ import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.flows.shared.FlowServices
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerBuilder
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
+import metisloop.workflows.flows.scenariosteps.ScenarioStepsBuilder
+import metisloop.workflows.flows.scenariosteps.ScenarioStepsDomain
 
 class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
@@ -26,6 +25,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val flowRegistry =
             FlowRegistry().apply {
                 register(ScenarioRunnerBuilder(flowService), ScenarioRunnerDomain())
+                register(ScenarioStepsBuilder(flowService), ScenarioStepsDomain())
             }
 
         builder.apply {

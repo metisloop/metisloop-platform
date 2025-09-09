@@ -3,9 +3,13 @@ package metisloop.tests.integration.gateway
 import metisloop.gateways.metis.api.ScenarioType
 import metisloop.gateways.metis.api.createScenarioRequest
 import metisloop.gateways.metis.api.listScenariosRequest
+import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
+import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.shared.proto.ext.requireSuccess
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
+import metisloop.workflow.flows.prompt.template.Step
+import metisloop.workflow.flows.prompt.template.StepsResponse
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -27,6 +31,19 @@ class ScenarioGatewayIntegrationTest {
             testHarness.startScenarioService(
                 metisloop.test.shared.SCENARIO_SERVICE_PORT,
                 createDbConfigStore(dbCredentials),
+            )
+
+            testHarness.startMockModelService(
+                chatGenerator = {
+                    chatResponse {
+                        val steps = listOf(
+                            Step("step1", "blah1"),
+                            Step("step2", "blah2")
+                        )
+                        val response = StepsResponse(steps)
+                        this.jsonResponse = response.toJsonStruct()
+                    }
+                }
             )
 
             testHarness.startMetisGateway()
@@ -84,7 +101,7 @@ class ScenarioGatewayIntegrationTest {
                         this.name = "Test Registration Flow"
                         this.description = "Test new user registration"
                         this.personaId = personaId
-                        this.scenarioType = ScenarioType.SCENARIO_TYPE_EXPLORATORY
+                        this.scenarioType = ScenarioType.SCENARIO_TYPE_REGRESSION
                         this.initialUrl = "https://example.com/register"
                         this.objectives.add(
                             metisloop.gateways.metis.api.CreateScenarioRequest.Objective

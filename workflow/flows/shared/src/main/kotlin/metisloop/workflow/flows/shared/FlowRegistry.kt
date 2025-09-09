@@ -1,11 +1,14 @@
 package metisloop.workflow.flows.shared
 
+import com.google.protobuf.GeneratedMessage
+import com.google.protobuf.Message
+
 class FlowRegistry {
 
     private val definitions = mutableMapOf<String, FlowBuilder<*, *, *>>()
     private val domains = mutableMapOf<String, FlowDomain<*, *, *>>()
 
-    fun register(definition: FlowBuilder<*, *, *>, domain: FlowDomain<*, *, *>) {
+    fun <A: Message,B: Message,C: Message>register(definition: FlowBuilder<A,B,C>, domain: FlowDomain<A,B,C>) {
         definitions[definition.name()] = definition
         domains[domain.workflowName()] = domain
     }
