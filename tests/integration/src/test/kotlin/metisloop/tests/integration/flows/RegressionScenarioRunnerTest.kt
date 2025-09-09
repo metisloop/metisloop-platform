@@ -2,6 +2,8 @@ package metisloop.tests.integration.flows
 
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
@@ -12,11 +14,8 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regress
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioPersona
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
-import org.slf4j.LoggerFactory
 
 class RegressionScenarioRunnerTest {
-
-    private val logger = LoggerFactory.getLogger(RegressionScenarioRunnerTest::class.java)
 
     private fun createObjective(id: String, description: String, stepCount: Int) =
         regressionObjective {
@@ -48,7 +47,7 @@ class RegressionScenarioRunnerTest {
 
         val flowService = testHarness.createFlowServiceClient().service()
 
-        val flowObserver = TestFlowObserver(ScenarioRunnerEvent.parser())
+        val flowObserver = FlowEventsObserver(ScenarioRunnerEvent.parser())
 
         flowService.createAndRunFlow(
             FlowName.SCENARIO_RUNNER_V1,
@@ -67,7 +66,7 @@ class RegressionScenarioRunnerTest {
             flowObserver.observe(),
         )
 
-        flowObserver.awaitFinish(1000)
+        flowObserver.awaitFinish(1.seconds)
 
         val flowEvents = flowObserver.flowEvents()
         assertEquals(7, flowEvents.size)
@@ -93,7 +92,7 @@ class RegressionScenarioRunnerTest {
 
         val flowService = testHarness.createFlowServiceClient().service()
 
-        val flowObserver = TestFlowObserver(ScenarioRunnerEvent.parser())
+        val flowObserver = FlowEventsObserver(ScenarioRunnerEvent.parser())
 
         flowService.createAndRunFlow(
             FlowName.SCENARIO_RUNNER_V1,
@@ -111,7 +110,7 @@ class RegressionScenarioRunnerTest {
             flowObserver.observe(),
         )
 
-        flowObserver.awaitFinish(10000)
+        flowObserver.awaitFinish(1.seconds)
 
         val flowEvents = flowObserver.flowEvents()
 

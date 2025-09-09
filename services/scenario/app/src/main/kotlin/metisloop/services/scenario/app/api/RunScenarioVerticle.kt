@@ -4,7 +4,6 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.scenario.ScenarioConst
-import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.db.ScenarioDaoFactory
@@ -75,36 +74,6 @@ class RunScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: Flo
                 }
             )
         }
-    }
-
-    private fun validateCreateScenarioRequest(request: CreateScenarioRequest): String? {
-        if (request.name.isBlank()) {
-            return "Name cannot be empty"
-        }
-        if (request.description.isBlank()) {
-            return "Description cannot be empty"
-        }
-        if (request.personaId.isBlank()) {
-            return "Persona ID cannot be empty"
-        }
-        if (
-            request.scenarioType ==
-                metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED
-        ) {
-            return "Scenario type must be specified (SCENARIO_TYPE_UNSPECIFIED is not allowed)"
-        }
-        if (request.initialUrl.isBlank()) {
-            return "Initial URL cannot be empty"
-        }
-        if (request.objectivesList.isEmpty()) {
-            return "At least one objective must be specified"
-        }
-        for (objective in request.objectivesList) {
-            if (objective.goal.isBlank()) {
-                return "Objective goal cannot be empty"
-            }
-        }
-        return null
     }
 
     private fun validateRunScenarioRequest(request: RunScenarioRequest): String? {

@@ -3,10 +3,9 @@ package metisloop.services.scenario.app.api
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.client.FlowServiceClient
-import metisloop.services.model.api.client.ModelServiceClient
+import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.CreateScenarioRequest
-import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
 import metisloop.services.scenario.app.api.ScenarioMapper.fromProtoScenarioType
@@ -17,21 +16,25 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.ext.successStatus
 import metisloop.shared.proto.status.StatusErrors
+import metisloop.workflow.flows.prompt.template.Step
+import metisloop.workflow.flows.shared.FlowName
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regressionInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioPersona
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
+import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
+import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsInputKt.persona
+import metisloop.workflows.flows.scenariosteps.v1.scenarioStepsInput
 
 @Suppress("unused")
-class CreateScenarioVerticle(
-    daoFactory: ScenarioDaoFactory,
-    flowServiceClient: FlowServiceClient,
-    modelServiceClient: ModelServiceClient,
-) : BaseVerticle() {
+class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: FlowServiceClient) :
+    BaseVerticle() {
 
     private val scenarioDao = daoFactory.createScenarioDao()
     private val objectiveDao = daoFactory.createObjectiveDao()
     private val transactionManager = daoFactory.createTransactionManager()
 
     private val flowService = flowServiceClient.service()
-    private val modelService = modelServiceClient.chatService()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS
@@ -51,10 +54,25 @@ class CreateScenarioVerticle(
                 }
             )
         }
+        val scenarioPersona = scenarioPersona {
+            this.description = "Tech Savy QA"
+            this.traits.add("tech-savy")
+        }
+
+        val runnerInput =
+            when (request.scenarioType) {
+                ScenarioType.SCENARIO_TYPE_EXPLORATORY ->
+                    scenarioRunnerInput {
+                        this.exploratoryInput = exploratoryInput { this.persona = scenarioPersona }
+                    }
+                ScenarioType.SCENARIO_TYPE_REGRESSION ->
+                    scenarioRunnerInput {
+                        this.regressionInput = regressionInput { this.persona = scenarioPersona }
+                    }
+                else -> TODO()
+            }
 
         // val runnerPersona = runnerPersona {}
-
-        val runnerInput = scenarioRunnerInput {}
 
         // flowService.createFlow(FlowName.SCENARIO_RUNNER_V1, scenario)
 
@@ -130,10 +148,23 @@ class CreateScenarioVerticle(
         return null
     }
 
-    private fun validateRunScenarioRequest(request: RunScenarioRequest): String? {
-        if (request.scenarioId.isBlank()) {
-            return "Scenario ID cannot be empty"
+    private suspend fun generateScenarioSteps(): List<ScenarioStepsEvent.Step> {
+        val input = scenarioStepsInput {
+            this.persona = persona {
+                this.description = "QA Engineer"
+                this.traits.add("tech-savvy")
+            }
+            this.objectiveDescription = "Test user login functionality"
+            this.validationTarget = "Login in page appears"
         }
-        return null
+
+        FlowEventsObserver(ScenarioStepsEvent.parser()).use { observer ->
+            flowService.createAndRunFlow(FlowName.SCENARIO_STEPS_V1, input, observer.observe())
+            val event: ScenarioStepsEvent? = observer.awaitEvent { it.hasStepsGenerated() }
+            if (event != null) {
+                return event.stepsGenerated.stepsList
+            }
+        }
+        return emptyList()
     }
 }
