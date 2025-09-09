@@ -49,7 +49,7 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
             createExploratoryObjectives(it.objectivesList) to createPersona(it.persona)
         }
 
-    private fun createExploratoryObjectives(objectives: List<ScenarioRunnerInput.Objective>) =
+    private fun createExploratoryObjectives(objectives: List<ScenarioRunnerInput.InputObjective>) =
         objectives.map { inputObj ->
             scenarioObjective {
                 this.id = inputObj.id
@@ -60,7 +60,7 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
         }
 
     private fun createRegressionObjectives(
-        objectives: List<ScenarioRunnerInput.RegressionInput.RegressionObjective>
+        objectives: List<ScenarioRunnerInput.RegressionInput.RegressionInputObjective>
     ) =
         objectives.map { regressionObj ->
             scenarioObjective {
@@ -82,7 +82,7 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
         }
 
     private fun createPersona(
-        persona: ScenarioRunnerInput.ScenarioPersona
+        persona: ScenarioRunnerInput.InputPersona
     ): ScenarioRunnerEvent.ScenarioPersona =
         ScenarioRunnerEventKt.scenarioPersona {
             this.description = persona.description

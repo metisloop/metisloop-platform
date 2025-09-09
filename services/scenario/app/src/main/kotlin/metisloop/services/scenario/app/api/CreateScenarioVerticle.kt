@@ -19,8 +19,8 @@ import metisloop.shared.proto.status.StatusErrors
 import metisloop.workflow.flows.prompt.template.Step
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regressionInput
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioPersona
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
 import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsInputKt.persona
@@ -54,20 +54,20 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 }
             )
         }
-        val scenarioPersona = scenarioPersona {
-            this.description = "Tech Savy QA"
-            this.traits.add("tech-savy")
+        val scenarioPersona = inputPersona {
+            description = "Tech Savy QA"
+            traits.add("tech-savy")
         }
 
         val runnerInput =
             when (request.scenarioType) {
                 ScenarioType.SCENARIO_TYPE_EXPLORATORY ->
                     scenarioRunnerInput {
-                        this.exploratoryInput = exploratoryInput { this.persona = scenarioPersona }
+                        this.exploratoryInput = exploratoryInput { persona = scenarioPersona }
                     }
                 ScenarioType.SCENARIO_TYPE_REGRESSION ->
                     scenarioRunnerInput {
-                        this.regressionInput = regressionInput { this.persona = scenarioPersona }
+                        this.regressionInput = regressionInput { persona = scenarioPersona }
                     }
                 else -> TODO()
             }
