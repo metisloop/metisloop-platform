@@ -23,7 +23,7 @@ python-plugin = "2.9.0"
 openai = "3.4.1"
 anthropic = "2.6.0"
 mcp-kotlin = "0.6.0"
-opentelemetry = "1.53.0"
+opentelemetry = "1.54.0"
 postgresql = "42.7.7"
 flyway = "11.12.0"
 
