@@ -16,7 +16,7 @@ import metisloop.workflow.controller.createControllerAddress
 import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
-import metisloop.workflow.flows.shared.FlowRegistry
+import metisloop.workflow.flows.shared.lib.FlowRegistry
 
 @Suppress("unused")
 class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {

@@ -1,4 +1,4 @@
-package metisloop.workflow.flows.shared
+package metisloop.workflow.flows.shared.lib
 
 import metisloop.services.model.api.client.ModelServiceClient
 

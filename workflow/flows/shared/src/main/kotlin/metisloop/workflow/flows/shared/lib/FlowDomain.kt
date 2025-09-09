@@ -1,4 +1,4 @@
-package metisloop.workflow.flows.shared
+package metisloop.workflow.flows.shared.lib
 
 import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.domain.Domain

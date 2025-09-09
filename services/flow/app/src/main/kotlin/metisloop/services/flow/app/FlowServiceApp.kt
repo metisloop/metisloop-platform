@@ -12,8 +12,8 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
-import metisloop.workflow.flows.shared.FlowRegistry
-import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflow.flows.shared.lib.FlowRegistry
+import metisloop.workflow.flows.shared.lib.FlowServices
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerBuilder
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
 

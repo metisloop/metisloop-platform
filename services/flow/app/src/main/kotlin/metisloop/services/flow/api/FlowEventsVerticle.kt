@@ -7,7 +7,7 @@ import metisloop.services.flow.command.StreamWorkflowCommand
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.flows.shared.FlowRegistry
+import metisloop.workflow.flows.shared.lib.FlowRegistry
 
 @Suppress("unused")
 class FlowEventsVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {

@@ -3,7 +3,9 @@ package metisloop.workflows.flows.scenariorunner.steps
 import metisloop.services.model.api.client.singleTextMessage
 import metisloop.shared.lib.createUUID
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflow.flows.shared.lib.FlowServices
+import metisloop.workflow.flows.shared.prompt.StepGenerationContext
+import metisloop.workflow.flows.shared.prompt.StepGenerationPromptTemplate
 import metisloop.workflows.flows.scenariorunner.domain.*
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepPrepared
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
@@ -20,7 +22,15 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
 
         val chatService = flowServices.modelServiceClient.chatService()
 
-        val prompt = buildStepGenerationPrompt(currentObjective, aggregate.persona)
+        val promptTemplate = StepGenerationPromptTemplate()
+        val context =
+            StepGenerationContext(
+                objectiveDescription = currentObjective.description,
+                validationTarget = currentObjective.validationTarget,
+                personaDescription = aggregate.persona.description,
+                personaTraits = aggregate.persona.traitsList,
+            )
+        val prompt = promptTemplate.render(context)
 
         val response: StepsResponse = chatService.runChatRequest(singleTextMessage(prompt))
 
@@ -39,29 +49,6 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
                 }
             )
         }
-    }
-
-    private fun buildStepGenerationPrompt(
-        objective: ScenarioRunnerAggregate.ScenarioObjective,
-        persona: ScenarioRunnerAggregate.RunnerPersona,
-    ): String {
-        return """
-        You are a test scenario generator. Generate detailed test steps for the following objective.
-        
-        Objective: ${objective.description}
-        Validation Target: ${objective.validationTarget}
-        
-        Persona: ${persona.description}
-        Traits: ${persona.traitsList.joinToString(", ")}
-        
-        Generate 3-5 specific, actionable test steps that a ${persona.description} would perform to validate this objective.
-        Each step should be concrete and executable.
-        
-        For each step, provide:
-        - name: A concise title for the step
-        - description: A detailed description of what to do
-        """
-            .trimIndent()
     }
 }
 

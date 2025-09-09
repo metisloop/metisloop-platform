@@ -3,7 +3,7 @@ package metisloop.tests.integration.flows
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import metisloop.test.shared.testSafely
-import metisloop.workflow.flows.shared.FlowName
+import metisloop.workflow.flows.shared.lib.FlowName
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.RegressionInputKt.RegressionObjectiveKt.regressionStep
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.RegressionInputKt.objective

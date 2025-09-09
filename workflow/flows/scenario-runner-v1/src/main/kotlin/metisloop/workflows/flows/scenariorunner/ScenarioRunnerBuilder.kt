@@ -1,9 +1,9 @@
 package metisloop.workflows.flows.scenariorunner
 
-import metisloop.workflow.flows.shared.FlowBuilder
-import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflow.flows.shared.FlowServices
-import metisloop.workflow.flows.shared.buildFlow
+import metisloop.workflow.flows.shared.lib.FlowBuilder
+import metisloop.workflow.flows.shared.lib.FlowName
+import metisloop.workflow.flows.shared.lib.FlowServices
+import metisloop.workflow.flows.shared.lib.buildFlow
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInput

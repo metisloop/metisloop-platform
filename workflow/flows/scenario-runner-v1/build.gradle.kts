@@ -5,4 +5,5 @@ plugins {
 
 dependencies {
     api(project(":workflow:flows:shared"))
+    api(project(":workflow:flows:prompts"))
 }
