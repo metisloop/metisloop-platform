@@ -4,13 +4,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.RegressionInputKt.RegressionObjectiveKt.regressionStep
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.RegressionInputKt.objective
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.RegressionInputKt.regressionObjective
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.regressionInput
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.scenarioPersona
-import metisloop.workflows.flows.scenariorunner.domain.scenarioRunnerInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.RegressionObjectiveKt.regressionStep
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.objective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.regressionObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regressionInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioPersona
+import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
 import org.slf4j.LoggerFactory
 

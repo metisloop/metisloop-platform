@@ -7,9 +7,9 @@ import metisloop.workflow.flows.prompt.template.StepGenerationContext
 import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
 import metisloop.workflow.flows.prompt.template.StepsResponse
 import metisloop.workflow.flows.shared.FlowServices
-import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepPrepared
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
+import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.stepPrepared
 
 class GenerateExploratorySteps(private val flowServices: FlowServices) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {

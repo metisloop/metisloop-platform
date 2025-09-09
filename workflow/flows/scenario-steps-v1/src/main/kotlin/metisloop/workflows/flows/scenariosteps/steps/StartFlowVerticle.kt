@@ -1,7 +1,7 @@
 package metisloop.workflows.flows.scenariosteps.steps
 
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflows.flows.scenariosteps.domain.*
+import metisloop.workflows.flows.scenariosteps.v1.*
 
 class StartFlowVerticle : StartNodeVerticle<ScenarioStepsInput, ScenarioStepsEvent>() {
 

@@ -1,11 +1,11 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.exploratoryScenarioStarted
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.regressionScenarioStarted
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.scenarioObjective
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.step
+import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.exploratoryScenarioStarted
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.regressionScenarioStarted
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenarioObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.step
 
 class InitializeScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunnerEvent>() {
 

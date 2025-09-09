@@ -4,11 +4,11 @@ import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.FlowServices
 import metisloop.workflow.flows.shared.buildFlow
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerAggregate
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInput
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioType
 import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerSteps
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioType
 
 class ScenarioRunnerBuilder(flowServices: FlowServices) :
     FlowBuilder<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {

@@ -1,9 +1,9 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.objectiveCompleted
 import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
+import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveCompleted
 
 class CompleteObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 

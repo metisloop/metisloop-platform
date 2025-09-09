@@ -1,17 +1,24 @@
 syntax = "proto3";
 
-package metisloop.workflows.flows.scenariosteps.domain;
+package metisloop.workflows.flows.scenariosteps.v1;
 
 option java_multiple_files = true;
 
-message ScenarioStepsInput {
+message ScenarioStepsAggregate {
   string request_id = 1;
   string objective_description = 2;
   string validation_target = 3;
   Persona persona = 4;
+  repeated Step generated_steps = 5;
+  bool completed = 6;
 
   message Persona {
     string description = 1;
     repeated string traits = 2;
+  }
+
+  message Step {
+    string name = 1;
+    string description = 2;
   }
 }

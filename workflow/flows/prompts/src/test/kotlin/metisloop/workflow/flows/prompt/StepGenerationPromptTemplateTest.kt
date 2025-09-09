@@ -1,16 +1,17 @@
 package metisloop.workflow.flows.prompt
 
 import kotlin.test.assertTrue
+import metisloop.workflow.flows.prompt.template.StepGenerationContext
+import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
 import org.junit.jupiter.api.Test
 
 class StepGenerationPromptTemplateTest {
 
     @Test
     fun `should render step generation prompt with context data`() {
-        val template =
-            _root_ide_package_.metisloop.workflow.flows.prompt.model.StepGenerationPromptTemplate()
+        val template = StepGenerationPromptTemplate()
         val context =
-            _root_ide_package_.metisloop.workflow.flows.prompt.model.StepGenerationContext(
+            StepGenerationContext(
                 objectiveDescription = "Test user login functionality",
                 validationTarget = "https://example.com/login",
                 personaDescription = "QA Engineer",

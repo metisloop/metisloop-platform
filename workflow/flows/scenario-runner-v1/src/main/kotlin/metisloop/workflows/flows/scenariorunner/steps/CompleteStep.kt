@@ -2,10 +2,10 @@ package metisloop.workflows.flows.scenariorunner.steps
 
 import kotlin.random.Random
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.stepCompleted
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
+import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.stepCompleted
 
 class CompleteStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 

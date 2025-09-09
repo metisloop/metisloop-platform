@@ -3,10 +3,10 @@ package metisloop.test.sandbox.flows
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.exploratoryInput
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.objective
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerInputKt.scenarioPersona
-import metisloop.workflows.flows.scenariorunner.domain.scenarioRunnerInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.objective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioPersona
+import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
 fun main() = testSafely {
     FlowRunner(

@@ -17,7 +17,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.ext.successStatus
 import metisloop.shared.proto.status.StatusErrors
-import metisloop.workflows.flows.scenariorunner.domain.scenarioRunnerInput
+import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
 @Suppress("unused")
 class CreateScenarioVerticle(

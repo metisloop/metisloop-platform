@@ -1,7 +1,7 @@
 package metisloop.workflows.flows.scenariosteps.steps
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflows.flows.scenariosteps.domain.*
+import metisloop.workflows.flows.scenariosteps.v1.*
 
 class FinishFlowVerticle : StepNodeVerticle<ScenarioStepsAggregate, ScenarioStepsEvent>() {
 

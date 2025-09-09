@@ -4,7 +4,7 @@ import metisloop.shared.proto.ProtoEnvelope
 import metisloop.shared.proto.ext.unpack
 import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.scenariosteps.domain.*
+import metisloop.workflows.flows.scenariosteps.v1.*
 
 class ScenarioStepsDomain :
     FlowDomain<ScenarioStepsInput, ScenarioStepsAggregate, ScenarioStepsEvent> {

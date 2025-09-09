@@ -6,7 +6,7 @@ import metisloop.workflow.flows.prompt.template.StepGenerationContext
 import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
 import metisloop.workflow.flows.prompt.template.StepsResponse
 import metisloop.workflow.flows.shared.FlowServices
-import metisloop.workflows.flows.scenariosteps.domain.*
+import metisloop.workflows.flows.scenariosteps.v1.*
 
 class GenerateStepsVerticle(private val flowServices: FlowServices) :
     StepNodeVerticle<ScenarioStepsAggregate, ScenarioStepsEvent>() {

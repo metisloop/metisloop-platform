@@ -1,8 +1,8 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.scenarioCompleted
+import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenarioCompleted
 
 class CompleteSimulation : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 

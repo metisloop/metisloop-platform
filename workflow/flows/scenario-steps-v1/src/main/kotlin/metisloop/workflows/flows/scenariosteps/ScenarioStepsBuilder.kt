@@ -4,8 +4,8 @@ import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.FlowServices
 import metisloop.workflow.flows.shared.buildFlow
-import metisloop.workflows.flows.scenariosteps.domain.*
 import metisloop.workflows.flows.scenariosteps.steps.ScenarioStepsSteps
+import metisloop.workflows.flows.scenariosteps.v1.*
 
 class ScenarioStepsBuilder(flowServices: FlowServices) :
     FlowBuilder<ScenarioStepsInput, ScenarioStepsAggregate, ScenarioStepsEvent> {
