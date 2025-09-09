@@ -12,10 +12,9 @@ message ScenarioStepsEvent {
   }
 
   message FlowStarted {
-    string request_id = 1;
-    string objective_description = 2;
-    string validation_target = 3;
-    Persona persona = 4;
+    string objective_description = 1;
+    string validation_target = 2;
+    Persona persona = 3;
   }
 
   message StepsGenerated {

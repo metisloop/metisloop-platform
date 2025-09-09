@@ -10,9 +10,8 @@ class StartScenarioSteps : StartNodeVerticle<ScenarioStepsInput, ScenarioStepsEv
             scenarioStepsEvent {
                 this.flowStarted =
                     ScenarioStepsEventKt.flowStarted {
-                        this.requestId = input.requestId
-                        this.objectiveDescription = input.objectiveDescription
-                        this.validationTarget = input.validationTarget
+                        this.objectiveDescription = input.objective.description
+                        this.validationTarget = input.objective.expectation
                         this.persona =
                             ScenarioStepsEventKt.persona {
                                 this.description = input.persona.description

@@ -19,11 +19,12 @@ import metisloop.shared.proto.status.StatusErrors
 import metisloop.workflow.flows.prompt.template.Step
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona as scenarioRunnerInputPersona
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regressionInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
-import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsInputKt.persona
+import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsInputKt.inputObjective
+import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsInputKt.inputPersona as scenarioStepsInputPersona
 import metisloop.workflows.flows.scenariosteps.v1.scenarioStepsInput
 
 @Suppress("unused")
@@ -54,7 +55,7 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 }
             )
         }
-        val scenarioPersona = inputPersona {
+        val scenarioPersona = scenarioRunnerInputPersona {
             description = "Tech Savy QA"
             traits.add("tech-savy")
         }
@@ -150,12 +151,14 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
 
     private suspend fun generateScenarioSteps(): List<ScenarioStepsEvent.Step> {
         val input = scenarioStepsInput {
-            this.persona = persona {
-                this.description = "QA Engineer"
-                this.traits.add("tech-savvy")
+            persona = scenarioStepsInputPersona {
+                description = "QA Engineer"
+                traits.add("tech-savvy")
             }
-            this.objectiveDescription = "Test user login functionality"
-            this.validationTarget = "Login in page appears"
+            objective = inputObjective {
+                description = "Test user login functionality"
+                expectation = "Login in page appears"
+            }
         }
 
         FlowEventsObserver(ScenarioStepsEvent.parser()).use { observer ->
