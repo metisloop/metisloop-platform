@@ -1,4 +1,4 @@
-package metisloop.services.scenario.app.api
+package metisloop.services.scenario.app
 
 import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow

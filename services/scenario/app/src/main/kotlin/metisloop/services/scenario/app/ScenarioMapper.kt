@@ -1,9 +1,11 @@
-package metisloop.services.scenario.app.api
+package metisloop.services.scenario.app
 
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import metisloop.services.scenario.api.Scenario
 import metisloop.services.scenario.api.ScenarioRun
+import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.scenario
 import metisloop.services.scenario.api.scenarioRun
 import metisloop.services.scenario.db.enums.ScenarioType as DbScenarioType
@@ -22,8 +24,8 @@ object ScenarioMapper {
         val personaId: String,
         val scenarioType: String,
         val initialUrl: String,
-        val createdAt: java.time.Instant? = null,
-        val updatedAt: java.time.Instant? = null,
+        val createdAt: Instant? = null,
+        val updatedAt: Instant? = null,
     )
 
     data class ObjectiveRecord(
@@ -39,8 +41,8 @@ object ScenarioMapper {
         val status: String,
         val initialUrl: String,
         val successful: Boolean,
-        val startedAt: java.time.Instant? = null,
-        val completedAt: java.time.Instant? = null,
+        val startedAt: Instant? = null,
+        val completedAt: Instant? = null,
     )
 
     fun toProtoScenario(record: ScenariosRecord, objectives: List<ObjectivesRecord>) = scenario {
@@ -97,26 +99,18 @@ object ScenarioMapper {
         }
     }
 
-    private fun mapScenarioType(
-        scenarioType: DbScenarioType?
-    ): metisloop.services.scenario.api.ScenarioType {
+    private fun mapScenarioType(scenarioType: DbScenarioType?): ScenarioType {
         return when (scenarioType) {
-            DbScenarioType.exploratory ->
-                metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY
-            DbScenarioType.regression ->
-                metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_REGRESSION
-            null -> metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED
+            DbScenarioType.exploratory -> ScenarioType.SCENARIO_TYPE_EXPLORATORY
+            DbScenarioType.regression -> ScenarioType.SCENARIO_TYPE_REGRESSION
+            null -> ScenarioType.SCENARIO_TYPE_UNSPECIFIED
         }
     }
 
-    fun fromProtoScenarioType(
-        scenarioType: metisloop.services.scenario.api.ScenarioType
-    ): DbScenarioType {
+    fun fromProtoScenarioType(scenarioType: ScenarioType): DbScenarioType {
         return when (scenarioType) {
-            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY ->
-                DbScenarioType.exploratory
-            metisloop.services.scenario.api.ScenarioType.SCENARIO_TYPE_REGRESSION ->
-                DbScenarioType.regression
+            ScenarioType.SCENARIO_TYPE_EXPLORATORY -> DbScenarioType.exploratory
+            ScenarioType.SCENARIO_TYPE_REGRESSION -> DbScenarioType.regression
             else -> throw IllegalArgumentException("SCENARIO_TYPE_UNSPECIFIED is not allowed")
         }
     }

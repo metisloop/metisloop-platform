@@ -5,10 +5,6 @@ import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.scenario.ScenarioConst.Config.APP_CONFIG
-import metisloop.services.scenario.app.api.CreateScenarioVerticle
-import metisloop.services.scenario.app.api.RunScenarioVerticle
-import metisloop.services.scenario.app.api.ScenarioReadVerticle
-import metisloop.services.scenario.app.api.ScenarioService
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.ScenarioDbConst
 import metisloop.shared.lib.SharedConst

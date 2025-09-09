@@ -69,6 +69,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
     }
 
     override fun close() {
+        logger.info("Closing Flow Event Observer")
         observer.cancel("stream cancelled")
     }
 

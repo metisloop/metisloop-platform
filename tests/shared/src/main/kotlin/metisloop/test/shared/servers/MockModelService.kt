@@ -36,7 +36,7 @@ private class MockService(private val response: ChatGenerator) :
     override suspend fun submitGeneration(
         request: SubmitGenerationRequest
     ): SubmitGenerationResponse {
-        println("Received request: $request")
+        println("Received request for: ${request.vendor} / ${request.model}")
 
         val response = response(request.chatRequest)
 

@@ -1,10 +1,11 @@
-package metisloop.services.scenario.app.api
+package metisloop.services.scenario.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.ListScenarioRunsRequest
 import metisloop.services.scenario.api.ListScenariosRequest
+import metisloop.services.scenario.api.ScenarioRun
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
@@ -63,7 +64,7 @@ class ScenarioReadVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
         try {
             val filter = if (request.hasFilter()) request.filter else null
             // TODO: Implement scenario runs functionality
-            val runs = emptyList<metisloop.services.scenario.api.ScenarioRun>()
+            val runs = emptyList<ScenarioRun>()
 
             message.reply(
                 listScenarioRunsResponse {

@@ -1,4 +1,4 @@
-package metisloop.services.scenario.app.api
+package metisloop.services.scenario.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
@@ -8,7 +8,6 @@ import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
-import metisloop.services.scenario.app.api.ScenarioMapper.fromProtoScenarioType
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -130,7 +129,7 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 scenarioId = scenarioId,
                 flowId = flowId,
                 personaId = request.personaId,
-                scenarioType = fromProtoScenarioType(request.scenarioType),
+                scenarioType = ScenarioMapper.fromProtoScenarioType(request.scenarioType),
                 name = request.name,
                 description = request.description,
                 initialUrl = request.initialUrl,
