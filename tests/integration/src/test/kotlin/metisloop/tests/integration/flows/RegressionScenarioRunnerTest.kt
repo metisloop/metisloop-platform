@@ -48,7 +48,7 @@ class RegressionScenarioRunnerTest {
 
         val flowService = testHarness.createFlowServiceClient().service()
 
-        val flowObserver = FlowObserver(ScenarioRunnerEvent.parser())
+        val flowObserver = TestFlowObserver(ScenarioRunnerEvent.parser())
 
         flowService.createAndRunFlow(
             FlowName.SCENARIO_RUNNER_V1,
@@ -93,7 +93,7 @@ class RegressionScenarioRunnerTest {
 
         val flowService = testHarness.createFlowServiceClient().service()
 
-        val flowObserver = FlowObserver(ScenarioRunnerEvent.parser())
+        val flowObserver = TestFlowObserver(ScenarioRunnerEvent.parser())
 
         flowService.createAndRunFlow(
             FlowName.SCENARIO_RUNNER_V1,

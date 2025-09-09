@@ -15,7 +15,7 @@ import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
-import metisloop.shared.lib.verticle.sendAndReceiveSafely
+import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 

@@ -4,11 +4,11 @@ import com.google.protobuf.Message
 import com.google.protobuf.Parser
 import java.util.concurrent.atomic.AtomicBoolean
 import metisloop.services.flow.api.FlowRunEvent
-import metisloop.shared.lib.verticle.observeSafely
+import metisloop.shared.lib.patterns.observeSafely
 import metisloop.shared.proto.ext.unpack
 import metisloop.workflow.domain.LifecycleEvent
 
-class FlowObserver<E : Message>(private val parser: Parser<E>) {
+class TestFlowObserver<E : Message>(private val parser: Parser<E>) {
 
     private val workflowFinished = AtomicBoolean(false)
     private val flowEvents = mutableListOf<E>()

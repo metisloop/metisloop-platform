@@ -26,7 +26,7 @@ import metisloop.services.scenario.app.ScenarioServiceApp
 import metisloop.shared.lib.app.createDotEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
-import metisloop.shared.lib.verticle.logger
+import metisloop.shared.lib.patterns.logger
 import metisloop.shared.tools.server.DbServer
 import metisloop.test.shared.servers.MockModelServer
 

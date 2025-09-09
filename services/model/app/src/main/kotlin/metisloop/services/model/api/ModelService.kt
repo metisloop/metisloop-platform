@@ -4,7 +4,7 @@ import io.vertx.core.eventbus.EventBus
 import kotlin.time.Duration.Companion.minutes
 import metisloop.services.model.ModelServiceConst
 import metisloop.services.model.api.ModelServiceGrpcKt.ModelServiceCoroutineImplBase
-import metisloop.shared.lib.verticle.sendAndReceiveSafely
+import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.proto.ext.internalErrorStatus
 
 class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBase() {

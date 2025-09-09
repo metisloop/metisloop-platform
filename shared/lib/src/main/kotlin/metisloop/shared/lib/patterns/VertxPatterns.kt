@@ -1,7 +1,5 @@
-package metisloop.shared.lib.verticle
+package metisloop.shared.lib.patterns
 
-import io.grpc.stub.ClientCallStreamObserver
-import io.grpc.stub.ClientResponseObserver
 import io.vertx.core.eventbus.DeliveryOptions
 import io.vertx.core.eventbus.EventBus
 import io.vertx.core.eventbus.MessageConsumer
@@ -12,48 +10,12 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import metisloop.shared.lib.verticle.alertSlack
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-val logger: Logger = LoggerFactory.getLogger("sendAndReceiveSafely")
+val logger: Logger = LoggerFactory.getLogger("VertxPatterns")
 const val ERROR_MESSAGE = "Internal server error"
-
-fun <RES> observeSafely(
-    onNext: (RES) -> Unit = { println("Received event: $it") },
-    onError: (t: Throwable) -> Unit = { println("Stream error: ${it.message}") },
-    onComplete: () -> Unit = { println("Stream completed") },
-): CancellableObserver<Any, RES> {
-    return CancellableObserver(onNext = onNext, onError = onError, onComplete = onComplete)
-}
-
-class CancellableObserver<REQ, RES>(
-    private val onNext: (RES) -> Unit,
-    private val onError: (Throwable) -> Unit,
-    private val onComplete: () -> Unit,
-) : ClientResponseObserver<REQ, RES> {
-
-    private var requestStream: ClientCallStreamObserver<REQ>? = null
-
-    override fun beforeStart(requestStream: ClientCallStreamObserver<REQ>) {
-        this.requestStream = requestStream
-    }
-
-    override fun onNext(value: RES) {
-        this.onNext.invoke(value)
-    }
-
-    override fun onError(t: Throwable) {
-        this.onError.invoke(t)
-    }
-
-    override fun onCompleted() {
-        this.onComplete.invoke()
-    }
-
-    fun cancel(reason: String = "Client cancelled") {
-        requestStream?.cancel(reason, null)
-    }
-}
 
 inline fun <REQ, reified RES> streamSafely(
     eventBus: EventBus,

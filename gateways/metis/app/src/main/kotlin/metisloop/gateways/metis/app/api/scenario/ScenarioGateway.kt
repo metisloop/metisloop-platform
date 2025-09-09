@@ -19,7 +19,7 @@ import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
 import metisloop.gateways.metis.api.runScenarioResponse
 import metisloop.gateways.metis.api.scenarioRunEvents
-import metisloop.shared.lib.verticle.sendAndReceiveSafely
+import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 
