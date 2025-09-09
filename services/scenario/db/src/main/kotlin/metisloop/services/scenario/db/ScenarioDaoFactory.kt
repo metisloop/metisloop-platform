@@ -10,4 +10,6 @@ class ScenarioDaoFactory(dslContext: DSLContext) : DaoFactory(dslContext) {
     fun createObjectiveDao() = ObjectiveDao(context())
 
     fun createRegressionStepsDao() = RegressionStepsDao(context())
+
+    fun createScenarioRunsDao() = ScenarioRunsDao(context())
 }

@@ -50,3 +50,16 @@ CREATE TABLE IF NOT EXISTS regression_steps (
 
 -- Index for performance on foreign key lookups
 CREATE INDEX IF NOT EXISTS idx_regression_steps_objective_id ON regression_steps(objective_id);
+
+-- Scenario runs table with foreign key to scenarios
+CREATE TABLE IF NOT EXISTS scenario_runs (
+    id              SERIAL PRIMARY KEY,
+    scenario_id     VARCHAR(40) NOT NULL REFERENCES scenarios(scenario_id) ON DELETE CASCADE,
+    scenario_run_id VARCHAR(40) UNIQUE NOT NULL,
+    flow_run_id     VARCHAR(40) NOT NULL,
+    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- Index for performance on foreign key lookups
+CREATE INDEX IF NOT EXISTS idx_scenario_runs_scenario_id ON scenario_runs(scenario_id);

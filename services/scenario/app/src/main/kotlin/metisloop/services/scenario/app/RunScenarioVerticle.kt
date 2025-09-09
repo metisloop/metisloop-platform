@@ -19,7 +19,7 @@ class RunScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: Flo
     BaseVerticle() {
 
     private val scenarioDao = daoFactory.createScenarioDao()
-    private val objectiveDao = daoFactory.createObjectiveDao()
+    private val scenarioRunDao = daoFactory.createScenarioRunsDao()
     private val transactionManager = daoFactory.createTransactionManager()
 
     private val flowService = flowServiceClient.service()
@@ -43,37 +43,30 @@ class RunScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: Flo
             )
         }
 
-        try {
-            // 1. Verify the scenario exists
-            val scenario = scenarioDao.findByScenarioId(request.scenarioId)
-            if (scenario == null) {
-                return message.reply(
+        val scenario =
+            scenarioDao.findByScenarioId(request.scenarioId)
+                ?: return message.reply(
                     runScenarioResponse {
                         this.status = failStatus(StatusErrors.NOT_FOUND_STATUS_ERROR)
                     }
                 )
+
+        logInfo(
+            "Found scenario ${scenario.name} for id ${scenario.scenarioId} with flowId: ${scenario.flowId}"
+        )
+        val scenarioRunId = createUUID()
+
+        val flowRunId = flowService.runFlow(scenario.flowId!!)
+
+        scenarioRunDao.insert(scenario.scenarioId!!, scenarioRunId, flowRunId)
+        logInfo("Inserted new scenario run with id $scenarioRunId linked to flowRunId: $flowRunId")
+
+        message.reply(
+            runScenarioResponse {
+                this.status = successStatus()
+                this.id = scenarioRunId
             }
-
-            // 2. Create a new run record
-            // TODO: Trigger scenario run via flow service instead of persisting
-            val runId = createUUID()
-
-            // TODO: 3. Queue the scenario for execution (possibly via flow service)
-
-            message.reply(
-                runScenarioResponse {
-                    this.status = successStatus()
-                    this.id = runId
-                }
-            )
-        } catch (e: Exception) {
-            logError("Error running scenario", e)
-            message.reply(
-                runScenarioResponse {
-                    this.status = failStatus(StatusErrors.INTERNAL_ERROR_STATUS_ERROR)
-                }
-            )
-        }
+        )
     }
 
     private fun validateRunScenarioRequest(request: RunScenarioRequest): String? {
