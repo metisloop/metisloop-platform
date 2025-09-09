@@ -13,6 +13,7 @@ END$$;
 CREATE TABLE IF NOT EXISTS scenarios (
     id          SERIAL PRIMARY KEY,
     scenario_id VARCHAR(40) UNIQUE NOT NULL,
+    flow_id VARCHAR(40) UNIQUE NOT NULL,
     name        VARCHAR(255) NOT NULL,
     description TEXT,
     persona_id  VARCHAR(40) NOT NULL,

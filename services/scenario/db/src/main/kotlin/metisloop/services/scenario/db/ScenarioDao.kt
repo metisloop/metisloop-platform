@@ -21,18 +21,20 @@ class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
     }
 
     fun insert(
-        name: String,
-        description: String,
+        scenarioId: String,
+        flowId: String,
         personaId: String,
         scenarioType: ScenarioType,
+        name: String,
+        description: String,
         initialUrl: String,
-        scenarioId: String,
     ) = withTransaction {
         it.insertInto(SCENARIOS)
             .set(SCENARIOS.SCENARIO_ID, scenarioId)
+            .set(SCENARIOS.FLOW_ID, flowId)
+            .set(SCENARIOS.PERSONA_ID, personaId)
             .set(SCENARIOS.NAME, name)
             .set(SCENARIOS.DESCRIPTION, description)
-            .set(SCENARIOS.PERSONA_ID, personaId)
             .set(SCENARIOS.SCENARIO_TYPE, scenarioType)
             .set(SCENARIOS.INITIAL_URL, initialUrl)
             .execute()
