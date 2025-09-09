@@ -1,4 +1,4 @@
-package metisloop.tests.integration.persona
+package metisloop.tests.integration.gateway
 
 import metisloop.gateways.metis.api.Trait
 import metisloop.gateways.metis.api.createPersonaRequest
@@ -7,12 +7,13 @@ import metisloop.gateways.metis.api.getPersonaRequest
 import metisloop.gateways.metis.api.listPersonasRequest
 import metisloop.shared.proto.ext.isSuccess
 import metisloop.shared.proto.ext.requireSuccess
+import metisloop.test.shared.PERSONA_SERVICE_PORT
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 
-class PersonaIntegrationTest {
+class PersonaGatewayIntegrationTest {
 
     @Test
     fun `should successfully create, get, list, and delete persona through gateway`() =
@@ -21,7 +22,7 @@ class PersonaIntegrationTest {
             val dbCredentials = testHarness.startDatabase()
 
             testHarness.startPersonaService(
-                metisloop.test.shared.PERSONA_SERVICE_PORT,
+                PERSONA_SERVICE_PORT,
                 createDbConfigStore(dbCredentials),
             )
 
@@ -41,12 +42,12 @@ class PersonaIntegrationTest {
                 )
 
             createResponse.status.requireSuccess("Create Persona failed")
-            assertTrue(createResponse.persona.id.isNotEmpty())
-            assertEquals("Test User", createResponse.persona.name)
-            assertEquals("Software Engineer", createResponse.persona.role)
-            assertTrue(createResponse.persona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
-            assertTrue(createResponse.persona.traitsList.contains(Trait.TRAIT_CURIOUS))
-            assertEquals(2, createResponse.persona.traitsList.size as Any)
+            Assertions.assertTrue(createResponse.persona.id.isNotEmpty())
+            Assertions.assertEquals("Test User", createResponse.persona.name)
+            Assertions.assertEquals("Software Engineer", createResponse.persona.role)
+            Assertions.assertTrue(createResponse.persona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
+            Assertions.assertTrue(createResponse.persona.traitsList.contains(Trait.TRAIT_CURIOUS))
+            Assertions.assertEquals(2, createResponse.persona.traitsList.size as Any)
 
             val personaId = createResponse.persona.id
 
@@ -67,39 +68,39 @@ class PersonaIntegrationTest {
             val getResponse = gatewayClient.getPersona(getPersonaRequest { this.id = personaId })
 
             getResponse.status.requireSuccess("Get Persona failed")
-            assertEquals(personaId, getResponse.persona.id)
-            assertEquals("Test User", getResponse.persona.name)
-            assertEquals("Software Engineer", getResponse.persona.role)
-            assertTrue(getResponse.persona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
-            assertTrue(getResponse.persona.traitsList.contains(Trait.TRAIT_CURIOUS))
-            assertEquals(2, getResponse.persona.traitsList.size as Any)
-            assertTrue(getResponse.persona.hasCreatedAt())
-            assertTrue(getResponse.persona.hasUpdatedAt())
+            Assertions.assertEquals(personaId, getResponse.persona.id)
+            Assertions.assertEquals("Test User", getResponse.persona.name)
+            Assertions.assertEquals("Software Engineer", getResponse.persona.role)
+            Assertions.assertTrue(getResponse.persona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
+            Assertions.assertTrue(getResponse.persona.traitsList.contains(Trait.TRAIT_CURIOUS))
+            Assertions.assertEquals(2, getResponse.persona.traitsList.size as Any)
+            Assertions.assertTrue(getResponse.persona.hasCreatedAt())
+            Assertions.assertTrue(getResponse.persona.hasUpdatedAt())
 
             // Test 4: List all personas
             val listResponse = gatewayClient.listPersonas(listPersonasRequest {})
 
             listResponse.status.requireSuccess("List Personas failed")
-            assertEquals(2, listResponse.personasList.size as Any)
+            Assertions.assertEquals(2, listResponse.personasList.size as Any)
 
             val listedPersonas = listResponse.personasList.sortedBy { it.name }
 
             // Verify first persona in list
             val firstPersona = listedPersonas.find { it.id == personaId }
-            assertNotNull(firstPersona as Any)
-            assertEquals("Test User", firstPersona.name)
-            assertEquals("Software Engineer", firstPersona.role)
-            assertTrue(firstPersona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
-            assertTrue(firstPersona.traitsList.contains(Trait.TRAIT_CURIOUS))
-            assertEquals(2, firstPersona.traitsList.size as Any)
+            Assertions.assertNotNull(firstPersona as Any)
+            Assertions.assertEquals("Test User", firstPersona.name)
+            Assertions.assertEquals("Software Engineer", firstPersona.role)
+            Assertions.assertTrue(firstPersona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
+            Assertions.assertTrue(firstPersona.traitsList.contains(Trait.TRAIT_CURIOUS))
+            Assertions.assertEquals(2, firstPersona.traitsList.size as Any)
 
             // Verify second persona in list
             val secondPersona = listedPersonas.find { it.id == personaId2 }
-            assertNotNull(secondPersona as Any)
-            assertEquals("Test Manager", secondPersona.name)
-            assertEquals("Project Manager", secondPersona.role)
-            assertTrue(secondPersona.traitsList.contains(Trait.TRAIT_NOVICE))
-            assertEquals(1, secondPersona.traitsList.size as Any)
+            Assertions.assertNotNull(secondPersona as Any)
+            Assertions.assertEquals("Test Manager", secondPersona.name)
+            Assertions.assertEquals("Project Manager", secondPersona.role)
+            Assertions.assertTrue(secondPersona.traitsList.contains(Trait.TRAIT_NOVICE))
+            Assertions.assertEquals(1, secondPersona.traitsList.size as Any)
 
             // Test 5: Delete the first persona
             val deleteResponse =
@@ -112,15 +113,15 @@ class PersonaIntegrationTest {
                 gatewayClient.getPersona(getPersonaRequest { this.id = personaId })
 
             // Should fail since persona no longer exists
-            assertFalse(getDeletedResponse.status.isSuccess())
+            Assertions.assertFalse(getDeletedResponse.status.isSuccess())
 
             // Test 7: Verify list now only shows one persona
             val listAfterDeleteResponse = gatewayClient.listPersonas(listPersonasRequest {})
 
             listAfterDeleteResponse.status.requireSuccess("List Personas after delete failed")
-            assertEquals(1, listAfterDeleteResponse.personasList.size as Any)
-            assertEquals(personaId2, listAfterDeleteResponse.personasList[0].id)
-            assertEquals("Test Manager", listAfterDeleteResponse.personasList[0].name)
+            Assertions.assertEquals(1, listAfterDeleteResponse.personasList.size as Any)
+            Assertions.assertEquals(personaId2, listAfterDeleteResponse.personasList[0].id)
+            Assertions.assertEquals("Test Manager", listAfterDeleteResponse.personasList[0].name)
 
             // Test 8: Delete the second persona
             val deleteResponse2 =
@@ -132,6 +133,6 @@ class PersonaIntegrationTest {
             val finalListResponse = gatewayClient.listPersonas(listPersonasRequest {})
 
             finalListResponse.status.requireSuccess("Final List Personas failed")
-            assertTrue(finalListResponse.personasList.isEmpty())
+            Assertions.assertTrue(finalListResponse.personasList.isEmpty())
         }
 }

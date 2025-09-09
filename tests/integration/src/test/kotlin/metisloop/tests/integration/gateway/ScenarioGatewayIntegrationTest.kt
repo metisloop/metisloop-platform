@@ -1,4 +1,4 @@
-package metisloop.tests.integration.scenario
+package metisloop.tests.integration.gateway
 
 import metisloop.gateways.metis.api.ScenarioType
 import metisloop.gateways.metis.api.createScenarioRequest
@@ -9,13 +9,15 @@ import metisloop.test.shared.testSafely
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
-class ScenarioIntegrationTest {
+class ScenarioGatewayIntegrationTest {
 
     @Test
     fun `should successfully create and list scenarios through gateway`() =
         testSafely { testHarness ->
             // Setup: Start database and services
             val dbCredentials = testHarness.startDatabase()
+
+            testHarness.startFlowService()
 
             testHarness.startPersonaService(
                 metisloop.test.shared.PERSONA_SERVICE_PORT,

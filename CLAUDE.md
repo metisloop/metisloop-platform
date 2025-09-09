@@ -134,3 +134,34 @@ Detailed guide for integrating services with the Metis API gateway including:
 2. Implement gateway verticles in `gateways/metis/app/api/{service}/`
 3. Add type mapping functions
 4. Register in `MetisGatewayApp`
+
+## Protocol Buffer Management
+- Use `./format-protos.sh` to format all proto files using buf
+- Proto files must be formatted before commits
+- Custom Gradle plugins handle proto compilation and gRPC generation automatically
+
+## Service Configuration
+- Default service ports defined in `service_config.json`:
+  - Persona Service: 8085
+  - Flow Service: 8090
+  - Model Service: 8095
+  - Scenario Service: 8100 (if implemented)
+  - Metis Gateway: 8080
+- Services auto-discover each other through configuration files
+- Environment variables override JSON config for production deployments
+
+## Custom Gradle Plugins
+The project uses custom Gradle plugins in `buildSrc/` for consistent build configuration:
+- `metisloop.enable-kotlin` - Standard Kotlin setup
+- `metisloop.enable-grpc` - gRPC client/server generation
+- `metisloop.enable-protobuf` - Protocol Buffer compilation
+- `metisloop.enable-shadowjar` - Fat JAR creation for deployment
+- `metisloop.enable-db-migrations` - Database migration management
+- `metisloop.enable-code-coverage` - Test coverage via Kover
+- `metisloop.api-build`/`metisloop.app-build`/`metisloop.db-build` - Module-specific configurations
+
+# important-instruction-reminders
+Do what has been asked; nothing more, nothing less.
+NEVER create files unless they're absolutely necessary for achieving your goal.
+ALWAYS prefer editing an existing file to creating a new one.
+NEVER proactively create documentation files (*.md) or README files. Only create documentation files if explicitly requested by the User.
