@@ -16,10 +16,9 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.ext.successStatus
 import metisloop.shared.proto.status.StatusErrors
-import metisloop.workflow.flows.prompt.template.Step
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona as scenarioRunnerInputPersona
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regressionInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
@@ -55,9 +54,9 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 }
             )
         }
-        val scenarioPersona = scenarioRunnerInputPersona {
-            description = "Tech Savy QA"
-            traits.add("tech-savy")
+        val scenarioPersona = inputPersona {
+            description = "Tech Savvy QA Engineer"
+            traits.addAll(listOf("tech-savy"))
         }
 
         val runnerInput =

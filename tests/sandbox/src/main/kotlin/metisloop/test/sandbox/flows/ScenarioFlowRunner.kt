@@ -20,7 +20,7 @@ fun main() = testSafely {
                                 inputObjective {
                                     id = "1234"
                                     description = "User can successfully login to the application"
-                                    validationTarget = "Login page displays welcome message"
+                                    expectation = "Login page displays welcome message"
                                 }
                             )
                         )

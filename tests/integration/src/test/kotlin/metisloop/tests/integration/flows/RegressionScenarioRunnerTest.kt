@@ -8,8 +8,8 @@ import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.RegressionInputObjectiveKt.regressionInputStep
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.inputObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.regressionInputObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regressionInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
@@ -22,6 +22,7 @@ class RegressionScenarioRunnerTest {
             this.objective = inputObjective {
                 this.id = id
                 this.description = description
+                this.expectation = "Expected result for $description"
             }
             repeat(stepCount) { stepIndex ->
                 this.steps.add(

@@ -24,12 +24,6 @@ message ScenarioRunnerInput {
         string description = 3;
       }
     }
-
-    message InputObjective {
-      string id = 1;
-      string description = 2;
-      string validation_target = 3;
-    }
   }
 
   message ExploratoryInput {
@@ -40,7 +34,7 @@ message ScenarioRunnerInput {
   message InputObjective {
     string id = 1;
     string description = 2;
-    string validation_target = 3;
+    string expectation = 3;
   }
 
   message InputPersona {

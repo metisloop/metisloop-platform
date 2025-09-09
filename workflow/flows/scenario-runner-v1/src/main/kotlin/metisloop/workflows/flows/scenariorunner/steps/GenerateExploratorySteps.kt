@@ -25,7 +25,7 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
         val context =
             StepGenerationContext(
                 objectiveDescription = currentObjective.description,
-                validationTarget = currentObjective.validationTarget,
+                validationTarget = currentObjective.expectation,
                 personaDescription = aggregate.persona.description,
                 personaTraits = aggregate.persona.traitsList,
             )
