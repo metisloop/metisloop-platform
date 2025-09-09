@@ -22,14 +22,14 @@ private val threadLocalGenerator: ThreadLocal<SchemaGenerator> =
 
 private val schemaCache = ConcurrentHashMap<KClass<*>, JsonNode>()
 
-val mapper = jacksonObjectMapper().registerKotlinModule()
+val typeMapper = jacksonObjectMapper().registerKotlinModule()
 
 inline fun <reified T : Any> T.toJsonSchema(): JsonNode = toJsonSchema(T::class)
 
-inline fun <reified T : Any> T.toJson(): String = mapper.writeValueAsString(this)
+inline fun <reified T : Any> T.toJson(): String = typeMapper.writeValueAsString(this)
 
 inline fun <reified T : Any> T.toJsonStruct(): Struct {
-    val json = mapper.writeValueAsString(this)
+    val json = typeMapper.writeValueAsString(this)
     val structBuilder = Struct.newBuilder()
     JsonFormat.parser().merge(json, structBuilder)
     return structBuilder.build()

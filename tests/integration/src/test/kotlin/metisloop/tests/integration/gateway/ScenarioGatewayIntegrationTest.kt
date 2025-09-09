@@ -36,10 +36,7 @@ class ScenarioGatewayIntegrationTest {
             testHarness.startMockModelService(
                 chatGenerator = {
                     chatResponse {
-                        val steps = listOf(
-                            Step("step1", "blah1"),
-                            Step("step2", "blah2")
-                        )
+                        val steps = listOf(Step("step1", "blah1"), Step("step2", "blah2"))
                         val response = StepsResponse(steps)
                         this.jsonResponse = response.toJsonStruct()
                     }
