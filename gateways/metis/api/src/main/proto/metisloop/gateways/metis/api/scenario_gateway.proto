@@ -122,12 +122,13 @@ message CreateScenarioRequest {
   string name = 1; // e.g., "Test login flow"
   string description = 2; // e.g., "A user tries to log in with valid credentials"
   string persona_id = 3; // UUID of the persona to use
+  ScenarioType scenario_type = 6; // Type of the scenario (e.g., exploratory, regression)
   string initial_url = 4; // initial URL to start the scenario
   repeated Objective objectives = 5; // List of objectives for the scenario
 
   message Objective {
     string goal = 1; // e.g., "A user tries to log in with valid credentials"
-    optional string assertion = 2; // e.g., "User should see the dashboard after logging in"
+    optional string expectation = 2; // e.g., "User should see the dashboard after logging in"
   }
 }
 
@@ -141,18 +142,19 @@ message Scenario {
   string name = 2; // e.g., "Test login flow"
   string description = 3; // e.g., "A user tries to log in with valid credentials"
   string persona_id = 4; // UUID of the persona to use
-  string initial_url = 5; // initial URL to start the scenario
-  repeated Objective objectives = 6; // List of objectives for the scenario
-  google.protobuf.Timestamp created_at = 7; // timestamp when the scenario was created
-  google.protobuf.Timestamp updated_at = 8; // timestamp when the scenario was last updated
+  ScenarioType scenario_type = 5;
+  string initial_url = 6; // initial URL to start the scenario
+  repeated Objective objectives = 7; // List of objectives for the scenario
+  google.protobuf.Timestamp created_at = 8; // timestamp when the scenario was created
+  google.protobuf.Timestamp updated_at = 9; // timestamp when the scenario was last updated
+  optional ScenarioRun last_run = 10; // details of the last run of this scenario, if any
 
   message Objective {
     string id = 1; // ID of the objective
     string goal = 2; // e.g., "A user tries to log in with valid credentials"
-    optional string assertion = 3; // e.g., "User should see the dashboard after logging in"
+    optional string expectation = 3; // e.g., "User should see the dashboard after logging in"
   }
 
-  ScenarioRun last_run = 9; // details of the last run of this scenario, if any
 }
 
 message ScenarioRun {
@@ -171,4 +173,10 @@ message ScenarioRun {
     RUN_STATUS_COMPLETED = 3;
     RUN_STATUS_FAILED = 4;
   }
+}
+
+enum ScenarioType {
+  SCENARIO_TYPE_UNSPECIFIED = 0;
+  SCENARIO_TYPE_EXPLORATORY = 1;
+  SCENARIO_TYPE_REGRESSION = 2;
 }

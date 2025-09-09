@@ -1,8 +1,8 @@
 package metisloop.workflow.runtime
 
+import metisloop.workflow.domain.lambda
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.buildWorkflow
-import metisloop.workflow.graph.lambda
+import metisloop.workflow.graph.builder.FluentWorkflowBuilder
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -17,7 +17,7 @@ class CompleteValidationTest {
     fun `workflow without complete step should throw validation error`() {
         val exception =
             assertThrows<IllegalArgumentException> {
-                buildWorkflow<TestInput, TestAggregate, TestEvent>()
+                FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                     .start("init") {
                         object : StartNodeVerticle<TestInput, TestEvent>() {
                             override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -37,7 +37,7 @@ class CompleteValidationTest {
     fun `workflow with complete step should build successfully`() {
         // This should not throw
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -58,7 +58,7 @@ class CompleteValidationTest {
     fun `workflow with multiple complete steps should build successfully`() {
         // This should not throw
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -78,13 +78,13 @@ class CompleteValidationTest {
     fun `workflow with complete in loop should build successfully`() {
         // This should not throw
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
                     }
                 }
-                .loop({ false }) { loop ->
+                .whileTrue({ true }) { loop ->
                     loop
                         .step("process-step") {
                             lambda<TestAggregate, TestEvent> { context -> listOf(testEvent {}) }

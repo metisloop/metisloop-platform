@@ -1,15 +1,15 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflows.flows.scenariorunner.domain.*
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerEventKt.objectiveCompleted
 import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
+import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveCompleted
 
 class CompleteObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
         val currentObjectiveStatus = aggregate.getCurrentObjectiveStatus() ?: return emptyList()
-        val objectiveIndex = aggregate.currentObjectiveIndex
+        val objectiveId = currentObjectiveStatus.objectiveId
 
         // Calculate overall pass/fail for this objective
         val passedSteps = currentObjectiveStatus.stepsList.count { it.passed }
@@ -21,7 +21,7 @@ class CompleteObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunn
         add(
             scenarioRunnerEvent {
                 this.objectiveCompleted = objectiveCompleted {
-                    this.objectiveIndex = objectiveIndex
+                    this.objectiveId = objectiveId
                     this.objectiveDescription = currentObjectiveStatus.objectiveDescription
                     this.overallPassed = overallPassed
                     this.totalSteps = totalSteps

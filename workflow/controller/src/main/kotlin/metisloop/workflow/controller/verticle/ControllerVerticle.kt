@@ -145,11 +145,14 @@ class ControllerVerticle<
         val result = msg.body()
         val domain = context.domain
         val nodeId = result.nodeId
+        logInfo("📩 Result message received from node [$nodeId]")
+
         val node = nodeIdToNode[nodeId] ?: error("Unknown node ID: $nodeId")
         // Apply events to aggregate
         val newAggregate =
             result.eventsList
                 .map { domain.unpackEvent(it) }
+                .onEach { logInfo("Event Produced : $it") }
                 .fold(latestAggregate.get()) { agg, event -> domain.applyEvent(agg, event) }
 
         latestAggregate.set(newAggregate)
@@ -257,6 +260,9 @@ class ControllerVerticle<
 
     // ---- Workflow logic ----
     private fun routeChildren(node: Node<INPUT, AGGREGATE, EVENT>, aggregate: AGGREGATE) {
+        logInfo(
+            "Evaluating edges for [${node.nodeId}] with ${node.children.size} children : ${node.children.map { it.target.nodeId }}"
+        )
         node.children.forEach { edge ->
             val childId = edge.target.nodeId
 
@@ -269,11 +275,11 @@ class ControllerVerticle<
                 return@forEach
             }
             if (edge.stopLoopIf?.invoke(aggregate) == true) {
-                logInfo("🔁 Loop stop: skipping edge → $childId")
+                logInfo("🔁 Loop stop: skipping edge [${node.nodeId}]  → $childId")
                 return@forEach
             }
             if (edge.condition?.invoke(aggregate) == false) {
-                logInfo("🚫 Condition failed → $childId")
+                logInfo("🚫 Condition failed [${node.nodeId}]  → $childId")
                 return@forEach
             }
 
@@ -287,7 +293,7 @@ class ControllerVerticle<
                 currentRunningNodes.add(childId)
                 send(context.inputNodeAddress(childId), aggregate)
                 logInfo(
-                    "➡️  [${node.nodeId}] → [$childId] (joinFrom${if (edge.joinFromAny) "ANY" else "ALL"})"
+                    "➡️ Sent FROM [${node.nodeId}] → [$childId] (joinFrom${if (edge.joinFromAny) "ANY" else "ALL"})"
                 )
             } else {
                 logInfo("⏳ Waiting $seen/$needed parents for [$childId]")

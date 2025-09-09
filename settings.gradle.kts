@@ -22,11 +22,19 @@ include("services:flow:app")
 include("services:model:api")
 include("services:model:app")
 
+include("services:scenario:api")
+include("services:scenario:app")
+include("services:scenario:db")
+
 include("workflow:domain")
 include("workflow:graph")
 include("workflow:controller")
+
 include("workflow:flows:shared")
+include("workflow:flows:prompts")
+
 include("workflow:flows:scenario-runner-v1")
+include("workflow:flows:scenario-steps-v1")
 
 
 

@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.scenariorunner.v1;
+
+option java_multiple_files = true;
+
+enum ScenarioType {
+  REGRESSION = 0;
+  EXPLORATORY = 1;
+}
+
+message ScenarioRunnerAggregate {
+  repeated ScenarioObjective objectives = 1;
+  RunnerPersona persona = 2;
+  repeated ObjectiveStatus objective_statuses = 3;
+  int32 current_objective_index = 4;
+  bool runner_complete = 5;
+  int32 total_objectives = 6;
+  int32 passed_objectives = 7;
+  int32 total_steps = 8;
+  int32 passed_steps = 9;
+  ScenarioType scenario_type = 10;
+  repeated RegressionObjectiveWithSteps original_regression_objectives = 11;
+
+  message ScenarioObjective {
+    string id = 1;
+    string description = 2;
+    string validation_target = 3;
+    repeated Step steps = 4;
+  }
+
+  message Step {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+  }
+
+  message RunnerPersona {
+    string description = 1;
+    repeated string traits = 2;
+  }
+
+  message ObjectiveStatus {
+    string objective_id = 1;
+    string objective_description = 2;
+    bool completed = 3;
+    bool passed = 4;
+    repeated StepResult steps = 5;
+    int32 total_steps_for_objective = 6;
+  }
+
+  message StepResult {
+    string step_id = 1;
+    string step_name = 2;
+    string step_description = 3;
+    bool executed = 4;
+    bool passed = 5;
+    string result_message = 6;
+  }
+
+  message RegressionObjectiveWithSteps {
+    string objective_id = 1;
+    repeated Step original_steps = 2;
+  }
+}

@@ -41,6 +41,8 @@ class FlowRunner(
     suspend fun start() {
         harness.startFlowService()
 
+        harness.startModelService()
+
         val flowService = harness.createFlowServiceClient().service()
 
         observer =
@@ -77,7 +79,7 @@ class FlowRunner(
         while (!workflowFinished.get()) {
             delay(500)
         }
-        observer.cancel()
+        // observer.cancel()
         logger.info("Workflow Finished!")
     }
 
@@ -91,12 +93,18 @@ class FlowRunner(
     }
 
     private fun logEvent(streamEvent: FlowRunEvent) {
-        if (streamEvent.hasFlowEvent()) {
-            val event = flowDomain.unpackEvent(streamEvent.flowEvent)
-            logger.info(event.toString())
-        }
+        val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS"))
 
-        eventsFile.appendText("$streamEvent\n=====")
+        if (streamEvent.hasFlowEvent()) {
+            val flowEvent = flowDomain.unpackEvent(streamEvent.flowEvent)
+            eventsFile.appendText("[$timestamp] ===== Flow Event =====\n")
+            eventsFile.appendText("$flowEvent\n")
+            eventsFile.appendText("========================================\n\n")
+        } else {
+            eventsFile.appendText("[$timestamp] ===== Lifecycle Event =====\n")
+            eventsFile.appendText("$streamEvent\n")
+            eventsFile.appendText("========================================\n\n")
+        }
     }
 
     private fun handleInputRequested(

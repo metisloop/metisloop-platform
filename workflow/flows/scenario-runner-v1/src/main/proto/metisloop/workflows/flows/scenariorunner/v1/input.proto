@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.scenariorunner.v1;
+
+option java_multiple_files = true;
+
+message ScenarioRunnerInput {
+  oneof input {
+    RegressionInput regression_input = 1;
+    ExploratoryInput exploratory_input = 2;
+  }
+
+  message RegressionInput {
+    repeated RegressionObjective objectives = 1;
+    ScenarioPersona persona = 2;
+
+    message RegressionObjective {
+      Objective objective = 1;
+      repeated RegressionStep steps = 4;
+
+      message RegressionStep {
+        string id = 1;
+        string name = 2;
+        string description = 3;
+      }
+    }
+
+    message Objective {
+      string id = 1;
+      string description = 2;
+      string validation_target = 3;
+    }
+  }
+
+  message ExploratoryInput {
+    repeated Objective objectives = 1;
+    ScenarioPersona persona = 2;
+  }
+
+  message Objective {
+    string id = 1;
+    string description = 2;
+    string validation_target = 3;
+  }
+
+  message ScenarioPersona {
+    string description = 1;
+    repeated string traits = 2;
+  }
+}

@@ -7,7 +7,8 @@ import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.DeletePersonaRequest
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
-import metisloop.services.persona.app.db.PersonaDaoFactory
+import metisloop.services.persona.db.PersonaDaoFactory
+import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus
@@ -18,6 +19,8 @@ import metisloop.shared.proto.status.StatusErrors
 class PersonaWriteVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
     private val personaDao = daoFactory.createPersonaDao()
+    private val traitDao = daoFactory.createTraitDao()
+    private val transactionManager = daoFactory.createTransactionManager()
 
     override fun resolveAddress(config: JsonObject): String {
         return PersonaConst.VerticleAddress.WRITE_PERSONA_ADDRESS
@@ -73,11 +76,15 @@ class PersonaWriteVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
         val traits = PersonaMapper.fromProtoList(request.traitsList)
 
-        val personaId = personaDao.insert(name = request.name, role = request.role, traits = traits)
+        val personaId = createUUID()
+        transactionManager.withDaos(personaDao, traitDao) {
+            personaDao.insert(name = request.name, role = request.role, personaId = personaId)
+            traitDao.addTraits(personaId, traits)
+        }
 
         val createdPersona = personaDao.findByPersonaId(personaId)
         if (createdPersona != null) {
-            val personaTraits = personaDao.findTraits(personaId)
+            val personaTraits = traitDao.findByPersonaId(personaId)
             val response = createPersonaResponse {
                 this.status = successStatus()
                 this.persona = PersonaMapper.toProtoPersona(createdPersona, personaTraits)

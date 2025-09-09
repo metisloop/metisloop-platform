@@ -7,6 +7,7 @@ dependencies{
     // APIs
     api(project(":shared:proto"))
     api(project(":services:persona:api"))
+    api(project(":services:scenario:api"))
     api(project(":gateways:metis:api"))
 }
 

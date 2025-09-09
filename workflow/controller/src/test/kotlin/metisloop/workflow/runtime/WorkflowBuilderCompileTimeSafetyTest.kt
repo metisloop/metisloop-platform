@@ -1,8 +1,8 @@
 package metisloop.workflow.runtime
 
+import metisloop.workflow.domain.lambda
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.buildWorkflow
-import metisloop.workflow.graph.lambda
+import metisloop.workflow.graph.builder.FluentWorkflowBuilder
 import org.junit.jupiter.api.Test
 import test.metisloop.workflow.flows.TestAggregate
 import test.metisloop.workflow.flows.TestEvent
@@ -20,7 +20,7 @@ class WorkflowBuilderCompileTimeSafetyTest {
     fun `workflow builder enforces start-first pattern at compile time`() {
         // Valid: Must start with .start()
         val validWorkflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -40,9 +40,9 @@ class WorkflowBuilderCompileTimeSafetyTest {
         */
 
         /*
-        // ❌ This should NOT compile - loop() cannot be called directly after buildWorkflow()
+        // ❌ This should NOT compile - whileTrue() cannot be called directly after buildWorkflow()
         val invalidWorkflow2 = buildWorkflow<TestInput, TestAggregate, TestEvent>()
-            .loop({ true }) { loop ->
+            .whileTrue({ true }) { loop ->
                 loop.step("process") { lambda<TestAggregate, TestEvent> { listOf(testEvent {}) } }
             }
             .build()
@@ -82,7 +82,7 @@ class WorkflowBuilderCompileTimeSafetyTest {
 
         // Valid workflow with multiple steps after start()
         val complexValidWorkflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") {
                     object : StartNodeVerticle<TestInput, TestEvent>() {
                         override fun onStart(input: TestInput): List<TestEvent> = emptyList()
@@ -90,7 +90,7 @@ class WorkflowBuilderCompileTimeSafetyTest {
                 }
                 .step("step1") { lambda<TestAggregate, TestEvent> { listOf(testEvent {}) } }
                 .step("step2") { lambda<TestAggregate, TestEvent> { listOf(testEvent {}) } }
-                .loop({ true }) { loop ->
+                .whileTrue({ false }) { loop ->
                     loop.step("loop-step") {
                         lambda<TestAggregate, TestEvent> { listOf(testEvent {}) }
                     }

@@ -11,9 +11,9 @@ import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
+import metisloop.workflow.domain.lambda
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflow.graph.buildWorkflow
-import metisloop.workflow.graph.lambda
+import metisloop.workflow.graph.builder.FluentWorkflowBuilder
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import test.metisloop.workflow.flows.TestAggregate
@@ -52,7 +52,7 @@ class LoopRoutingTest : VerticleTestCase() {
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
         // Create identical workflow structure to DesignTaskFlowBuilder
         val workflow =
-            buildWorkflow<TestInput, TestAggregate, TestEvent>()
+            FluentWorkflowBuilder<TestInput, TestAggregate, TestEvent>()
                 .start("init") { initializeTestWorkflow() }
                 .step("init-browser-agent") {
                     lambda<TestAggregate, TestEvent> { context ->
@@ -60,7 +60,7 @@ class LoopRoutingTest : VerticleTestCase() {
                         listOf(testEvent {})
                     }
                 }
-                .loop({ stepBeforeRoutingCounter.get() >= 3 }) { loop ->
+                .whileTrue({ stepBeforeRoutingCounter.get() < 3 }) { loop ->
                     loop
                         .step("step-browser-agent") {
                             lambda<TestAggregate, TestEvent> { context ->

@@ -4,7 +4,7 @@ import metisloop.shared.proto.ProtoEnvelope
 import metisloop.shared.proto.ext.unpack
 import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.scenariorunner.domain.*
+import metisloop.workflows.flows.scenariorunner.v1.*
 
 class ScenarioRunnerDomain :
     FlowDomain<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
@@ -27,25 +27,95 @@ class ScenarioRunnerDomain :
         event: ScenarioRunnerEvent,
     ): ScenarioRunnerAggregate {
         return when {
-            event.hasFlowStarted() -> apply(aggregate, event.flowStarted)
-            event.hasObjectivesProcessed() -> apply(aggregate, event.objectivesProcessed)
-            event.hasStepGenerated() -> apply(aggregate, event.stepGenerated)
-            event.hasStepExecuted() -> apply(aggregate, event.stepExecuted)
+            event.hasRegressionScenarioStarted() ->
+                apply(aggregate, event.regressionScenarioStarted)
+            event.hasExploratoryScenarioStarted() ->
+                apply(aggregate, event.exploratoryScenarioStarted)
+            event.hasObjectiveStarted() -> apply(aggregate, event.objectiveStarted)
+            event.hasStepPrepared() -> apply(aggregate, event.stepPrepared)
+            event.hasStepStarted() -> apply(aggregate, event.stepStarted)
+            event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
-            event.hasFlowCompleted() -> apply(aggregate, event.flowCompleted)
+            event.hasScenarioCompleted() -> apply(aggregate, event.scenarioCompleted)
             else -> aggregate
         }
     }
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.FlowStarted,
+        event: ScenarioRunnerEvent.RegressionScenarioStarted,
     ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
+        // Set scenario type
+        this.scenarioType = ScenarioType.REGRESSION
+
         event.objectivesList.forEach { eventObj ->
             this.objectives.add(
                 ScenarioRunnerAggregateKt.scenarioObjective {
+                    this.id = eventObj.id
                     this.description = eventObj.description
                     this.validationTarget = eventObj.validationTarget
+                    // No steps added here - they will come from StepPrepared events
+                }
+            )
+
+            // Store original steps for PublishRegressionSteps to access
+            if (eventObj.stepsCount > 0) {
+                this.originalRegressionObjectives.add(
+                    ScenarioRunnerAggregateKt.regressionObjectiveWithSteps {
+                        this.objectiveId = eventObj.id
+                        eventObj.stepsList.forEach { step ->
+                            this.originalSteps.add(
+                                ScenarioRunnerAggregateKt.step {
+                                    this.id = step.id
+                                    this.name = step.name
+                                    this.description = step.description
+                                }
+                            )
+                        }
+                    }
+                )
+            }
+        }
+        this.persona =
+            ScenarioRunnerAggregateKt.runnerPersona {
+                this.description = event.persona.description
+                this.traits.addAll(event.persona.traitsList)
+            }
+        this.totalObjectives = event.objectivesCount
+        this.currentObjectiveIndex = 0
+        this.runnerComplete = false
+        this.passedObjectives = 0
+        this.totalSteps = 0 // Will be updated as steps are prepared
+        this.passedSteps = 0
+
+        // Initialize objective statuses without steps
+        event.objectivesList.forEach { objective ->
+            this.objectiveStatuses.add(
+                ScenarioRunnerAggregateKt.objectiveStatus {
+                    this.objectiveId = objective.id
+                    this.objectiveDescription = objective.description
+                    this.completed = false
+                    this.passed = false
+                    this.totalStepsForObjective = 0 // Will be updated as steps are prepared
+                }
+            )
+        }
+    }
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.ExploratoryScenarioStarted,
+    ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
+        // Set scenario type
+        this.scenarioType = ScenarioType.EXPLORATORY
+
+        event.objectivesList.forEach { eventObj ->
+            this.objectives.add(
+                ScenarioRunnerAggregateKt.scenarioObjective {
+                    this.id = eventObj.id
+                    this.description = eventObj.description
+                    this.validationTarget = eventObj.validationTarget
+                    // No steps added here - they will come from StepPrepared events
                 }
             )
         }
@@ -56,21 +126,20 @@ class ScenarioRunnerDomain :
             }
         this.totalObjectives = event.objectivesCount
         this.currentObjectiveIndex = 0
-        this.currentStepIndex = 0
         this.runnerComplete = false
         this.passedObjectives = 0
-        this.totalSteps = 0
+        this.totalSteps = 0 // Will be updated as steps are prepared
         this.passedSteps = 0
 
-        // Initialize objective statuses
-        event.objectivesList.forEachIndexed { index, objective ->
+        // Initialize objective statuses without steps
+        event.objectivesList.forEach { objective ->
             this.objectiveStatuses.add(
                 ScenarioRunnerAggregateKt.objectiveStatus {
-                    this.objectiveIndex = index
+                    this.objectiveId = objective.id
                     this.objectiveDescription = objective.description
                     this.completed = false
                     this.passed = false
-                    this.totalStepsForObjective = 0
+                    this.totalStepsForObjective = 0 // Will be updated as steps are prepared
                 }
             )
         }
@@ -78,58 +147,102 @@ class ScenarioRunnerDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.ObjectivesProcessed,
-    ): ScenarioRunnerAggregate = aggregate.copy { this.totalSteps = event.totalSteps }
+        event: ScenarioRunnerEvent.ObjectiveStarted,
+    ): ScenarioRunnerAggregate = aggregate // No state changes needed for ObjectiveStarted
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.StepGenerated,
+        event: ScenarioRunnerEvent.StepPrepared,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
-            val objectiveStatus =
-                this.objectiveStatuses[event.objectiveIndex].copy {
-                    this.totalStepsForObjective++
-                    this.steps.add(
-                        ScenarioRunnerAggregateKt.stepResult {
-                            this.stepIndex = event.stepIndex
-                            this.stepName = event.stepName
-                            this.stepDescription = event.stepDescription
-                            this.executed = false
-                            this.passed = false
-                            this.resultMessage = ""
+            // Add the single generated step to the objective
+            val updatedObjectives =
+                aggregate.objectivesList.map { objective ->
+                    if (objective.id == event.objectiveId) {
+                        objective.copy {
+                            this.steps.add(
+                                ScenarioRunnerAggregateKt.step {
+                                    this.id = event.generatedStep.id
+                                    this.name = event.generatedStep.name
+                                    this.description = event.generatedStep.description
+                                }
+                            )
                         }
-                    )
+                    } else {
+                        objective
+                    }
                 }
-            this.objectiveStatuses[event.objectiveIndex] = objectiveStatus
+
+            this.objectives.clear()
+            this.objectives.addAll(updatedObjectives)
+
+            // Update objective status with the new step
+            val updatedObjectiveStatuses =
+                aggregate.objectiveStatusesList.map { objectiveStatus ->
+                    if (objectiveStatus.objectiveId == event.objectiveId) {
+                        val currentStepCount = objectiveStatus.stepsCount
+                        objectiveStatus.copy {
+                            this.totalStepsForObjective = currentStepCount + 1
+                            this.steps.add(
+                                ScenarioRunnerAggregateKt.stepResult {
+                                    this.stepId = event.generatedStep.id
+                                    this.stepName = event.generatedStep.name
+                                    this.stepDescription = event.generatedStep.description
+                                    this.executed = false
+                                    this.passed = false
+                                    this.resultMessage = ""
+                                }
+                            )
+                        }
+                    } else {
+                        objectiveStatus
+                    }
+                }
+
+            this.objectiveStatuses.clear()
+            this.objectiveStatuses.addAll(updatedObjectiveStatuses)
+
+            // Update total steps count
+            this.totalSteps = updatedObjectives.sumOf { it.stepsCount }
         }
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.StepExecuted,
+        event: ScenarioRunnerEvent.StepStarted,
+    ): ScenarioRunnerAggregate = aggregate // No state changes needed for StepStarted
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.StepCompleted,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
-            val objectiveStatus = this.objectiveStatuses[event.objectiveIndex]
-            val updatedSteps =
-                objectiveStatus.stepsList.mapIndexed { index, step ->
-                    if (index == event.stepIndex) {
-                        step.copy {
-                            this.executed = true
-                            this.passed = event.passed
-                            this.resultMessage = event.resultMessage
+            val updatedObjectiveStatuses =
+                aggregate.objectiveStatusesList.map { objectiveStatus ->
+                    if (objectiveStatus.objectiveId == event.objectiveId) {
+                        val updatedSteps =
+                            objectiveStatus.stepsList.map { step ->
+                                if (step.stepId == event.stepId) {
+                                    step.copy {
+                                        this.executed = true
+                                        this.passed = event.passed
+                                        this.resultMessage = event.resultMessage
+                                    }
+                                } else {
+                                    step
+                                }
+                            }
+
+                        objectiveStatus.copy {
+                            this.steps.clear()
+                            this.steps.addAll(updatedSteps)
                         }
                     } else {
-                        step
+                        objectiveStatus
                     }
                 }
 
-            val updatedObjectiveStatus =
-                objectiveStatus.copy {
-                    this.steps.clear()
-                    this.steps.addAll(updatedSteps)
-                }
-
-            this.objectiveStatuses[event.objectiveIndex] = updatedObjectiveStatus
-            this.currentStepIndex = event.stepIndex + 1
+            this.objectiveStatuses.clear()
+            this.objectiveStatuses.addAll(updatedObjectiveStatuses)
 
             if (event.passed) {
                 this.passedSteps++
@@ -141,15 +254,25 @@ class ScenarioRunnerDomain :
         event: ScenarioRunnerEvent.ObjectiveCompleted,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
-            val objectiveStatus =
-                this.objectiveStatuses[event.objectiveIndex].copy {
-                    this.completed = true
-                    this.passed = event.overallPassed
+            val updatedObjectiveStatuses =
+                aggregate.objectiveStatusesList.map { objectiveStatus ->
+                    if (objectiveStatus.objectiveId == event.objectiveId) {
+                        objectiveStatus.copy {
+                            this.completed = true
+                            this.passed = event.overallPassed
+                        }
+                    } else {
+                        objectiveStatus
+                    }
                 }
 
-            this.objectiveStatuses[event.objectiveIndex] = objectiveStatus
-            this.currentObjectiveIndex = event.objectiveIndex + 1
-            this.currentStepIndex = 0
+            this.objectiveStatuses.clear()
+            this.objectiveStatuses.addAll(updatedObjectiveStatuses)
+
+            // Find the current objective index to increment it
+            val currentObjectiveIndex =
+                aggregate.objectivesList.indexOfFirst { it.id == event.objectiveId }
+            this.currentObjectiveIndex = currentObjectiveIndex + 1
 
             if (event.overallPassed) {
                 this.passedObjectives++
@@ -158,7 +281,7 @@ class ScenarioRunnerDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.FlowCompleted,
+        event: ScenarioRunnerEvent.ScenarioCompleted,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             this.runnerComplete = true

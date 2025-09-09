@@ -1,55 +1,60 @@
 package metisloop.workflows.flows.scenariorunner
 
-import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.FlowServices
-import metisloop.workflow.graph.builder.WorkflowBuilderStart
-import metisloop.workflows.flows.scenariorunner.domain.*
+import metisloop.workflow.flows.shared.buildFlow
 import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerSteps
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioType
 
 class ScenarioRunnerBuilder(flowServices: FlowServices) :
     FlowBuilder<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
 
+    private val steps = ScenarioRunnerSteps(flowServices)
+
     override fun name() = FlowName.SCENARIO_RUNNER_V1
 
     override fun build() =
-        buildWorkflow()
+        buildFlow()
             .start("initialize") { steps.initialize }
-            .loop({ !it.hasMoreObjectivesToProcess() }) { objLoop ->
-                objLoop.step("generate-steps-for-objective") { steps.generateStepsForObjective }
-                objLoop.loop({ !it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
-                    stepLoop.step("execute-step") { steps.executeStep }
+            .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
+                objLoop.step("start-objective") { steps.startObjective }
+                objLoop.route({ it.isExploratory() }) { route ->
+                    route.step("generate-exploratory-steps") { steps.generateExploratorySteps }
+                }
+                objLoop.route({ it.isRegression() }) { route ->
+                    route.step("publish-regression-steps") { steps.publishRegressionSteps }
+                }
+                objLoop.whileTrue({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
+                    stepLoop.step("start-step") { steps.startStep }
+                    // work will be done here
+                    stepLoop.step("complete-step") { steps.completeStep }
                 }
                 objLoop.step("complete-objective") { steps.completeObjective }
             }
+            .onError("handle-error") { steps.handleScenarioError }
             .finish("complete-simulation") { steps.completeSimulation }
             .build()
-
-    private val steps = ScenarioRunnerSteps()
-}
-
-// Extension function to avoid verbose type parameters when the types are already known from
-// FlowBuilder context
-private fun <
-    INPUT : GeneratedMessage,
-    AGGREGATE : GeneratedMessage,
-    EVENT : GeneratedMessage,
-> FlowBuilder<INPUT, AGGREGATE, EVENT>.buildWorkflow():
-    WorkflowBuilderStart<INPUT, AGGREGATE, EVENT> {
-    return metisloop.workflow.graph.buildWorkflow()
 }
 
 internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
     currentObjectiveIndex < totalObjectives
 
-internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean =
-    if (currentObjectiveIndex < objectiveStatusesCount) {
-        val currentObjectiveStatus = objectiveStatusesList[currentObjectiveIndex]
-        currentStepIndex < currentObjectiveStatus.totalStepsForObjective
+internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean {
+    getCurrentObjective() ?: return false
+    val currentObjectiveStatus = getCurrentObjectiveStatus() ?: return false
+
+    return if (isRegression()) {
+        // For regression, steps come from the objective itself
+        currentObjectiveStatus.stepsList.any { !it.executed }
     } else {
-        false
+        // For exploratory, steps are generated and stored in status
+        currentObjectiveStatus.stepsList.any { !it.executed }
     }
+}
 
 internal fun ScenarioRunnerAggregate.getCurrentObjective():
     ScenarioRunnerAggregate.ScenarioObjective? =
@@ -59,3 +64,11 @@ internal fun ScenarioRunnerAggregate.getCurrentObjectiveStatus():
     ScenarioRunnerAggregate.ObjectiveStatus? =
     if (currentObjectiveIndex < objectiveStatusesCount) objectiveStatusesList[currentObjectiveIndex]
     else null
+
+internal fun ScenarioRunnerAggregate.isExploratory(): Boolean {
+    return scenarioType == ScenarioType.EXPLORATORY
+}
+
+internal fun ScenarioRunnerAggregate.isRegression(): Boolean {
+    return scenarioType == ScenarioType.REGRESSION
+}

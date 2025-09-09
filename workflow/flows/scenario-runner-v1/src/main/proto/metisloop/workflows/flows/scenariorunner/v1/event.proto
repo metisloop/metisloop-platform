@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.scenariorunner.v1;
+
+option java_multiple_files = true;
+
+message ScenarioRunnerEvent {
+  oneof event {
+    RegressionScenarioStarted regression_scenario_started = 1;
+    ExploratoryScenarioStarted exploratory_scenario_started = 2;
+    ObjectiveStarted objective_started = 3;
+    StepPrepared step_prepared = 4;
+    StepStarted step_started = 5;
+    StepCompleted step_completed = 6;
+    ObjectiveCompleted objective_completed = 7;
+    ScenarioError scenario_error = 98;
+    ScenarioCompleted scenario_completed = 99;
+  }
+
+  message RegressionScenarioStarted {
+    repeated ScenarioObjective objectives = 1;
+    ScenarioPersona persona = 2;
+  }
+
+  message ExploratoryScenarioStarted {
+    repeated ScenarioObjective objectives = 1;
+    ScenarioPersona persona = 2;
+  }
+
+  message ObjectiveStarted {
+    string objective_id = 1;
+    string objective_description = 2;
+  }
+
+  message StepPrepared{
+    string objective_id = 1;
+    Step generated_step = 2;
+  }
+
+  message StepStarted{
+    string objective_id = 1;
+    string step_id = 2;
+  }
+
+  message StepCompleted {
+    string objective_id = 1;
+    string step_id = 2;
+    string step_name = 3;
+    bool passed = 4;
+    string result_message = 5;
+  }
+
+  message ObjectiveCompleted {
+    string objective_id = 1;
+    string objective_description = 2;
+    bool overall_passed = 3;
+    int32 total_steps = 4;
+    int32 passed_steps = 5;
+  }
+
+  message ScenarioError {
+    string error_message = 1;
+    string error_step = 2;
+    string stack_trace = 3;
+  }
+
+  message ScenarioCompleted {
+    int32 total_objectives = 1;
+    int32 passed_objectives = 2;
+    int32 total_steps = 3;
+    int32 passed_steps = 4;
+    bool runner_successful = 5;
+  }
+
+  message ScenarioObjective {
+    string id = 1;
+    string description = 2;
+    string validation_target = 3;
+    repeated Step steps = 4;
+  }
+
+  message Step {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+  }
+
+  message ScenarioPersona {
+    string description = 1;
+    repeated string traits = 2;
+  }
+}

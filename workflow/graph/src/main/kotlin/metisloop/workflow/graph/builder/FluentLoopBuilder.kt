@@ -1,11 +1,6 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
-import kotlin.collections.forEach
-import kotlin.collections.getOrPut
-import kotlin.collections.isNotEmpty
-import kotlin.collections.plusAssign
-import kotlin.let
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
@@ -30,6 +25,8 @@ class FluentLoopBuilder<
     internal val pendingRouteEndNodes = mutableListOf<Node<INPUT, AGGREGATE, EVENT>>()
     private var routeSourceNode: Node<INPUT, AGGREGATE, EVENT>? = null
 
+    internal var pendingNestedLoopBuilder: FluentLoopBuilder<INPUT, AGGREGATE, EVENT>? = null
+
     /**
      * Defines a processing step within the loop body.
      *
@@ -53,6 +50,12 @@ class FluentLoopBuilder<
                 }
                 pendingRouteEndNodes.clear()
                 routeSourceNode = null
+            }
+            if (pendingNestedLoopBuilder != null) {
+                val nestedLoopBuilder = pendingNestedLoopBuilder!!
+                nestedLoopBuilder.lastNode!!.children +=
+                    Edge(node, condition = nestedLoopBuilder.exitCondition, joinFromAny = true)
+                pendingNestedLoopBuilder = null
             } else {
                 // Normal connection from lastNode to this step
                 lastNode?.let { last -> last.children += Edge(node) }
@@ -135,15 +138,15 @@ class FluentLoopBuilder<
     }
 
     /**
-     * Defines a nested loop within this loop body.
+     * Defines a nested loop within this loop body that continues while a condition is true.
      *
-     * @param exitCondition Function that evaluates the aggregate to determine if the nested loop
-     *   should exit
+     * @param continueCondition Function that evaluates the aggregate to determine if the nested
+     *   loop should continue
      * @param build Fluent builder function that defines the nested loop body
      * @return This loop builder for method chaining
      */
-    fun loop(
-        exitCondition: (AGGREGATE) -> Boolean,
+    fun whileTrue(
+        continueCondition: (AGGREGATE) -> Boolean,
         build:
             (FluentLoopBuilder<INPUT, AGGREGATE, EVENT>) -> FluentLoopBuilder<
                     INPUT,
@@ -151,20 +154,19 @@ class FluentLoopBuilder<
                     EVENT,
                 >,
     ): FluentLoopBuilder<INPUT, AGGREGATE, EVENT> {
-        val nestedLoopBuilder =
-            FluentLoopBuilder<INPUT, AGGREGATE, EVENT>(parentBuilder, exitCondition)
+        // Convert continueCondition to exitCondition for internal use
+        val exitCondition: (AGGREGATE) -> Boolean = { !continueCondition(it) }
+
+        val nestedLoopBuilder = FluentLoopBuilder(parentBuilder, exitCondition)
         build(nestedLoopBuilder)
 
-        // Create a composite node that represents the entire nested loop
-        val loopNodeId = "nested-loop-${parentBuilder.nodeMap.size}"
-
-        // First, create the internal loop-back edges for the nested loop (like
-        // FluentWorkflowBuilder does)
+        // First, create the internal loop-back edges for the nested loop
         if (nestedLoopBuilder.startNode != null) {
             val allEndNodes =
                 listOfNotNull(nestedLoopBuilder.lastNode) + nestedLoopBuilder.pendingRouteEndNodes
             allEndNodes.forEach { endNode ->
-                // Create the loop back edge (stop when exit condition is true)
+                // Create the loop back edge (stop when exit condition is true, i.e., when continue
+                // condition is false)
                 nestedLoopBuilder.startNode?.let { start ->
                     endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true)
                 }
@@ -186,15 +188,22 @@ class FluentLoopBuilder<
                     routeSourceNode = null
                 } else {
                     // Normal connection from lastNode to nested loop
-                    lastNode?.let { last ->
-                        last.children +=
-                            Edge(nestedLoopBuilder.startNode!!, stopLoopIf = exitCondition)
-                    }
+                    lastNode?.let { last -> last.children += Edge(nestedLoopBuilder.startNode!!) }
                 }
             }
 
-            // Set the nested loop's last node as our current last node
-            lastNode = nestedLoopBuilder.lastNode
+            // Propagate nested exits to outer for proper loop-back coverage
+            nestedLoopBuilder.pendingRouteEndNodes.forEach { pendingRouteEndNodes.add(it) }
+            lastNode =
+                if (nestedLoopBuilder.lastNode != null) {
+                    // If no pending routes, treat nested last as outer last
+                    nestedLoopBuilder.lastNode
+                } else {
+                    // If nested ends with unresolved routes, don't set lastNode (use pending for
+                    // convergence)
+                    null
+                }
+            this.pendingNestedLoopBuilder = nestedLoopBuilder
         }
 
         return this

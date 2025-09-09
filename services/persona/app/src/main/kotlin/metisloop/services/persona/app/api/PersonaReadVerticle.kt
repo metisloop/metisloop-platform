@@ -7,7 +7,7 @@ import metisloop.services.persona.api.GetPersonaRequest
 import metisloop.services.persona.api.ListPersonasRequest
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
-import metisloop.services.persona.app.db.PersonaDaoFactory
+import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus
@@ -18,6 +18,7 @@ import metisloop.shared.proto.status.StatusErrors
 class PersonaReadVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
     private val personaDao = daoFactory.createPersonaDao()
+    private val traitDao = daoFactory.createTraitDao()
 
     override fun resolveAddress(config: JsonObject): String {
         return PersonaConst.VerticleAddress.READ_PERSONA_ADDRESS
@@ -48,7 +49,7 @@ class PersonaReadVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             )
         }
 
-        val traits = personaDao.findTraits(personaId)
+        val traits = traitDao.findByPersonaId(personaId)
         val persona = PersonaMapper.toProtoPersona(personaRecord, traits)
 
         message.reply(
@@ -67,7 +68,7 @@ class PersonaReadVerticle(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         val personaRecords = personaDao.findAll()
         val personas =
             personaRecords.map { record ->
-                val traits = personaDao.findTraits(record.personaId ?: "")
+                val traits = traitDao.findByPersonaId(record.personaId ?: "")
                 PersonaMapper.toProtoPersona(record, traits)
             }
 

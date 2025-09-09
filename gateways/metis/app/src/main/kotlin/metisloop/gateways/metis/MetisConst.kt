@@ -9,5 +9,7 @@ object MetisConst {
     object VerticleAddress {
         const val WRITE_PERSONA_ADDRESS = "persona.write.address"
         const val READ_PERSONA_ADDRESS = "persona.read.address"
+        const val WRITE_SCENARIO_ADDRESS = "scenario.write.address"
+        const val READ_SCENARIO_ADDRESS = "scenario.read.address"
     }
 }
