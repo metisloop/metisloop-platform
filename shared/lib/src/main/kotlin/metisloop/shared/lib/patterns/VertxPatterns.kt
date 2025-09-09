@@ -10,6 +10,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.alertSlack
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -17,19 +18,20 @@ import org.slf4j.LoggerFactory
 val logger: Logger = LoggerFactory.getLogger("VertxPatterns")
 const val ERROR_MESSAGE = "Internal server error"
 
+const val STREAM_REPLY_ADDRESS = "stream-reply-address"
+
 inline fun <REQ, reified RES> streamSafely(
     eventBus: EventBus,
     targetAddress: String,
-    streamAddress: String,
     request: REQ,
 ): Flow<RES> {
     return callbackFlow {
+        val streamAddress = createUUID()
         val consumer: MessageConsumer<RES> =
             eventBus.consumer(streamAddress) { message -> trySend(message.body()) }
-
         // Send the request to trigger event streaming for this session
-        eventBus.send(targetAddress, request)
-
+        val deliveryOption = DeliveryOptions().addHeader(STREAM_REPLY_ADDRESS, streamAddress)
+        eventBus.send(targetAddress, request, deliveryOption)
         awaitClose { consumer.unregister() }
     }
 }

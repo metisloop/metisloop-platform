@@ -63,17 +63,10 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
         )
 
     override fun streamFlowRun(request: StreamFlowRunRequest): Flow<FlowRunEvent> =
-        streamSafely(
-            eventBus,
-            targetAddress = workflowEventAddress,
-            streamAddress = streamAddress(request.runId),
-            request = streamWorkflow(request.runId, streamAddress(request.runId)),
-        )
+        streamSafely(eventBus, targetAddress = workflowEventAddress, request = request)
 
     fun streamWorkflow(runId: String, streamAddress: String) = streamWorkflowCommand {
         this.runId = runId
         this.streamAddress = streamAddress
     }
-
-    fun streamAddress(runId: String) = "${VerticleAddress.WORKFLOW_EVENTS_ADDRESS}.$runId"
 }

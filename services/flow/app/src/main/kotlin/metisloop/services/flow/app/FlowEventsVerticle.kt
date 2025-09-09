@@ -4,8 +4,9 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.FlowConst
 import metisloop.services.flow.api.FlowRunEvent
+import metisloop.services.flow.api.StreamFlowRunRequest
 import metisloop.services.flow.api.flowRunEvent
-import metisloop.services.flow.command.StreamWorkflowCommand
+import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.ControllerEvent
@@ -39,12 +40,17 @@ class FlowEventsVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
     }
 
     @MessageHandler
-    fun onStreamEventsRequest(message: Message<StreamWorkflowCommand>) {
+    fun onStreamEventsRequest(message: Message<StreamFlowRunRequest>) {
+
         val request = message.body()
+
+        val streamAddress = message.headers()[STREAM_REPLY_ADDRESS]
+
+        logInfo("Received request to stream - streaming results to $streamAddress")
+
         val runId = request.runId
-        val replyAddress = request.streamAddress
-        openSessions[runId] = replyAddress
-        runIdToEvents[runId]?.forEach { event -> send(replyAddress, asFlowRunEvent(event)) }
+        openSessions[runId] = streamAddress
+        runIdToEvents[runId]?.forEach { event -> send(streamAddress, asFlowRunEvent(event)) }
     }
 
     private fun asFlowRunEvent(controllerEvent: ControllerEvent): FlowRunEvent = flowRunEvent {

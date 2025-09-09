@@ -21,7 +21,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
     private val lifecycleEvents = mutableListOf<LifecycleEvent>()
     private lateinit var observer: CancellableObserver<Any, FlowRunEvent>
 
-    fun observe() =
+    fun observe(onFlowEvent: (E) -> Unit = {}) =
         observeSafely<FlowRunEvent>(
                 onNext = { streamEvent ->
                     if (streamEvent.hasLifecycleEvent()) {
@@ -34,6 +34,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
                     if (streamEvent.hasFlowEvent()) {
                         val event = streamEvent.flowEvent.unpack(parser)
                         flowEvents.add(event)
+                        onFlowEvent(event)
                     }
                 },
                 onError = { workflowFinished.set(true) },
