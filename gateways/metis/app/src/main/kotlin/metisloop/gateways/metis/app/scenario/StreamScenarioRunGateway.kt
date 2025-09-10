@@ -2,15 +2,12 @@ package metisloop.gateways.metis.app.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import kotlin.collections.iterator
-import kotlin.time.Duration.Companion.minutes
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import metisloop.gateways.metis.MetisConst
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.app.MetisContext
+import metisloop.services.scenario.api.ScenarioRunEvents
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
+import metisloop.shared.lib.patterns.observeSafely
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -24,7 +21,7 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
     }
 
     @MessageHandler
-    suspend fun onStreamScenarioRunRequest(message: Message<StreamScenarioRunRequest>) {
+    fun onStreamScenarioRunRequest(message: Message<StreamScenarioRunRequest>) {
         val request = message.body()
         val streamAddress = message.headers()[STREAM_REPLY_ADDRESS]
 
@@ -34,14 +31,18 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
 
         val serviceRequest = asServiceStreamRequest(request)
 
-        withTimeout(5.minutes) {
-            withContext(Dispatchers.IO) {
-                val eventIterator = scenarioClient.streamScenarioRun(serviceRequest)
-                for (serviceEvent in eventIterator) {
+        val observer =
+            observeSafely<ScenarioRunEvents>(
+                onNext = { serviceEvent ->
                     val gatewayEvent = asGatewayScenarioRunEvents(serviceEvent)
                     send(streamAddress, gatewayEvent)
-                }
-            }
-        }
+                },
+                onError = { error ->
+                    logError("Stream error in scenario run: ${error.message}", error as? Exception)
+                },
+                onComplete = { logInfo("Scenario run stream completed") },
+            )
+
+        scenarioClient.streamScenarioRun(serviceRequest, observer)
     }
 }
