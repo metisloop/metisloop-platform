@@ -8,19 +8,17 @@ data class ControllerContext<
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
 >(
-    val workflowId: String,
+    val flowId: String,
     val runId: String,
-    val workflowName: String,
+    val flowName: String,
     val controllerAddress: String,
     val eventAddress: String,
     val domain: Domain<INPUT, AGGREGATE, EVENT>,
 ) {
 
-    fun inputNodeAddress(nodeId: String): String =
-        "workflow.$workflowName.$workflowId.input.$nodeId"
+    fun inputNodeAddress(nodeId: String): String = "workflow.$flowName.$flowId.input.$nodeId"
 
-    fun resultNodeAddress(nodeId: String): String =
-        "workflow.$workflowName.$workflowId.result.$nodeId"
+    fun resultNodeAddress(nodeId: String): String = "workflow.$flowName.$flowId.result.$nodeId"
 
     companion object {
         fun <
@@ -35,9 +33,9 @@ data class ControllerContext<
             codec: Domain<INPUT, AGGREGATE, EVENT>,
         ): ControllerContext<INPUT, AGGREGATE, EVENT> {
             return ControllerContext(
-                workflowId = workflowId,
+                flowId = workflowId,
                 runId = runId,
-                workflowName = workflowName,
+                flowName = workflowName,
                 controllerAddress = createControllerAddress(runId),
                 eventAddress = eventAddress,
                 domain = codec,

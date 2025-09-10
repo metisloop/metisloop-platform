@@ -9,18 +9,22 @@ import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.NodeResult.NodeError
 import metisloop.workflow.graph.Node
 import metisloop.workflow.graph.WorkflowGraph
+import org.slf4j.LoggerFactory
 
 class ControllerResultHandler<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
 >(
-    private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
-    private val controllerPublisher: ControllerPublisher,
     private val workflowGraph: WorkflowGraph<INPUT, AGGREGATE, EVENT>,
-    private val send: (String, Any) -> Unit,
-    private val logInfo: (String) -> Unit,
+    private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
+    private val state: ControllerState<AGGREGATE>,
+    private val router: ControllerRouter<INPUT, AGGREGATE, EVENT>,
+    private val controllerPublisher: ControllerPublisher,
+    private val send: (String, GeneratedMessage) -> Unit,
 ) {
+
+    private val logger = LoggerFactory.getLogger(this::class.java)
 
     private val nodes = workflowGraph.nodes
     private val errorNode = workflowGraph.errorNode
@@ -28,23 +32,18 @@ class ControllerResultHandler<
     private val nodeIdToNode: Map<String, Node<INPUT, AGGREGATE, EVENT>> =
         (nodes + listOfNotNull(errorNode)).associateBy { it.nodeId }
 
-    fun handle(
-        msg: Message<NodeResult>,
-        state: ControllerState<AGGREGATE>,
-        router: ControllerRouter<INPUT, AGGREGATE, EVENT>,
-        tidyUp: () -> Unit,
-    ) {
+    fun handle(msg: Message<NodeResult>, tidyUp: () -> Unit) {
         val result = msg.body()
         val domain = context.domain
         val nodeId = result.nodeId
-        logInfo("📩 Result message received from node [$nodeId]")
+        logger.info("📩 Result message received from node [$nodeId]")
 
         val node = nodeIdToNode[nodeId] ?: error("Unknown node ID: $nodeId")
 
         val newAggregate =
             result.eventsList
                 .map { domain.unpackEvent(it) }
-                .onEach { logInfo("Event Produced : $it") }
+                .onEach { logger.info("Event Produced : $it") }
                 .fold(state.latestAggregate!!) { agg, event -> domain.applyEvent(agg, event) }
 
         state.latestAggregate = newAggregate
@@ -71,7 +70,7 @@ class ControllerResultHandler<
     ) {
         val eventId = UUID.randomUUID().toString()
         state.pendingInputEvents[eventId] = context.inputNodeAddress(node.nodeId)
-        logInfo("📬 Input Requested from [${node.nodeId}] with event id: [$eventId]")
+        logger.info("📬 Input Requested from [${node.nodeId}] with event id: [$eventId]")
         controllerPublisher.publishNodeInputRequested(node.nodeId, eventId, result.eventsList)
     }
 
@@ -83,7 +82,7 @@ class ControllerResultHandler<
         router: ControllerRouter<INPUT, AGGREGATE, EVENT>,
         tidyUp: () -> Unit,
     ) {
-        logInfo("📬 Result from [${node.nodeId}]")
+        logger.info("📬 Result from [${node.nodeId}]")
         controllerPublisher.publishNodeFlowEvents(node.nodeId, result.eventsList)
         state.currentRunningNodes.remove(node.nodeId)
         val aggregate = state.latestAggregate!!
@@ -141,18 +140,18 @@ class ControllerResultHandler<
         state: ControllerState<AGGREGATE>,
         tidyUp: () -> Unit,
     ) {
-        logInfo("🚨 Error in node [$failedNodeId]: ${error.errorMessage}")
+        logger.info("🚨 Error in node [$failedNodeId]: ${error.errorMessage}")
         controllerPublisher.publishNodeFailedEvent(failedNodeId, error.errorMessage)
 
         when {
             errorNode != null && !state.cancelled -> {
-                logInfo("🔄 Routing to error node [${errorNode.nodeId}]")
+                logger.info("🔄 Routing to error node [${errorNode.nodeId}]")
                 controllerPublisher.publishNodeStartedEvent(errorNode.nodeId)
                 state.currentRunningNodes.add(errorNode.nodeId)
                 send(context.inputNodeAddress(errorNode.nodeId), aggregate)
             }
             state.cancelled -> {
-                logInfo("🛑 Error occurred in cancelled workflow - terminating")
+                logger.info("🛑 Error occurred in cancelled workflow - terminating")
                 controllerPublisher.publishWorkflowCancelledEvent(
                     state.cancellationReason ?: "unknown",
                     forced = false,
@@ -161,7 +160,7 @@ class ControllerResultHandler<
                 tidyUp()
             }
             else -> {
-                logInfo("❌ No error node defined - workflow failed")
+                logger.info("❌ No error node defined - workflow failed")
                 controllerPublisher.publishWorkflowFailedEvent(failedNodeId, error)
                 tidyUp()
             }

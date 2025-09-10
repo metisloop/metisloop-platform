@@ -5,25 +5,28 @@ import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.domain.NodeConst
-import metisloop.workflow.graph.Node
+import metisloop.workflow.graph.WorkflowGraph
+import org.slf4j.LoggerFactory
 
-class ControllerDeployer<
+class ControllerDeployment<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
 >(
-    private val vertx: Vertx,
+    private val workflowGraph: WorkflowGraph<INPUT, AGGREGATE, EVENT>,
     private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
+    private val vertx: Vertx,
     private val config: JsonObject,
 ) {
 
+    private val logger = LoggerFactory.getLogger(this::class.java)
+
     private var deployedVerticles: VerticleDeployer.DeployedVerticles? = null
 
-    suspend fun deployAll(
-        nodes: List<Node<INPUT, AGGREGATE, EVENT>>,
-        errorNode: Node<INPUT, AGGREGATE, EVENT>? = null,
-        logInfo: (String) -> Unit,
-    ): Int {
+    suspend fun deployAll(): Int {
+        val nodes = workflowGraph.nodes
+        val errorNode = workflowGraph.errorNode
+
         val deployer = VerticleDeployer(vertx, config)
         val visited = mutableSetOf<String>()
         val queue = ArrayDeque(nodes + listOfNotNull(errorNode))
@@ -36,12 +39,12 @@ class ControllerDeployer<
                         put(NodeConst.INPUT_ADDRESS, context.inputNodeAddress(node.nodeId))
                         put(NodeConst.RESULT_ADDRESS, context.resultNodeAddress(node.nodeId))
                         put(NodeConst.NODE_ID, node.nodeId)
-                        put(NodeConst.WORKFLOW_ID, context.workflowId)
+                        put(NodeConst.WORKFLOW_ID, context.flowId)
                         put(NodeConst.RETRIES, node.retries)
                     }
 
                 deployer.addWorker(instances = 1, config = nodeCfg, factory = { node.verticle() })
-                logInfo(
+                logger.info(
                     "✅ Queued deployment for [${node.nodeId}]${if (node == errorNode) " (ERROR NODE)" else ""}"
                 )
 
@@ -53,6 +56,7 @@ class ControllerDeployer<
     }
 
     suspend fun unDeploy() {
+        logger.info("Undeploying Nodes ...")
         deployedVerticles?.undeployAll()
     }
 }

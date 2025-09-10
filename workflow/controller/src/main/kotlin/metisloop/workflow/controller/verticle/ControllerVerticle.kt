@@ -8,7 +8,7 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.ControllerContext
-import metisloop.workflow.controller.ControllerDeployer
+import metisloop.workflow.controller.ControllerDeployment
 import metisloop.workflow.controller.ControllerResultHandler
 import metisloop.workflow.controller.ControllerRouter
 import metisloop.workflow.controller.ControllerState
@@ -33,18 +33,10 @@ class ControllerVerticle<
     private val errorNode = workflowGraph.errorNode
 
     private lateinit var state: ControllerState<AGGREGATE>
-    private lateinit var deployer: ControllerDeployer<INPUT, AGGREGATE, EVENT>
+    private lateinit var deployment: ControllerDeployment<INPUT, AGGREGATE, EVENT>
     private lateinit var router: ControllerRouter<INPUT, AGGREGATE, EVENT>
     private lateinit var resultHandler: ControllerResultHandler<INPUT, AGGREGATE, EVENT>
-
-    private val controllerPublisher =
-        ControllerPublisher(
-            workflowName = context.workflowName,
-            workflowId = context.workflowId,
-            runId = context.runId,
-        ) { event ->
-            vertx.eventBus().publish(context.eventAddress, event)
-        }
+    private lateinit var publisher: ControllerPublisher
 
     override fun resolveAddress(config: JsonObject): String = context.controllerAddress
 
@@ -53,59 +45,60 @@ class ControllerVerticle<
         logInfo(WorkflowPrinter.printWorkflow(workflowGraph))
 
         state = ControllerState()
-        deployer = ControllerDeployer(vertx, context, config)
-
-        val deployedCount = deployer.deployAll(nodes, errorNode, ::logInfo)
+        deployment = ControllerDeployment(workflowGraph, context, vertx, config)
+        publisher = ControllerPublisher(context) { address, message -> publish(address, message) }
 
         router =
             ControllerRouter(
-                context,
-                controllerPublisher,
                 workflowGraph,
-                { address, message -> send(address, message as GeneratedMessage) },
-                ::logInfo,
+                context,
+                state,
+                publisher,
+                { address, message -> send(address, message) },
             )
 
         resultHandler =
             ControllerResultHandler(
-                context,
-                controllerPublisher,
                 workflowGraph,
-                { address, message -> send(address, message as GeneratedMessage) },
-                ::logInfo,
+                context,
+                state,
+                router,
+                publisher,
+                { address, message -> send(address, message) },
             )
 
+        logInfo("Deploying Workflow Nodes ...")
+        val deployedCount = deployment.deployAll()
         logInfo("✅ Deployed $deployedCount nodes")
         router.setupRouting(::subscribeVerticleAddress)
     }
 
     @MessageHandler
     fun onStartControllerRequest(msg: Message<StartControllerRequest>) {
-        router.handleStartRequest(msg, nodes, state)
+        router.handleStartRequest(msg)
     }
 
     @MessageHandler
     fun onCancelControllerRequest(msg: Message<CancelControllerRequest>) {
-        router.handleCancelRequest(msg, state, ::tidyUp)
+        router.handleCancelRequest(msg, ::tidyUp)
     }
 
     @MessageHandler
     fun onNodeResult(msg: Message<NodeResult>) {
-        resultHandler.handle(msg, state, router, ::tidyUp)
+        resultHandler.handle(msg, ::tidyUp)
     }
 
     @MessageHandler
     fun onSubmitInputControllerRequest(msg: Message<SubmitInputControllerRequest>) {
-        router.handleInputSubmission(msg, state)
+        router.handleInputSubmission(msg)
     }
 
     private fun tidyUp() {
         logInfo(
-            "🎉 Workflow ${context.workflowName} (execution ${context.workflowId}) complete. Cleaning up…"
+            "🎉 Workflow ${context.flowName} (execution ${context.flowId}) complete. Cleaning up…"
         )
-
         launch {
-            deployer.unDeploy()
+            deployment.unDeploy()
             vertx.undeploy(deploymentID)
         }
     }
