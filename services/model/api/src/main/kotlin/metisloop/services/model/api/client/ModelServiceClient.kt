@@ -6,7 +6,7 @@ import metisloop.services.model.api.ModelServiceGrpc
 import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.tools.ToolRegistry
-import metisloop.shared.proto.client.AppClient
+import metisloop.shared.lib.app.AppClient
 
 class ModelServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
 

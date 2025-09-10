@@ -3,7 +3,6 @@ package metisloop.services.scenario.app
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.time.OffsetDateTime
-import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.ScenarioRunEventsKt.StepExecutedKt.assets
@@ -15,7 +14,6 @@ import metisloop.services.scenario.api.ScenarioRunEventsKt.stepExecuted
 import metisloop.services.scenario.api.ScenarioRunEventsKt.stepGenerated
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.scenarioRunEvents
-import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.ext.asProtoTimestamp
@@ -26,12 +24,11 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 
 @Suppress("unused")
-class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: FlowServiceClient) :
-    BaseVerticle() {
+class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
 
-    private val scenarioRunDao = daoFactory.createScenarioRunsDao()
+    private val scenarioRunDao = context.daoFactory.createScenarioRunsDao()
 
-    private val flowService = flowServiceClient.service()
+    private val flowService = context.flowServiceClient.service()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.STREAM_SCENARIO_RUN_ADDRESS

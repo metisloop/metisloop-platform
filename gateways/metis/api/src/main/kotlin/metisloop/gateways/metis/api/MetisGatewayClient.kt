@@ -2,7 +2,7 @@ package metisloop.gateways.metis.api
 
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
-import metisloop.shared.proto.client.AppClient
+import metisloop.shared.lib.app.AppClient
 
 class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channelConfig: JsonObject = config.getJsonObject("gateways").getJsonObject("metis")

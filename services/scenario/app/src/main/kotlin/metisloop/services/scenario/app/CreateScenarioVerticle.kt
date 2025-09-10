@@ -2,13 +2,12 @@ package metisloop.services.scenario.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.api.observer.FlowEventsObserver
+import metisloop.services.persona.api.Persona
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
-import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -22,15 +21,15 @@ import metisloop.workflows.flows.scenariosteps.ScenarioStepsInputBuilder
 import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
 
 @Suppress("unused")
-class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: FlowServiceClient) :
-    BaseVerticle() {
+class CreateScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
 
-    private val regressionStepsDao = daoFactory.createRegressionStepsDao()
-    private val scenarioDao = daoFactory.createScenarioDao()
-    private val objectiveDao = daoFactory.createObjectiveDao()
-    private val transactionManager = daoFactory.createTransactionManager()
+    private val regressionStepsDao = context.daoFactory.createRegressionStepsDao()
+    private val scenarioDao = context.daoFactory.createScenarioDao()
+    private val objectiveDao = context.daoFactory.createObjectiveDao()
+    private val transactionManager = context.daoFactory.createTransactionManager()
 
-    private val flowService = flowServiceClient.service()
+    private val flowService = context.flowServiceClient.service()
+    private val personaService = context.personaServiceClient.service()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS
@@ -51,6 +50,8 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
             )
         }
 
+        val persona = personaService.fetchPersona(request.personaId)
+
         val objectivesWithId =
             request.objectivesList.map {
                 val objectiveId = createUUID()
@@ -60,7 +61,7 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
         val regressionStepsWithIds: List<StepWithIds> =
             if (request.scenarioType == ScenarioType.SCENARIO_TYPE_REGRESSION) {
                 objectivesWithId
-                    .map { it.objectiveId to generateRegressionSteps(it.objective) }
+                    .map { it.objectiveId to generateRegressionSteps(persona, it.objective) }
                     .flatMap {
                         val objectiveId = it.first
                         it.second.map { step ->
@@ -77,7 +78,7 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 ScenarioType.SCENARIO_TYPE_EXPLORATORY -> {
                     val builder =
                         ExploratoryInputBuilder()
-                            .setPeronsa("tech savvy QA tester", listOf("curious"))
+                            .setPeronsa(persona.name, persona.traitsList.map { it.name })
                     objectivesWithId.forEach { objectivesWithId ->
                         builder.addObjective(
                             objectivesWithId.objectiveId,
@@ -92,7 +93,7 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                     val objectiveIdToSteps = regressionStepsWithIds.groupBy { it.objectiveId }
                     val builder =
                         RegressionInputBuilder()
-                            .setPeronsa("tech savvy QA tester", listOf("curious"))
+                            .setPeronsa(persona.name, persona.traitsList.map { it.name })
                     objectivesWithId.forEach { objectivesWithId ->
                         val objectiveId = objectivesWithId.objectiveId
                         builder.addObjective(
@@ -194,11 +195,12 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
     }
 
     private suspend fun generateRegressionSteps(
-        objective: CreateScenarioRequest.Objective
+        persona: Persona,
+        objective: CreateScenarioRequest.Objective,
     ): List<ScenarioStepsEvent.Step> {
         val input =
             ScenarioStepsInputBuilder()
-                .setPeronsa("QA Engineer", listOf("tech-savy"))
+                .setPeronsa(persona.name, persona.traitsList.map { it.toString() })
                 .setObjective(objective.goal, objective.expectation)
                 .build()
 

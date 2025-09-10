@@ -2,7 +2,7 @@ package metisloop.services.scenario.api
 
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
-import metisloop.shared.proto.client.AppClient
+import metisloop.shared.lib.app.AppClient
 
 class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channelConfig: JsonObject =

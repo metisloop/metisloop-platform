@@ -1,4 +1,4 @@
-package metisloop.shared.proto.client
+package metisloop.shared.lib.app
 
 import io.grpc.Channel
 import io.grpc.CompressorRegistry

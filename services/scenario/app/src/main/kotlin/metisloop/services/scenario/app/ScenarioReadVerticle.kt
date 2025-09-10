@@ -10,7 +10,6 @@ import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.api.scenarioRunEvents
-import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.failStatus
@@ -18,10 +17,10 @@ import metisloop.shared.proto.ext.successStatus
 import metisloop.shared.proto.status.StatusErrors
 
 @Suppress("unused")
-class ScenarioReadVerticle(daoFactory: ScenarioDaoFactory) : BaseVerticle() {
+class ScenarioReadVerticle(context: ScenarioContext) : BaseVerticle() {
 
-    private val scenarioDao = daoFactory.createScenarioDao()
-    private val objectiveDao = daoFactory.createObjectiveDao()
+    private val scenarioDao = context.daoFactory.createScenarioDao()
+    private val objectiveDao = context.daoFactory.createObjectiveDao()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.READ_SCENARIO_ADDRESS

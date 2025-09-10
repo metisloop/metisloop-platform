@@ -2,11 +2,9 @@ package metisloop.services.scenario.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.runScenarioResponse
-import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -15,14 +13,13 @@ import metisloop.shared.proto.ext.successStatus
 import metisloop.shared.proto.status.StatusErrors
 
 @Suppress("unused")
-class RunScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: FlowServiceClient) :
-    BaseVerticle() {
+class RunScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
 
-    private val scenarioDao = daoFactory.createScenarioDao()
-    private val scenarioRunDao = daoFactory.createScenarioRunsDao()
-    private val transactionManager = daoFactory.createTransactionManager()
+    private val scenarioDao = context.daoFactory.createScenarioDao()
+    private val scenarioRunDao = context.daoFactory.createScenarioRunsDao()
+    private val transactionManager = context.daoFactory.createTransactionManager()
 
-    private val flowService = flowServiceClient.service()
+    private val flowService = context.flowServiceClient.service()
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.RUN_SCENARIO_ADDRESS

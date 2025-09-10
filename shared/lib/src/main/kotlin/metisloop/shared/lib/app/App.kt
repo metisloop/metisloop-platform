@@ -1,6 +1,7 @@
 package metisloop.shared.lib.app
 
 import com.google.common.base.Stopwatch
+import com.zaxxer.hikari.HikariDataSource
 import io.vertx.config.ConfigRetriever
 import io.vertx.config.ConfigRetrieverOptions
 import io.vertx.config.ConfigStoreOptions
@@ -18,6 +19,9 @@ abstract class App(val vertxOptions: VertxOptions) : AutoCloseable {
 
     protected lateinit var vertx: Vertx
     protected val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    private val appClients = mutableSetOf<AppClient>()
+    private val dataSources = mutableSetOf<HikariDataSource>()
 
     fun start(vararg options: ConfigStoreOptions): Vertx {
         val eventLoopThreads = vertxOptions.eventLoopPoolSize
@@ -47,8 +51,18 @@ abstract class App(val vertxOptions: VertxOptions) : AutoCloseable {
         return vertx
     }
 
+    fun <C : AppClient> registerClient(block: () -> C): C {
+        val client = block()
+        appClients.add(client)
+        return client
+    }
+
     override fun close() {
-        logger.info("Stopping Application")
+        logger.info("Stopping App clients")
+        appClients.forEach { it.close() }
+        logger.info("Stopping Data sources")
+        dataSources.forEach { it.close() }
+        logger.info("Stopping App")
         vertx.close().get()
     }
 
