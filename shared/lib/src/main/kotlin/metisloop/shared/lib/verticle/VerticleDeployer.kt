@@ -63,7 +63,7 @@ class VerticleDeployer(private val vertx: Vertx, val defaultConfig: JsonObject =
         return deploymentIds
     }
 
-    class DeployedVerticles(private val vertx: Vertx, private val deploymentIds : List<String>) {
+    class DeployedVerticles(private val vertx: Vertx, private val deploymentIds: List<String>) {
         private val logger = LoggerFactory.getLogger(DeployedVerticles::class.java)
 
         fun deployedIds() = deploymentIds

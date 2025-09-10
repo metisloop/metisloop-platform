@@ -109,7 +109,11 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
         val startControllerAddress = createControllerAddress(runId)
 
         val deploymentId =
-            VerticleDeployer(vertx).apply { addWorker { controller } }.deployAll().first()
+            VerticleDeployer(vertx)
+                .apply { addWorker { controller } }
+                .deployAll()
+                .deployedIds()
+                .first()
 
         logInfo(
             "Controller deployed at address: $startControllerAddress with deployment ID: $deploymentId"

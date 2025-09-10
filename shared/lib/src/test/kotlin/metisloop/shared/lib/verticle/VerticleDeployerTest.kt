@@ -130,7 +130,10 @@ class VerticleDeployerTest {
 
         val deployedVerticles = deployer.deployAll()
 
-        assertEquals(1, deployedVerticles.deployedIds().size) // One deployment with multiple instances
+        assertEquals(
+            1,
+            deployedVerticles.deployedIds().size,
+        ) // One deployment with multiple instances
         assertTrue(deployedVerticles.deployedIds().all { it.isNotEmpty() })
     }
 
@@ -203,14 +206,18 @@ class VerticleDeployerTest {
 
         // Verify verticles are deployed in Vertx
         val vertxDeploymentsBefore = vertx.deploymentIDs()
-        assertTrue(deployedVerticles.deployedIds().all { id -> vertxDeploymentsBefore.contains(id) })
+        assertTrue(
+            deployedVerticles.deployedIds().all { id -> vertxDeploymentsBefore.contains(id) }
+        )
 
         // Undeploy all verticles
         deployedVerticles.undeployAll()
 
         // Verify verticles are no longer deployed in Vertx
         val vertxDeploymentsAfter = vertx.deploymentIDs()
-        assertTrue(deployedVerticles.deployedIds().none { id -> vertxDeploymentsAfter.contains(id) })
+        assertTrue(
+            deployedVerticles.deployedIds().none { id -> vertxDeploymentsAfter.contains(id) }
+        )
     }
 
     @Test
@@ -237,7 +244,9 @@ class VerticleDeployerTest {
 
         // Verify all deployment IDs are processed (no exception thrown)
         val vertxDeploymentsAfter = vertx.deploymentIDs()
-        assertTrue(deployedVerticles.deployedIds().none { id -> vertxDeploymentsAfter.contains(id) })
+        assertTrue(
+            deployedVerticles.deployedIds().none { id -> vertxDeploymentsAfter.contains(id) }
+        )
     }
 
     @Test
@@ -248,7 +257,11 @@ class VerticleDeployerTest {
         repeat(5) { cycle ->
             // Deploy all verticles
             val deployedVerticles = deployer.deployAll()
-            assertEquals(2, deployedVerticles.deployedIds().size, "Cycle $cycle: Should deploy 2 verticles")
+            assertEquals(
+                2,
+                deployedVerticles.deployedIds().size,
+                "Cycle $cycle: Should deploy 2 verticles",
+            )
             assertTrue(
                 deployedVerticles.deployedIds().all { it.isNotEmpty() },
                 "Cycle $cycle: All deployment IDs should be valid",

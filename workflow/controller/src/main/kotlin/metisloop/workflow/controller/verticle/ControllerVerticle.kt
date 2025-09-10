@@ -8,6 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.runBlocking
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer
@@ -45,7 +46,7 @@ class ControllerVerticle<
     private val latestAggregate = AtomicReference<AGGREGATE>()
     private val cleanupInProgress = AtomicBoolean(false)
 
-    private val deploymentIds = mutableListOf<String>()
+    private lateinit var deployedVerticles: VerticleDeployer.DeployedVerticles
 
     val completionCount: MutableMap<String, AtomicInteger> = ConcurrentHashMap()
     val terminalDone: MutableSet<String> = mutableSetOf()
@@ -74,8 +75,8 @@ class ControllerVerticle<
 
         parentCountMap.putAll(buildParentCountMap())
         terminalNodeIds.addAll(findTerminalNodes())
-        deploymentIds.addAll(deployAllNodes(config))
-        logInfo("✅ Deployed ${deploymentIds.size} nodes")
+        deployedVerticles = deployAllNodes(config)
+        logInfo("✅ Deployed ${deployedVerticles.deployedIds().size} nodes")
 
         setupRouting()
     }
@@ -131,7 +132,7 @@ class ControllerVerticle<
         cancellationReason.set(reason)
         if (request.force) {
             logInfo("⚡ Force cancellation - immediate termination")
-            handleForceCancellation(deploymentIds, reason)
+            handleForceCancellation(reason)
         } else {
             logInfo("🤝 Graceful cancellation - waiting for current nodes to complete")
             handleGracefulCancellation(reason)
@@ -213,7 +214,7 @@ class ControllerVerticle<
         currentRunningNodes.remove(node.nodeId)
         val aggregate = latestAggregate.get()
         if (result.hasError()) {
-            handleNodeError(node.nodeId, aggregate, result.error, deploymentIds)
+            handleNodeError(node.nodeId, aggregate, result.error)
             return
         }
 
@@ -317,16 +318,16 @@ class ControllerVerticle<
                 )
             else -> error("Invalid workflow finish state")
         }
-        tidyUp(deploymentIds)
+        tidyUp(deployedVerticles)
     }
 
-    private fun handleForceCancellation(deploymentIds: List<String>, reason: String) {
+    private fun handleForceCancellation(reason: String) {
         controllerPublisher.publishWorkflowCancelledEvent(
             reason,
             forced = true,
             currentRunningNodes.firstOrNull(),
         )
-        tidyUp(deploymentIds)
+        tidyUp(deployedVerticles)
     }
 
     private fun handleGracefulCancellation(reason: String) {
@@ -336,7 +337,7 @@ class ControllerVerticle<
     }
 
     // ---- Deployment & Routing ----
-    private suspend fun deployAllNodes(config: JsonObject): List<String> {
+    private suspend fun deployAllNodes(config: JsonObject): VerticleDeployer.DeployedVerticles {
         val deployer = VerticleDeployer(vertx, config)
         val visited = mutableSetOf<String>()
         val queue = ArrayDeque(nodes + listOfNotNull(errorNode))
@@ -372,12 +373,7 @@ class ControllerVerticle<
     }
 
     // ---- Error handling ----
-    private fun handleNodeError(
-        failedNodeId: String,
-        aggregate: AGGREGATE,
-        error: NodeError,
-        deploymentIds: List<String>,
-    ) {
+    private fun handleNodeError(failedNodeId: String, aggregate: AGGREGATE, error: NodeError) {
         logInfo("🚨 Error in node [$failedNodeId]: ${error.errorMessage}")
         controllerPublisher.publishNodeFailedEvent(failedNodeId, error.errorMessage)
 
@@ -395,12 +391,12 @@ class ControllerVerticle<
                     forced = false,
                     failedNodeId,
                 )
-                tidyUp(deploymentIds)
+                tidyUp(deployedVerticles)
             }
             else -> {
                 logInfo("❌ No error node defined - workflow failed")
                 controllerPublisher.publishWorkflowFailedEvent(failedNodeId, error)
-                tidyUp(deploymentIds)
+                tidyUp(deployedVerticles)
             }
         }
     }
@@ -448,7 +444,7 @@ class ControllerVerticle<
     }
 
     // ---- Cleanup ----
-    private fun tidyUp(deploymentIds: List<String>) {
+    private fun tidyUp(deployedVerticles: VerticleDeployer.DeployedVerticles) {
         logInfo(
             "🎉 Workflow ${context.workflowName} (execution ${context.workflowId}) complete. Cleaning up…"
         )
@@ -456,11 +452,10 @@ class ControllerVerticle<
         // Allow a brief moment for any in-flight messages to be processed
         // before undeploying nodes to prevent "consumer not registered" warnings
         vertx.setTimer(50) {
-            deploymentIds.forEach { id ->
-                logInfo("🧹 Undeploying $id")
-                vertx.undeploy(id)
+            runBlocking {
+                deployedVerticles.undeployAll()
+                vertx.undeploy(deploymentID)
             }
-            vertx.undeploy(deploymentID)
         }
     }
 }
