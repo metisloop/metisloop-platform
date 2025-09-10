@@ -1,12 +1,23 @@
 package metisloop.services.scenario.app
 
+import java.time.OffsetDateTime
 import metisloop.services.scenario.api.Scenario
+import metisloop.services.scenario.api.ScenarioRunEventKt.StepExecutedKt.assets
+import metisloop.services.scenario.api.ScenarioRunEventKt.objectiveCompleted
+import metisloop.services.scenario.api.ScenarioRunEventKt.objectiveStarted
+import metisloop.services.scenario.api.ScenarioRunEventKt.scenarioRunCompleted
+import metisloop.services.scenario.api.ScenarioRunEventKt.scenarioRunStarted
+import metisloop.services.scenario.api.ScenarioRunEventKt.stepExecuted
+import metisloop.services.scenario.api.ScenarioRunEventKt.stepGenerated
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.scenario
+import metisloop.services.scenario.api.scenarioRunEvent
 import metisloop.services.scenario.db.enums.ScenarioType as DbScenarioType
 import metisloop.services.scenario.db.tables.records.ObjectivesRecord
+import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.services.scenario.db.tables.records.ScenariosRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 
 object ScenarioMapper {
 
@@ -47,4 +58,75 @@ object ScenarioMapper {
             else -> throw IllegalArgumentException("SCENARIO_TYPE_UNSPECIFIED is not allowed")
         }
     }
+
+    fun asScenarioEvent(scenarioRun: ScenarioRunsRecord) = scenarioRunEvent {
+        scenarioRunStarted = scenarioRunStarted {
+            runId = scenarioRun.scenarioRunId!!
+            scenarioId = scenarioRun.scenarioId!!
+            startedAt = OffsetDateTime.now().asProtoTimestamp()
+            initialUrl = "TODO"
+        }
+    }
+
+    fun asScenarioEvent(event: ScenarioRunnerEvent.ObjectiveStarted) = scenarioRunEvent {
+        objectiveStarted = objectiveStarted {
+            objectiveId = event.objectiveId
+            goal = event.objectiveDescription
+            assertion = "BLAH"
+            startedAt = OffsetDateTime.now().asProtoTimestamp()
+        }
+    }
+
+    fun asScenarioEvent(event: ScenarioRunnerEvent.ObjectiveCompleted) = scenarioRunEvent {
+        objectiveCompleted = objectiveCompleted {
+            objectiveId = event.objectiveId
+            successful = true
+            completedAt = OffsetDateTime.now().asProtoTimestamp()
+        }
+    }
+
+    fun asScenarioEvent(event: ScenarioRunnerEvent.StepPrepared) = scenarioRunEvent {
+        stepGenerated = stepGenerated {
+            objectiveId = event.objectiveId
+            stepNumber = 123
+            description = event.generatedStep.name
+            generatedAt = OffsetDateTime.now().asProtoTimestamp()
+        }
+    }
+
+    fun asScenarioEvent(event: ScenarioRunnerEvent.StepCompleted) = scenarioRunEvent {
+        stepExecuted = stepExecuted {
+            objectiveId = event.objectiveId
+            stepNumber = 123
+            description = event.stepName
+            successful = event.passed
+            executedAt = OffsetDateTime.now().asProtoTimestamp()
+            assets = assets {
+                recordingUrl = "TODO"
+                screenshotUrl.add("TODO")
+                htmlSnapshotUrl = "TODO"
+            }
+        }
+    }
+
+    fun asScenarioEvent(
+        scenarioRun: ScenarioRunsRecord,
+        event: ScenarioRunnerEvent.ScenarioCompleted,
+    ) = scenarioRunEvent {
+        scenarioRunCompleted = scenarioRunCompleted {
+            runId = scenarioRun.scenarioRunId!!
+            successful = true
+            completedAt = OffsetDateTime.now().asProtoTimestamp()
+        }
+    }
+
+    fun asScenarioEvent(scenarioRun: ScenarioRunsRecord, event: ScenarioRunnerEvent.ScenarioError) =
+        scenarioRunEvent {
+            scenarioRunCompleted = scenarioRunCompleted {
+                runId = scenarioRun.scenarioRunId!!
+                successful = false
+                errorMessage = event.errorMessage
+                completedAt = OffsetDateTime.now().asProtoTimestamp()
+            }
+        }
 }

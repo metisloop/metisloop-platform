@@ -2,26 +2,18 @@ package metisloop.services.scenario.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import java.time.OffsetDateTime
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.scenario.ScenarioConst
-import metisloop.services.scenario.api.ScenarioRunEventKt.StepExecutedKt.assets
-import metisloop.services.scenario.api.ScenarioRunEventKt.objectiveCompleted
-import metisloop.services.scenario.api.ScenarioRunEventKt.objectiveStarted
-import metisloop.services.scenario.api.ScenarioRunEventKt.scenarioRunCompleted
-import metisloop.services.scenario.api.ScenarioRunEventKt.scenarioRunStarted
-import metisloop.services.scenario.api.ScenarioRunEventKt.stepExecuted
-import metisloop.services.scenario.api.ScenarioRunEventKt.stepGenerated
 import metisloop.services.scenario.api.StreamScenarioRunRequest
-import metisloop.services.scenario.api.scenarioRunEvent
+import metisloop.services.scenario.app.ScenarioMapper.asScenarioEvent
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.shared.lib.ErrorResponses
-import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.ext.fail
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent.EventCase
 
 @Suppress("unused")
 class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
@@ -54,9 +46,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
                 observer.observe(handleFlowEvent(streamAddress, scenarioRun)),
             )
 
-            logInfo("AWAITING NOW") // AWAITING NOW
             observer.awaitEvent { it.hasScenarioCompleted() }
-            logInfo("RETURNING NOW")
         }
     }
 
@@ -64,131 +54,38 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
         streamAddress: String,
         scenarioRun: ScenarioRunsRecord,
     ): (ScenarioRunnerEvent) -> Unit = { flowEvent: ScenarioRunnerEvent ->
-        when (flowEvent.eventCase) {
-            ScenarioRunnerEvent.EventCase.REGRESSION_SCENARIO_STARTED -> {
-                send(
-                    streamAddress,
-                    scenarioRunEvent {
-                        this.scenarioRunStarted = scenarioRunStarted {
-                            this.runId = scenarioRun.scenarioRunId!!
-                            this.scenarioId = scenarioRun.scenarioId!!
-                            this.startedAt = OffsetDateTime.now().asProtoTimestamp()
-                            this.initialUrl = "TODO"
-                        }
-                    },
-                )
-            }
+        val event =
+            when (flowEvent.eventCase) {
+                EventCase.REGRESSION_SCENARIO_STARTED -> {
+                    asScenarioEvent(scenarioRun)
+                }
+                EventCase.EXPLORATORY_SCENARIO_STARTED -> {
+                    asScenarioEvent(scenarioRun)
+                }
+                EventCase.OBJECTIVE_STARTED -> {
+                    asScenarioEvent(flowEvent.objectiveStarted)
+                }
+                EventCase.OBJECTIVE_COMPLETED -> {
+                    asScenarioEvent(flowEvent.objectiveCompleted)
+                }
+                EventCase.STEP_PREPARED -> {
+                    asScenarioEvent(flowEvent.stepPrepared)
+                }
+                EventCase.STEP_COMPLETED -> {
+                    asScenarioEvent(flowEvent.stepCompleted)
+                }
+                EventCase.SCENARIO_COMPLETED -> {
+                    asScenarioEvent(scenarioRun, flowEvent.scenarioCompleted)
+                }
+                EventCase.SCENARIO_ERROR -> {
+                    asScenarioEvent(scenarioRun, flowEvent.scenarioError)
+                }
 
-            ScenarioRunnerEvent.EventCase.EXPLORATORY_SCENARIO_STARTED -> {
-                send(
-                    streamAddress,
-                    scenarioRunEvent {
-                        this.scenarioRunStarted = scenarioRunStarted {
-                            this.runId = scenarioRun.scenarioRunId!!
-                            this.scenarioId = scenarioRun.scenarioId!!
-                            this.startedAt = OffsetDateTime.now().asProtoTimestamp()
-                            this.initialUrl = "TODO"
-                        }
-                    },
-                )
+                else -> {
+                    logInfo("Unexpected event received : $flowEvent")
+                    null
+                }
             }
-
-            ScenarioRunnerEvent.EventCase.OBJECTIVE_STARTED -> {
-                val scenarioEvent = flowEvent.objectiveStarted
-                send(
-                    streamAddress,
-                    scenarioRunEvent {
-                        this.objectiveStarted = objectiveStarted {
-                            this.objectiveId = scenarioEvent.objectiveId
-                            this.goal = scenarioEvent.objectiveDescription
-                            this.assertion = "BLAH"
-                            this.startedAt = OffsetDateTime.now().asProtoTimestamp()
-                        }
-                    },
-                )
-            }
-
-            ScenarioRunnerEvent.EventCase.OBJECTIVE_COMPLETED -> {
-                val scenarioEvent = flowEvent.objectiveStarted
-                send(
-                    streamAddress,
-                    scenarioRunEvent {
-                        this.objectiveCompleted = objectiveCompleted {
-                            this.objectiveId = scenarioEvent.objectiveId
-                            this.successful = true
-                            this.completedAt = OffsetDateTime.now().asProtoTimestamp()
-                        }
-                    },
-                )
-            }
-
-            ScenarioRunnerEvent.EventCase.STEP_PREPARED -> {
-                val scenarioEvent = flowEvent.stepPrepared
-                send(
-                    streamAddress,
-                    scenarioRunEvent {
-                        this.stepGenerated = stepGenerated {
-                            this.objectiveId = scenarioEvent.objectiveId
-                            this.stepNumber = 123
-                            this.description = scenarioEvent.generatedStep.name
-                            this.generatedAt = OffsetDateTime.now().asProtoTimestamp()
-                        }
-                    },
-                )
-            }
-
-            ScenarioRunnerEvent.EventCase.STEP_COMPLETED -> {
-                val scenarioEvent = flowEvent.stepCompleted
-                send(
-                    streamAddress,
-                    scenarioRunEvent {
-                        this.stepExecuted = stepExecuted {
-                            this.objectiveId = scenarioEvent.objectiveId
-                            this.stepNumber = 123
-                            this.description = scenarioEvent.stepName
-                            this.successful = scenarioEvent.passed
-                            this.executedAt = OffsetDateTime.now().asProtoTimestamp()
-                            this.assets = assets {
-                                this.recordingUrl = "TODO"
-                                this.screenshotUrl.add("TODO")
-                                this.htmlSnapshotUrl = "TODO"
-                            }
-                        }
-                    },
-                )
-            }
-
-            ScenarioRunnerEvent.EventCase.SCENARIO_COMPLETED -> {
-                send(
-                    streamAddress,
-                    scenarioRunEvent {
-                        this.scenarioRunCompleted = scenarioRunCompleted {
-                            this.runId = scenarioRun.scenarioRunId!!
-                            this.successful = true
-                            this.completedAt = OffsetDateTime.now().asProtoTimestamp()
-                        }
-                    },
-                )
-            }
-
-            ScenarioRunnerEvent.EventCase.SCENARIO_ERROR -> {
-                val scenarioEvent = flowEvent.scenarioError
-                send(
-                    streamAddress,
-                    scenarioRunEvent {
-                        this.scenarioRunCompleted = scenarioRunCompleted {
-                            this.runId = scenarioRun.scenarioRunId!!
-                            this.successful = false
-                            this.errorMessage = scenarioEvent.errorMessage
-                            this.completedAt = OffsetDateTime.now().asProtoTimestamp()
-                        }
-                    },
-                )
-            }
-
-            else -> {
-                logInfo("Ignoring ${flowEvent.eventCase}")
-            }
-        }
+        event?.let { send(streamAddress, it) }
     }
 }
