@@ -7,14 +7,16 @@ import metisloop.gateways.metis.api.CreatePersonaRequest
 import metisloop.gateways.metis.api.DeletePersonaRequest
 import metisloop.gateways.metis.api.createPersonaResponse
 import metisloop.gateways.metis.api.deletePersonaResponse
-import metisloop.services.persona.api.PersonaServiceClient
+import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.persona.api.createPersonaRequest
 import metisloop.services.persona.api.deletePersonaRequest
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class PersonaWriteGateway(private val personaClient: PersonaServiceClient) : BaseVerticle() {
+class PersonaWriteGateway(context: MetisContext) : BaseVerticle() {
+
+    private val personaClient = context.personaServiceClient
 
     override fun resolveAddress(config: JsonObject): String {
         return MetisConst.VerticleAddress.WRITE_PERSONA_ADDRESS

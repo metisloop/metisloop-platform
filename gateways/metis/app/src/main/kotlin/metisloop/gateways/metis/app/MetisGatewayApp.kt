@@ -20,13 +20,16 @@ import metisloop.shared.lib.app.createFileConfigStore
 class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
     override fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject) {
-        val personaClient = PersonaServiceClient(vertx, cfg)
-        val scenarioClient = ScenarioServiceClient(vertx, cfg)
+        val personaClient = registerClient { PersonaServiceClient(vertx, cfg) }
+        val scenarioClient = registerClient { ScenarioServiceClient(vertx, cfg) }
+
+        val context = MetisContext(personaClient, scenarioClient)
+
         builder.apply {
-            addWorker { PersonaReadGateway(personaClient) }
-            addWorker { PersonaWriteGateway(personaClient) }
-            addWorker { ScenarioReadGateway(scenarioClient) }
-            addWorker { ScenarioWriteGateway(scenarioClient) }
+            addWorker { PersonaReadGateway(context) }
+            addWorker { PersonaWriteGateway(context) }
+            addWorker { ScenarioReadGateway(context) }
+            addWorker { ScenarioWriteGateway(context) }
 
             addGrpcService(PersonaGateway(vertx.eventBus()))
             addGrpcService(ScenarioGateway(vertx.eventBus()))
@@ -35,7 +38,10 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
 }
 
 fun main() {
-    val options: VertxOptions = VertxOptions().setEventLoopPoolSize(5).setWorkerPoolSize(10)
-    val adapter = MetisGatewayApp(options)
-    adapter.start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
+    MetisGatewayApp().start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }
+
+data class MetisContext(
+    val personaServiceClient: PersonaServiceClient,
+    val scenarioServiceClient: ScenarioServiceClient,
+)

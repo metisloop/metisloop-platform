@@ -13,7 +13,7 @@ import metisloop.gateways.metis.api.ListScenariosRequest
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
-import metisloop.services.scenario.api.ScenarioServiceClient
+import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.listScenarioRunsRequest
 import metisloop.services.scenario.api.listScenariosRequest
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
@@ -21,7 +21,9 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class ScenarioReadGateway(private val scenarioClient: ScenarioServiceClient) : BaseVerticle() {
+class ScenarioReadGateway(context: MetisContext) : BaseVerticle() {
+
+    private val scenarioClient = context.scenarioServiceClient
 
     override fun resolveAddress(config: JsonObject): String {
         return MetisConst.VerticleAddress.READ_SCENARIO_ADDRESS

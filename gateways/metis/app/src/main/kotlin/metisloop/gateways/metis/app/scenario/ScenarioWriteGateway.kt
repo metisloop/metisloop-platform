@@ -7,13 +7,15 @@ import metisloop.gateways.metis.api.CreateScenarioRequest
 import metisloop.gateways.metis.api.RunScenarioRequest
 import metisloop.gateways.metis.api.createScenarioResponse
 import metisloop.gateways.metis.api.runScenarioResponse
-import metisloop.services.scenario.api.ScenarioServiceClient
+import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.runScenarioRequest
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class ScenarioWriteGateway(private val scenarioClient: ScenarioServiceClient) : BaseVerticle() {
+class ScenarioWriteGateway(context: MetisContext) : BaseVerticle() {
+
+    private val scenarioClient = context.scenarioServiceClient
 
     override fun resolveAddress(config: JsonObject): String {
         return MetisConst.VerticleAddress.WRITE_SCENARIO_ADDRESS

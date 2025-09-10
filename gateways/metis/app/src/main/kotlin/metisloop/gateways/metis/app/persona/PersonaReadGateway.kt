@@ -7,14 +7,16 @@ import metisloop.gateways.metis.api.GetPersonaRequest
 import metisloop.gateways.metis.api.ListPersonasRequest
 import metisloop.gateways.metis.api.getPersonaResponse
 import metisloop.gateways.metis.api.listPersonasResponse
-import metisloop.services.persona.api.PersonaServiceClient
+import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.persona.api.getPersonaRequest
 import metisloop.services.persona.api.listPersonasRequest
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class PersonaReadGateway(private val personaClient: PersonaServiceClient) : BaseVerticle() {
+class PersonaReadGateway(context: MetisContext) : BaseVerticle() {
+
+    private val personaClient = context.personaServiceClient
 
     override fun resolveAddress(config: JsonObject): String {
         return MetisConst.VerticleAddress.READ_PERSONA_ADDRESS
