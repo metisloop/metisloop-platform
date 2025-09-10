@@ -2,7 +2,6 @@ package metisloop.services.flow.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import kotlinx.coroutines.withContext
 import java.util.*
 import metisloop.services.flow.FlowConst.VerticleAddress
 import metisloop.services.flow.api.CancelFlowRunRequest
@@ -27,12 +26,11 @@ import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
 import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.graph.WorkflowPrinter
-import okhttp3.Dispatcher
 
 @Suppress("UNUSED", "UNCHECKED_CAST")
 class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
 
-    private val workflows = mutableMapOf<String, FlowData>()
+    private val flows = mutableMapOf<String, FlowData>()
     private val runs = mutableMapOf<String, RunData>()
 
     data class FlowData(
@@ -43,7 +41,7 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
 
     data class RunData(
         val runId: String,
-        val workflowId: String,
+        val flowId: String,
         val controllerVerticleId: String? = null,
     )
 
@@ -64,7 +62,7 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
                 envelope = request.input,
             )
 
-        workflows[flowId] = flowData
+        flows[flowId] = flowData
 
 
         logInfo("Created new Flow with id $flowId")
@@ -80,43 +78,42 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
     @MessageHandler
     suspend fun onStartFlowRun(message: Message<StartFlowRunRequest>) {
         val request = message.body()
-        val workflowId = request.flowId
-        logInfo("Received request to run workflow: $workflowId")
+        val flowId = request.flowId
+        logInfo("Received request to run workflow: $flowId")
 
-        val workflowData = workflows[workflowId]
-        if (workflowData == null) {
-            logError("Workflow not found: $workflowId")
+        val flowData = flows[flowId]
+        if (flowData == null) {
+            logError("Workflow not found: $flowId")
             return message.reply(startFlowRunResponse { this.status = notFoundStatus() })
         }
 
-        val resolved = flowRegistry.resolve(workflowData.flowName)
+        val resolved = flowRegistry.resolve(flowData.flowName)
         if (resolved == null) {
-            logError("Workflow definition not found: ${workflowData.flowName}")
+            logError("Workflow definition not found: ${flowData.flowName}")
             return message.reply(startFlowRunResponse { this.status = notFoundStatus() })
         }
 
         val (builder, decoder) = resolved
 
-        val workflow = builder.build()
+        val flow = builder.build()
 
-        logInfo("Graph structure for ${workflowData.flowName} (flow: $workflowId)")
-        logInfo(WorkflowPrinter.printWorkflow(workflow))
+        logInfo("Graph structure for ${flowData.flowName} (flow: $flowId)")
+        logInfo(WorkflowPrinter.printWorkflow(flow))
 
         val runId = UUID.randomUUID().toString()
 
         val controller =
-            workflow.buildController(
+            flow.buildController(
                 ControllerContext.create(
-                    workflowId,
+                    flowId,
                     runId,
-                    workflowData.flowName,
+                    flowData.flowName,
                     VerticleAddress.WORKFLOW_EVENTS_ADDRESS,
                     decoder,
                 )
             )
 
         val startControllerAddress = createControllerAddress(runId)
-
 
         val deploymentId =
             VerticleDeployer(vertx)
@@ -130,11 +127,11 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
         )
 
         val runData =
-            RunData(runId = runId, workflowId = workflowId, controllerVerticleId = deploymentId)
+            RunData(runId = runId, flowId = flowId, controllerVerticleId = deploymentId)
 
         runs[runId] = runData
 
-        send(startControllerAddress, startControllerRequest { this.input = workflowData.envelope })
+        send(startControllerAddress, startControllerRequest { this.input = flowData.envelope })
 
         message.reply(
             startFlowRunResponse {

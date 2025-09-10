@@ -16,8 +16,8 @@ class ScenarioStepsBuilder(flowServices: FlowServices) :
 
     override fun build() =
         buildFlow()
-            .start("start-flow") { steps.startScenarioSteps }
-            .step("generate-steps") { steps.generateSteps }
-            .finish("finish-flow") { steps.finishScenarioSteps }
+            .start("start-flow") { steps.startScenarioStep() }
+            .step("generate-steps") { steps.generateStep() }
+            .finish("finish-flow") { steps.finishScenarioStep() }
             .build()
 }

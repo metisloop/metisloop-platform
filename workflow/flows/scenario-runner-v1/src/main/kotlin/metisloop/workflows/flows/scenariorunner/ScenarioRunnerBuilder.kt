@@ -19,24 +19,24 @@ class ScenarioRunnerBuilder(flowServices: FlowServices) :
 
     override fun build() =
         buildFlow()
-            .start("start-scenario-runner") { steps.startScenarioRunner }
+            .start("start-scenario-runner") { steps.startScenarioRunner() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
-                objLoop.step("start-objective") { steps.startObjective }
+                objLoop.step("start-objective") { steps.startObjective() }
                 objLoop.route({ it.isExploratory() }) { route ->
-                    route.step("generate-exploratory-steps") { steps.generateExploratorySteps }
+                    route.step("generate-exploratory-steps") { steps.generateExploratorySteps() }
                 }
                 objLoop.route({ it.isRegression() }) { route ->
-                    route.step("publish-regression-steps") { steps.publishRegressionSteps }
+                    route.step("publish-regression-steps") { steps.publishRegressionSteps() }
                 }
                 objLoop.whileTrue({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
-                    stepLoop.step("start-scenario-step") { steps.startScenarioStep }
+                    stepLoop.step("start-scenario-step") { steps.startScenarioStep() }
                     // work will be done here
-                    stepLoop.step("complete-scenario-step") { steps.completeScenarioStep }
+                    stepLoop.step("complete-scenario-step") { steps.completeScenarioStep() }
                 }
-                objLoop.step("complete-objective") { steps.completeObjective }
+                objLoop.step("complete-objective") { steps.completeObjective() }
             }
-            .onError("handle-error") { steps.handleScenarioError }
-            .finish("finsh-scenario-runner") { steps.finishScenarioRunner }
+            .onError("handle-error") { steps.handleScenarioError() }
+            .finish("finsh-scenario-runner") { steps.finishScenarioRunner() }
             .build()
 }
 

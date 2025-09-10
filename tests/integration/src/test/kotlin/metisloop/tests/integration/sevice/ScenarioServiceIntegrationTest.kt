@@ -1,6 +1,5 @@
 package metisloop.tests.integration.sevice
 
-import io.vertx.junit5.VertxExtension
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
@@ -12,7 +11,6 @@ import metisloop.workflow.flows.prompt.template.Step
 import metisloop.workflow.flows.prompt.template.StepsResponse
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.extension.ExtendWith
 
 class ScenarioServiceIntegrationTest {
 

@@ -196,9 +196,6 @@ class CreateScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
     private suspend fun generateRegressionSteps(
         objective: CreateScenarioRequest.Objective
     ): List<ScenarioStepsEvent.Step> {
-
-        Thread.sleep(5000)
-
         val input =
             ScenarioStepsInputBuilder()
                 .setPeronsa("QA Engineer", listOf("tech-savy"))

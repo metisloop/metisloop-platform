@@ -29,8 +29,8 @@ import test.metisloop.workflow.flows.testEvent
 import test.metisloop.workflow.flows.testInput
 
 /**
- * Integration test to reproduce the issue where starting a controller twice in succession
- * causes the second run to hang at deployAll() in ControllerVerticle.kt:71
+ * Integration test to reproduce the issue where starting a controller twice in succession causes
+ * the second run to hang at deployAll() in ControllerVerticle.kt:71
  */
 @ExtendWith(VertxExtension::class)
 class ControllerRestartTest {
@@ -53,26 +53,29 @@ class ControllerRestartTest {
                     }
                 }
             }
-            .step("process") { 
-                lambda<TestAggregate, TestEvent> { 
+            .step("process") {
+                lambda<TestAggregate, TestEvent> {
                     processCounter.incrementAndGet()
-                    listOf(testEvent {}) 
-                } 
+                    listOf(testEvent {})
+                }
             }
-            .finish("complete") { 
-                lambda<TestAggregate, TestEvent> { 
+            .finish("complete") {
+                lambda<TestAggregate, TestEvent> {
                     completeCounter.incrementAndGet()
-                    listOf(testEvent {}) 
-                } 
+                    listOf(testEvent {})
+                }
             }
             .build()
     }
 
     @Test
-    fun `test controller can be started stopped and restarted without hanging`(vertx: Vertx, testCtx: VertxTestContext) {
+    fun `test controller can be started stopped and restarted without hanging`(
+        vertx: Vertx,
+        testCtx: VertxTestContext,
+    ) {
         // Reset counters before test
         startCounter.set(0)
-        processCounter.set(0) 
+        processCounter.set(0)
         completeCounter.set(0)
 
         val workflow = createWorkflow()
@@ -80,36 +83,40 @@ class ControllerRestartTest {
         // First controller execution - using same pattern as FlowCommandVerticle
         val firstRunId = UUID.randomUUID().toString()
         val firstExecutionId = "${workflowId}-execution-1"
-        val firstContext = ControllerContext.create(
-            workflowId = firstExecutionId,
-            runId = firstRunId,
-            workflowName = workflowId,
-            eventAddress = eventAddress,
-            codec = createDomain()
-        )
+        val firstContext =
+            ControllerContext.create(
+                workflowId = firstExecutionId,
+                runId = firstRunId,
+                workflowName = workflowId,
+                eventAddress = eventAddress,
+                codec = createDomain(),
+            )
 
         val firstController = workflow.buildController(firstContext)
         val firstControllerAddress = createControllerAddress(firstRunId)
 
         // Deploy using VerticleDeployer pattern like FlowCommandVerticle
         runBlocking {
-            val firstDeployment = VerticleDeployer(vertx)
-                .apply { addWorker { firstController } }
-                .deployAll()
-            
+            val firstDeployment =
+                VerticleDeployer(vertx).apply { addWorker { firstController } }.deployAll()
+
             val deploymentId = firstDeployment.deployedIds().first()
-            println("First controller deployed with ID: $deploymentId at address: $firstControllerAddress")
+            println(
+                "First controller deployed with ID: $deploymentId at address: $firstControllerAddress"
+            )
 
             // Start first workflow
-            vertx.eventBus().send(
-                firstControllerAddress,
-                startControllerRequest { this.input = testInput {}.pack() }
-            )
+            vertx
+                .eventBus()
+                .send(
+                    firstControllerAddress,
+                    startControllerRequest { this.input = testInput {}.pack() },
+                )
 
             // Wait for first workflow to complete
             assertWithRetry(10.seconds) {
                 assertTrue(startCounter.get() >= 1, "First run: Start should execute")
-                assertTrue(processCounter.get() >= 1, "First run: Process should execute") 
+                assertTrue(processCounter.get() >= 1, "First run: Process should execute")
                 assertTrue(completeCounter.get() >= 1, "First run: Complete should execute")
             }
 
@@ -117,40 +124,54 @@ class ControllerRestartTest {
             Thread.sleep(2000)
 
             // Second controller execution with different IDs
-            val secondRunId = UUID.randomUUID().toString() 
+            val secondRunId = UUID.randomUUID().toString()
             val secondExecutionId = "${workflowId}-execution-2"
-            val secondContext = ControllerContext.create(
-                workflowId = secondExecutionId,
-                runId = secondRunId,
-                workflowName = workflowId,
-                eventAddress = eventAddress,
-                codec = createDomain()
-            )
+            val secondContext =
+                ControllerContext.create(
+                    workflowId = secondExecutionId,
+                    runId = secondRunId,
+                    workflowName = workflowId,
+                    eventAddress = eventAddress,
+                    codec = createDomain(),
+                )
 
             val secondController = workflow.buildController(secondContext)
             val secondControllerAddress = createControllerAddress(secondRunId)
 
             try {
-                // This should hang at deployment.deployAll() inside ControllerVerticle.onStarted() if the bug exists
+                // This should hang at deployment.deployAll() inside ControllerVerticle.onStarted()
+                // if the bug exists
                 println("About to deploy second controller - this is where hang might occur...")
-                val secondDeployment = VerticleDeployer(vertx)
-                    .apply { addWorker { secondController } }
-                    .deployAll()
+                val secondDeployment =
+                    VerticleDeployer(vertx).apply { addWorker { secondController } }.deployAll()
 
                 val secondDeploymentId = secondDeployment.deployedIds().first()
-                println("Second controller deployed with ID: $secondDeploymentId at address: $secondControllerAddress")
+                println(
+                    "Second controller deployed with ID: $secondDeploymentId at address: $secondControllerAddress"
+                )
 
                 // Start second workflow
-                vertx.eventBus().send(
-                    secondControllerAddress,
-                    startControllerRequest { this.input = testInput {}.pack() }
-                )
+                vertx
+                    .eventBus()
+                    .send(
+                        secondControllerAddress,
+                        startControllerRequest { this.input = testInput {}.pack() },
+                    )
 
                 // Wait for second workflow to complete
                 assertWithRetry(10.seconds) {
-                    assertTrue(startCounter.get() == 2, "Second run: Start should execute (total 2)")
-                    assertTrue(processCounter.get() == 2, "Second run: Process should execute (total 2)")
-                    assertTrue(completeCounter.get() == 2, "Second run: Complete should execute (total 2)")
+                    assertTrue(
+                        startCounter.get() == 2,
+                        "Second run: Start should execute (total 2)",
+                    )
+                    assertTrue(
+                        processCounter.get() == 2,
+                        "Second run: Process should execute (total 2)",
+                    )
+                    assertTrue(
+                        completeCounter.get() == 2,
+                        "Second run: Complete should execute (total 2)",
+                    )
                 }
 
                 testCtx.completeNow()
