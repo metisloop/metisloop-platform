@@ -33,11 +33,7 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
     private val flows = mutableMapOf<String, FlowData>()
     private val runs = mutableMapOf<String, RunData>()
 
-    data class FlowData(
-        val flowId: String,
-        val flowName: String,
-        val envelope: ProtoEnvelope,
-    )
+    data class FlowData(val flowId: String, val flowName: String, val envelope: ProtoEnvelope)
 
     data class RunData(
         val runId: String,
@@ -56,14 +52,9 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
         val flowId = UUID.randomUUID().toString()
 
         val flowData =
-            FlowData(
-                flowId = flowId,
-                flowName = request.flowName,
-                envelope = request.input,
-            )
+            FlowData(flowId = flowId, flowName = request.flowName, envelope = request.input)
 
         flows[flowId] = flowData
-
 
         logInfo("Created new Flow with id $flowId")
 
@@ -126,8 +117,7 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
             "Controller deployed at address: $startControllerAddress with deployment ID: $deploymentId"
         )
 
-        val runData =
-            RunData(runId = runId, flowId = flowId, controllerVerticleId = deploymentId)
+        val runData = RunData(runId = runId, flowId = flowId, controllerVerticleId = deploymentId)
 
         runs[runId] = runData
 

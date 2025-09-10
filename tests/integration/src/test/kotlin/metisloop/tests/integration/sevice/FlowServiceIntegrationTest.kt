@@ -1,6 +1,7 @@
 package metisloop.tests.integration.sevice
 
 import junit.framework.Assert.assertEquals
+import kotlin.time.Duration.Companion.seconds
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.shared.lib.ext.toJsonStruct
@@ -12,14 +13,11 @@ import metisloop.workflows.flows.scenariosteps.ScenarioStepsInputBuilder
 import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 class FlowServiceIntegrationTest {
 
     @Test
     fun `Spin up Scenario Steps multiple times`() = testSafely { testHarness ->
-
         testHarness.startMockModelService(
             chatGenerator = {
                 chatResponse {
@@ -43,13 +41,13 @@ class FlowServiceIntegrationTest {
 
         val service = client.service()
 
-
         repeat(2) {
             FlowEventsObserver(ScenarioStepsEvent.parser()).use { observer ->
-                val input = ScenarioStepsInputBuilder()
-                    .setPeronsa("Blah", listOf(""))
-                    .setObjective("bb", "ff")
-                    .build()
+                val input =
+                    ScenarioStepsInputBuilder()
+                        .setPeronsa("Blah", listOf(""))
+                        .setObjective("bb", "ff")
+                        .build()
 
                 service.createAndRunFlow(FlowName.SCENARIO_STEPS_V1, input, observer.observe())
 
@@ -58,7 +56,5 @@ class FlowServiceIntegrationTest {
                 Assertions.assertEquals(3, observer.flowEvents().size)
             }
         }
-
-
     }
 }
