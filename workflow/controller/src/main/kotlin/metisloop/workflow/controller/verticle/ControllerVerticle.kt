@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.lib.verticle.VerticleDeployer
+import metisloop.shared.lib.verticle.VerticleManager
 import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.CancelControllerResponse
 import metisloop.workflow.controller.ControllerContext
@@ -337,7 +337,7 @@ class ControllerVerticle<
 
     // ---- Deployment & Routing ----
     private suspend fun deployAllNodes(config: JsonObject): List<String> {
-        val deployer = VerticleDeployer(vertx, config)
+        val deployer = VerticleManager(vertx, config)
         val visited = mutableSetOf<String>()
         val queue = ArrayDeque(nodes + listOfNotNull(errorNode))
 

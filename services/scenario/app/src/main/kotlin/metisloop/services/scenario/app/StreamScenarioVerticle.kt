@@ -1,4 +1,4 @@
-package metisloop.services.scenario.app.verticle
+package metisloop.services.scenario.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
@@ -15,6 +15,7 @@ import metisloop.services.scenario.api.ScenarioRunEventsKt.scenarioRunStarted
 import metisloop.services.scenario.api.ScenarioRunEventsKt.stepExecuted
 import metisloop.services.scenario.api.ScenarioRunEventsKt.stepGenerated
 import metisloop.services.scenario.api.StreamScenarioRunRequest
+import metisloop.services.scenario.api.scenarioRunEvents
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.shared.lib.ErrorResponses
@@ -65,6 +66,7 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
         streamAddress: String,
         scenarioRun: ScenarioRunsRecord,
     ): (ScenarioRunnerEvent) -> Unit = { flowEvent: ScenarioRunnerEvent ->
+        logInfo("\n\nSENDING **** : ${flowEvent.eventCase}")
         when (flowEvent.eventCase) {
             ScenarioRunnerEvent.EventCase.REGRESSION_SCENARIO_STARTED -> {
                 send(
@@ -81,11 +83,13 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
             ScenarioRunnerEvent.EventCase.EXPLORATORY_SCENARIO_STARTED -> {
                 send(
                     streamAddress,
-                    scenarioRunStarted {
-                        this.runId = scenarioRun.flowRunId!!
-                        this.scenarioId = scenarioRun.scenarioRunId!!
-                        this.startedAt = OffsetDateTime.now().asProtoTimestamp()
-                        this.initialUrl = "TODO"
+                    scenarioRunEvents {
+                        this.scenarioRunStarted = scenarioRunStarted {
+                            this.runId = scenarioRun.scenarioRunId!!
+                            this.scenarioId = scenarioRun.scenarioId!!
+                            this.startedAt = OffsetDateTime.now().asProtoTimestamp()
+                            this.initialUrl = "TODO"
+                        }
                     },
                 )
             }
@@ -94,11 +98,13 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 val scenarioEvent = flowEvent.objectiveStarted
                 send(
                     streamAddress,
-                    objectiveStarted {
-                        this.objectiveId = scenarioEvent.objectiveId
-                        this.goal = scenarioEvent.objectiveDescription
-                        this.assertion = "BLAH"
-                        this.startedAt = OffsetDateTime.now().asProtoTimestamp()
+                    scenarioRunEvents {
+                        this.objectiveStarted = objectiveStarted {
+                            this.objectiveId = scenarioEvent.objectiveId
+                            this.goal = scenarioEvent.objectiveDescription
+                            this.assertion = "BLAH"
+                            this.startedAt = OffsetDateTime.now().asProtoTimestamp()
+                        }
                     },
                 )
             }
@@ -107,10 +113,12 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 val scenarioEvent = flowEvent.objectiveStarted
                 send(
                     streamAddress,
-                    objectiveCompleted {
-                        this.objectiveId = scenarioEvent.objectiveId
-                        this.successful = true
-                        this.completedAt = OffsetDateTime.now().asProtoTimestamp()
+                    scenarioRunEvents {
+                        this.objectiveCompleted = objectiveCompleted {
+                            this.objectiveId = scenarioEvent.objectiveId
+                            this.successful = true
+                            this.completedAt = OffsetDateTime.now().asProtoTimestamp()
+                        }
                     },
                 )
             }
@@ -119,11 +127,13 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 val scenarioEvent = flowEvent.stepPrepared
                 send(
                     streamAddress,
-                    stepGenerated {
-                        this.objectiveId = scenarioEvent.objectiveId
-                        this.stepNumber = 123
-                        this.description = scenarioEvent.generatedStep.name
-                        this.generatedAt = OffsetDateTime.now().asProtoTimestamp()
+                    scenarioRunEvents {
+                        this.stepGenerated = stepGenerated {
+                            this.objectiveId = scenarioEvent.objectiveId
+                            this.stepNumber = 123
+                            this.description = scenarioEvent.generatedStep.name
+                            this.generatedAt = OffsetDateTime.now().asProtoTimestamp()
+                        }
                     },
                 )
             }
@@ -132,16 +142,18 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 val scenarioEvent = flowEvent.stepCompleted
                 send(
                     streamAddress,
-                    stepExecuted {
-                        this.objectiveId = scenarioEvent.objectiveId
-                        this.stepNumber = 123
-                        this.description = scenarioEvent.stepName
-                        this.successful = scenarioEvent.passed
-                        this.executedAt = OffsetDateTime.now().asProtoTimestamp()
-                        this.assets = assets {
-                            this.recordingUrl = "TODO"
-                            this.screenshotUrl.add("TODO")
-                            this.htmlSnapshotUrl = "TODO"
+                    scenarioRunEvents {
+                        this.stepExecuted = stepExecuted {
+                            this.objectiveId = scenarioEvent.objectiveId
+                            this.stepNumber = 123
+                            this.description = scenarioEvent.stepName
+                            this.successful = scenarioEvent.passed
+                            this.executedAt = OffsetDateTime.now().asProtoTimestamp()
+                            this.assets = assets {
+                                this.recordingUrl = "TODO"
+                                this.screenshotUrl.add("TODO")
+                                this.htmlSnapshotUrl = "TODO"
+                            }
                         }
                     },
                 )
@@ -150,10 +162,12 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
             ScenarioRunnerEvent.EventCase.SCENARIO_COMPLETED -> {
                 send(
                     streamAddress,
-                    scenarioRunCompleted {
-                        this.runId = scenarioRun.scenarioRunId!!
-                        this.successful = true
-                        this.completedAt = OffsetDateTime.now().asProtoTimestamp()
+                    scenarioRunEvents {
+                        this.scenarioRunCompleted = scenarioRunCompleted {
+                            this.runId = scenarioRun.scenarioRunId!!
+                            this.successful = true
+                            this.completedAt = OffsetDateTime.now().asProtoTimestamp()
+                        }
                     },
                 )
             }
@@ -162,11 +176,13 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
                 val scenarioEvent = flowEvent.scenarioError
                 send(
                     streamAddress,
-                    scenarioRunCompleted {
-                        this.runId = scenarioRun.scenarioRunId!!
-                        this.successful = false
-                        this.errorMessage = scenarioEvent.errorMessage
-                        this.completedAt = OffsetDateTime.now().asProtoTimestamp()
+                    scenarioRunEvents {
+                        this.scenarioRunCompleted = scenarioRunCompleted {
+                            this.runId = scenarioRun.scenarioRunId!!
+                            this.successful = false
+                            this.errorMessage = scenarioEvent.errorMessage
+                            this.completedAt = OffsetDateTime.now().asProtoTimestamp()
+                        }
                     },
                 )
             }

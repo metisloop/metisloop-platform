@@ -37,7 +37,7 @@ class ApplicationBuilderTest {
     fun `should add event loop verticle and deploy on start`() {
         builder.addEventLoop<TestVerticle> { TestVerticle() }
 
-        assertEquals(1, builder.verticleDeployer.eventLoopVerticles.size)
+        assertEquals(1, builder.verticleManager.eventLoopVerticles.size)
 
         builder.start()
 
@@ -49,7 +49,7 @@ class ApplicationBuilderTest {
     fun `should add worker verticle and deploy on start`() {
         builder.addWorker<TestVerticle> { TestVerticle() }
 
-        assertEquals(1, builder.verticleDeployer.workerVerticles.size)
+        assertEquals(1, builder.verticleManager.workerVerticles.size)
 
         builder.start()
 
@@ -66,7 +66,7 @@ class ApplicationBuilderTest {
 
         // Verify that a GrpcServerVerticle was added to the event loop verticles
         val grpcVerticles =
-            builder.verticleDeployer.eventLoopVerticles.filter {
+            builder.verticleManager.eventLoopVerticles.filter {
                 it.type.simpleName == "GrpcServerVerticle"
             }
         assertEquals(1, grpcVerticles.size)
@@ -84,7 +84,7 @@ class ApplicationBuilderTest {
 
         // Verify that a GrpcServerVerticle was created (which means interceptors were processed)
         val grpcVerticles =
-            builder.verticleDeployer.eventLoopVerticles.filter {
+            builder.verticleManager.eventLoopVerticles.filter {
                 it.type.simpleName == "GrpcServerVerticle"
             }
         assertEquals(1, grpcVerticles.size)
@@ -96,7 +96,7 @@ class ApplicationBuilderTest {
 
         // Verify that no GrpcServerVerticle was added
         val grpcVerticles =
-            builder.verticleDeployer.eventLoopVerticles.filter {
+            builder.verticleManager.eventLoopVerticles.filter {
                 it.type.simpleName == "GrpcServerVerticle"
             }
         assertEquals(0, grpcVerticles.size)
@@ -107,8 +107,8 @@ class ApplicationBuilderTest {
         builder.addEventLoop<TestVerticle>(2) { TestVerticle() }
         builder.addWorker<TestVerticle>(3) { TestVerticle() }
 
-        assertEquals(1, builder.verticleDeployer.eventLoopVerticles.size)
-        assertEquals(1, builder.verticleDeployer.workerVerticles.size)
+        assertEquals(1, builder.verticleManager.eventLoopVerticles.size)
+        assertEquals(1, builder.verticleManager.workerVerticles.size)
 
         builder.start()
 

@@ -15,15 +15,15 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
 @ExtendWith(VertxExtension::class)
-class VerticleDeployerTest {
+class VerticleManagerTest {
 
     private lateinit var vertx: Vertx
-    private lateinit var deployer: VerticleDeployer
+    private lateinit var deployer: VerticleManager
 
     @BeforeEach
     fun setUp() {
         vertx = Vertx.vertx()
-        deployer = VerticleDeployer(vertx)
+        deployer = VerticleManager(vertx)
     }
 
     @AfterEach
@@ -33,14 +33,14 @@ class VerticleDeployerTest {
 
     @Test
     fun `should create deployer with default config`() {
-        val defaultDeployer = VerticleDeployer(vertx)
+        val defaultDeployer = VerticleManager(vertx)
         assertEquals(JsonObject(), defaultDeployer.defaultConfig)
     }
 
     @Test
     fun `should create deployer with custom config`() {
         val customConfig = TestFixtures.createTestConfig()
-        val configDeployer = VerticleDeployer(vertx, customConfig)
+        val configDeployer = VerticleManager(vertx, customConfig)
         assertEquals(customConfig, configDeployer.defaultConfig)
     }
 
@@ -189,6 +189,80 @@ class VerticleDeployerTest {
         // Should contain only successful deployments
         assertEquals(2, deploymentIds.size)
         assertTrue(deploymentIds.all { it.isNotEmpty() })
+    }
+
+    @Test
+    fun `should deploy and undeploy verticles successfully`() = runBlocking {
+        deployer.addEventLoop<TestVerticle> { TestVerticle() }
+        deployer.addWorker<AnotherTestVerticle> { AnotherTestVerticle() }
+
+        // Deploy all verticles
+        val deploymentIds = deployer.deployAll()
+        assertEquals(2, deploymentIds.size)
+        assertTrue(deploymentIds.all { it.isNotEmpty() })
+
+        // Verify verticles are deployed in Vertx
+        val vertxDeploymentsBefore = vertx.deploymentIDs()
+        assertTrue(deploymentIds.all { id -> vertxDeploymentsBefore.contains(id) })
+
+        // Undeploy all verticles
+        deployer.undeployAll()
+
+        // Verify verticles are no longer deployed in Vertx
+        val vertxDeploymentsAfter = vertx.deploymentIDs()
+        assertTrue(deploymentIds.none { id -> vertxDeploymentsAfter.contains(id) })
+    }
+
+    @Test
+    fun `should handle undeployment when no verticles were deployed`() = runBlocking {
+        // Should not throw any exception when undeploying without prior deployments
+        deployer.undeployAll()
+    }
+
+    @Test
+    fun `should handle partial undeployment failures gracefully`() = runBlocking {
+        deployer.addEventLoop<TestVerticle> { TestVerticle() }
+        deployer.addWorker<AnotherTestVerticle> { AnotherTestVerticle() }
+
+        // Deploy verticles
+        val deploymentIds = deployer.deployAll()
+        assertEquals(2, deploymentIds.size)
+
+        // Manually undeploy one verticle to simulate partial failure scenario
+        vertx.undeploy(deploymentIds[0])
+
+        // Should handle the mix of already undeployed and still deployed verticles
+        deployer.undeployAll()
+
+        // Verify all deployment IDs are processed (no exception thrown)
+        val vertxDeploymentsAfter = vertx.deploymentIDs()
+        assertTrue(deploymentIds.none { id -> vertxDeploymentsAfter.contains(id) })
+    }
+
+    @Test
+    fun `should handle repeated deploy and undeploy cycles`() = runBlocking {
+        deployer.addEventLoop<TestVerticle> { TestVerticle() }
+        deployer.addWorker<AnotherTestVerticle> { AnotherTestVerticle() }
+
+        repeat(5) { cycle ->
+            // Deploy all verticles
+            val deploymentIds = deployer.deployAll()
+            assertEquals(2, deploymentIds.size, "Cycle $cycle: Should deploy 2 verticles")
+            assertTrue(deploymentIds.all { it.isNotEmpty() }, "Cycle $cycle: All deployment IDs should be valid")
+
+            // Verify verticles are deployed in Vertx
+            val vertxDeployments = vertx.deploymentIDs()
+            assertTrue(deploymentIds.all { id -> vertxDeployments.contains(id) }, 
+                "Cycle $cycle: All verticles should be registered with Vertx")
+
+            // Undeploy all verticles
+            deployer.undeployAll()
+
+            // Verify verticles are no longer deployed in Vertx
+            val vertxDeploymentsAfter = vertx.deploymentIDs()
+            assertTrue(deploymentIds.none { id -> vertxDeploymentsAfter.contains(id) }, 
+                "Cycle $cycle: All verticles should be undeployed from Vertx")
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-package metisloop.gateways.metis.app.api.persona
+package metisloop.gateways.metis.app.persona
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject

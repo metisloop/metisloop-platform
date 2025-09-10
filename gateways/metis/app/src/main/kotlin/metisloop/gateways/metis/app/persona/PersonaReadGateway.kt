@@ -1,4 +1,4 @@
-package metisloop.gateways.metis.app.api.persona
+package metisloop.gateways.metis.app.persona
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
@@ -8,6 +8,8 @@ import metisloop.gateways.metis.api.ListPersonasRequest
 import metisloop.gateways.metis.api.getPersonaResponse
 import metisloop.gateways.metis.api.listPersonasResponse
 import metisloop.services.persona.api.PersonaServiceClient
+import metisloop.services.persona.api.getPersonaRequest
+import metisloop.services.persona.api.listPersonasRequest
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -22,10 +24,7 @@ class PersonaReadGateway(private val personaClient: PersonaServiceClient) : Base
     suspend fun onGetPersonaRequest(message: Message<GetPersonaRequest>) {
         val request = message.body()
         logInfo("Received request to get persona: $request")
-        val response =
-            personaClient.getPersona(
-                metisloop.services.persona.api.getPersonaRequest { this.id = request.id }
-            )
+        val response = personaClient.getPersona(getPersonaRequest { this.id = request.id })
         message.reply(
             getPersonaResponse {
                 this.status = response.status
@@ -40,8 +39,7 @@ class PersonaReadGateway(private val personaClient: PersonaServiceClient) : Base
     suspend fun onListPersonasRequest(message: Message<ListPersonasRequest>) {
         val request = message.body()
         logInfo("Received request to list persona: $request")
-        val response =
-            personaClient.listPersona(metisloop.services.persona.api.listPersonasRequest {})
+        val response = personaClient.listPersona(listPersonasRequest {})
         message.reply(
             listPersonasResponse {
                 this.status = response.status

@@ -14,7 +14,7 @@ import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.lib.verticle.VerticleDeployer
+import metisloop.shared.lib.verticle.VerticleManager
 import metisloop.shared.proto.ProtoEnvelope
 import metisloop.shared.proto.ext.notFoundStatus
 import metisloop.shared.proto.ext.successStatus
@@ -109,7 +109,7 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
         val startControllerAddress = createControllerAddress(runId)
 
         val deploymentId =
-            VerticleDeployer(vertx).apply { addWorker { controller } }.deployAll().first()
+            VerticleManager(vertx).apply { addWorker { controller } }.deployAll().first()
 
         logInfo(
             "Controller deployed at address: $startControllerAddress with deployment ID: $deploymentId"

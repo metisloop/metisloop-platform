@@ -8,13 +8,13 @@ import io.vertx.core.json.JsonObject
 import kotlinx.coroutines.runBlocking
 import metisloop.shared.lib.grpc.ServiceMetricsInterceptor
 import metisloop.shared.lib.verticle.GrpcServerVerticle
-import metisloop.shared.lib.verticle.VerticleDeployer
+import metisloop.shared.lib.verticle.VerticleManager
 import org.slf4j.LoggerFactory
 
 class AppBuilder private constructor(private val vertx: Vertx, val defaultConfig: JsonObject) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    val verticleDeployer = VerticleDeployer(vertx, defaultConfig)
+    val verticleManager = VerticleManager(vertx, defaultConfig)
 
     private val grpcServices = mutableListOf<BindableService>()
     private val grpcInterceptors = mutableListOf<ServerInterceptor>()
@@ -25,12 +25,12 @@ class AppBuilder private constructor(private val vertx: Vertx, val defaultConfig
 
     inline fun <reified T : Verticle> addEventLoop(instances: Int = 1, noinline factory: () -> T) =
         apply {
-            verticleDeployer.addEventLoop(instances, defaultConfig, factory)
+            verticleManager.addEventLoop(instances, defaultConfig, factory)
         }
 
     inline fun <reified T : Verticle> addWorker(instances: Int = 1, noinline factory: () -> T) =
         apply {
-            verticleDeployer.addWorker(instances, defaultConfig, factory)
+            verticleManager.addWorker(instances, defaultConfig, factory)
         }
 
     fun addGrpcService(service: BindableService) = apply { grpcServices += service }
@@ -42,8 +42,8 @@ class AppBuilder private constructor(private val vertx: Vertx, val defaultConfig
     fun start() = runBlocking {
         if (grpcServices.isNotEmpty()) {
             grpcInterceptors += ServiceMetricsInterceptor()
-            verticleDeployer.addEventLoop { GrpcServerVerticle(grpcServices, grpcInterceptors) }
+            verticleManager.addEventLoop { GrpcServerVerticle(grpcServices, grpcInterceptors) }
         }
-        verticleDeployer.deployAll()
+        verticleManager.deployAll()
     }
 }

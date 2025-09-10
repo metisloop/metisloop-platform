@@ -39,4 +39,7 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
 
     fun listScenarioRuns(request: ListScenarioRunsRequest): ListScenarioRunsResponse =
         scenarioGateway.listScenarioRuns(request)
+
+    fun streamScenarioRun(request: StreamScenarioRunRequest): Iterator<ScenarioRunEvents> =
+        scenarioGateway.streamScenarioRun(request)
 }

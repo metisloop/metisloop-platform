@@ -1,4 +1,4 @@
-package metisloop.gateways.metis.app.api.persona
+package metisloop.gateways.metis.app.persona
 
 import metisloop.gateways.metis.api.Trait
 import metisloop.gateways.metis.api.persona

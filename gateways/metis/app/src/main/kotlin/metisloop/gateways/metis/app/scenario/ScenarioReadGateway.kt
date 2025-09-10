@@ -1,7 +1,8 @@
-package metisloop.gateways.metis.app.api.scenario
+package metisloop.gateways.metis.app.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import kotlin.collections.iterator
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -12,7 +13,6 @@ import metisloop.gateways.metis.api.ListScenariosRequest
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
-import metisloop.gateways.metis.api.scenarioRunEvents
 import metisloop.services.scenario.api.ScenarioServiceClient
 import metisloop.services.scenario.api.listScenarioRunsRequest
 import metisloop.services.scenario.api.listScenariosRequest
@@ -72,27 +72,19 @@ class ScenarioReadGateway(private val scenarioClient: ScenarioServiceClient) : B
             "Received request to stream scenario run: $request with reply address $streamAddress"
         )
 
-        try {
-            val serviceRequest = asServiceStreamRequest(request)
+        val serviceRequest = asServiceStreamRequest(request)
 
-            withTimeout(5.minutes) {
-                withContext(Dispatchers.IO) {
-                    val eventIterator = scenarioClient.streamScenarioRun(serviceRequest)
+        withTimeout(5.minutes) {
+            withContext(Dispatchers.IO) {
+                val eventIterator = scenarioClient.streamScenarioRun(serviceRequest)
 
-                    for (serviceEvent in eventIterator) {
-                        val gatewayEvent = asGatewayScenarioRunEvents(serviceEvent)
-                        send(streamAddress, gatewayEvent)
-                    }
+                for (serviceEvent in eventIterator) {
+                    logInfo("***** SCENARIO EVENT RECEVIED: $serviceEvent")
+                    val gatewayEvent = asGatewayScenarioRunEvents(serviceEvent)
+                    logInfo("***** GATEWAY EVENT SENT: $serviceEvent")
+                    send(streamAddress, gatewayEvent)
                 }
             }
-        } catch (e: Exception) {
-            logError("Error streaming scenario run", e)
-            send(
-                streamAddress,
-                scenarioRunEvents {
-                    // Send empty event on error
-                },
-            )
         }
     }
 }

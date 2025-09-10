@@ -1,4 +1,4 @@
-package metisloop.gateways.metis.app.api.scenario
+package metisloop.gateways.metis.app.scenario
 
 import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
@@ -28,7 +28,6 @@ class ScenarioGateway(val eventBus: EventBus) :
 
     private val writeScenarioAddress = MetisConst.VerticleAddress.WRITE_SCENARIO_ADDRESS
     private val readScenarioAddress = MetisConst.VerticleAddress.READ_SCENARIO_ADDRESS
-    private val streamScenarioRunAddress = MetisConst.VerticleAddress.STREAM_SCENARIO_RUN_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
         sendAndReceiveSafely(
@@ -73,5 +72,5 @@ class ScenarioGateway(val eventBus: EventBus) :
         )
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvents> =
-        streamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
+        streamSafely(eventBus, targetAddress = readScenarioAddress, request = request)
 }
