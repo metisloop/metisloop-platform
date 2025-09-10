@@ -45,7 +45,7 @@ class ScenarioService(private val client: ScenarioServiceClient) {
         return response.scenarioRunsList
     }
 
-    fun streamScenarioRun(runId: String, observer: StreamObserver<ScenarioRunEvents>) {
+    fun streamScenarioRun(runId: String, observer: StreamObserver<ScenarioRunEvent>) {
         client.streamScenarioRun(streamScenarioRunRequest { this.runId = runId }, observer)
     }
 }

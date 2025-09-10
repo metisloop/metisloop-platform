@@ -5,15 +5,15 @@ import io.vertx.core.json.JsonObject
 import java.time.OffsetDateTime
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.scenario.ScenarioConst
-import metisloop.services.scenario.api.ScenarioRunEventsKt.StepExecutedKt.assets
-import metisloop.services.scenario.api.ScenarioRunEventsKt.objectiveCompleted
-import metisloop.services.scenario.api.ScenarioRunEventsKt.objectiveStarted
-import metisloop.services.scenario.api.ScenarioRunEventsKt.scenarioRunCompleted
-import metisloop.services.scenario.api.ScenarioRunEventsKt.scenarioRunStarted
-import metisloop.services.scenario.api.ScenarioRunEventsKt.stepExecuted
-import metisloop.services.scenario.api.ScenarioRunEventsKt.stepGenerated
+import metisloop.services.scenario.api.ScenarioRunEventKt.StepExecutedKt.assets
+import metisloop.services.scenario.api.ScenarioRunEventKt.objectiveCompleted
+import metisloop.services.scenario.api.ScenarioRunEventKt.objectiveStarted
+import metisloop.services.scenario.api.ScenarioRunEventKt.scenarioRunCompleted
+import metisloop.services.scenario.api.ScenarioRunEventKt.scenarioRunStarted
+import metisloop.services.scenario.api.ScenarioRunEventKt.stepExecuted
+import metisloop.services.scenario.api.ScenarioRunEventKt.stepGenerated
 import metisloop.services.scenario.api.StreamScenarioRunRequest
-import metisloop.services.scenario.api.scenarioRunEvents
+import metisloop.services.scenario.api.scenarioRunEvent
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.ext.asProtoTimestamp
@@ -68,7 +68,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
             ScenarioRunnerEvent.EventCase.REGRESSION_SCENARIO_STARTED -> {
                 send(
                     streamAddress,
-                    scenarioRunEvents {
+                    scenarioRunEvent {
                         this.scenarioRunStarted = scenarioRunStarted {
                             this.runId = scenarioRun.scenarioRunId!!
                             this.scenarioId = scenarioRun.scenarioId!!
@@ -82,7 +82,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
             ScenarioRunnerEvent.EventCase.EXPLORATORY_SCENARIO_STARTED -> {
                 send(
                     streamAddress,
-                    scenarioRunEvents {
+                    scenarioRunEvent {
                         this.scenarioRunStarted = scenarioRunStarted {
                             this.runId = scenarioRun.scenarioRunId!!
                             this.scenarioId = scenarioRun.scenarioId!!
@@ -97,7 +97,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
                 val scenarioEvent = flowEvent.objectiveStarted
                 send(
                     streamAddress,
-                    scenarioRunEvents {
+                    scenarioRunEvent {
                         this.objectiveStarted = objectiveStarted {
                             this.objectiveId = scenarioEvent.objectiveId
                             this.goal = scenarioEvent.objectiveDescription
@@ -112,7 +112,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
                 val scenarioEvent = flowEvent.objectiveStarted
                 send(
                     streamAddress,
-                    scenarioRunEvents {
+                    scenarioRunEvent {
                         this.objectiveCompleted = objectiveCompleted {
                             this.objectiveId = scenarioEvent.objectiveId
                             this.successful = true
@@ -126,7 +126,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
                 val scenarioEvent = flowEvent.stepPrepared
                 send(
                     streamAddress,
-                    scenarioRunEvents {
+                    scenarioRunEvent {
                         this.stepGenerated = stepGenerated {
                             this.objectiveId = scenarioEvent.objectiveId
                             this.stepNumber = 123
@@ -141,7 +141,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
                 val scenarioEvent = flowEvent.stepCompleted
                 send(
                     streamAddress,
-                    scenarioRunEvents {
+                    scenarioRunEvent {
                         this.stepExecuted = stepExecuted {
                             this.objectiveId = scenarioEvent.objectiveId
                             this.stepNumber = 123
@@ -161,7 +161,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
             ScenarioRunnerEvent.EventCase.SCENARIO_COMPLETED -> {
                 send(
                     streamAddress,
-                    scenarioRunEvents {
+                    scenarioRunEvent {
                         this.scenarioRunCompleted = scenarioRunCompleted {
                             this.runId = scenarioRun.scenarioRunId!!
                             this.successful = true
@@ -175,7 +175,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
                 val scenarioEvent = flowEvent.scenarioError
                 send(
                     streamAddress,
-                    scenarioRunEvents {
+                    scenarioRunEvent {
                         this.scenarioRunCompleted = scenarioRunCompleted {
                             this.runId = scenarioRun.scenarioRunId!!
                             this.successful = false

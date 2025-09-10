@@ -12,7 +12,7 @@ import metisloop.services.scenario.api.CreateScenarioRequest as ServiceCreateReq
 import metisloop.services.scenario.api.ListScenarioRunsRequest
 import metisloop.services.scenario.api.Scenario as ServiceScenario
 import metisloop.services.scenario.api.ScenarioRun as ServiceScenarioRun
-import metisloop.services.scenario.api.ScenarioRunEvents as ServiceScenarioRunEvents
+import metisloop.services.scenario.api.ScenarioRunEvent as ServiceScenarioRunEvents
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.StreamScenarioRunRequest as ServiceStreamRequest
 

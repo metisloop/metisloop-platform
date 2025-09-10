@@ -11,7 +11,7 @@ import metisloop.services.scenario.api.ListScenariosRequest
 import metisloop.services.scenario.api.ListScenariosResponse
 import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.RunScenarioResponse
-import metisloop.services.scenario.api.ScenarioRunEvents
+import metisloop.services.scenario.api.ScenarioRunEvent
 import metisloop.services.scenario.api.ScenarioServiceGrpcKt
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.createScenarioResponse
@@ -73,6 +73,6 @@ class ScenarioService(val eventBus: EventBus) :
             },
         )
 
-    override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvents> =
+    override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =
         streamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
 }

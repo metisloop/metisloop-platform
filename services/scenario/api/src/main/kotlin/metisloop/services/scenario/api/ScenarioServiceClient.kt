@@ -32,7 +32,7 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
 
     fun streamScenarioRun(
         request: StreamScenarioRunRequest,
-        observer: StreamObserver<ScenarioRunEvents>,
+        observer: StreamObserver<ScenarioRunEvent>,
     ) = scenarioStreamService.streamScenarioRun(request, observer)
 
     fun service() = ScenarioService(this)

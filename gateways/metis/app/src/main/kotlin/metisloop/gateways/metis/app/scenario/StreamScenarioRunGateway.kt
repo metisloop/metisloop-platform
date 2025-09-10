@@ -5,7 +5,7 @@ import io.vertx.core.json.JsonObject
 import metisloop.gateways.metis.MetisConst
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.app.MetisContext
-import metisloop.services.scenario.api.ScenarioRunEvents
+import metisloop.services.scenario.api.ScenarioRunEvent
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.patterns.observeSafely
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -32,29 +32,29 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
         val serviceRequest = asServiceStreamRequest(request)
 
         val observer =
-            observeSafely<ScenarioRunEvents>(
+            observeSafely<ScenarioRunEvent>(
                 onNext = onNext@{ serviceEvent ->
                         val gatewayEvent =
                             when (serviceEvent.eventCase) {
-                                ScenarioRunEvents.EventCase.SCENARIO_RUN_STARTED -> {
+                                ScenarioRunEvent.EventCase.SCENARIO_RUN_STARTED -> {
                                     asGatewayEvent(serviceEvent.scenarioRunStarted)
                                 }
-                                ScenarioRunEvents.EventCase.OBJECTIVE_STARTED -> {
+                                ScenarioRunEvent.EventCase.OBJECTIVE_STARTED -> {
                                     asGatewayEvent(serviceEvent.objectiveStarted)
                                 }
-                                ScenarioRunEvents.EventCase.OBJECTIVE_COMPLETED -> {
+                                ScenarioRunEvent.EventCase.OBJECTIVE_COMPLETED -> {
                                     asGatewayEvent(serviceEvent.objectiveCompleted)
                                 }
-                                ScenarioRunEvents.EventCase.STEP_GENERATED -> {
+                                ScenarioRunEvent.EventCase.STEP_GENERATED -> {
                                     asGatewayEvent(serviceEvent.stepGenerated)
                                 }
-                                ScenarioRunEvents.EventCase.STEP_EXECUTED -> {
+                                ScenarioRunEvent.EventCase.STEP_EXECUTED -> {
                                     asGatewayEvent(serviceEvent.stepExecuted)
                                 }
-                                ScenarioRunEvents.EventCase.SCENARIO_RUN_COMPLETED -> {
+                                ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
                                     asGatewayEvent(serviceEvent.scenarioRunCompleted)
                                 }
-                                ScenarioRunEvents.EventCase.EVENT_NOT_SET -> {
+                                ScenarioRunEvent.EventCase.EVENT_NOT_SET -> {
                                     logWarn("Received empty event, skipping")
                                     return@onNext
                                 }
