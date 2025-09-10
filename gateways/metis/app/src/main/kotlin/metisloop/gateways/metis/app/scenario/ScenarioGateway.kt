@@ -12,7 +12,7 @@ import metisloop.gateways.metis.api.ListScenariosResponse
 import metisloop.gateways.metis.api.RunScenarioRequest
 import metisloop.gateways.metis.api.RunScenarioResponse
 import metisloop.gateways.metis.api.ScenarioGatewayGrpcKt
-import metisloop.gateways.metis.api.ScenarioRunEvents
+import metisloop.gateways.metis.api.ScenarioRunEvent
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.createScenarioResponse
 import metisloop.gateways.metis.api.listScenarioRunsResponse
@@ -74,6 +74,6 @@ class ScenarioGateway(val eventBus: EventBus) :
             },
         )
 
-    override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvents> =
+    override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =
         streamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
 }

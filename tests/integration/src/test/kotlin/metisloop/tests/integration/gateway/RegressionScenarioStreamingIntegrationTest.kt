@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import metisloop.gateways.metis.api.ScenarioRunEvent
 import metisloop.gateways.metis.api.ScenarioType
 import metisloop.gateways.metis.api.createScenarioRequest
 import metisloop.gateways.metis.api.runScenarioRequest
@@ -121,7 +122,7 @@ class RegressionScenarioStreamingIntegrationTest {
         val runId = runResponse.id
 
         // Stream scenario run events with detailed tracking
-        val collectedEvents = mutableListOf<metisloop.gateways.metis.api.ScenarioRunEvents>()
+        val collectedEvents = mutableListOf<ScenarioRunEvent>()
         var scenarioStarted = false
         var scenarioCompleted = false
         var objectivesStarted = 0
@@ -143,16 +144,14 @@ class RegressionScenarioStreamingIntegrationTest {
                         collectedEvents.add(event)
 
                         when (event.eventCase) {
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .SCENARIO_RUN_STARTED -> {
+                            ScenarioRunEvent.EventCase.SCENARIO_RUN_STARTED -> {
                                 scenarioStarted = true
                                 assertEquals(runId, event.scenarioRunStarted.runId)
                                 assertEquals(scenarioId, event.scenarioRunStarted.scenarioId)
                                 assertTrue(event.scenarioRunStarted.hasStartedAt())
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .OBJECTIVE_STARTED -> {
+                            ScenarioRunEvent.EventCase.OBJECTIVE_STARTED -> {
                                 objectivesStarted++
                                 val objEvent = event.objectiveStarted
                                 assertNotNull(objEvent.objectiveId)
@@ -166,8 +165,7 @@ class RegressionScenarioStreamingIntegrationTest {
                                 )
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .STEP_GENERATED -> {
+                            ScenarioRunEvent.EventCase.STEP_GENERATED -> {
                                 stepsGenerated++
                                 val stepEvent = event.stepGenerated
                                 assertNotNull(stepEvent.objectiveId)
@@ -181,8 +179,7 @@ class RegressionScenarioStreamingIntegrationTest {
                                 )
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .STEP_EXECUTED -> {
+                            ScenarioRunEvent.EventCase.STEP_EXECUTED -> {
                                 stepsExecuted++
                                 val stepEvent = event.stepExecuted
                                 assertNotNull(stepEvent.objectiveId)
@@ -203,8 +200,7 @@ class RegressionScenarioStreamingIntegrationTest {
                                 }
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .OBJECTIVE_COMPLETED -> {
+                            ScenarioRunEvent.EventCase.OBJECTIVE_COMPLETED -> {
                                 objectivesCompleted++
                                 val objEvent = event.objectiveCompleted
                                 assertNotNull(objEvent.objectiveId)
@@ -216,8 +212,7 @@ class RegressionScenarioStreamingIntegrationTest {
                                 }
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .SCENARIO_RUN_COMPLETED -> {
+                            ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
                                 scenarioCompleted = true
                                 val completionEvent = event.scenarioRunCompleted
                                 assertEquals(runId, completionEvent.runId)
@@ -265,33 +260,24 @@ class RegressionScenarioStreamingIntegrationTest {
         val lastEvent = eventTypes.last()
 
         assertEquals(
-            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase.SCENARIO_RUN_STARTED,
+            ScenarioRunEvent.EventCase.SCENARIO_RUN_STARTED,
             firstEvent,
             "First event should be scenario started",
         )
         assertEquals(
-            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase.SCENARIO_RUN_COMPLETED,
+            ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED,
             lastEvent,
             "Last event should be scenario completed",
         )
 
         // Verify systematic progression typical of regression testing
         val objectiveStartedCount =
-            eventTypes.count {
-                it == metisloop.gateways.metis.api.ScenarioRunEvents.EventCase.OBJECTIVE_STARTED
-            }
+            eventTypes.count { it == ScenarioRunEvent.EventCase.OBJECTIVE_STARTED }
         val objectiveCompletedCount =
-            eventTypes.count {
-                it == metisloop.gateways.metis.api.ScenarioRunEvents.EventCase.OBJECTIVE_COMPLETED
-            }
+            eventTypes.count { it == ScenarioRunEvent.EventCase.OBJECTIVE_COMPLETED }
         val stepGeneratedCount =
-            eventTypes.count {
-                it == metisloop.gateways.metis.api.ScenarioRunEvents.EventCase.STEP_GENERATED
-            }
-        val stepExecutedCount =
-            eventTypes.count {
-                it == metisloop.gateways.metis.api.ScenarioRunEvents.EventCase.STEP_EXECUTED
-            }
+            eventTypes.count { it == ScenarioRunEvent.EventCase.STEP_GENERATED }
+        val stepExecutedCount = eventTypes.count { it == ScenarioRunEvent.EventCase.STEP_EXECUTED }
 
         assertEquals(
             objectiveStartedCount,

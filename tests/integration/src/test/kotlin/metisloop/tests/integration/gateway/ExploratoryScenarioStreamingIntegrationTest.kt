@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import metisloop.gateways.metis.api.ScenarioRunEvent
 import metisloop.gateways.metis.api.ScenarioType
 import metisloop.gateways.metis.api.createScenarioRequest
 import metisloop.gateways.metis.api.runScenarioRequest
@@ -112,7 +113,7 @@ class ExploratoryScenarioStreamingIntegrationTest {
         val runId = runResponse.id
 
         // Stream scenario run events
-        val collectedEvents = mutableListOf<metisloop.gateways.metis.api.ScenarioRunEvents>()
+        val collectedEvents = mutableListOf<ScenarioRunEvent>()
         var scenarioStarted = false
         var scenarioCompleted = false
         var objectivesStarted = 0
@@ -132,24 +133,21 @@ class ExploratoryScenarioStreamingIntegrationTest {
                         collectedEvents.add(event)
 
                         when (event.eventCase) {
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .SCENARIO_RUN_STARTED -> {
+                            ScenarioRunEvent.EventCase.SCENARIO_RUN_STARTED -> {
                                 scenarioStarted = true
                                 assertEquals(runId, event.scenarioRunStarted.runId)
                                 assertEquals(scenarioId, event.scenarioRunStarted.scenarioId)
                                 assertTrue(event.scenarioRunStarted.hasStartedAt())
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .OBJECTIVE_STARTED -> {
+                            ScenarioRunEvent.EventCase.OBJECTIVE_STARTED -> {
                                 objectivesStarted++
                                 assertNotNull(event.objectiveStarted.objectiveId)
                                 assertTrue(event.objectiveStarted.goal.isNotEmpty())
                                 assertTrue(event.objectiveStarted.hasStartedAt())
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .STEP_GENERATED -> {
+                            ScenarioRunEvent.EventCase.STEP_GENERATED -> {
                                 stepsGenerated++
                                 assertNotNull(event.stepGenerated.objectiveId)
                                 assertTrue(event.stepGenerated.stepNumber > 0)
@@ -157,8 +155,7 @@ class ExploratoryScenarioStreamingIntegrationTest {
                                 assertTrue(event.stepGenerated.hasGeneratedAt())
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .STEP_EXECUTED -> {
+                            ScenarioRunEvent.EventCase.STEP_EXECUTED -> {
                                 stepsExecuted++
                                 assertNotNull(event.stepExecuted.objectiveId)
                                 assertTrue(event.stepExecuted.stepNumber > 0)
@@ -167,15 +164,13 @@ class ExploratoryScenarioStreamingIntegrationTest {
                                 assertTrue(event.stepExecuted.hasAssets())
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .OBJECTIVE_COMPLETED -> {
+                            ScenarioRunEvent.EventCase.OBJECTIVE_COMPLETED -> {
                                 objectivesCompleted++
                                 assertNotNull(event.objectiveCompleted.objectiveId)
                                 assertTrue(event.objectiveCompleted.hasCompletedAt())
                             }
 
-                            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase
-                                .SCENARIO_RUN_COMPLETED -> {
+                            ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
                                 scenarioCompleted = true
                                 assertEquals(runId, event.scenarioRunCompleted.runId)
                                 assertTrue(event.scenarioRunCompleted.hasCompletedAt())
@@ -207,12 +202,12 @@ class ExploratoryScenarioStreamingIntegrationTest {
         val lastEvent = eventTypes.last()
 
         assertEquals(
-            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase.SCENARIO_RUN_STARTED,
+            ScenarioRunEvent.EventCase.SCENARIO_RUN_STARTED,
             firstEvent,
             "First event should be scenario started",
         )
         assertEquals(
-            metisloop.gateways.metis.api.ScenarioRunEvents.EventCase.SCENARIO_RUN_COMPLETED,
+            ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED,
             lastEvent,
             "Last event should be scenario completed",
         )
