@@ -26,13 +26,16 @@ import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 class ScenarioGateway(val eventBus: EventBus) :
     ScenarioGatewayGrpcKt.ScenarioGatewayCoroutineImplBase() {
 
-    private val writeScenarioAddress = MetisConst.VerticleAddress.WRITE_SCENARIO_ADDRESS
-    private val readScenarioAddress = MetisConst.VerticleAddress.READ_SCENARIO_ADDRESS
+    private val createScenarioAddress = MetisConst.ScenarioAddress.CREATE_SCENARIO_ADDRESS
+    private val runScenarioAddress = MetisConst.ScenarioAddress.RUN_SCENARIO_ADDRESS
+    private val listScenariosAddress = MetisConst.ScenarioAddress.LIST_SCENARIOS_ADDRESS
+    private val listScenarioRunsAddress = MetisConst.ScenarioAddress.LIST_SCENARIO_RUNS_ADDRESS
+    private val streamScenarioRunAddress = MetisConst.ScenarioAddress.STREAM_SCENARIO_RUN_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
         sendAndReceiveSafely(
             eventBus,
-            writeScenarioAddress,
+            createScenarioAddress,
             request,
             onError = { error ->
                 createScenarioResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -42,7 +45,7 @@ class ScenarioGateway(val eventBus: EventBus) :
     override suspend fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
         sendAndReceiveSafely(
             eventBus,
-            writeScenarioAddress,
+            runScenarioAddress,
             request,
             onError = { error ->
                 runScenarioResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -52,7 +55,7 @@ class ScenarioGateway(val eventBus: EventBus) :
     override suspend fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
         sendAndReceiveSafely(
             eventBus,
-            readScenarioAddress,
+            listScenariosAddress,
             request,
             onError = { error ->
                 listScenariosResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -64,7 +67,7 @@ class ScenarioGateway(val eventBus: EventBus) :
     ): ListScenarioRunsResponse =
         sendAndReceiveSafely(
             eventBus,
-            readScenarioAddress,
+            listScenarioRunsAddress,
             request,
             onError = { error ->
                 listScenarioRunsResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -72,5 +75,5 @@ class ScenarioGateway(val eventBus: EventBus) :
         )
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvents> =
-        streamSafely(eventBus, targetAddress = readScenarioAddress, request = request)
+        streamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
 }

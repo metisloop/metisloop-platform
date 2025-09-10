@@ -22,13 +22,15 @@ import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 class PersonaGateway(val eventBus: EventBus) :
     PersonaGatewayGrpcKt.PersonaGatewayCoroutineImplBase() {
 
-    private val writePersonaAddress = MetisConst.VerticleAddress.WRITE_PERSONA_ADDRESS
-    private val readPersonaAddress = MetisConst.VerticleAddress.READ_PERSONA_ADDRESS
+    private val createPersonaAddress = MetisConst.PersonaAddress.CREATE_PERSONA_ADDRESS
+    private val deletePersonaAddress = MetisConst.PersonaAddress.DELETE_PERSONA_ADDRESS
+    private val getPersonaAddress = MetisConst.PersonaAddress.GET_PERSONA_ADDRESS
+    private val listPersonasAddress = MetisConst.PersonaAddress.LIST_PERSONAS_ADDRESS
 
     override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
         sendAndReceiveSafely(
             eventBus,
-            writePersonaAddress,
+            createPersonaAddress,
             request,
             onError = { error ->
                 createPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -38,7 +40,7 @@ class PersonaGateway(val eventBus: EventBus) :
     override suspend fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
         sendAndReceiveSafely(
             eventBus,
-            writePersonaAddress,
+            deletePersonaAddress,
             request,
             onError = { error ->
                 deletePersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -48,7 +50,7 @@ class PersonaGateway(val eventBus: EventBus) :
     override suspend fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
         sendAndReceiveSafely(
             eventBus,
-            readPersonaAddress,
+            getPersonaAddress,
             request,
             onError = { error ->
                 getPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -58,7 +60,7 @@ class PersonaGateway(val eventBus: EventBus) :
     override suspend fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
         sendAndReceiveSafely(
             eventBus,
-            readPersonaAddress,
+            listPersonasAddress,
             request,
             onError = { error ->
                 listPersonasResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }

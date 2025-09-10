@@ -4,12 +4,17 @@ import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.gateways.metis.MetisConst.Config.APP_CONFIG
+import metisloop.gateways.metis.app.persona.CreatePersonaGateway
+import metisloop.gateways.metis.app.persona.DeletePersonaGateway
+import metisloop.gateways.metis.app.persona.GetPersonaGateway
+import metisloop.gateways.metis.app.persona.ListPersonaGateway
 import metisloop.gateways.metis.app.persona.PersonaGateway
-import metisloop.gateways.metis.app.persona.PersonaReadGateway
-import metisloop.gateways.metis.app.persona.PersonaWriteGateway
+import metisloop.gateways.metis.app.scenario.CreateScenarioGateway
+import metisloop.gateways.metis.app.scenario.ListScenarioRunsGateway
+import metisloop.gateways.metis.app.scenario.ListScenariosGateway
+import metisloop.gateways.metis.app.scenario.RunScenarioGateway
 import metisloop.gateways.metis.app.scenario.ScenarioGateway
-import metisloop.gateways.metis.app.scenario.ScenarioReadGateway
-import metisloop.gateways.metis.app.scenario.ScenarioWriteGateway
+import metisloop.gateways.metis.app.scenario.StreamScenarioRunGateway
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.scenario.api.ScenarioServiceClient
 import metisloop.shared.lib.app.App
@@ -26,10 +31,15 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
         val context = MetisContext(personaClient, scenarioClient)
 
         builder.apply {
-            addWorker { PersonaReadGateway(context) }
-            addWorker { PersonaWriteGateway(context) }
-            addWorker { ScenarioReadGateway(context) }
-            addWorker { ScenarioWriteGateway(context) }
+            addWorker { GetPersonaGateway(context) }
+            addWorker { ListPersonaGateway(context) }
+            addWorker { CreatePersonaGateway(context) }
+            addWorker { DeletePersonaGateway(context) }
+            addWorker { ListScenariosGateway(context) }
+            addWorker { ListScenarioRunsGateway(context) }
+            addWorker { StreamScenarioRunGateway(context) }
+            addWorker { CreateScenarioGateway(context) }
+            addWorker { RunScenarioGateway(context) }
 
             addGrpcService(PersonaGateway(vertx.eventBus()))
             addGrpcService(ScenarioGateway(vertx.eventBus()))

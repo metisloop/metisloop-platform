@@ -14,6 +14,9 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
     private val scenarioService: ScenarioServiceGrpc.ScenarioServiceBlockingStub =
         ScenarioServiceGrpc.newBlockingStub(channel)
 
+    private val scenarioStreamService: ScenarioServiceGrpc.ScenarioServiceStub =
+        ScenarioServiceGrpc.newStub(channel)
+
     fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
         scenarioService.createScenario(request)
 
