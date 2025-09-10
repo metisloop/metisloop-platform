@@ -9,24 +9,30 @@ import metisloop.workflow.domain.Domain
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.NodeResult.NodeError
 import metisloop.workflow.graph.Node
+import metisloop.workflow.graph.WorkflowGraph
 
-class WorkflowResultHandler<
+class ControllerResultHandler<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
 >(
     private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
     private val controllerPublisher: ControllerPublisher,
-    private val nodeIdToNode: Map<String, Node<INPUT, AGGREGATE, EVENT>>,
-    private val errorNode: Node<INPUT, AGGREGATE, EVENT>?,
+    private val workflowGraph: WorkflowGraph<INPUT, AGGREGATE, EVENT>,
     private val send: (String, Any) -> Unit,
     private val logInfo: (String) -> Unit,
 ) {
 
+    private val nodes = workflowGraph.nodes
+    private val errorNode = workflowGraph.errorNode
+
+    private val nodeIdToNode: Map<String, Node<INPUT, AGGREGATE, EVENT>> =
+        (nodes + listOfNotNull(errorNode)).associateBy { it.nodeId }
+
     fun handle(
         msg: Message<NodeResult>,
         state: ControllerState<AGGREGATE>,
-        router: WorkflowRouter<INPUT, AGGREGATE, EVENT>,
+        router: ControllerRouter<INPUT, AGGREGATE, EVENT>,
         deployedVerticles: VerticleDeployer.DeployedVerticles,
         tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
     ) {
@@ -76,7 +82,7 @@ class WorkflowResultHandler<
         result: NodeResult,
         codec: Domain<INPUT, AGGREGATE, EVENT>,
         state: ControllerState<AGGREGATE>,
-        router: WorkflowRouter<INPUT, AGGREGATE, EVENT>,
+        router: ControllerRouter<INPUT, AGGREGATE, EVENT>,
         deployedVerticles: VerticleDeployer.DeployedVerticles,
         tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
     ) {

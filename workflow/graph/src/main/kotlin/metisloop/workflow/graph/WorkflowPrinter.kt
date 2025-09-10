@@ -2,7 +2,7 @@ package metisloop.workflow.graph
 
 object WorkflowPrinter {
 
-    fun printWorkflow(workflowGraph: WorkflowGraph<*,*,*>): String {
+    fun printWorkflow(workflowGraph: WorkflowGraph<*, *, *>): String {
         val printed = mutableSetOf<Pair<String, String>>()
         val visited = mutableSetOf<String>()
         val nodes = workflowGraph.nodes

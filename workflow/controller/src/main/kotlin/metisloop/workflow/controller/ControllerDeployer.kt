@@ -45,15 +45,4 @@ class ControllerDeployer<
         }
         return deployer.deployAll()
     }
-
-    fun buildParentCountMap(nodes: List<Node<INPUT, AGGREGATE, EVENT>>): Map<String, Int> =
-        nodes
-            .flatMap { parent ->
-                parent.children.filter { !it.joinFromAny }.map { it.target.nodeId }
-            }
-            .groupingBy { it }
-            .eachCount()
-
-    fun findTerminalNodes(nodes: List<Node<INPUT, AGGREGATE, EVENT>>): Set<String> =
-        nodes.filter { it.children.isEmpty() }.mapTo(hashSetOf()) { it.nodeId }
 }

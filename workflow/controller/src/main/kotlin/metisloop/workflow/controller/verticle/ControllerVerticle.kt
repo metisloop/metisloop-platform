@@ -9,15 +9,14 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.ControllerContext
+import metisloop.workflow.controller.ControllerDeployer
+import metisloop.workflow.controller.ControllerResultHandler
+import metisloop.workflow.controller.ControllerRouter
+import metisloop.workflow.controller.ControllerState
 import metisloop.workflow.controller.StartControllerRequest
 import metisloop.workflow.controller.SubmitInputControllerRequest
-import metisloop.workflow.controller.ControllerDeployer
-import metisloop.workflow.controller.WorkflowResultHandler
-import metisloop.workflow.controller.WorkflowRouter
-import metisloop.workflow.controller.ControllerState
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.domain.NodeResult
-import metisloop.workflow.graph.Node
 import metisloop.workflow.graph.WorkflowGraph
 import metisloop.workflow.graph.WorkflowPrinter
 
@@ -28,21 +27,17 @@ class ControllerVerticle<
     EVENT : GeneratedMessage,
 >(
     private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
-    private val workflow: WorkflowGraph<INPUT, AGGREGATE, EVENT>,
+    private val workflowGraph: WorkflowGraph<INPUT, AGGREGATE, EVENT>,
 ) : BaseVerticle() {
 
-    private val nodes =  workflow.nodes
-    private val errorNode = workflow.errorNode
+    private val nodes = workflowGraph.nodes
+    private val errorNode = workflowGraph.errorNode
 
     private lateinit var deployedVerticles: VerticleDeployer.DeployedVerticles
     private lateinit var state: ControllerState<AGGREGATE>
     private lateinit var deployer: ControllerDeployer<INPUT, AGGREGATE, EVENT>
-    private lateinit var router: WorkflowRouter<INPUT, AGGREGATE, EVENT>
-    private lateinit var resultHandler: WorkflowResultHandler<INPUT, AGGREGATE, EVENT>
-
-    private val nodeIdToNode = mutableMapOf<String, Node<INPUT, AGGREGATE, EVENT>>()
-    private val parentCountMap = mutableMapOf<String, Int>()
-    private val terminalNodeIds = mutableSetOf<String>()
+    private lateinit var router: ControllerRouter<INPUT, AGGREGATE, EVENT>
+    private lateinit var resultHandler: ControllerResultHandler<INPUT, AGGREGATE, EVENT>
 
     private val controllerPublisher =
         ControllerPublisher(
@@ -57,33 +52,27 @@ class ControllerVerticle<
 
     override suspend fun onStarted(config: JsonObject) {
 
-        logInfo(
-            WorkflowPrinter.printWorkflow(workflow)
-        )
+        logInfo(WorkflowPrinter.printWorkflow(workflowGraph))
 
         state = ControllerState()
         deployer = ControllerDeployer(vertx, context)
 
-        parentCountMap.putAll(deployer.buildParentCountMap(nodes))
-        terminalNodeIds.addAll(deployer.findTerminalNodes(nodes))
         deployedVerticles = deployer.deployAll(config, nodes, errorNode, ::logInfo)
 
         router =
-            WorkflowRouter(
+            ControllerRouter(
                 context,
                 controllerPublisher,
-                parentCountMap,
-                terminalNodeIds,
+                workflowGraph,
                 { address, message -> send(address, message as GeneratedMessage) },
                 ::logInfo,
             )
 
         resultHandler =
-            WorkflowResultHandler(
+            ControllerResultHandler(
                 context,
                 controllerPublisher,
-                nodeIdToNode,
-                errorNode,
+                workflowGraph,
                 { address, message -> send(address, message as GeneratedMessage) },
                 ::logInfo,
             )
@@ -115,7 +104,6 @@ class ControllerVerticle<
     private fun setupRouting() {
         (nodes + listOfNotNull(errorNode)).forEach { node ->
             subscribeVerticleAddress(context.resultNodeAddress(node.nodeId))
-            nodeIdToNode[node.nodeId] = node
         }
     }
 

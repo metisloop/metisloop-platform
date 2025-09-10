@@ -5,19 +5,35 @@ import io.vertx.core.eventbus.Message
 import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.graph.Node
+import metisloop.workflow.graph.WorkflowGraph
 
-class WorkflowRouter<
+class ControllerRouter<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
 >(
     private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
     private val controllerPublisher: ControllerPublisher,
-    private val parentCountMap: Map<String, Int>,
-    private val terminalNodeIds: Set<String>,
+    private val workflowGraph: WorkflowGraph<INPUT, AGGREGATE, EVENT>,
     private val send: (String, Any) -> Unit,
     private val logInfo: (String) -> Unit,
 ) {
+
+    private val nodes = workflowGraph.nodes
+
+    private val parentCountMap: Map<String, Int> = buildParentCountMap(nodes)
+    private val terminalNodeIds: Set<String> = findTerminalNodes(nodes)
+
+    private fun buildParentCountMap(nodes: List<Node<INPUT, AGGREGATE, EVENT>>): Map<String, Int> =
+        nodes
+            .flatMap { parent ->
+                parent.children.filter { !it.joinFromAny }.map { it.target.nodeId }
+            }
+            .groupingBy { it }
+            .eachCount()
+
+    private fun findTerminalNodes(nodes: List<Node<INPUT, AGGREGATE, EVENT>>): Set<String> =
+        nodes.filter { it.children.isEmpty() }.mapTo(hashSetOf()) { it.nodeId }
 
     fun handleStartRequest(
         msg: Message<StartControllerRequest>,
