@@ -33,10 +33,34 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
 
         val observer =
             observeSafely<ScenarioRunEvents>(
-                onNext = { serviceEvent ->
-                    val gatewayEvent = asGatewayScenarioRunEvents(serviceEvent)
-                    send(streamAddress, gatewayEvent)
-                },
+                onNext = onNext@{ serviceEvent ->
+                        val gatewayEvent =
+                            when (serviceEvent.eventCase) {
+                                ScenarioRunEvents.EventCase.SCENARIO_RUN_STARTED -> {
+                                    asGatewayEvent(serviceEvent.scenarioRunStarted)
+                                }
+                                ScenarioRunEvents.EventCase.OBJECTIVE_STARTED -> {
+                                    asGatewayEvent(serviceEvent.objectiveStarted)
+                                }
+                                ScenarioRunEvents.EventCase.OBJECTIVE_COMPLETED -> {
+                                    asGatewayEvent(serviceEvent.objectiveCompleted)
+                                }
+                                ScenarioRunEvents.EventCase.STEP_GENERATED -> {
+                                    asGatewayEvent(serviceEvent.stepGenerated)
+                                }
+                                ScenarioRunEvents.EventCase.STEP_EXECUTED -> {
+                                    asGatewayEvent(serviceEvent.stepExecuted)
+                                }
+                                ScenarioRunEvents.EventCase.SCENARIO_RUN_COMPLETED -> {
+                                    asGatewayEvent(serviceEvent.scenarioRunCompleted)
+                                }
+                                ScenarioRunEvents.EventCase.EVENT_NOT_SET -> {
+                                    logWarn("Received empty event, skipping")
+                                    return@onNext
+                                }
+                            }
+                        send(streamAddress, gatewayEvent)
+                    },
                 onError = { error ->
                     logError("Stream error in scenario run: ${error.message}", error as? Exception)
                 },

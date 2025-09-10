@@ -130,6 +130,75 @@ fun asServiceFilter(filter: metisloop.gateways.metis.api.ListScenarioRunsRequest
 fun asServiceStreamRequest(request: StreamScenarioRunRequest) =
     ServiceStreamRequest.newBuilder().setRunId(request.runId).build()
 
+fun asGatewayEvent(event: ServiceScenarioRunEvents.ScenarioRunStarted) = scenarioRunEvents {
+    this.scenarioRunStarted =
+        ScenarioRunEvents.ScenarioRunStarted.newBuilder()
+            .setRunId(event.runId)
+            .setScenarioId(event.scenarioId)
+            .setInitialUrl(event.initialUrl)
+            .setStartedAt(event.startedAt)
+            .build()
+}
+
+fun asGatewayEvent(event: ServiceScenarioRunEvents.ObjectiveStarted) = scenarioRunEvents {
+    this.objectiveStarted =
+        ScenarioRunEvents.ObjectiveStarted.newBuilder()
+            .setObjectiveId(event.objectiveId)
+            .setGoal(event.goal)
+            .apply { if (event.hasAssertion()) setAssertion(event.assertion) }
+            .setStartedAt(event.startedAt)
+            .build()
+}
+
+fun asGatewayEvent(event: ServiceScenarioRunEvents.ObjectiveCompleted) = scenarioRunEvents {
+    this.objectiveCompleted =
+        ScenarioRunEvents.ObjectiveCompleted.newBuilder()
+            .setObjectiveId(event.objectiveId)
+            .setSuccessful(event.successful)
+            .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
+            .setCompletedAt(event.completedAt)
+            .build()
+}
+
+fun asGatewayEvent(event: ServiceScenarioRunEvents.StepGenerated) = scenarioRunEvents {
+    this.stepGenerated =
+        ScenarioRunEvents.StepGenerated.newBuilder()
+            .setObjectiveId(event.objectiveId)
+            .setStepNumber(event.stepNumber)
+            .setDescription(event.description)
+            .setGeneratedAt(event.generatedAt)
+            .build()
+}
+
+fun asGatewayEvent(event: ServiceScenarioRunEvents.StepExecuted) = scenarioRunEvents {
+    this.stepExecuted =
+        ScenarioRunEvents.StepExecuted.newBuilder()
+            .setObjectiveId(event.objectiveId)
+            .setStepNumber(event.stepNumber)
+            .setDescription(event.description)
+            .setSuccessful(event.successful)
+            .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
+            .setAssets(
+                ScenarioRunEvents.StepExecuted.Assets.newBuilder()
+                    .addAllScreenshotUrl(event.assets.screenshotUrlList)
+                    .setHtmlSnapshotUrl(event.assets.htmlSnapshotUrl)
+                    .setRecordingUrl(event.assets.recordingUrl)
+                    .build()
+            )
+            .setExecutedAt(event.executedAt)
+            .build()
+}
+
+fun asGatewayEvent(event: ServiceScenarioRunEvents.ScenarioRunCompleted) = scenarioRunEvents {
+    this.scenarioRunCompleted =
+        ScenarioRunEvents.ScenarioRunCompleted.newBuilder()
+            .setRunId(event.runId)
+            .setSuccessful(event.successful)
+            .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
+            .setCompletedAt(event.completedAt)
+            .build()
+}
+
 fun asGatewayScenarioRunEvents(serviceEvents: ServiceScenarioRunEvents) = scenarioRunEvents {
     when (serviceEvents.eventCase) {
         ServiceScenarioRunEvents.EventCase.SCENARIO_RUN_STARTED -> {
