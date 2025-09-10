@@ -11,13 +11,15 @@ import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.StartControllerRequest
 import metisloop.workflow.controller.SubmitInputControllerRequest
-import metisloop.workflow.controller.WorkflowDeployer
+import metisloop.workflow.controller.ControllerDeployer
 import metisloop.workflow.controller.WorkflowResultHandler
 import metisloop.workflow.controller.WorkflowRouter
-import metisloop.workflow.controller.WorkflowState
+import metisloop.workflow.controller.ControllerState
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.graph.Node
+import metisloop.workflow.graph.WorkflowGraph
+import metisloop.workflow.graph.WorkflowPrinter
 
 @Suppress("unused")
 class ControllerVerticle<
@@ -26,13 +28,15 @@ class ControllerVerticle<
     EVENT : GeneratedMessage,
 >(
     private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
-    private val nodes: List<Node<INPUT, AGGREGATE, EVENT>>,
-    private val errorNode: Node<INPUT, AGGREGATE, EVENT>? = null,
+    private val workflow: WorkflowGraph<INPUT, AGGREGATE, EVENT>,
 ) : BaseVerticle() {
 
+    private val nodes =  workflow.nodes
+    private val errorNode = workflow.errorNode
+
     private lateinit var deployedVerticles: VerticleDeployer.DeployedVerticles
-    private lateinit var state: WorkflowState<AGGREGATE>
-    private lateinit var deployer: WorkflowDeployer<INPUT, AGGREGATE, EVENT>
+    private lateinit var state: ControllerState<AGGREGATE>
+    private lateinit var deployer: ControllerDeployer<INPUT, AGGREGATE, EVENT>
     private lateinit var router: WorkflowRouter<INPUT, AGGREGATE, EVENT>
     private lateinit var resultHandler: WorkflowResultHandler<INPUT, AGGREGATE, EVENT>
 
@@ -52,8 +56,13 @@ class ControllerVerticle<
     override fun resolveAddress(config: JsonObject): String = context.controllerAddress
 
     override suspend fun onStarted(config: JsonObject) {
-        state = WorkflowState()
-        deployer = WorkflowDeployer(vertx, context)
+
+        logInfo(
+            WorkflowPrinter.printWorkflow(workflow)
+        )
+
+        state = ControllerState()
+        deployer = ControllerDeployer(vertx, context)
 
         parentCountMap.putAll(deployer.buildParentCountMap(nodes))
         terminalNodeIds.addAll(deployer.findTerminalNodes(nodes))

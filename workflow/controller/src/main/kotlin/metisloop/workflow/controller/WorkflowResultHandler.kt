@@ -25,7 +25,7 @@ class WorkflowResultHandler<
 
     fun handle(
         msg: Message<NodeResult>,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
         router: WorkflowRouter<INPUT, AGGREGATE, EVENT>,
         deployedVerticles: VerticleDeployer.DeployedVerticles,
         tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
@@ -63,7 +63,7 @@ class WorkflowResultHandler<
         node: Node<INPUT, AGGREGATE, EVENT>,
         result: NodeResult,
         codec: Domain<INPUT, AGGREGATE, EVENT>,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
     ) {
         val eventId = UUID.randomUUID().toString()
         state.pendingInputEvents[eventId] = context.inputNodeAddress(node.nodeId)
@@ -75,7 +75,7 @@ class WorkflowResultHandler<
         node: Node<INPUT, AGGREGATE, EVENT>,
         result: NodeResult,
         codec: Domain<INPUT, AGGREGATE, EVENT>,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
         router: WorkflowRouter<INPUT, AGGREGATE, EVENT>,
         deployedVerticles: VerticleDeployer.DeployedVerticles,
         tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
@@ -147,7 +147,7 @@ class WorkflowResultHandler<
         failedNodeId: String,
         aggregate: AGGREGATE,
         error: NodeError,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
         deployedVerticles: VerticleDeployer.DeployedVerticles,
         tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
     ) {

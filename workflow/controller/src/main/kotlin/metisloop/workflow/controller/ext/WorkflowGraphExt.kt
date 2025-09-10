@@ -10,6 +10,5 @@ import metisloop.workflow.graph.WorkflowGraph
 fun WorkflowGraph<*, *, *>.buildController(ctx: ControllerContext<*, *, *>) =
     ControllerVerticle(
         ctx as ControllerContext<GeneratedMessage, GeneratedMessage, GeneratedMessage>,
-        nodes as List<Node<GeneratedMessage, GeneratedMessage, GeneratedMessage>>,
-        errorNode as Node<GeneratedMessage, GeneratedMessage, GeneratedMessage>?,
+        this as WorkflowGraph<GeneratedMessage, GeneratedMessage, GeneratedMessage>
     )

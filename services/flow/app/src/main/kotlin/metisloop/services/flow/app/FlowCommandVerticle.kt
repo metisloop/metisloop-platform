@@ -25,7 +25,7 @@ import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
 import metisloop.workflow.flows.shared.FlowRegistry
-import metisloop.workflow.graph.GraphPrinter
+import metisloop.workflow.graph.WorkflowPrinter
 
 @Suppress("UNUSED", "UNCHECKED_CAST")
 class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
@@ -96,7 +96,7 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
 
         logInfo("Graph structure for ${workflowData.workflowName} (flow: $workflowId)")
 
-        logInfo(GraphPrinter.printGraphEdges(workflow.nodes, workflow.errorNode))
+        logInfo(WorkflowPrinter.printWorkflow(workflow))
 
         val runId = UUID.randomUUID().toString()
 

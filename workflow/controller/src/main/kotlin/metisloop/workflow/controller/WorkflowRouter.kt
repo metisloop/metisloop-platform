@@ -22,7 +22,7 @@ class WorkflowRouter<
     fun handleStartRequest(
         msg: Message<StartControllerRequest>,
         nodes: List<Node<INPUT, AGGREGATE, EVENT>>,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
     ) {
         if (state.cancelled) {
             logInfo("🛑 Workflow start rejected - already cancelled")
@@ -57,7 +57,7 @@ class WorkflowRouter<
 
     fun handleCancelRequest(
         msg: Message<CancelControllerRequest>,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
         deployedVerticles: VerticleDeployer.DeployedVerticles,
         tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
     ) {
@@ -90,7 +90,7 @@ class WorkflowRouter<
 
     fun handleInputSubmission(
         msg: Message<SubmitInputControllerRequest>,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
     ) {
         logInfo("Handling SubmitInputControllerRequest message")
         val request = msg.body()
@@ -114,7 +114,7 @@ class WorkflowRouter<
     fun routeChildren(
         node: Node<INPUT, AGGREGATE, EVENT>,
         aggregate: AGGREGATE,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
     ) {
         logInfo(
             "Evaluating edges for [${node.nodeId}] with ${node.children.size} children : ${node.children.map { it.target.nodeId }}"
@@ -161,7 +161,7 @@ class WorkflowRouter<
         success: Boolean = false,
         cancelled: Boolean = false,
         fromNode: String? = null,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
         deployedVerticles: VerticleDeployer.DeployedVerticles,
         tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
     ) {
@@ -180,7 +180,7 @@ class WorkflowRouter<
 
     private fun handleForceCancellation(
         reason: String,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
         tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
         deployedVerticles: VerticleDeployer.DeployedVerticles,
     ) {
@@ -192,7 +192,7 @@ class WorkflowRouter<
         tidyUp(deployedVerticles)
     }
 
-    private fun handleGracefulCancellation(reason: String, state: WorkflowState<AGGREGATE>) {
+    private fun handleGracefulCancellation(reason: String, state: ControllerState<AGGREGATE>) {
         logInfo(
             "🕐 Graceful cancellation in progress - current nodes: ${state.currentRunningNodes.joinToString()}"
         )
@@ -200,7 +200,7 @@ class WorkflowRouter<
 
     fun shouldFinishWorkflow(
         node: Node<INPUT, AGGREGATE, EVENT>,
-        state: WorkflowState<AGGREGATE>,
+        state: ControllerState<AGGREGATE>,
     ): Boolean {
         val isTerminalNode = node.nodeId in terminalNodeIds && state.terminalDone.add(node.nodeId)
         return isTerminalNode && state.terminalDone.containsAll(terminalNodeIds)
@@ -210,7 +210,7 @@ class WorkflowRouter<
         return node.nodeId in terminalNodeIds
     }
 
-    fun logTerminalProgress(nodeId: String, state: WorkflowState<AGGREGATE>) {
+    fun logTerminalProgress(nodeId: String, state: ControllerState<AGGREGATE>) {
         logInfo("✅ Terminal [$nodeId] done (${state.terminalDone.size}/${terminalNodeIds.size})")
     }
 }

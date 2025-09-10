@@ -7,7 +7,7 @@ import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.domain.NodeConst
 import metisloop.workflow.graph.Node
 
-class WorkflowDeployer<
+class ControllerDeployer<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
