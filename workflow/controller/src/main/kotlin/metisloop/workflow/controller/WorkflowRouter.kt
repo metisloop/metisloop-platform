@@ -206,15 +206,11 @@ class WorkflowRouter<
         return isTerminalNode && state.terminalDone.containsAll(terminalNodeIds)
     }
 
-    fun isTerminalNode(
-        node: Node<INPUT, AGGREGATE, EVENT>,
-    ): Boolean {
+    fun isTerminalNode(node: Node<INPUT, AGGREGATE, EVENT>): Boolean {
         return node.nodeId in terminalNodeIds
     }
 
     fun logTerminalProgress(nodeId: String, state: WorkflowState<AGGREGATE>) {
-        logInfo(
-            "✅ Terminal [$nodeId] done (${state.terminalDone.size}/${terminalNodeIds.size})"
-        )
+        logInfo("✅ Terminal [$nodeId] done (${state.terminalDone.size}/${terminalNodeIds.size})")
     }
 }

@@ -2,13 +2,13 @@ package metisloop.workflow.controller
 
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
+import java.util.*
 import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.domain.Domain
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.NodeResult.NodeError
 import metisloop.workflow.graph.Node
-import java.util.*
 
 class WorkflowResultHandler<
     INPUT : GeneratedMessage,
@@ -36,7 +36,7 @@ class WorkflowResultHandler<
         logInfo("📩 Result message received from node [$nodeId]")
 
         val node = nodeIdToNode[nodeId] ?: error("Unknown node ID: $nodeId")
-        
+
         val newAggregate =
             result.eventsList
                 .map { domain.unpackEvent(it) }
@@ -84,7 +84,7 @@ class WorkflowResultHandler<
         controllerPublisher.publishNodeFlowEvents(node.nodeId, result.eventsList)
         state.currentRunningNodes.remove(node.nodeId)
         val aggregate = state.latestAggregate!!
-        
+
         if (result.hasError()) {
             handleNodeError(node.nodeId, aggregate, result.error, state, deployedVerticles, tidyUp)
             return
@@ -93,12 +93,23 @@ class WorkflowResultHandler<
         controllerPublisher.publishNodeCompletedEvent(node.nodeId)
 
         if (node == errorNode) {
-            router.finishWorkflow(success = true, state = state, deployedVerticles = deployedVerticles, tidyUp = tidyUp)
+            router.finishWorkflow(
+                success = true,
+                state = state,
+                deployedVerticles = deployedVerticles,
+                tidyUp = tidyUp,
+            )
             return
         }
 
         if (state.cancelled) {
-            router.finishWorkflow(cancelled = true, fromNode = node.nodeId, state = state, deployedVerticles = deployedVerticles, tidyUp = tidyUp)
+            router.finishWorkflow(
+                cancelled = true,
+                fromNode = node.nodeId,
+                state = state,
+                deployedVerticles = deployedVerticles,
+                tidyUp = tidyUp,
+            )
             return
         }
 
@@ -108,9 +119,20 @@ class WorkflowResultHandler<
             state.cleanupInProgress = true
             router.logTerminalProgress(node.nodeId, state)
             if (state.cancelled) {
-                router.finishWorkflow(cancelled = true, fromNode = node.nodeId, state = state, deployedVerticles = deployedVerticles, tidyUp = tidyUp)
+                router.finishWorkflow(
+                    cancelled = true,
+                    fromNode = node.nodeId,
+                    state = state,
+                    deployedVerticles = deployedVerticles,
+                    tidyUp = tidyUp,
+                )
             } else {
-                router.finishWorkflow(success = true, state = state, deployedVerticles = deployedVerticles, tidyUp = tidyUp)
+                router.finishWorkflow(
+                    success = true,
+                    state = state,
+                    deployedVerticles = deployedVerticles,
+                    tidyUp = tidyUp,
+                )
             }
         } else {
             router.routeChildren(node, aggregate, state)

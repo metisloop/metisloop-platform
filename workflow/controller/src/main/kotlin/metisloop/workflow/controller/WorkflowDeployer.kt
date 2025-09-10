@@ -11,10 +11,7 @@ class WorkflowDeployer<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
->(
-    private val vertx: Vertx,
-    private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
-) {
+>(private val vertx: Vertx, private val context: ControllerContext<INPUT, AGGREGATE, EVENT>) {
 
     suspend fun deployAll(
         config: JsonObject,

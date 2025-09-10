@@ -9,7 +9,6 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.ControllerContext
-import metisloop.workflow.controller.GraphLogger
 import metisloop.workflow.controller.StartControllerRequest
 import metisloop.workflow.controller.SubmitInputControllerRequest
 import metisloop.workflow.controller.WorkflowDeployer
@@ -36,7 +35,6 @@ class ControllerVerticle<
     private lateinit var deployer: WorkflowDeployer<INPUT, AGGREGATE, EVENT>
     private lateinit var router: WorkflowRouter<INPUT, AGGREGATE, EVENT>
     private lateinit var resultHandler: WorkflowResultHandler<INPUT, AGGREGATE, EVENT>
-    private lateinit var graphLogger: GraphLogger<INPUT, AGGREGATE, EVENT>
 
     private val nodeIdToNode = mutableMapOf<String, Node<INPUT, AGGREGATE, EVENT>>()
     private val parentCountMap = mutableMapOf<String, Int>()
@@ -54,28 +52,33 @@ class ControllerVerticle<
     override fun resolveAddress(config: JsonObject): String = context.controllerAddress
 
     override suspend fun onStarted(config: JsonObject) {
-        logInfo("Graph structure for ${context.workflowName} (execution: ${context.workflowId})")
-        
         state = WorkflowState()
         deployer = WorkflowDeployer(vertx, context)
-        graphLogger = GraphLogger(::logInfo)
-        
-        graphLogger.logGraphEdges(nodes, errorNode)
 
         parentCountMap.putAll(deployer.buildParentCountMap(nodes))
         terminalNodeIds.addAll(deployer.findTerminalNodes(nodes))
         deployedVerticles = deployer.deployAll(config, nodes, errorNode, ::logInfo)
-        
-        router = WorkflowRouter(
-            context, controllerPublisher, parentCountMap, terminalNodeIds,
-            { address, message -> send(address, message as GeneratedMessage) }, ::logInfo
-        )
-        
-        resultHandler = WorkflowResultHandler(
-            context, controllerPublisher, nodeIdToNode, errorNode,
-            { address, message -> send(address, message as GeneratedMessage) }, ::logInfo
-        )
-        
+
+        router =
+            WorkflowRouter(
+                context,
+                controllerPublisher,
+                parentCountMap,
+                terminalNodeIds,
+                { address, message -> send(address, message as GeneratedMessage) },
+                ::logInfo,
+            )
+
+        resultHandler =
+            WorkflowResultHandler(
+                context,
+                controllerPublisher,
+                nodeIdToNode,
+                errorNode,
+                { address, message -> send(address, message as GeneratedMessage) },
+                ::logInfo,
+            )
+
         logInfo("✅ Deployed ${deployedVerticles.deployedIds().size} nodes")
         setupRouting()
     }
