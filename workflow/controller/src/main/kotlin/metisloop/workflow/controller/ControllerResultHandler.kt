@@ -3,7 +3,6 @@ package metisloop.workflow.controller
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
 import java.util.*
-import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.domain.Domain
 import metisloop.workflow.domain.NodeResult
@@ -33,8 +32,7 @@ class ControllerResultHandler<
         msg: Message<NodeResult>,
         state: ControllerState<AGGREGATE>,
         router: ControllerRouter<INPUT, AGGREGATE, EVENT>,
-        deployedVerticles: VerticleDeployer.DeployedVerticles,
-        tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
+        tidyUp: () -> Unit,
     ) {
         val result = msg.body()
         val domain = context.domain
@@ -53,7 +51,7 @@ class ControllerResultHandler<
 
         when (result.nodeResultType) {
             NodeResult.NodeResultType.NODE_RESULT_PROCESSED -> {
-                handleNodeProcessed(node, result, domain, state, router, deployedVerticles, tidyUp)
+                handleNodeProcessed(node, result, domain, state, router, tidyUp)
             }
 
             NodeResult.NodeResultType.NODE_RESULT_INPUT_REQUESTED -> {
@@ -83,8 +81,7 @@ class ControllerResultHandler<
         codec: Domain<INPUT, AGGREGATE, EVENT>,
         state: ControllerState<AGGREGATE>,
         router: ControllerRouter<INPUT, AGGREGATE, EVENT>,
-        deployedVerticles: VerticleDeployer.DeployedVerticles,
-        tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
+        tidyUp: () -> Unit,
     ) {
         logInfo("📬 Result from [${node.nodeId}]")
         controllerPublisher.publishNodeFlowEvents(node.nodeId, result.eventsList)
@@ -92,19 +89,14 @@ class ControllerResultHandler<
         val aggregate = state.latestAggregate!!
 
         if (result.hasError()) {
-            handleNodeError(node.nodeId, aggregate, result.error, state, deployedVerticles, tidyUp)
+            handleNodeError(node.nodeId, aggregate, result.error, state, tidyUp)
             return
         }
 
         controllerPublisher.publishNodeCompletedEvent(node.nodeId)
 
         if (node == errorNode) {
-            router.finishWorkflow(
-                success = true,
-                state = state,
-                deployedVerticles = deployedVerticles,
-                tidyUp = tidyUp,
-            )
+            router.finishWorkflow(success = true, state = state, tidyUp = tidyUp)
             return
         }
 
@@ -113,7 +105,6 @@ class ControllerResultHandler<
                 cancelled = true,
                 fromNode = node.nodeId,
                 state = state,
-                deployedVerticles = deployedVerticles,
                 tidyUp = tidyUp,
             )
             return
@@ -129,16 +120,10 @@ class ControllerResultHandler<
                     cancelled = true,
                     fromNode = node.nodeId,
                     state = state,
-                    deployedVerticles = deployedVerticles,
                     tidyUp = tidyUp,
                 )
             } else {
-                router.finishWorkflow(
-                    success = true,
-                    state = state,
-                    deployedVerticles = deployedVerticles,
-                    tidyUp = tidyUp,
-                )
+                router.finishWorkflow(success = true, state = state, tidyUp = tidyUp)
             }
         } else {
             router.routeChildren(node, aggregate, state)
@@ -154,8 +139,7 @@ class ControllerResultHandler<
         aggregate: AGGREGATE,
         error: NodeError,
         state: ControllerState<AGGREGATE>,
-        deployedVerticles: VerticleDeployer.DeployedVerticles,
-        tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
+        tidyUp: () -> Unit,
     ) {
         logInfo("🚨 Error in node [$failedNodeId]: ${error.errorMessage}")
         controllerPublisher.publishNodeFailedEvent(failedNodeId, error.errorMessage)
@@ -174,12 +158,12 @@ class ControllerResultHandler<
                     forced = false,
                     failedNodeId,
                 )
-                tidyUp(deployedVerticles)
+                tidyUp()
             }
             else -> {
                 logInfo("❌ No error node defined - workflow failed")
                 controllerPublisher.publishWorkflowFailedEvent(failedNodeId, error)
-                tidyUp(deployedVerticles)
+                tidyUp()
             }
         }
     }

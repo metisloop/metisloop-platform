@@ -11,14 +11,19 @@ class ControllerDeployer<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
->(private val vertx: Vertx, private val context: ControllerContext<INPUT, AGGREGATE, EVENT>) {
+>(
+    private val vertx: Vertx,
+    private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
+    private val config: JsonObject,
+) {
+
+    private var deployedVerticles: VerticleDeployer.DeployedVerticles? = null
 
     suspend fun deployAll(
-        config: JsonObject,
         nodes: List<Node<INPUT, AGGREGATE, EVENT>>,
         errorNode: Node<INPUT, AGGREGATE, EVENT>? = null,
         logInfo: (String) -> Unit,
-    ): VerticleDeployer.DeployedVerticles {
+    ): Int {
         val deployer = VerticleDeployer(vertx, config)
         val visited = mutableSetOf<String>()
         val queue = ArrayDeque(nodes + listOfNotNull(errorNode))
@@ -43,6 +48,11 @@ class ControllerDeployer<
                 if (node != errorNode) queue += node.children.map { it.target }
             }
         }
-        return deployer.deployAll()
+        deployedVerticles = deployer.deployAll()
+        return deployedVerticles!!.deployedIds().size
+    }
+
+    suspend fun unDeploy() {
+        deployedVerticles?.undeployAll()
     }
 }

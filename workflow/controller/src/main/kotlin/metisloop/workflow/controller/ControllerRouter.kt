@@ -2,7 +2,6 @@ package metisloop.workflow.controller
 
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
-import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.graph.Node
 import metisloop.workflow.graph.WorkflowGraph
@@ -34,6 +33,12 @@ class ControllerRouter<
 
     private fun findTerminalNodes(nodes: List<Node<INPUT, AGGREGATE, EVENT>>): Set<String> =
         nodes.filter { it.children.isEmpty() }.mapTo(hashSetOf()) { it.nodeId }
+
+    fun setupRouting(subscribeVerticleAddress: (String) -> Unit) {
+        (nodes + listOfNotNull(workflowGraph.errorNode)).forEach { node ->
+            subscribeVerticleAddress(context.resultNodeAddress(node.nodeId))
+        }
+    }
 
     fun handleStartRequest(
         msg: Message<StartControllerRequest>,
@@ -74,8 +79,7 @@ class ControllerRouter<
     fun handleCancelRequest(
         msg: Message<CancelControllerRequest>,
         state: ControllerState<AGGREGATE>,
-        deployedVerticles: VerticleDeployer.DeployedVerticles,
-        tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
+        tidyUp: () -> Unit,
     ) {
         val request = msg.body()
         val reason = request.reason.takeIf { it.isNotBlank() } ?: "user_requested"
@@ -95,7 +99,7 @@ class ControllerRouter<
 
         if (request.force) {
             logInfo("⚡ Force cancellation - immediate termination")
-            handleForceCancellation(reason, state, tidyUp, deployedVerticles)
+            handleForceCancellation(reason, state, tidyUp)
         } else {
             logInfo("🤝 Graceful cancellation - waiting for current nodes to complete")
             handleGracefulCancellation(reason, state)
@@ -178,8 +182,7 @@ class ControllerRouter<
         cancelled: Boolean = false,
         fromNode: String? = null,
         state: ControllerState<AGGREGATE>,
-        deployedVerticles: VerticleDeployer.DeployedVerticles,
-        tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
+        tidyUp: () -> Unit,
     ) {
         when {
             success -> controllerPublisher.publishWorkflowCompletedEvent()
@@ -191,21 +194,20 @@ class ControllerRouter<
                 )
             else -> error("Invalid workflow finish state")
         }
-        tidyUp(deployedVerticles)
+        tidyUp()
     }
 
     private fun handleForceCancellation(
         reason: String,
         state: ControllerState<AGGREGATE>,
-        tidyUp: (VerticleDeployer.DeployedVerticles) -> Unit,
-        deployedVerticles: VerticleDeployer.DeployedVerticles,
+        tidyUp: () -> Unit,
     ) {
         controllerPublisher.publishWorkflowCancelledEvent(
             reason,
             forced = true,
             state.currentRunningNodes.firstOrNull(),
         )
-        tidyUp(deployedVerticles)
+        tidyUp()
     }
 
     private fun handleGracefulCancellation(reason: String, state: ControllerState<AGGREGATE>) {

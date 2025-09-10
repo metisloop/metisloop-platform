@@ -6,7 +6,6 @@ import io.vertx.core.json.JsonObject
 import kotlinx.coroutines.launch
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerDeployer
@@ -33,7 +32,6 @@ class ControllerVerticle<
     private val nodes = workflowGraph.nodes
     private val errorNode = workflowGraph.errorNode
 
-    private lateinit var deployedVerticles: VerticleDeployer.DeployedVerticles
     private lateinit var state: ControllerState<AGGREGATE>
     private lateinit var deployer: ControllerDeployer<INPUT, AGGREGATE, EVENT>
     private lateinit var router: ControllerRouter<INPUT, AGGREGATE, EVENT>
@@ -55,9 +53,9 @@ class ControllerVerticle<
         logInfo(WorkflowPrinter.printWorkflow(workflowGraph))
 
         state = ControllerState()
-        deployer = ControllerDeployer(vertx, context)
+        deployer = ControllerDeployer(vertx, context, config)
 
-        deployedVerticles = deployer.deployAll(config, nodes, errorNode, ::logInfo)
+        val deployedCount = deployer.deployAll(nodes, errorNode, ::logInfo)
 
         router =
             ControllerRouter(
@@ -77,8 +75,8 @@ class ControllerVerticle<
                 ::logInfo,
             )
 
-        logInfo("✅ Deployed ${deployedVerticles.deployedIds().size} nodes")
-        setupRouting()
+        logInfo("✅ Deployed $deployedCount nodes")
+        router.setupRouting(::subscribeVerticleAddress)
     }
 
     @MessageHandler
@@ -88,12 +86,12 @@ class ControllerVerticle<
 
     @MessageHandler
     fun onCancelControllerRequest(msg: Message<CancelControllerRequest>) {
-        router.handleCancelRequest(msg, state, deployedVerticles, ::tidyUp)
+        router.handleCancelRequest(msg, state, ::tidyUp)
     }
 
     @MessageHandler
     fun onNodeResult(msg: Message<NodeResult>) {
-        resultHandler.handle(msg, state, router, deployedVerticles, ::tidyUp)
+        resultHandler.handle(msg, state, router, ::tidyUp)
     }
 
     @MessageHandler
@@ -101,19 +99,13 @@ class ControllerVerticle<
         router.handleInputSubmission(msg, state)
     }
 
-    private fun setupRouting() {
-        (nodes + listOfNotNull(errorNode)).forEach { node ->
-            subscribeVerticleAddress(context.resultNodeAddress(node.nodeId))
-        }
-    }
-
-    private fun tidyUp(deployedVerticles: VerticleDeployer.DeployedVerticles) {
+    private fun tidyUp() {
         logInfo(
             "🎉 Workflow ${context.workflowName} (execution ${context.workflowId}) complete. Cleaning up…"
         )
 
         launch {
-            deployedVerticles.undeployAll()
+            deployer.unDeploy()
             vertx.undeploy(deploymentID)
         }
     }
