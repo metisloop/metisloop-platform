@@ -9,8 +9,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.delay
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.client.FlowService
-import metisloop.shared.lib.verticle.CancellableObserver
-import metisloop.shared.lib.verticle.observeSafely
+import metisloop.shared.lib.patterns.CancellableObserver
+import metisloop.shared.lib.patterns.observeSafely
 import metisloop.test.shared.TestHarness
 import metisloop.workflow.domain.LifecycleEvent
 import metisloop.workflow.flows.shared.FlowDomain

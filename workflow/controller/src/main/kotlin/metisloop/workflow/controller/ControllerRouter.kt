@@ -1,0 +1,230 @@
+package metisloop.workflow.controller
+
+import com.google.protobuf.GeneratedMessage
+import io.vertx.core.eventbus.Message
+import metisloop.workflow.controller.publisher.ControllerPublisher
+import metisloop.workflow.graph.Node
+import metisloop.workflow.graph.WorkflowGraph
+import org.slf4j.LoggerFactory
+
+class ControllerRouter<
+    INPUT : GeneratedMessage,
+    AGGREGATE : GeneratedMessage,
+    EVENT : GeneratedMessage,
+>(
+    private val workflowGraph: WorkflowGraph<INPUT, AGGREGATE, EVENT>,
+    private val context: ControllerContext<INPUT, AGGREGATE, EVENT>,
+    private val state: ControllerState<AGGREGATE>,
+    private val controllerPublisher: ControllerPublisher,
+    private val send: (String, GeneratedMessage) -> Unit,
+) {
+
+    private val logger = LoggerFactory.getLogger(this::class.java)
+
+    private val nodes = workflowGraph.nodes
+
+    private val parentCountMap: Map<String, Int> = buildParentCountMap(nodes)
+    private val terminalNodeIds: Set<String> = findTerminalNodes(nodes)
+
+    private fun buildParentCountMap(nodes: List<Node<INPUT, AGGREGATE, EVENT>>): Map<String, Int> =
+        nodes
+            .flatMap { parent ->
+                parent.children.filter { !it.joinFromAny }.map { it.target.nodeId }
+            }
+            .groupingBy { it }
+            .eachCount()
+
+    private fun findTerminalNodes(nodes: List<Node<INPUT, AGGREGATE, EVENT>>): Set<String> =
+        nodes.filter { it.children.isEmpty() }.mapTo(hashSetOf()) { it.nodeId }
+
+    fun setupRouting(subscribeVerticleAddress: (String) -> Unit) {
+        (nodes + listOfNotNull(workflowGraph.errorNode)).forEach { node ->
+            subscribeVerticleAddress(context.resultNodeAddress(node.nodeId))
+        }
+    }
+
+    fun handleStartRequest(msg: Message<StartControllerRequest>) {
+        if (state.cancelled) {
+            logger.info("🛑 Workflow start rejected - already cancelled")
+            msg.reply(
+                startControllerResponse {
+                    this.success = false
+                    this.errorMessage = "Workflow is cancelled"
+                }
+            )
+            return
+        }
+
+        val request = msg.body()
+        val startNode = nodes.firstOrNull() ?: error("Workflow has no start node")
+        val inputAddress = context.inputNodeAddress(startNode.nodeId)
+
+        logger.info("⚡️ Start message → $inputAddress")
+
+        val domain = context.domain
+        val emptyAggregate = domain.createEmptyAggregate()
+        state.latestAggregate = emptyAggregate
+
+        controllerPublisher.publishWorkflowStartedEvent()
+        controllerPublisher.publishNodeStartedEvent(startNode.nodeId)
+        state.currentRunningNodes.add(startNode.nodeId)
+
+        val input = domain.unpackInput(request.input)
+        send(inputAddress, input)
+
+        msg.reply(StartControllerResponse.newBuilder().setSuccess(true).build())
+    }
+
+    fun handleCancelRequest(msg: Message<CancelControllerRequest>, tidyUp: () -> Unit) {
+        val request = msg.body()
+        val reason = request.reason.takeIf { it.isNotBlank() } ?: "user_requested"
+
+        logger.info(
+            "🛑 Cancellation requested for workflow ${context.flowId} (force=${request.force}, reason=$reason)"
+        )
+
+        if (state.cancelled) {
+            logger.info("⚠️ Workflow already cancelled")
+            msg.reply(CancelControllerResponse.newBuilder().setSuccess(false).build())
+            return
+        }
+
+        state.cancelled = true
+        state.cancellationReason = reason
+
+        if (request.force) {
+            logger.info("⚡ Force cancellation - immediate termination")
+            handleForceCancellation(reason, state, tidyUp)
+        } else {
+            logger.info("🤝 Graceful cancellation - waiting for current nodes to complete")
+            handleGracefulCancellation(reason, state)
+        }
+
+        msg.reply(CancelControllerResponse.newBuilder().setSuccess(true).build())
+    }
+
+    fun handleInputSubmission(msg: Message<SubmitInputControllerRequest>) {
+        logger.info("Handling SubmitInputControllerRequest message")
+        val request = msg.body()
+        val inputAddress =
+            state.pendingInputEvents.remove(request.inputId)
+                ?: return msg.reply(
+                    submitInputControllerResponse {
+                        this.success = false
+                        this.errorMessage = "Input id not found or already processed"
+                    }
+                )
+        val input = context.domain.unpackInput(request.input)
+        logger.info("Submitting input to address: $inputAddress")
+        send(inputAddress, input)
+
+        controllerPublisher.publishNodeInputReceived("blag", request.inputId, request.input)
+
+        return msg.reply(submitInputControllerResponse { this.success = true })
+    }
+
+    fun routeChildren(
+        node: Node<INPUT, AGGREGATE, EVENT>,
+        aggregate: AGGREGATE,
+        state: ControllerState<AGGREGATE>,
+    ) {
+        logger.info(
+            "Evaluating edges for [${node.nodeId}] with ${node.children.size} children : ${node.children.map { it.target.nodeId }}"
+        )
+        node.children.forEach { edge ->
+            val childId = edge.target.nodeId
+
+            if (state.cancelled) {
+                logger.info("🛑 Skipping edge [${node.nodeId}] → [$childId] due to cancellation")
+                return@forEach
+            }
+            if (state.cleanupInProgress) {
+                logger.info(
+                    "🧹 Skipping edge [${node.nodeId}] → [$childId] due to cleanup in progress"
+                )
+                return@forEach
+            }
+            if (edge.stopLoopIf?.invoke(aggregate) == true) {
+                logger.info("🔁 Loop stop: skipping edge [${node.nodeId}]  → $childId")
+                return@forEach
+            }
+            if (edge.condition?.invoke(aggregate) == false) {
+                logger.info("🚫 Condition failed [${node.nodeId}]  → $childId")
+                return@forEach
+            }
+
+            val needed = if (edge.joinFromAny) 1 else parentCountMap[childId] ?: 1
+            val seen = (state.completionCount[childId] ?: 0) + 1
+            state.completionCount[childId] = seen
+
+            if (edge.joinFromAny || seen >= needed) {
+                state.completionCount.remove(childId)
+                controllerPublisher.publishNodeStartedEvent(childId)
+                state.currentRunningNodes.add(childId)
+                send(context.inputNodeAddress(childId), aggregate)
+                logger.info(
+                    "➡️ Sent FROM [${node.nodeId}] → [$childId] (joinFrom${if (edge.joinFromAny) "ANY" else "ALL"})"
+                )
+            } else {
+                logger.info("⏳ Waiting $seen/$needed parents for [$childId]")
+            }
+        }
+    }
+
+    fun finishWorkflow(
+        success: Boolean = false,
+        cancelled: Boolean = false,
+        fromNode: String? = null,
+        state: ControllerState<AGGREGATE>,
+        tidyUp: () -> Unit,
+    ) {
+        when {
+            success -> controllerPublisher.publishWorkflowCompletedEvent()
+            cancelled ->
+                controllerPublisher.publishWorkflowCancelledEvent(
+                    state.cancellationReason ?: "unknown",
+                    forced = false,
+                    fromNode,
+                )
+            else -> error("Invalid workflow finish state")
+        }
+        tidyUp()
+    }
+
+    private fun handleForceCancellation(
+        reason: String,
+        state: ControllerState<AGGREGATE>,
+        tidyUp: () -> Unit,
+    ) {
+        controllerPublisher.publishWorkflowCancelledEvent(
+            reason,
+            forced = true,
+            state.currentRunningNodes.firstOrNull(),
+        )
+        tidyUp()
+    }
+
+    private fun handleGracefulCancellation(reason: String, state: ControllerState<AGGREGATE>) {
+        logger.info(
+            "🕐 Graceful cancellation in progress - current nodes: ${state.currentRunningNodes.joinToString()}"
+        )
+    }
+
+    fun shouldFinishWorkflow(
+        node: Node<INPUT, AGGREGATE, EVENT>,
+        state: ControllerState<AGGREGATE>,
+    ): Boolean {
+        val isTerminalNode = node.nodeId in terminalNodeIds && state.terminalDone.add(node.nodeId)
+        return isTerminalNode && state.terminalDone.containsAll(terminalNodeIds)
+    }
+
+    fun isTerminalNode(node: Node<INPUT, AGGREGATE, EVENT>): Boolean {
+        return node.nodeId in terminalNodeIds
+    }
+
+    fun logTerminalProgress(nodeId: String, state: ControllerState<AGGREGATE>) {
+        logger.info(
+            "✅ Terminal [$nodeId] done (${state.terminalDone.size}/${terminalNodeIds.size})"
+        )
+    }
+}

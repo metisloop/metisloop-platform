@@ -16,4 +16,10 @@ class PersonaService(private val client: PersonaServiceClient) {
         response.status.requireSuccess("CreatePersona failed")
         return response.persona.id
     }
+
+    fun fetchPersona(personaId: String): Persona {
+        val response = client.getPersona(getPersonaRequest { this.id = personaId })
+        response.status.requireSuccess("Get Persona failed for $personaId")
+        return response.persona
+    }
 }

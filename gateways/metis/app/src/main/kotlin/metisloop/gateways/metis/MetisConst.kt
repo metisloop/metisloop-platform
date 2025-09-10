@@ -11,5 +11,6 @@ object MetisConst {
         const val READ_PERSONA_ADDRESS = "persona.read.address"
         const val WRITE_SCENARIO_ADDRESS = "scenario.write.address"
         const val READ_SCENARIO_ADDRESS = "scenario.read.address"
+        const val STREAM_SCENARIO_RUN_ADDRESS = "scenario.stream.address"
     }
 }

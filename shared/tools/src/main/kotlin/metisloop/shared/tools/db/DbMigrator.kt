@@ -1,5 +1,6 @@
 package metisloop.shared.tools.db
 
+import io.vertx.core.json.JsonObject
 import org.flywaydb.core.Flyway
 import org.slf4j.LoggerFactory
 
@@ -23,6 +24,15 @@ class DbMigrator(
                 .load()
 
         flyway.migrate()
-        logger.info("Database migration complete")
+        logger.info("Database migration complete for schema $schema")
+    }
+
+    companion object {
+        fun of(cfg: JsonObject, schema: String): DbMigrator {
+            val jdbcUrl = cfg.getString(DbConstants.Env.JDBC_URL)
+            val jdbcUser = cfg.getString(DbConstants.Env.JDBC_USER)
+            val jdbcPassword = cfg.getString(DbConstants.Env.JDBC_PASSWORD)
+            return DbMigrator(jdbcUrl, jdbcUser, jdbcPassword, schema)
+        }
     }
 }

@@ -53,7 +53,7 @@ class ScenarioRunnerDomain :
                 ScenarioRunnerAggregateKt.scenarioObjective {
                     this.id = eventObj.id
                     this.description = eventObj.description
-                    this.validationTarget = eventObj.validationTarget
+                    this.expectation = eventObj.expectation
                     // No steps added here - they will come from StepPrepared events
                 }
             )
@@ -114,7 +114,7 @@ class ScenarioRunnerDomain :
                 ScenarioRunnerAggregateKt.scenarioObjective {
                     this.id = eventObj.id
                     this.description = eventObj.description
-                    this.validationTarget = eventObj.validationTarget
+                    this.expectation = eventObj.expectation
                     // No steps added here - they will come from StepPrepared events
                 }
             )

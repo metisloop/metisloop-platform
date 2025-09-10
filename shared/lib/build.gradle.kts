@@ -1,7 +1,7 @@
 plugins {
     id("metisloop.enable-protobuf")
     id("metisloop.enable-tests")
-    id("metisloop.enable-code-coverage")
+    //id("metisloop.enable-code-coverage")
 }
 
 dependencies {

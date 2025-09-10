@@ -2,31 +2,31 @@ package metisloop.tests.integration.flows
 
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.RegressionObjectiveKt.regressionStep
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.objective
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.regressionObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.RegressionInputObjectiveKt.regressionInputStep
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.regressionInputObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regressionInput
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioPersona
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
-import org.slf4j.LoggerFactory
 
 class RegressionScenarioRunnerTest {
 
-    private val logger = LoggerFactory.getLogger(RegressionScenarioRunnerTest::class.java)
-
     private fun createObjective(id: String, description: String, stepCount: Int) =
-        regressionObjective {
-            this.objective = objective {
+        regressionInputObjective {
+            this.objective = inputObjective {
                 this.id = id
                 this.description = description
+                this.expectation = "Expected result for $description"
             }
             repeat(stepCount) { stepIndex ->
                 this.steps.add(
-                    regressionStep {
+                    regressionInputStep {
                         this.id = "step${stepIndex + 1}"
                         this.name = "Step ${stepIndex + 1}"
                         this.description = "Step ${stepIndex + 1} for $id"
@@ -35,7 +35,7 @@ class RegressionScenarioRunnerTest {
             }
         }
 
-    private fun createPersona() = scenarioPersona {
+    private fun createPersona() = inputPersona {
         this.description = "A tech-savvy project manager"
         this.traits.addAll(listOf("curious", "detail-oriented"))
     }
@@ -48,7 +48,7 @@ class RegressionScenarioRunnerTest {
 
         val flowService = testHarness.createFlowServiceClient().service()
 
-        val flowObserver = FlowObserver(ScenarioRunnerEvent.parser())
+        val flowObserver = FlowEventsObserver(ScenarioRunnerEvent.parser())
 
         flowService.createAndRunFlow(
             FlowName.SCENARIO_RUNNER_V1,
@@ -67,7 +67,7 @@ class RegressionScenarioRunnerTest {
             flowObserver.observe(),
         )
 
-        flowObserver.awaitFinish(1000)
+        flowObserver.awaitFinish(1.seconds)
 
         val flowEvents = flowObserver.flowEvents()
         assertEquals(7, flowEvents.size)
@@ -93,7 +93,7 @@ class RegressionScenarioRunnerTest {
 
         val flowService = testHarness.createFlowServiceClient().service()
 
-        val flowObserver = FlowObserver(ScenarioRunnerEvent.parser())
+        val flowObserver = FlowEventsObserver(ScenarioRunnerEvent.parser())
 
         flowService.createAndRunFlow(
             FlowName.SCENARIO_RUNNER_V1,
@@ -111,7 +111,7 @@ class RegressionScenarioRunnerTest {
             flowObserver.observe(),
         )
 
-        flowObserver.awaitFinish(10000)
+        flowObserver.awaitFinish(1.seconds)
 
         val flowEvents = flowObserver.flowEvents()
 

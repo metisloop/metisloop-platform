@@ -4,10 +4,11 @@ plugins {
 dependencies{
     // services
     api(project(":services:flow:api"))
-    api(project(":services:model:api"))
+    api(project(":services:persona:api"))
 
     // flows
     api(project(":workflow:flows:scenario-runner-v1"))
+    api(project(":workflow:flows:scenario-steps-v1"))
 
     // core
     api(project(":services:scenario:api"))

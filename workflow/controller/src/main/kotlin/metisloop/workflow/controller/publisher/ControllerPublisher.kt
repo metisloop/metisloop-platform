@@ -1,9 +1,11 @@
 package metisloop.workflow.controller.publisher
 
+import com.google.protobuf.GeneratedMessage
 import java.time.OffsetDateTime
 import java.util.concurrent.atomic.AtomicInteger
 import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.proto.ProtoEnvelope
+import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.domain.LifecycleEvent
 import metisloop.workflow.domain.NodeResult
@@ -18,10 +20,8 @@ import metisloop.workflow.domain.nodeInputRequested
 import metisloop.workflow.domain.nodeStarted
 
 class ControllerPublisher(
-    private val workflowName: String,
-    private val workflowId: String,
-    private val runId: String,
-    private val publish: (ControllerEvent) -> Unit,
+    private val context: ControllerContext<*, *, *>,
+    private val publish: (String, GeneratedMessage) -> Unit,
 ) {
 
     private val stepCounter = AtomicInteger(0)
@@ -112,11 +112,11 @@ class ControllerPublisher(
     private fun publishControllerEvent(enrich: (ControllerEvent.Builder) -> Unit) {
         val builder =
             ControllerEvent.newBuilder()
-                .setFlowName(workflowName)
-                .setFlowId(workflowId)
-                .setRunId(runId)
+                .setFlowName(context.flowName)
+                .setFlowId(context.flowId)
+                .setRunId(context.runId)
                 .setTimestamp(OffsetDateTime.now().asProtoTimestamp())
         enrich(builder)
-        publish(builder.build())
+        publish(context.eventAddress, builder.build())
     }
 }
