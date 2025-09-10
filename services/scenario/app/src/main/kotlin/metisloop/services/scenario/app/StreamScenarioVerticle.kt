@@ -2,7 +2,7 @@ package metisloop.services.scenario.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.api.observer.FlowEventsObserver
+import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.scenario.ScenarioConst
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.app.ScenarioMapper.asScenarioEvent
@@ -10,8 +10,10 @@ import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.ext.fail
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
+import metisloop.shared.lib.patterns.observeSafely
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
+import metisloop.shared.proto.ext.unpack
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent.EventCase
 
@@ -27,7 +29,7 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
     }
 
     @MessageHandler
-    suspend fun onStreamScenarioRunRequest(message: Message<StreamScenarioRunRequest>) {
+    fun onStreamScenarioRunRequest(message: Message<StreamScenarioRunRequest>) {
         val request = message.body()
 
         val streamAddress = message.headers()[STREAM_REPLY_ADDRESS]
@@ -40,14 +42,21 @@ class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
             scenarioRunDao.findByScenarioRunId(request.runId)
                 ?: return message.fail(ErrorResponses.NOT_FOUND_ERROR_RESPONSE)
 
-        FlowEventsObserver(ScenarioRunnerEvent.parser()).use { observer ->
-            flowService.streamFlow(
-                scenarioRun.flowRunId!!,
-                observer.observe(handleFlowEvent(streamAddress, scenarioRun)),
+        val observer =
+            observeSafely<FlowRunEvent>(
+                onNext = { flowRunEvent ->
+                    if (flowRunEvent.hasFlowEvent()) {
+                        val flowEvent = flowRunEvent.flowEvent.unpack(ScenarioRunnerEvent.parser())
+                        handleFlowEvent(streamAddress, scenarioRun)(flowEvent)
+                    }
+                },
+                onError = { error ->
+                    logError("Stream error in scenario flow: ${error.message}", error as? Exception)
+                },
+                onComplete = { logInfo("Scenario flow stream completed") },
             )
 
-            observer.awaitEvent { it.hasScenarioCompleted() }
-        }
+        flowService.streamFlow(scenarioRun.flowRunId!!, observer)
     }
 
     private fun handleFlowEvent(
