@@ -10,8 +10,8 @@ import kotlin.reflect.KClass
 import kotlinx.coroutines.future.await
 import org.slf4j.LoggerFactory
 
-class VerticleManager(private val vertx: Vertx, val defaultConfig: JsonObject = JsonObject()) {
-    private val logger = LoggerFactory.getLogger(VerticleManager::class.java)
+class VerticleDeployer(private val vertx: Vertx, val defaultConfig: JsonObject = JsonObject()) {
+    private val logger = LoggerFactory.getLogger(VerticleDeployer::class.java)
 
     private val deploymentIds = mutableListOf<String>()
 
@@ -30,23 +30,11 @@ class VerticleManager(private val vertx: Vertx, val defaultConfig: JsonObject = 
         noinline factory: () -> T,
     ) = apply { workerVerticles += VerticleDeployment(factory, instances, T::class, config) }
 
-    suspend fun deployAll(): List<String> {
+    suspend fun deployAll(): DeployedVerticles {
         val workerIds = deployGroup(workerVerticles, ThreadingModel.WORKER, "Worker")
         val eventLoopIds = deployGroup(eventLoopVerticles, ThreadingModel.EVENT_LOOP, "Event‑Loop")
         deploymentIds.addAll(workerIds + eventLoopIds)
-        return workerIds + eventLoopIds
-    }
-
-    suspend fun undeployAll() {
-        deploymentIds.forEach { deploymentId ->
-            try {
-                vertx.undeploy(deploymentId).coAwait()
-                logger.info("✅ Verticle [$deploymentId] successfully undeployed")
-            } catch (t: Throwable) {
-                t.printStackTrace()
-                logger.error("Failed to undeploy verticles", t)
-            }
-        }
+        return DeployedVerticles(vertx, workerIds + eventLoopIds)
     }
 
     private suspend fun deployGroup(
@@ -75,10 +63,28 @@ class VerticleManager(private val vertx: Vertx, val defaultConfig: JsonObject = 
         return deploymentIds
     }
 
-    data class VerticleDeployment<T : Verticle>(
-        val factory: () -> T,
-        val count: Int,
-        val type: KClass<T>,
-        val config: JsonObject,
-    )
+    class DeployedVerticles(private val vertx: Vertx, private val deploymentIds : List<String>) {
+        private val logger = LoggerFactory.getLogger(DeployedVerticles::class.java)
+
+        fun deployedIds() = deploymentIds
+
+        suspend fun undeployAll() {
+            deploymentIds.forEach { deploymentId ->
+                try {
+                    vertx.undeploy(deploymentId).coAwait()
+                    logger.info("✅ Verticle [$deploymentId] successfully undeployed")
+                } catch (t: Throwable) {
+                    t.printStackTrace()
+                    logger.error("Failed to undeploy verticles", t)
+                }
+            }
+        }
+    }
 }
+
+data class VerticleDeployment<T : Verticle>(
+    val factory: () -> T,
+    val count: Int,
+    val type: KClass<T>,
+    val config: JsonObject,
+)
