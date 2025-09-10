@@ -8,7 +8,7 @@ object WorkflowPrinter {
         val nodes = workflowGraph.nodes
         val errorNode = workflowGraph.errorNode
         val queue = ArrayDeque(nodes)
-        val stringBuilder = StringBuilder()
+        val stringBuilder = StringBuilder().appendLine()
         while (queue.isNotEmpty()) {
             val node = queue.removeFirst()
             if (visited.add(node.nodeId)) {

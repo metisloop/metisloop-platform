@@ -78,5 +78,5 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
 
     fun flowEvents() = flowEvents.toList()
 
-    fun lifecycleEvents() = flowEvents.toList()
+    fun lifecycleEvents() = lifecycleEvents.toList()
 }
