@@ -51,14 +51,16 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
             scenarioRunDao.findByScenarioRunId(request.runId)
                 ?: return message.fail(ErrorResponses.NOT_FOUND_ERROR_RESPONSE)
 
-        val observer = FlowEventsObserver(ScenarioRunnerEvent.parser())
+        FlowEventsObserver(ScenarioRunnerEvent.parser()).use { observer ->
+            flowService.streamFlow(
+                scenarioRun.flowRunId!!,
+                observer.observe(handleFlowEvent(streamAddress, scenarioRun)),
+            )
 
-        flowService.streamFlow(
-            scenarioRun.flowRunId!!,
-            observer.observe(handleFlowEvent(streamAddress, scenarioRun)),
-        )
-
-        observer.awaitEvent { it.hasScenarioCompleted() }
+            logInfo("AWAITING NOW") // AWAITING NOW
+            observer.awaitEvent { it.hasScenarioCompleted() }
+            logInfo("RETURNING NOW")
+        }
     }
 
     private fun handleFlowEvent(

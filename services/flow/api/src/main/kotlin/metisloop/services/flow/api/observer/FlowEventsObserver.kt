@@ -2,6 +2,7 @@ package metisloop.services.flow.api.observer
 
 import com.google.protobuf.Message
 import com.google.protobuf.Parser
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -17,8 +18,8 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
 
     private val logger = LoggerFactory.getLogger(this::class.java)
     private val workflowFinished = AtomicBoolean(false)
-    private val flowEvents = mutableListOf<E>()
-    private val lifecycleEvents = mutableListOf<LifecycleEvent>()
+    private val flowEvents = CopyOnWriteArrayList<E>()
+    private val lifecycleEvents = CopyOnWriteArrayList<LifecycleEvent>()
     private lateinit var observer: CancellableObserver<Any, FlowRunEvent>
 
     fun observe(onFlowEvent: (E) -> Unit = {}) =
@@ -45,7 +46,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
     suspend fun awaitFinish(timeout: Duration = 1.minutes) = run {
         val start = System.currentTimeMillis()
         while (!workflowFinished.get()) {
-            delay(50)
+            delay(10)
             if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {
                 throw RuntimeException("Flow did not finish within $timeout.inWholeMilliseconds ms")
             }
@@ -58,9 +59,10 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
         while (true) {
             foundEvent = flowEvents.firstOrNull(predicate)
             if (foundEvent != null) {
+                logger.info("Matched event: $foundEvent")
                 break
             }
-            delay(50)
+            delay(10)
             if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {
                 logger.warn("Event not found after ${timeout.inWholeMilliseconds} milliseconds")
                 break
