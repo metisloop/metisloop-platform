@@ -3,7 +3,6 @@ package metisloop.services.scenario.app
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.time.OffsetDateTime
-import kotlin.time.Duration.Companion.minutes
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.scenario.ScenarioConst
@@ -59,23 +58,24 @@ class StreamScenarioVerticle(daoFactory: ScenarioDaoFactory, flowServiceClient: 
             observer.observe(handleFlowEvent(streamAddress, scenarioRun)),
         )
 
-        observer.awaitFinish(5.minutes)
+        observer.awaitEvent { it.hasScenarioCompleted() }
     }
 
     private fun handleFlowEvent(
         streamAddress: String,
         scenarioRun: ScenarioRunsRecord,
     ): (ScenarioRunnerEvent) -> Unit = { flowEvent: ScenarioRunnerEvent ->
-        logInfo("\n\nSENDING **** : ${flowEvent.eventCase}")
         when (flowEvent.eventCase) {
             ScenarioRunnerEvent.EventCase.REGRESSION_SCENARIO_STARTED -> {
                 send(
                     streamAddress,
-                    scenarioRunStarted {
-                        this.runId = scenarioRun.scenarioRunId!!
-                        this.scenarioId = scenarioRun.scenarioId!!
-                        this.startedAt = OffsetDateTime.now().asProtoTimestamp()
-                        this.initialUrl = "TODO"
+                    scenarioRunEvents {
+                        this.scenarioRunStarted = scenarioRunStarted {
+                            this.runId = scenarioRun.scenarioRunId!!
+                            this.scenarioId = scenarioRun.scenarioId!!
+                            this.startedAt = OffsetDateTime.now().asProtoTimestamp()
+                            this.initialUrl = "TODO"
+                        }
                     },
                 )
             }

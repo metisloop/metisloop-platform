@@ -52,7 +52,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
         }
     }
 
-    suspend fun awaitEvent(timeout: Duration = 1.minutes, predicate: (E) -> Boolean): E? = run {
+    suspend fun awaitEvent(timeout: Duration = 10.minutes, predicate: (E) -> Boolean): E? = run {
         val start = System.currentTimeMillis()
         var foundEvent: E?
         while (true) {

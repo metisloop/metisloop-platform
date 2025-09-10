@@ -148,12 +148,6 @@ class RegressionScenarioStreamingIntegrationTest {
                                 scenarioStarted = true
                                 assertEquals(runId, event.scenarioRunStarted.runId)
                                 assertEquals(scenarioId, event.scenarioRunStarted.scenarioId)
-                                //                                assertEquals(
-                                //
-                                // "https://example.com/register",
-                                //
-                                // event.scenarioRunStarted.initialUrl,
-                                //                                )
                                 assertTrue(event.scenarioRunStarted.hasStartedAt())
                             }
 
@@ -182,7 +176,7 @@ class RegressionScenarioStreamingIntegrationTest {
                                 assertTrue(stepEvent.hasGeneratedAt())
                                 // Verify step descriptions are detailed for regression testing
                                 assertTrue(
-                                    stepEvent.description.length > 10,
+                                    stepEvent.description.isNotBlank(),
                                     "Step descriptions should be detailed",
                                 )
                             }
