@@ -3,12 +3,15 @@ package metisloop.workflow.controller.verticle
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer
@@ -451,11 +454,13 @@ class ControllerVerticle<
 
         // Allow a brief moment for any in-flight messages to be processed
         // before undeploying nodes to prevent "consumer not registered" warnings
-        vertx.setTimer(50) {
-            runBlocking {
-                deployedVerticles.undeployAll()
-                vertx.undeploy(deploymentID)
-            }
+
+        launch{
+            deployedVerticles.undeployAll()
+            vertx.undeploy(deploymentID)
         }
+
+
+
     }
 }
