@@ -248,20 +248,27 @@ class VerticleManagerTest {
             // Deploy all verticles
             val deploymentIds = deployer.deployAll()
             assertEquals(2, deploymentIds.size, "Cycle $cycle: Should deploy 2 verticles")
-            assertTrue(deploymentIds.all { it.isNotEmpty() }, "Cycle $cycle: All deployment IDs should be valid")
+            assertTrue(
+                deploymentIds.all { it.isNotEmpty() },
+                "Cycle $cycle: All deployment IDs should be valid",
+            )
 
             // Verify verticles are deployed in Vertx
             val vertxDeployments = vertx.deploymentIDs()
-            assertTrue(deploymentIds.all { id -> vertxDeployments.contains(id) }, 
-                "Cycle $cycle: All verticles should be registered with Vertx")
+            assertTrue(
+                deploymentIds.all { id -> vertxDeployments.contains(id) },
+                "Cycle $cycle: All verticles should be registered with Vertx",
+            )
 
             // Undeploy all verticles
             deployer.undeployAll()
 
             // Verify verticles are no longer deployed in Vertx
             val vertxDeploymentsAfter = vertx.deploymentIDs()
-            assertTrue(deploymentIds.none { id -> vertxDeploymentsAfter.contains(id) }, 
-                "Cycle $cycle: All verticles should be undeployed from Vertx")
+            assertTrue(
+                deploymentIds.none { id -> vertxDeploymentsAfter.contains(id) },
+                "Cycle $cycle: All verticles should be undeployed from Vertx",
+            )
         }
     }
 }
