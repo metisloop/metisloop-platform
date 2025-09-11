@@ -83,7 +83,7 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo 'PERSONA_PID=$!' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Wait a moment for services to initialize' >> /app/start.sh && \
-    echo 'sleep 10' >> /app/start.sh && \
+    echo 'sleep 2' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start Metis gateway in foreground (Cloud Run needs one foreground process)' >> /app/start.sh && \
     echo 'echo "Starting Metis gateway..."' >> /app/start.sh && \
