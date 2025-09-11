@@ -9,6 +9,10 @@ import metisloop.services.flow.api.CreateFlowRequest
 import metisloop.services.flow.api.CreateFlowResponse
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.FlowServiceGrpcKt
+import metisloop.services.flow.api.GetFlowRequest
+import metisloop.services.flow.api.GetFlowResponse
+import metisloop.services.flow.api.ListFlowRunsRequest
+import metisloop.services.flow.api.ListFlowRunsResponse
 import metisloop.services.flow.api.StartFlowRunRequest
 import metisloop.services.flow.api.StartFlowRunResponse
 import metisloop.services.flow.api.StreamFlowRunRequest
@@ -16,6 +20,8 @@ import metisloop.services.flow.api.SubmitFlowRunInputRequest
 import metisloop.services.flow.api.SubmitFlowRunInputResponse
 import metisloop.services.flow.api.cancelFlowRunResponse
 import metisloop.services.flow.api.createFlowResponse
+import metisloop.services.flow.api.getFlowResponse
+import metisloop.services.flow.api.listFlowRunsResponse
 import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
@@ -30,6 +36,22 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
             VerticleAddress.CREATE_FLOW_ADDRESS,
             request,
             onError = { _ -> createFlowResponse { this.status = internalErrorStatus() } },
+        )
+
+    override suspend fun getFlow(request: GetFlowRequest): GetFlowResponse =
+        sendAndReceiveSafely(
+            eventBus,
+            VerticleAddress.GET_FLOW_ADDRESS,
+            request,
+            onError = { _ -> getFlowResponse { this.status = internalErrorStatus() } },
+        )
+
+    override suspend fun listFlowRuns(request: ListFlowRunsRequest): ListFlowRunsResponse =
+        sendAndReceiveSafely(
+            eventBus,
+            VerticleAddress.LIST_FLOW_RUNS_ADDRESS,
+            request,
+            onError = { _ -> listFlowRunsResponse { this.status = internalErrorStatus() } },
         )
 
     override suspend fun startFlowRun(request: StartFlowRunRequest): StartFlowRunResponse =

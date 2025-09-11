@@ -1,6 +1,7 @@
 package metisloop.services.flow.db
 
 import java.time.OffsetDateTime
+import metisloop.services.flow.db.enums.FlowRunStatus
 import metisloop.services.flow.db.tables.records.FlowRunsRecord
 import metisloop.services.flow.db.tables.references.FLOW_RUNS
 import metisloop.shared.lib.db.Dao
@@ -34,7 +35,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
     fun findRunningFlowRuns(): List<FlowRunsRecord> {
         return dslContext
             .selectFrom(FLOW_RUNS)
-            .where(FLOW_RUNS.STATUS.eq("running"))
+            .where(FLOW_RUNS.STATUS.eq(FlowRunStatus.running))
             .orderBy(FLOW_RUNS.STARTED_AT.desc())
             .fetch()
     }
@@ -42,12 +43,12 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
     fun findCompletedFlowRuns(): List<FlowRunsRecord> {
         return dslContext
             .selectFrom(FLOW_RUNS)
-            .where(FLOW_RUNS.STATUS.eq("completed"))
+            .where(FLOW_RUNS.STATUS.eq(FlowRunStatus.completed))
             .orderBy(FLOW_RUNS.COMPLETED_AT.desc())
             .fetch()
     }
 
-    fun findByStatus(status: String): List<FlowRunsRecord> {
+    fun findByStatus(status: FlowRunStatus): List<FlowRunsRecord> {
         return dslContext
             .selectFrom(FLOW_RUNS)
             .where(FLOW_RUNS.STATUS.eq(status))
@@ -58,7 +59,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
     fun insert(
         flowId: String,
         flowRunId: String,
-        status: String = "queued",
+        status: FlowRunStatus = FlowRunStatus.queued,
         startedAt: OffsetDateTime = OffsetDateTime.now(),
     ) = withTransaction {
         it.insertInto(FLOW_RUNS)
@@ -78,7 +79,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
 
     fun updateStatus(
         flowRunId: String,
-        status: String,
+        status: FlowRunStatus,
         timestamp: OffsetDateTime = OffsetDateTime.now(),
     ) = withTransaction {
         it.update(FLOW_RUNS)
@@ -91,7 +92,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
     fun markCompleted(flowRunId: String, completedAt: OffsetDateTime = OffsetDateTime.now()) =
         withTransaction {
             it.update(FLOW_RUNS)
-                .set(FLOW_RUNS.STATUS, "completed")
+                .set(FLOW_RUNS.STATUS, FlowRunStatus.completed)
                 .set(FLOW_RUNS.UPDATED_AT, OffsetDateTime.now())
                 .set(FLOW_RUNS.COMPLETED_AT, completedAt)
                 .where(FLOW_RUNS.FLOW_RUN_ID.eq(flowRunId))
@@ -101,7 +102,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
     fun markFailed(flowRunId: String, timestamp: OffsetDateTime = OffsetDateTime.now()) =
         withTransaction {
             it.update(FLOW_RUNS)
-                .set(FLOW_RUNS.STATUS, "failed")
+                .set(FLOW_RUNS.STATUS, FlowRunStatus.failed)
                 .set(FLOW_RUNS.UPDATED_AT, timestamp)
                 .where(FLOW_RUNS.FLOW_RUN_ID.eq(flowRunId))
                 .execute()
@@ -110,7 +111,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
     fun markRunning(flowRunId: String, timestamp: OffsetDateTime = OffsetDateTime.now()) =
         withTransaction {
             it.update(FLOW_RUNS)
-                .set(FLOW_RUNS.STATUS, "running")
+                .set(FLOW_RUNS.STATUS, FlowRunStatus.running)
                 .set(FLOW_RUNS.UPDATED_AT, timestamp)
                 .where(FLOW_RUNS.FLOW_RUN_ID.eq(flowRunId))
                 .execute()
