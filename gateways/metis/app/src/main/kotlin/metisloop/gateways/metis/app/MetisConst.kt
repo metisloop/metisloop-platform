@@ -1,4 +1,4 @@
-package metisloop.gateways.metis
+package metisloop.gateways.metis.app
 
 object MetisConst {
 

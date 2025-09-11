@@ -1,9 +1,9 @@
-package metisloop.gateways.metis.app.scenario
+package metisloop.gateways.metis.app.api.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.MetisConst
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
+import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.ScenarioRunEvent
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS

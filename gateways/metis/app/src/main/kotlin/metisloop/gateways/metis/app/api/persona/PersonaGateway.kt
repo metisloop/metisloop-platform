@@ -1,7 +1,6 @@
-package metisloop.gateways.metis.app.persona
+package metisloop.gateways.metis.app.api.persona
 
 import io.vertx.core.eventbus.EventBus
-import metisloop.gateways.metis.MetisConst
 import metisloop.gateways.metis.api.CreatePersonaRequest
 import metisloop.gateways.metis.api.CreatePersonaResponse
 import metisloop.gateways.metis.api.DeletePersonaRequest
@@ -15,6 +14,7 @@ import metisloop.gateways.metis.api.createPersonaResponse
 import metisloop.gateways.metis.api.deletePersonaResponse
 import metisloop.gateways.metis.api.getPersonaResponse
 import metisloop.gateways.metis.api.listPersonasResponse
+import metisloop.gateways.metis.app.MetisConst
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR

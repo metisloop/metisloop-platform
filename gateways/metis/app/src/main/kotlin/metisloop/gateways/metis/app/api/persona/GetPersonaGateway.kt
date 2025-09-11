@@ -1,10 +1,10 @@
-package metisloop.gateways.metis.app.persona
+package metisloop.gateways.metis.app.api.persona
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.MetisConst
 import metisloop.gateways.metis.api.GetPersonaRequest
 import metisloop.gateways.metis.api.getPersonaResponse
+import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.persona.api.getPersonaRequest
 import metisloop.shared.lib.verticle.BaseVerticle

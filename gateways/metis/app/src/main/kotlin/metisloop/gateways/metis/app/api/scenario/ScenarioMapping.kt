@@ -1,6 +1,7 @@
-package metisloop.gateways.metis.app.scenario
+package metisloop.gateways.metis.app.api.scenario
 
 import metisloop.gateways.metis.api.CreateScenarioRequest as GatewayCreateRequest
+import metisloop.gateways.metis.api.ListScenarioRunsRequest
 import metisloop.gateways.metis.api.Scenario
 import metisloop.gateways.metis.api.ScenarioRun
 import metisloop.gateways.metis.api.ScenarioRunEvent
@@ -109,7 +110,7 @@ fun asGatewayRunStatus(status: ServiceScenarioRun.RunStatus) =
         ServiceScenarioRun.RunStatus.UNRECOGNIZED -> ScenarioRun.RunStatus.UNRECOGNIZED
     }
 
-fun asServiceFilter(filter: metisloop.gateways.metis.api.ListScenarioRunsRequest.Filter) = filter {
+fun asServiceFilter(filter: ListScenarioRunsRequest.Filter) = filter {
     if (filter.hasScenarioId()) {
         this.scenarioId = filter.scenarioId
     }

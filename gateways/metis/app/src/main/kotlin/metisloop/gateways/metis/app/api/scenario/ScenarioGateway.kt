@@ -1,8 +1,7 @@
-package metisloop.gateways.metis.app.scenario
+package metisloop.gateways.metis.app.api.scenario
 
 import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
-import metisloop.gateways.metis.MetisConst
 import metisloop.gateways.metis.api.CreateScenarioRequest
 import metisloop.gateways.metis.api.CreateScenarioResponse
 import metisloop.gateways.metis.api.ListScenarioRunsRequest
@@ -18,6 +17,7 @@ import metisloop.gateways.metis.api.createScenarioResponse
 import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
 import metisloop.gateways.metis.api.runScenarioResponse
+import metisloop.gateways.metis.app.MetisConst
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.lib.patterns.streamSafely
 import metisloop.shared.proto.ext.failStatus
