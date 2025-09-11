@@ -48,8 +48,7 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
 }
 
 fun main() {
-    val options: VertxOptions = VertxOptions().setEventLoopPoolSize(5).setWorkerPoolSize(10)
-    val adapter = ScenarioServiceApp(options)
+    val adapter = ScenarioServiceApp()
     adapter.start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }
 
