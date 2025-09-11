@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS flow_runs (
 CREATE TABLE IF NOT EXISTS flow_run_events (
     id              SERIAL PRIMARY KEY,
     run_id          VARCHAR(40) NOT NULL REFERENCES flow_runs(flow_run_id) ON DELETE CASCADE,
+    sequence_number INT NOT NULL,
     event           BYTEA,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -33,3 +34,6 @@ CREATE INDEX IF NOT EXISTS idx_flow_runs_flow_run_id ON flow_runs(flow_run_id);
 
 -- Index for performance on flow_run_events run_id lookups (will get large)
 CREATE INDEX IF NOT EXISTS idx_flow_run_events_run_id ON flow_run_events(run_id);
+
+-- Index for performance on sequence_number ordering within run_id
+CREATE INDEX IF NOT EXISTS idx_flow_run_events_run_id_sequence ON flow_run_events(run_id, sequence_number);

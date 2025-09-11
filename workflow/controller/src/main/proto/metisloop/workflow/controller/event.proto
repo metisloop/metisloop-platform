@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package metisloop.workflow.controller;
+
+import "google/protobuf/timestamp.proto";
+import "metisloop/shared/proto/types.proto";
+import "metisloop/shared/api/types.proto";
+import "metisloop/workflow/domain/lifecycle.proto";
+
+option java_multiple_files = true;
+
+// controller event
+message ControllerEvent {
+  string flow_name = 1;
+  string flow_id = 2; // Unique ID for the workflow
+  string run_id = 3; // Unique ID for the workflow run (multiple Run instances of the same workflow can exist)
+  int32 sequence_number = 4; // monotonically increasing sequence number
+  google.protobuf.Timestamp timestamp = 5;
+  oneof event {
+    metisloop.workflow.domain.LifecycleEvent lifecycle_event = 10;
+    metisloop.shared.proto.ProtoEnvelope flow_event = 11;
+  }
+}

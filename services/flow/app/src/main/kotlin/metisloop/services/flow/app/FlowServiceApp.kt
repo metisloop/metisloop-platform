@@ -49,7 +49,8 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
             addWorker { StartFlowRunVerticle(flowContext) }
             addWorker { CancelFlowRunVerticle(flowContext) }
             addWorker { SubmitFlowRunInputVerticle(flowContext) }
-            addWorker { FlowEventsVerticle(flowRegistry, flowContext) }
+            addWorker { FlowRunPersister(flowContext) }
+            addWorker { StreamFlowRunVerticle(flowRegistry, flowContext) }
             addGrpcService(FlowService(vertx.eventBus()))
         }
     }

@@ -25,6 +25,7 @@ class ControllerPublisher(
 ) {
 
     private val stepCounter = AtomicInteger(0)
+    private val sequencerNumber = AtomicInteger(0)
 
     fun publishWorkflowStartedEvent() = publishLifecycleEvent { it.flowStarted = flowStarted {} }
 
@@ -115,6 +116,7 @@ class ControllerPublisher(
                 .setFlowName(context.flowName)
                 .setFlowId(context.flowId)
                 .setRunId(context.runId)
+                .setSequenceNumber(sequencerNumber.incrementAndGet())
                 .setTimestamp(OffsetDateTime.now().asProtoTimestamp())
         enrich(builder)
         publish(context.eventAddress, builder.build())

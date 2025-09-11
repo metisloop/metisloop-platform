@@ -13,7 +13,7 @@ import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.flows.shared.FlowRegistry
 
 @Suppress("unused")
-class FlowEventsVerticle(val flowRegistry: FlowRegistry, private val flowContext: FlowContext) :
+class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowContext: FlowContext) :
     BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
@@ -27,15 +27,6 @@ class FlowEventsVerticle(val flowRegistry: FlowRegistry, private val flowContext
     fun onControllerEvent(message: Message<ControllerEvent>) {
         val event = message.body()
         val runId = event.runId
-
-        // Persist the controller event to the database
-        try {
-            val eventBytes = event.toByteArray()
-            flowRunEventsDao.insert(runId, eventBytes)
-            logInfo("Persisted controller event for run $runId")
-        } catch (e: Exception) {
-            logError("Failed to persist controller event for run $runId: ${e.message}", e)
-        }
 
         // Send to any open streaming sessions
         openSessions[runId]?.let { replyTo -> send(replyTo, asFlowRunEvent(event)) }

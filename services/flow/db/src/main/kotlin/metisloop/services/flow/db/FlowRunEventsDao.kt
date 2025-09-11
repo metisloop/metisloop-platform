@@ -23,7 +23,7 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext
             .selectFrom(FLOW_RUN_EVENTS)
             .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
-            .orderBy(FLOW_RUN_EVENTS.CREATED_AT.desc())
+            .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.asc())
             .fetch()
     }
 
@@ -31,7 +31,7 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext
             .selectFrom(FLOW_RUN_EVENTS)
             .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
-            .orderBy(FLOW_RUN_EVENTS.CREATED_AT.desc())
+            .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.asc())
             .limit(limit)
             .fetch()
     }
@@ -41,7 +41,7 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
             .selectFrom(FLOW_RUN_EVENTS)
             .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
             .and(FLOW_RUN_EVENTS.CREATED_AT.gt(after))
-            .orderBy(FLOW_RUN_EVENTS.CREATED_AT.asc())
+            .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.asc())
             .fetch()
     }
 
@@ -50,7 +50,7 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
             .selectFrom(FLOW_RUN_EVENTS)
             .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
             .and(FLOW_RUN_EVENTS.EVENT.isNotNull)
-            .orderBy(FLOW_RUN_EVENTS.CREATED_AT.desc())
+            .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.asc())
             .fetch()
     }
 
@@ -59,7 +59,16 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
             .selectFrom(FLOW_RUN_EVENTS)
             .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
             .and(FLOW_RUN_EVENTS.EVENT.isNull)
-            .orderBy(FLOW_RUN_EVENTS.CREATED_AT.desc())
+            .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.asc())
+            .fetch()
+    }
+
+    fun findByRunIdAfterSequence(runId: String, afterSequence: Int): List<FlowRunEventsRecord> {
+        return dslContext
+            .selectFrom(FLOW_RUN_EVENTS)
+            .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
+            .and(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.gt(afterSequence))
+            .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.asc())
             .fetch()
     }
 
@@ -73,11 +82,13 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
 
     fun insert(
         runId: String,
+        sequenceNumber: Int,
         event: ByteArray? = null,
         createdAt: OffsetDateTime = OffsetDateTime.now(),
     ) = withTransaction {
         it.insertInto(FLOW_RUN_EVENTS)
             .set(FLOW_RUN_EVENTS.RUN_ID, runId)
+            .set(FLOW_RUN_EVENTS.SEQUENCE_NUMBER, sequenceNumber)
             .set(FLOW_RUN_EVENTS.EVENT, event)
             .set(FLOW_RUN_EVENTS.CREATED_AT, createdAt)
             .execute()
@@ -85,12 +96,14 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
 
     fun insertAndReturnId(
         runId: String,
+        sequenceNumber: Int,
         event: ByteArray? = null,
         createdAt: OffsetDateTime = OffsetDateTime.now(),
     ): Int? {
         return dslContext
             .insertInto(FLOW_RUN_EVENTS)
             .set(FLOW_RUN_EVENTS.RUN_ID, runId)
+            .set(FLOW_RUN_EVENTS.SEQUENCE_NUMBER, sequenceNumber)
             .set(FLOW_RUN_EVENTS.EVENT, event)
             .set(FLOW_RUN_EVENTS.CREATED_AT, createdAt)
             .returning(FLOW_RUN_EVENTS.ID)
