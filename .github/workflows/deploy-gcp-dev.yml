@@ -83,7 +83,7 @@ jobs:
             --allow-unauthenticated \
             --set-secrets=OPENAI_API_KEY=${{ vars.OPENAI_API_KEY }},ANTHROPIC_API_KEY=${{ vars.ANTHROPIC_API_KEY }},SLACK_WEBHOOK_NOTIFICATIONS=${{ vars.SLACK_WEBHOOK_NOTIFICATIONS }},SLACK_WEBHOOK_ALERTS=${{ vars.SLACK_WEBHOOK_ALERTS }} \
             --port 8080 \
-            --memory 2G \
+            --memory 4G \
             --timeout=900 \
             --cpu 4
 
