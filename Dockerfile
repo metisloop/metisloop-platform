@@ -67,32 +67,32 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start Model service in background (first)' >> /app/start.sh && \
     echo 'echo "Starting Model service..."' >> /app/start.sh && \
-    echo 'java -jar model-service.jar &' >> /app/start.sh && \
+    echo 'java -Xlog:gc=info -jar model-service.jar &' >> /app/start.sh && \
     echo 'MODEL_PID=$!' >> /app/start.sh && \
     echo 'sleep 10' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start Flow service in background' >> /app/start.sh && \
     echo 'echo "Starting Flow service..."' >> /app/start.sh && \
-    echo 'java -jar flow-service.jar &' >> /app/start.sh && \
+    echo 'java -Xlog:gc=info -jar flow-service.jar &' >> /app/start.sh && \
     echo 'FLOW_PID=$!' >> /app/start.sh && \
     echo 'sleep 10' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start Scenario service in background' >> /app/start.sh && \
     echo 'echo "Starting Scenario service..."' >> /app/start.sh && \
-    echo 'java -jar scenario-service.jar &' >> /app/start.sh && \
+    echo 'java -Xlog:gc=info -jar scenario-service.jar &' >> /app/start.sh && \
     echo 'SCENARIO_PID=$!' >> /app/start.sh && \
     echo 'sleep 10' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start Persona service in background' >> /app/start.sh && \
     echo 'echo "Starting Persona service..."' >> /app/start.sh && \
-    echo 'java -jar persona-service.jar &' >> /app/start.sh && \
+    echo 'java -Xlog:gc=info -jar persona-service.jar &' >> /app/start.sh && \
     echo 'PERSONA_PID=$!' >> /app/start.sh && \
     echo 'sleep 10' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start Metis gateway in foreground (Cloud Run needs one foreground process)' >> /app/start.sh && \
     echo 'echo "Starting Metis gateway..."' >> /app/start.sh && \
-    echo 'exec java -jar metis-gateway.jar' >> /app/start.sh && \
+    echo 'exec java -Xlog:gc=info -jar metis-gateway.jar' >> /app/start.sh && \
     chmod +x /app/start.sh
 
 # Expose port 8080 for Cloud Run
