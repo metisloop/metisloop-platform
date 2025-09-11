@@ -40,9 +40,9 @@ class ModelServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
 
     private fun chatVendors(): Set<ModelVendor> =
         setOf(
-            ModelVendor.MODEL_VENDOR_OPENAI,
-            ModelVendor.MODEL_VENDOR_GROQ,
-            ModelVendor.MODEL_VENDOR_ANTHROPIC,
+            ModelVendor.MODEL_VENDOR_OPENAI
+            //            ModelVendor.MODEL_VENDOR_GROQ,
+            //            ModelVendor.MODEL_VENDOR_ANTHROPIC,
         )
 }
 

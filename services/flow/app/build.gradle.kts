@@ -12,5 +12,5 @@ dependencies {
 }
 
 shadowJarConfig {
-    mainClass = "metisloop.services.flow.FlowServiceApplicationKt"
+    mainClass = "metisloop.services.flow.app.FlowServiceAppKt"
 }

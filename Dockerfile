@@ -1,13 +1,19 @@
 # Runtime environment with PostgreSQL and services
 FROM eclipse-temurin:21-jre
 
-# Install PostgreSQL and required packages
+# Install PostgreSQL 17 and required packages
 RUN apt-get update && apt-get install -y \
-    postgresql \
-    postgresql-contrib \
+    wget \
+    ca-certificates \
+    gnupg \
+    lsb-release \
     sudo \
     procps \
     net-tools \
+    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/postgresql-keyring.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/postgresql-keyring.gpg] http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update \
+    && apt-get install -y postgresql-17 postgresql-contrib-17 \
     && rm -rf /var/lib/apt/lists/*
 
 # Set up PostgreSQL
