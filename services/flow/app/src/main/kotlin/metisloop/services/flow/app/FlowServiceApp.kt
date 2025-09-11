@@ -64,8 +64,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
 }
 
 fun main() {
-    val options: VertxOptions = VertxOptions().setEventLoopPoolSize(5).setWorkerPoolSize(10)
-    val application = FlowServiceApp(options)
+    val application = FlowServiceApp()
     application.start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }
 
