@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.app.AppManifest
 import metisloop.shared.lib.app.ManifestDetails
+import metisloop.shared.lib.app.UNKNOWN_SERVICE_NAME
 import metisloop.shared.lib.ext.fail
 import org.slf4j.LoggerFactory
 
@@ -143,14 +144,26 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
         return null
     }
 
-    protected fun notifySlack(message: String) {
+    protected fun notifySlack(message: String, icon: String = ":information_source:") {
         logInfo(message)
-        notifySlack(vertx.eventBus(), "${manifest().serviceName}: $message")
+        notifySlack(vertx.eventBus(), prepareSlackMessage(icon, message))
     }
 
-    protected fun alertSlack(message: String) {
-        alertSlack(vertx.eventBus(), "${manifest().serviceName}: $message")
+    protected fun alertSlack(message: String, icon: String = ":exclamation:") {
+        alertSlack(vertx.eventBus(), prepareSlackMessage(icon, message))
     }
+
+    private fun prepareSlackMessage(icon: String, message: String) =
+        StringBuilder()
+            .apply {
+                append("$icon ")
+                val serviceName = manifest().serviceName
+                if (serviceName != UNKNOWN_SERVICE_NAME) {
+                    append("[$serviceName] ")
+                }
+                append(message)
+            }
+            .toString()
 
     protected fun scheduleOnce(delay: Duration, event: GeneratedMessage) {
         if (verticleCtx.disableTimers) {

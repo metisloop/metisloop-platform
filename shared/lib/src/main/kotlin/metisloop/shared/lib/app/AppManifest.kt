@@ -4,6 +4,8 @@ import java.io.File
 import java.util.jar.JarFile
 import org.slf4j.LoggerFactory
 
+const val UNKNOWN_SERVICE_NAME = "\"Unknown\""
+
 object AppManifest {
     private val logger = LoggerFactory.getLogger(AppManifest::class.java)
     val details: ManifestDetails by lazy { getManifestDetails() }
@@ -22,7 +24,7 @@ private fun getManifestDetails(): ManifestDetails {
         }
     } catch (e: Exception) {
         logger.warn("Failed to read manifest details: ${e.message}")
-        ManifestDetails("Unknown", "Unknown")
+        ManifestDetails(UNKNOWN_SERVICE_NAME, "Unknown")
     }
 }
 

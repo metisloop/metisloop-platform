@@ -59,6 +59,8 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
         scenarioRunDao.insert(scenario.scenarioId!!, scenarioRunId, flowRunId)
         logInfo("Inserted new scenario run with id $scenarioRunId linked to flowRunId: $flowRunId")
 
+        notifySlack("Created new scenario run for '${scenario.name}'", ":runner: ")
+
         message.reply(
             runScenarioResponse {
                 this.status = successStatus()

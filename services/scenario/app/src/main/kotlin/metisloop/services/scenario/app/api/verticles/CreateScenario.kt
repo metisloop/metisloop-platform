@@ -161,6 +161,8 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
             }
         }
 
+        notifySlack("Created new scenario '${request.name}'", ":jigsaw:")
+
         message.reply(
             createScenarioResponse {
                 this.status = successStatus()
