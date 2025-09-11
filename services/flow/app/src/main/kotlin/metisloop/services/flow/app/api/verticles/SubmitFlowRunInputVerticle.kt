@@ -28,7 +28,7 @@ class SubmitFlowRunInputVerticle(context: FlowContext) : BaseVerticle() {
         val runId = body.runId
         logInfo("Submitting Response Input Request for run $runId")
 
-        try {
+
             // Check if flow run exists in database
             val flowRunRecord = flowRunDao.findByFlowRunId(runId)
             if (flowRunRecord == null) {
@@ -50,9 +50,5 @@ class SubmitFlowRunInputVerticle(context: FlowContext) : BaseVerticle() {
             flowRunDao.updateByFlowRunId(runId)
 
             message.reply(submitFlowRunInputResponse { this.status = successStatus() })
-        } catch (e: Exception) {
-            logError("Failed to submit flow run input: ${e.message}", e)
-            message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
-        }
     }
 }
