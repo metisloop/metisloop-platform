@@ -8,4 +8,6 @@ class FlowDaoFactory(dslContext: DSLContext) : DaoFactory(dslContext) {
     fun createFlowDao() = FlowDao(context())
 
     fun createFlowRunDao() = FlowRunDao(context())
+
+    fun createFlowRunEventsDao() = FlowRunEventsDao(context())
 }

@@ -13,12 +13,11 @@ import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.flows.shared.FlowRegistry
 
 @Suppress("unused")
-class FlowEventsVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
+class FlowEventsVerticle(val flowRegistry: FlowRegistry, private val flowContext: FlowContext) :
+    BaseVerticle() {
 
-    private val runIdToEvents = mutableMapOf<String, MutableList<ControllerEvent>>()
+    private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
     private val openSessions = mutableMapOf<String, String>()
-    private val runIdToWorkflowId = mutableMapOf<String, String>()
-    private val runIdToWorkflowName = mutableMapOf<String, String>()
 
     override fun resolveAddress(config: JsonObject): String {
         return FlowConst.VerticleAddress.WORKFLOW_EVENTS_ADDRESS
@@ -28,8 +27,20 @@ class FlowEventsVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
     fun onControllerEvent(message: Message<ControllerEvent>) {
         val event = message.body()
         val runId = event.runId
-        runIdToEvents.computeIfAbsent(runId) { mutableListOf() }.add(event)
+
+        // Persist the controller event to the database
+        try {
+            val eventBytes = event.toByteArray()
+            flowRunEventsDao.insert(runId, eventBytes)
+            logInfo("Persisted controller event for run $runId")
+        } catch (e: Exception) {
+            logError("Failed to persist controller event for run $runId: ${e.message}", e)
+        }
+
+        // Send to any open streaming sessions
         openSessions[runId]?.let { replyTo -> send(replyTo, asFlowRunEvent(event)) }
+
+        // Cleanup on completion
         if (event.hasLifecycleEvent()) {
             val lifecycleEvent = event.lifecycleEvent
             if (lifecycleEvent.hasFlowCompleted() || lifecycleEvent.hasFlowFailed()) {
@@ -41,16 +52,32 @@ class FlowEventsVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
 
     @MessageHandler
     fun onStreamEventsRequest(message: Message<StreamFlowRunRequest>) {
-
         val request = message.body()
-
         val streamAddress = message.headers()[STREAM_REPLY_ADDRESS]
 
         logInfo("Received request to stream - streaming results to $streamAddress")
 
         val runId = request.runId
         openSessions[runId] = streamAddress
-        runIdToEvents[runId]?.forEach { event -> send(streamAddress, asFlowRunEvent(event)) }
+
+        // Retrieve stored events from database and stream them
+        try {
+            val storedEvents = flowRunEventsDao.findByRunIdWithEvents(runId)
+            logInfo("Found ${storedEvents.size} for run id ${request.runId}")
+            storedEvents.forEach { eventRecord ->
+                eventRecord.event?.let { eventBytes ->
+                    try {
+                        val controllerEvent = ControllerEvent.parseFrom(eventBytes)
+                        send(streamAddress, asFlowRunEvent(controllerEvent))
+                    } catch (e: Exception) {
+                        logError("Failed to parse stored event for run $runId: ${e.message}", e)
+                    }
+                }
+            }
+            logInfo("Streamed ${storedEvents.size} stored events for run $runId")
+        } catch (e: Exception) {
+            logError("Failed to retrieve stored events for run $runId: ${e.message}", e)
+        }
     }
 
     private fun asFlowRunEvent(controllerEvent: ControllerEvent): FlowRunEvent = flowRunEvent {

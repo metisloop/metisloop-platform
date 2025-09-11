@@ -17,8 +17,19 @@ CREATE TABLE IF NOT EXISTS flow_runs (
     completed_at    TIMESTAMPTZ
 );
 
+-- Flow run events table to track events during flow execution
+CREATE TABLE IF NOT EXISTS flow_run_events (
+    id              SERIAL PRIMARY KEY,
+    run_id          VARCHAR(40) NOT NULL REFERENCES flow_runs(flow_run_id) ON DELETE CASCADE,
+    event           BYTEA,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Index for performance on foreign key lookups
 CREATE INDEX IF NOT EXISTS idx_flow_runs_flow_id ON flow_runs(flow_id);
 
 -- Index for performance on flow_run_id lookups
 CREATE INDEX IF NOT EXISTS idx_flow_runs_flow_run_id ON flow_runs(flow_run_id);
+
+-- Index for performance on flow_run_events run_id lookups (will get large)
+CREATE INDEX IF NOT EXISTS idx_flow_run_events_run_id ON flow_run_events(run_id);
