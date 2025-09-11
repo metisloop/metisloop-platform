@@ -6,6 +6,7 @@ import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.api.PersonaMapper
+import metisloop.services.persona.app.api.PersonaMapper.toProtoPersona
 import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -48,12 +49,14 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             traitDao.addTraits(personaId, traits)
         }
 
+        notifySlack("Created new persona '${request.name}'", ":robot_face:")
+
         val createdPersona = personaDao.findByPersonaId(personaId)
         if (createdPersona != null) {
             val personaTraits = traitDao.findByPersonaId(personaId)
             val response = createPersonaResponse {
                 this.status = successStatus()
-                this.persona = PersonaMapper.toProtoPersona(createdPersona, personaTraits)
+                this.persona = toProtoPersona(createdPersona, personaTraits)
             }
             message.reply(response)
         } else {

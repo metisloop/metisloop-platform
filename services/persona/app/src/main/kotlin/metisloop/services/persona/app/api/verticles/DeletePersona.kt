@@ -51,6 +51,8 @@ class DeletePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         personaDao.deleteByPersonaId(personaId)
         logInfo("Successfully deleted persona with ID: $personaId")
 
+        notifySlack("Deleted persona '${existingPersona.name}'", ":robot_face:")
+
         message.reply(deletePersonaResponse { this.status = successStatus() })
     }
 

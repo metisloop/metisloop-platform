@@ -156,7 +156,7 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
     private fun prepareSlackMessage(icon: String, message: String) =
         StringBuilder()
             .apply {
-                append(icon)
+                append("$icon ")
                 val serviceName = manifest().serviceName
                 if (serviceName != UNKNOWN_SERVICE_NAME) {
                     append("[$serviceName] ")
