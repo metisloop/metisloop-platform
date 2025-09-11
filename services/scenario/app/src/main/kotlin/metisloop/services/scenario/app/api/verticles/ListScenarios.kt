@@ -2,9 +2,9 @@ package metisloop.services.scenario.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.api.ListScenariosRequest
 import metisloop.services.scenario.api.listScenariosResponse
+import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.mapping.ScenarioMapper
 import metisloop.shared.lib.verticle.BaseVerticle

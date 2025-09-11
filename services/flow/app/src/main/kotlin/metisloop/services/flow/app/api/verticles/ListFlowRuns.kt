@@ -2,11 +2,11 @@ package metisloop.services.flow.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.api.FlowRun
 import metisloop.services.flow.api.ListFlowRunsRequest
 import metisloop.services.flow.api.flowRun
 import metisloop.services.flow.api.listFlowRunsResponse
+import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
 import metisloop.services.flow.db.enums.FlowRunStatus as DbFlowRunStatus
 import metisloop.services.flow.db.tables.records.FlowRunsRecord

@@ -4,10 +4,10 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.persona.api.Persona
-import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
+import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.mapping.ScenarioMapper
 import metisloop.shared.lib.createUUID
