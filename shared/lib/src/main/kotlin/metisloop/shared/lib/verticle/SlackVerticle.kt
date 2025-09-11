@@ -16,20 +16,16 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.slf4j.LoggerFactory
 
 @Suppress("unused")
-class SlackVerticle(private var httpClient: OkHttpClient) : BaseVerticle() {
+class SlackVerticle(
+    private val httpClient: OkHttpClient,
+    private val notificationsWebHook: String,
+    private val alertsWebHook: String,
+) : BaseVerticle() {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    private lateinit var notificationsWebHook: String
-    private lateinit var alertsWebHook: String
-
     override fun resolveAddress(config: JsonObject): String =
         SharedConst.VerticleAddress.SLACK_ADDRESS
-
-    override suspend fun onStarted(config: JsonObject) {
-        this.notificationsWebHook = config.getString(SharedConst.Env.SLACK_WEBHOOK_NOTIFICATIONS)
-        this.alertsWebHook = config.getString(SharedConst.Env.SLACK_WEBHOOK_ALERTS)
-    }
 
     @MessageHandler
     fun onNotifySlack(message: Message<NotifySlackEvent>) {
