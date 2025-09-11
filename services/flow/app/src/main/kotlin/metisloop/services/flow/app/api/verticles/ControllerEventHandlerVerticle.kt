@@ -49,7 +49,6 @@ class ControllerEventHandlerVerticle(private val flowContext: FlowContext) : Bas
                     flowRunsDao.updateByFlowRunId(runId, timestamp)
                     if (event.hasLifecycleEvent()) {
                         val lifecycleEvent = event.lifecycleEvent
-
                         when {
                             lifecycleEvent.hasFlowStarted() -> {
                                 flowRunsDao.markRunning(runId, timestamp)
