@@ -42,7 +42,7 @@ class GetPersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
         val personaRecord = personaDao.findByPersonaId(personaId)
         if (personaRecord == null) {
-            logError("Persona not found with ID: $personaId")
+            logWarn("Persona not found with ID: $personaId")
             return message.reply(
                 getPersonaResponse { this.status = failStatus(StatusErrors.NOT_FOUND_STATUS_ERROR) }
             )

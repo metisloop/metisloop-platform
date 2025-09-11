@@ -1,5 +1,6 @@
 package metisloop.services.persona.api
 
+import metisloop.shared.proto.ext.isNotFound
 import metisloop.shared.proto.ext.requireSuccess
 
 class PersonaService(private val client: PersonaServiceClient) {
@@ -17,8 +18,11 @@ class PersonaService(private val client: PersonaServiceClient) {
         return response.persona.id
     }
 
-    fun fetchPersona(personaId: String): Persona {
+    fun fetchPersona(personaId: String): Persona? {
         val response = client.getPersona(getPersonaRequest { this.id = personaId })
+        if (response.status.isNotFound()) {
+            return null
+        }
         response.status.requireSuccess("Get Persona failed for $personaId")
         return response.persona
     }

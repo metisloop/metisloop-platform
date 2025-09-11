@@ -20,6 +20,8 @@ fun successStatus() = responseStatus { code = ResponseStatus.StatusCode.STATUS_C
 
 fun ResponseStatus.isSuccess() = code == ResponseStatus.StatusCode.STATUS_CODE_SUCCESS
 
+fun ResponseStatus.isNotFound() = code == ResponseStatus.StatusCode.STATUS_CODE_NOT_FOUND
+
 inline fun ResponseStatus.ifFailure(block: (String) -> Unit) {
     if (!isSuccess()) block(errorMessage)
 }

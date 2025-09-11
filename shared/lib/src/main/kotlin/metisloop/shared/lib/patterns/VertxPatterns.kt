@@ -3,7 +3,6 @@ package metisloop.shared.lib.patterns
 import io.vertx.core.eventbus.DeliveryOptions
 import io.vertx.core.eventbus.EventBus
 import io.vertx.core.eventbus.MessageConsumer
-import io.vertx.core.eventbus.ReplyException
 import io.vertx.kotlin.coroutines.coAwait
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -45,16 +44,8 @@ suspend inline fun <REQ, reified RES> sendAndReceiveSafely(
 ): RES {
     return try {
         val options = DeliveryOptions().setSendTimeout(timeout.inWholeMilliseconds)
-        val response = eventBus.request<Any>(address, request, options).coAwait().body()
-
-        when (response) {
+        when (val response = eventBus.request<Any>(address, request, options).coAwait().body()) {
             is RES -> response
-            is ReplyException -> {
-                val message = "Request error: ${response.message}"
-                logger.error(message)
-                alertSlack(eventBus, message)
-                onError(ERROR_MESSAGE)
-            }
             else -> {
                 val message = "Unexpected response type: ${response::class.java.simpleName}"
                 logger.error(message)

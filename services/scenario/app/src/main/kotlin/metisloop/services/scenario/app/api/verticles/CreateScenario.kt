@@ -52,7 +52,13 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
             )
         }
 
-        val persona = personaService.fetchPersona(request.personaId)
+        val persona =
+            personaService.fetchPersona(request.personaId)
+                ?: return message.reply(
+                    createScenarioResponse {
+                        this.status = failStatus(StatusErrors.NOT_FOUND_STATUS_ERROR)
+                    }
+                )
 
         val objectivesWithId =
             request.objectivesList.map {
