@@ -13,7 +13,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.flows.shared.FlowRegistry
 
-data class SessionState(val streamAddress: String, var lastSequenceNumber: Int = 0)
+data class SessionState(val streamAddress: String, var lastSentSequenceNumber: Int = 0)
 
 @Suppress("unused")
 class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowContext: FlowContext) :
@@ -22,9 +22,8 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
     private val openSessions = mutableMapOf<String, SessionState>()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS
-    }
+    override fun resolveAddress(config: JsonObject): String =
+        VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS
 
     override suspend fun onStarted(config: JsonObject) {
         super.onStarted(config)
@@ -37,28 +36,25 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
         val runId = event.runId
         val sequenceNumber = event.sequenceNumber
 
-        openSessions[runId]?.let { sessionState ->
-            // Check for sequence number gap
-            var expectedSequence = sessionState.lastSequenceNumber + 1
-            while (sequenceNumber > expectedSequence) {
-                // Gap detected - fetch missing events from database
-                logWarn(
-                    "Sequence gap detected for run $runId: expected $expectedSequence, got $sequenceNumber"
-                )
-                fetchMissingEvents(runId, sessionState, expectedSequence, sequenceNumber - 1)
-                expectedSequence = sessionState.lastSequenceNumber + 1
+        openSessions[runId]?.let { session ->
+            // Handle gaps
+            var expected = session.lastSentSequenceNumber + 1
+            while (sequenceNumber > expected) {
+                logWarn("Sequence gap for run $runId: expected $expected, got $sequenceNumber")
+                val missingEvents = fetchMissingEvents(runId, expected, sequenceNumber - 1)
+                missingEvents.forEach { sendEvent(session, it) }
+                expected = session.lastSentSequenceNumber + 1
             }
 
-            // Send the current event and update sequence number
-            send(sessionState.streamAddress, asFlowRunEvent(event))
-            sessionState.lastSequenceNumber = sequenceNumber
+            // Deliver the actual event
+            sendEvent(session, event)
         }
 
         // Cleanup on completion
         if (event.hasLifecycleEvent()) {
-            val lifecycleEvent = event.lifecycleEvent
-            if (lifecycleEvent.hasFlowCompleted() || lifecycleEvent.hasFlowFailed()) {
-                logInfo("Workflow run completed for $runId. cleaning up")
+            val lifecycle = event.lifecycleEvent
+            if (lifecycle.hasFlowCompleted() || lifecycle.hasFlowFailed()) {
+                logInfo("Workflow run completed for $runId. Cleaning up.")
                 openSessions.remove(runId)
             }
         }
@@ -68,91 +64,57 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
     fun onStreamEventsRequest(message: Message<StreamFlowRunRequest>) {
         val request = message.body()
         val streamAddress = message.headers()[STREAM_REPLY_ADDRESS]
-
-        logInfo("Received request to stream - streaming results to $streamAddress")
-
         val runId = request.runId
 
-        // Retrieve stored events from database and stream them
-        try {
-            val storedEvents = flowRunEventsDao.findByRunIdWithEvents(runId)
-            logInfo("Found ${storedEvents.size} for run id ${request.runId}")
+        logInfo("Received request to stream run $runId → $streamAddress")
 
-            var lastSequenceNumber = 0
-            storedEvents.forEach { eventRecord ->
-                eventRecord.event?.let { eventBytes ->
-                    try {
-                        val controllerEvent = ControllerEvent.parseFrom(eventBytes)
-                        send(streamAddress, asFlowRunEvent(controllerEvent))
-                        lastSequenceNumber = controllerEvent.sequenceNumber
-                    } catch (e: Exception) {
-                        logError("Failed to parse stored event for run $runId: ${e.message}", e)
-                    }
-                }
+        val storedEvents = flowRunEventsDao.findByRunIdWithEvents(runId)
+        logInfo("Found ${storedEvents.size} events for run $runId")
+
+        val session = SessionState(streamAddress, 0)
+        storedEvents.forEach { record ->
+            record.event?.let { bytes ->
+                val controllerEvent = ControllerEvent.parseFrom(bytes)
+                sendEvent(session, controllerEvent)
             }
-
-            // Create session state with the last processed sequence number
-            openSessions[runId] = SessionState(streamAddress, lastSequenceNumber)
-            logInfo(
-                "Streamed ${storedEvents.size} stored events for run $runId, last sequence: $lastSequenceNumber"
-            )
-        } catch (e: Exception) {
-            logError("Failed to retrieve stored events for run $runId: ${e.message}", e)
-            // Still create session even if we failed to retrieve historical events
-            openSessions[runId] = SessionState(streamAddress, 0)
         }
+
+        openSessions[runId] = session
+        logInfo(
+            "Streamed ${storedEvents.size} events for run $runId, last sequence: ${session.lastSentSequenceNumber}"
+        )
     }
 
-    private fun fetchMissingEvents(
-        runId: String,
-        sessionState: SessionState,
-        fromSequence: Int,
-        toSequence: Int,
-    ) {
-        try {
-            logInfo(
-                "Fetching missing events for run $runId: sequences $fromSequence to $toSequence"
+    private fun fetchMissingEvents(runId: String, from: Int, to: Int): List<ControllerEvent> {
+        logInfo("Fetching missing events for run $runId: $from..$to")
+        return flowRunEventsDao
+            .findByRunIdAfterSequence(runId, from - 1)
+            .filter { it.sequenceNumber!! in from..to }
+            .sortedBy { it.sequenceNumber }
+            .mapNotNull { record -> ControllerEvent.parseFrom(record.event) }
+            .also { logInfo("Fetched ${it.size} missing events for run $runId") }
+    }
+
+    private fun sendEvent(session: SessionState, controllerEvent: ControllerEvent): Int {
+        val seq = controllerEvent.sequenceNumber
+        if (seq <= session.lastSentSequenceNumber) {
+            logWarn(
+                "Skipping duplicate/out-of-order event seq=$seq (last sent=${session.lastSentSequenceNumber})"
             )
-
-            // Get missing events by sequence number range
-            val missingEvents =
-                flowRunEventsDao
-                    .findByRunIdAfterSequence(runId, fromSequence - 1)
-                    .filter { it.sequenceNumber!! <= toSequence }
-                    .sortedBy { it.sequenceNumber }
-
-            missingEvents.forEach { eventRecord ->
-                eventRecord.event?.let { eventBytes ->
-                    try {
-                        val controllerEvent = ControllerEvent.parseFrom(eventBytes)
-                        if (controllerEvent.sequenceNumber in fromSequence..toSequence) {
-                            send(sessionState.streamAddress, asFlowRunEvent(controllerEvent))
-                            sessionState.lastSequenceNumber = controllerEvent.sequenceNumber
-                            logInfo(
-                                "Sent missing event for run $runId, sequence ${controllerEvent.sequenceNumber}"
-                            )
-                        }
-                    } catch (e: Exception) {
-                        logError("Failed to parse missing event for run $runId: ${e.message}", e)
-                    }
-                }
-            }
-
-            logInfo("Successfully fetched ${missingEvents.size} missing events for run $runId")
-        } catch (e: Exception) {
-            logError("Failed to fetch missing events for run $runId: ${e.message}", e)
+            return session.lastSentSequenceNumber
         }
+        val flowEvent = asFlowRunEvent(controllerEvent)
+        send(session.streamAddress, flowEvent)
+        session.lastSentSequenceNumber = seq
+        return seq
     }
 
     private fun asFlowRunEvent(controllerEvent: ControllerEvent): FlowRunEvent = flowRunEvent {
         this.flowName = controllerEvent.flowName
         this.flowId = controllerEvent.flowId
         this.runId = controllerEvent.runId
-        if (controllerEvent.hasLifecycleEvent()) {
+        if (controllerEvent.hasLifecycleEvent())
             this.lifecycleEvent = controllerEvent.lifecycleEvent
-        }
-        if (controllerEvent.hasFlowEvent()) {
-            this.flowEvent = controllerEvent.flowEvent
-        }
+        if (controllerEvent.hasFlowEvent()) this.flowEvent = controllerEvent.flowEvent
     }
 }
