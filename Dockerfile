@@ -57,6 +57,9 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo 'done' >> /app/start.sh && \
     echo 'echo "PostgreSQL is ready!"' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
+    echo '# Give PostgreSQL a moment to fully initialize' >> /app/start.sh && \
+    echo 'sleep 5' >> /app/start.sh && \
+    echo '' >> /app/start.sh && \
     echo '# Set database connection environment variables' >> /app/start.sh && \
     echo 'export JDBC_URL="jdbc:postgresql://localhost:5432/metisloop"' >> /app/start.sh && \
     echo 'export JDBC_USER="metisloop"' >> /app/start.sh && \
