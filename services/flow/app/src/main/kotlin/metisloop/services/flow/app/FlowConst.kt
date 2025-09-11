@@ -3,7 +3,7 @@ package metisloop.services.flow.app
 object FlowConst {
 
     object Config {
-        const val APP_CONFIG = "app_config.json"
+        const val APP_CONFIG = "flow_config.json"
     }
 
     object VerticleAddress {
