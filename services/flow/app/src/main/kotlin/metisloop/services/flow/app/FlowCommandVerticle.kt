@@ -34,14 +34,6 @@ class FlowCommandVerticle(context: FlowContext) : BaseVerticle() {
     private val flowDao = context.daoFactory.createFlowDao()
     private val flowRunDao = context.daoFactory.createFlowRunDao()
 
-    private val runs = mutableMapOf<String, RunData>()
-
-    data class RunData(
-        val runId: String,
-        val flowId: String,
-        val controllerVerticleId: String? = null,
-    )
-
     override fun resolveAddress(config: JsonObject): String {
         return VerticleAddress.WORKFLOW_COMMAND_ADDRESS
     }
@@ -129,10 +121,6 @@ class FlowCommandVerticle(context: FlowContext) : BaseVerticle() {
                 "Controller deployed at address: $startControllerAddress with deployment ID: $deploymentId"
             )
 
-            val runData =
-                RunData(runId = runId, flowId = flowId, controllerVerticleId = deploymentId)
-            runs[runId] = runData
-
             // Recreate the envelope from stored bytes
             val flowInputEnvelope =
                 if (flowRecord.flowInput != null) {
@@ -161,9 +149,10 @@ class FlowCommandVerticle(context: FlowContext) : BaseVerticle() {
         logInfo("Cancelling run $runId")
 
         try {
-            val runData = runs[runId]
-            if (runData == null) {
-                logError("Run not found: $runId")
+            // Check if flow run exists in database
+            val flowRunRecord = flowRunDao.findByFlowRunId(runId)
+            if (flowRunRecord == null) {
+                logError("Flow run not found in database: $runId")
                 return message.reply(cancelFlowRunResponse { this.status = successStatus() })
             }
 
@@ -198,12 +187,6 @@ class FlowCommandVerticle(context: FlowContext) : BaseVerticle() {
             val flowRunRecord = flowRunDao.findByFlowRunId(runId)
             if (flowRunRecord == null) {
                 logError("Flow run not found in database: $runId")
-                return message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
-            }
-
-            val runData = runs[runId]
-            if (runData == null) {
-                logError("Run not found in memory: $runId")
                 return message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
             }
 
