@@ -91,7 +91,7 @@ docker run -p 8080:8080 metisloop-platform
 
 This CLAUDE.md provides an overview of the platform architecture and development commands. For detailed implementation guides, see the domain-specific documentation:
 
-### 📋 [Services Implementation Guide](./services/CLAUDE.md)
+### =� [Services Implementation Guide](./services/CLAUDE.md)
 Comprehensive guide for creating new microservices including:
 - Complete service architecture (api/app/db modules)
 - Step-by-step implementation templates
@@ -99,7 +99,7 @@ Comprehensive guide for creating new microservices including:
 - Database integration with jOOQ and Flyway
 - Testing patterns and sandbox creation
 
-### 🔄 [Workflow Framework Guide](./workflow/CLAUDE.md)
+### = [Workflow Framework Guide](./workflow/CLAUDE.md)
 Complete guide for creating workflow flows including:
 - Graph-based workflow orchestration
 - Flow domain implementations with complex routing
@@ -107,7 +107,7 @@ Complete guide for creating workflow flows including:
 - Proto input/output definitions
 - Integration with workflow controller
 
-### 🌐 [Gateway Integration Guide](./gateways/CLAUDE.md)
+### < [Gateway Integration Guide](./gateways/CLAUDE.md)
 Detailed guide for integrating services with the Metis API gateway including:
 - Gateway proto definitions for external APIs
 - Request/response transformation patterns
@@ -145,7 +145,7 @@ Detailed guide for integrating services with the Metis API gateway including:
   - Persona Service: 8085
   - Flow Service: 8090
   - Model Service: 8095
-  - Scenario Service: 8100 (if implemented)
+  - Scenario Service: 9000 (if implemented)
   - Metis Gateway: 8080
 - Services auto-discover each other through configuration files
 - Environment variables override JSON config for production deployments
@@ -159,9 +159,3 @@ The project uses custom Gradle plugins in `buildSrc/` for consistent build confi
 - `metisloop.enable-db-migrations` - Database migration management
 - `metisloop.enable-code-coverage` - Test coverage via Kover
 - `metisloop.api-build`/`metisloop.app-build`/`metisloop.db-build` - Module-specific configurations
-
-# important-instruction-reminders
-Do what has been asked; nothing more, nothing less.
-NEVER create files unless they're absolutely necessary for achieving your goal.
-ALWAYS prefer editing an existing file to creating a new one.
-NEVER proactively create documentation files (*.md) or README files. Only create documentation files if explicitly requested by the User.
