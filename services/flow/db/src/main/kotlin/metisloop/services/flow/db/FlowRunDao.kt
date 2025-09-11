@@ -59,9 +59,9 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
             .execute()
     }
 
-    fun updateByFlowRunId(flowRunId: String) = withTransaction {
+    fun updateByFlowRunId(flowRunId: String, timestamp: OffsetDateTime) = withTransaction {
         it.update(FLOW_RUNS)
-            .set(FLOW_RUNS.UPDATED_AT, OffsetDateTime.now())
+            .set(FLOW_RUNS.UPDATED_AT, timestamp)
             .where(FLOW_RUNS.FLOW_RUN_ID.eq(flowRunId))
             .execute()
     }

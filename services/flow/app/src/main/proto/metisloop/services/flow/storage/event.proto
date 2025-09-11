@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package metisloop.services.flow.storage;
+
+import "google/protobuf/timestamp.proto";
+import "metisloop/shared/proto/types.proto";
+import "metisloop/workflow/domain/lifecycle.proto";
+
+option java_multiple_files = true;
+
+message FlowRunStorageEvent {
+  string flow_name = 1;
+  string flow_id = 2;
+  string run_id = 3;
+  string sequence_number = 4;
+  google.protobuf.Timestamp timestamp = 5;
+  oneof event {
+    metisloop.workflow.domain.LifecycleEvent lifecycle_event = 10;
+    metisloop.shared.proto.ProtoEnvelope flow_event = 11;
+  }
+}

@@ -16,7 +16,7 @@ import metisloop.workflow.controller.createControllerAddress
 @Suppress("unused")
 class CancelFlowRunVerticle(context: FlowContext) : BaseVerticle() {
 
-    private val flowRunDao = context.daoFactory.createFlowRunDao()
+    private val flowRunDao = context.daoFactory.createFlowRunsDao()
 
     override fun resolveAddress(config: JsonObject): String {
         return VerticleAddress.CANCEL_FLOW_RUN_ADDRESS

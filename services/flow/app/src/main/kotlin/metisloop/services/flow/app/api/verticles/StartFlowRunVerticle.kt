@@ -25,7 +25,7 @@ class StartFlowRunVerticle(context: FlowContext) : BaseVerticle() {
 
     private val flowRegistry = context.flowRegistry
     private val flowDao = context.daoFactory.createFlowDao()
-    private val flowRunDao = context.daoFactory.createFlowRunDao()
+    private val flowRunDao = context.daoFactory.createFlowRunsDao()
 
     override fun resolveAddress(config: JsonObject): String {
         return VerticleAddress.START_FLOW_RUN_ADDRESS
@@ -60,7 +60,7 @@ class StartFlowRunVerticle(context: FlowContext) : BaseVerticle() {
 
             val runId = UUID.randomUUID().toString()
 
-            // Persist the flow run in the database
+            // Persist the flow run in the database. Initial state is queued.
             flowRunDao.insert(flowId = flowId, flowRunId = runId, startedAt = OffsetDateTime.now())
 
             val controller =

@@ -2,6 +2,7 @@ package metisloop.services.flow.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import java.time.OffsetDateTime
 import metisloop.services.flow.FlowConst.VerticleAddress
 import metisloop.services.flow.api.SubmitFlowRunInputRequest
 import metisloop.services.flow.api.submitFlowRunInputResponse
@@ -16,7 +17,7 @@ import metisloop.workflow.controller.submitInputControllerRequest
 @Suppress("unused")
 class SubmitFlowRunInputVerticle(context: FlowContext) : BaseVerticle() {
 
-    private val flowRunDao = context.daoFactory.createFlowRunDao()
+    private val flowRunDao = context.daoFactory.createFlowRunsDao()
 
     override fun resolveAddress(config: JsonObject): String {
         return VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS
@@ -27,28 +28,22 @@ class SubmitFlowRunInputVerticle(context: FlowContext) : BaseVerticle() {
         val body = message.body()
         val runId = body.runId
         logInfo("Submitting Response Input Request for run $runId")
-
-
-            // Check if flow run exists in database
-            val flowRunRecord = flowRunDao.findByFlowRunId(runId)
-            if (flowRunRecord == null) {
-                logError("Flow run not found in database: $runId")
-                return message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
-            }
-
-            val controllerAddress = createControllerAddress(runId)
-
-            send(
-                controllerAddress,
-                submitInputControllerRequest() {
-                    this.inputId = body.inputId
-                    this.input = body.input
-                },
-            )
-
-            // Update the flow run's updated_at timestamp
-            flowRunDao.updateByFlowRunId(runId)
-
-            message.reply(submitFlowRunInputResponse { this.status = successStatus() })
+        // Check if flow run exists in database
+        val flowRunRecord = flowRunDao.findByFlowRunId(runId)
+        if (flowRunRecord == null) {
+            logError("Flow run not found in database: $runId")
+            return message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
+        }
+        val controllerAddress = createControllerAddress(runId)
+        send(
+            controllerAddress,
+            submitInputControllerRequest {
+                this.inputId = body.inputId
+                this.input = body.input
+            },
+        )
+        // Update the flow run's updated_at timestamp
+        flowRunDao.updateByFlowRunId(runId, OffsetDateTime.now())
+        message.reply(submitFlowRunInputResponse { this.status = successStatus() })
     }
 }
