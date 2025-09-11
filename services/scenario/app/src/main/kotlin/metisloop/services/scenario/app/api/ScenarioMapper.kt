@@ -1,7 +1,9 @@
 package metisloop.services.scenario.app.api
 
 import java.time.OffsetDateTime
+import metisloop.services.flow.api.FlowRun.FlowRunStatus
 import metisloop.services.scenario.api.Scenario
+import metisloop.services.scenario.api.ScenarioRun
 import metisloop.services.scenario.api.ScenarioRunEventKt
 import metisloop.services.scenario.api.scenario
 import metisloop.services.scenario.api.scenarioRunEvent
@@ -13,6 +15,18 @@ import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 
 object ScenarioMapper {
+
+    fun asScenarioRunStatus(flowRunStatus: FlowRunStatus): ScenarioRun.RunStatus {
+        return when (flowRunStatus) {
+            FlowRunStatus.FLOW_RUN_STATUS_UNSPECIFIED ->
+                ScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS
+            FlowRunStatus.FLOW_RUN_STATUS_QUEUED -> ScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS
+            FlowRunStatus.FLOW_RUN_STATUS_RUNNING -> ScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS
+            FlowRunStatus.FLOW_RUN_STATUS_COMPLETED -> ScenarioRun.RunStatus.RUN_STATUS_COMPLETED
+            FlowRunStatus.FLOW_RUN_STATUS_FAILED -> ScenarioRun.RunStatus.RUN_STATUS_FAILED
+            FlowRunStatus.UNRECOGNIZED -> ScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS
+        }
+    }
 
     fun toProtoScenario(record: ScenariosRecord, objectives: List<ObjectivesRecord>) = scenario {
         this.id = record.scenarioId ?: ""

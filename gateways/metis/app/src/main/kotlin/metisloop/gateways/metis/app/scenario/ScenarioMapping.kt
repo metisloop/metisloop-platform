@@ -9,7 +9,7 @@ import metisloop.gateways.metis.api.scenario
 import metisloop.gateways.metis.api.scenarioRun
 import metisloop.gateways.metis.api.scenarioRunEvent
 import metisloop.services.scenario.api.CreateScenarioRequest as ServiceCreateRequest
-import metisloop.services.scenario.api.ListScenarioRunsRequest
+import metisloop.services.scenario.api.ListScenarioRunsRequestKt.filter
 import metisloop.services.scenario.api.Scenario as ServiceScenario
 import metisloop.services.scenario.api.ScenarioRun as ServiceScenarioRun
 import metisloop.services.scenario.api.ScenarioRunEvent as ServiceScenarioRunEvents
@@ -109,23 +109,11 @@ fun asGatewayRunStatus(status: ServiceScenarioRun.RunStatus) =
         ServiceScenarioRun.RunStatus.UNRECOGNIZED -> ScenarioRun.RunStatus.UNRECOGNIZED
     }
 
-fun asServiceFilter(filter: metisloop.gateways.metis.api.ListScenarioRunsRequest.Filter) =
-    ListScenarioRunsRequest.Filter.newBuilder()
-        .apply {
-            if (filter.hasScenarioId()) {
-                setScenarioId(filter.scenarioId)
-            }
-            if (filter.hasStartedAfter()) {
-                setStartedAfter(filter.startedAfter)
-            }
-            if (filter.hasStartedBefore()) {
-                setStartedBefore(filter.startedBefore)
-            }
-            if (filter.hasSuccessful()) {
-                setSuccessful(filter.successful)
-            }
-        }
-        .build()
+fun asServiceFilter(filter: metisloop.gateways.metis.api.ListScenarioRunsRequest.Filter) = filter {
+    if (filter.hasScenarioId()) {
+        this.scenarioId = filter.scenarioId
+    }
+}
 
 fun asServiceStreamRequest(request: StreamScenarioRunRequest) =
     ServiceStreamRequest.newBuilder().setRunId(request.runId).build()

@@ -4,11 +4,11 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.FlowRun.FlowRunStatus
 import metisloop.services.scenario.api.ListScenarioRunsRequest
-import metisloop.services.scenario.api.ScenarioRun
 import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.scenarioRun
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
+import metisloop.services.scenario.app.api.ScenarioMapper.asScenarioRunStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.notFoundStatus
@@ -59,7 +59,7 @@ class ListScenarioRuns(context: ScenarioContext) : BaseVerticle() {
                         this.completedAt = it.completedAt
                     }
                     this.successful = it.status == FlowRunStatus.FLOW_RUN_STATUS_COMPLETED
-                    this.status = ScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS
+                    this.status = asScenarioRunStatus(it.status)
                 }
             }
         message.reply(
