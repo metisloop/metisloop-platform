@@ -2,7 +2,7 @@ package metisloop.services.scenario.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.scenario.ScenarioConst
+import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.api.ListScenariosRequest
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.app.ScenarioContext
@@ -12,7 +12,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
-class ListScenariosVerticle(context: ScenarioContext) : BaseVerticle() {
+class ListScenarios(context: ScenarioContext) : BaseVerticle() {
 
     private val scenarioDao = context.daoFactory.createScenarioDao()
     private val objectiveDao = context.daoFactory.createObjectiveDao()

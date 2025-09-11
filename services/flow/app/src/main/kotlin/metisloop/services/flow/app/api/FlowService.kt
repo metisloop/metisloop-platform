@@ -2,7 +2,7 @@ package metisloop.services.flow.app.api
 
 import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
-import metisloop.services.flow.FlowConst.VerticleAddress
+import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.api.CancelFlowRunRequest
 import metisloop.services.flow.api.CancelFlowRunResponse
 import metisloop.services.flow.api.CreateFlowRequest

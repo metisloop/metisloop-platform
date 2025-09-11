@@ -3,7 +3,7 @@ package metisloop.services.flow.app.api.verticles
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.time.OffsetDateTime
-import metisloop.services.flow.FlowConst.VerticleAddress
+import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.api.SubmitFlowRunInputRequest
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.services.flow.app.FlowContext

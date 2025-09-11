@@ -4,7 +4,7 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import kotlin.math.min
 import kotlinx.coroutines.delay
-import metisloop.services.flow.FlowConst
+import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowContext
 import metisloop.shared.lib.ext.toOffsetDateTime
 import metisloop.shared.lib.verticle.BaseVerticle

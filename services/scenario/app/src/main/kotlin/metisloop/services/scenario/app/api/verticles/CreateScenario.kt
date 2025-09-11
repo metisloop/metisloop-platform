@@ -4,7 +4,7 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.persona.api.Persona
-import metisloop.services.scenario.ScenarioConst
+import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
@@ -23,7 +23,7 @@ import metisloop.workflows.flows.scenariosteps.ScenarioStepsInputBuilder
 import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
 
 @Suppress("unused")
-class CreateScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
+class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
     private val regressionStepsDao = context.daoFactory.createRegressionStepsDao()
     private val scenarioDao = context.daoFactory.createScenarioDao()

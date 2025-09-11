@@ -11,7 +11,7 @@ import java.lang.AutoCloseable
 import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.api.MetisGatewayClient
 import metisloop.gateways.metis.app.MetisGatewayApp
-import metisloop.services.flow.FlowConst
+import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowServiceApp
 import metisloop.services.model.ModelServiceConst
@@ -21,7 +21,7 @@ import metisloop.services.model.app.ModelServiceApp
 import metisloop.services.persona.PersonaConst
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.persona.app.PersonaServiceApp
-import metisloop.services.scenario.ScenarioConst
+import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.api.ScenarioServiceClient
 import metisloop.services.scenario.app.ScenarioServiceApp
 import metisloop.shared.lib.app.createDotEnvConfigStore

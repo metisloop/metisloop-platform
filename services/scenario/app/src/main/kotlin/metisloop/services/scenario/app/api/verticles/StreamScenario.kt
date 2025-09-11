@@ -3,7 +3,7 @@ package metisloop.services.scenario.app.api.verticles
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.FlowRunEvent
-import metisloop.services.scenario.ScenarioConst
+import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.mapping.ScenarioMapper.asScenarioEvent
@@ -19,7 +19,7 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent.EventCase
 
 @Suppress("unused")
-class StreamScenarioVerticle(context: ScenarioContext) : BaseVerticle() {
+class StreamScenario(context: ScenarioContext) : BaseVerticle() {
 
     private val scenarioRunDao = context.daoFactory.createScenarioRunsDao()
 

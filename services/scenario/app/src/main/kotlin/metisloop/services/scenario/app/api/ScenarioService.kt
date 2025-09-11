@@ -2,7 +2,7 @@ package metisloop.services.scenario.app.api
 
 import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
-import metisloop.services.scenario.ScenarioConst
+import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.CreateScenarioResponse
 import metisloop.services.scenario.api.ListScenarioRunsRequest

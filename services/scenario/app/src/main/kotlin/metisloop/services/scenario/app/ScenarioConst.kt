@@ -1,4 +1,4 @@
-package metisloop.services.scenario
+package metisloop.services.scenario.app
 
 object ScenarioConst {
 

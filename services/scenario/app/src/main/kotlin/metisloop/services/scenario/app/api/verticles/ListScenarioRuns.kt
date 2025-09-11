@@ -2,7 +2,7 @@ package metisloop.services.scenario.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.scenario.ScenarioConst
+import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.api.ListScenarioRunsRequest
 import metisloop.services.scenario.api.ScenarioRun
 import metisloop.services.scenario.api.listScenarioRunsResponse
@@ -12,7 +12,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
-class ListScenarioRunsVerticle(context: ScenarioContext) : BaseVerticle() {
+class ListScenarioRuns(context: ScenarioContext) : BaseVerticle() {
 
     override fun resolveAddress(config: JsonObject): String {
         return ScenarioConst.VerticleAddress.LIST_SCENARIO_RUNS_ADDRESS

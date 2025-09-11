@@ -3,7 +3,7 @@ package metisloop.services.flow.app
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.FlowConst.Config.APP_CONFIG
+import metisloop.services.flow.app.FlowConst.Config.APP_CONFIG
 import metisloop.services.flow.app.api.FlowService
 import metisloop.services.flow.app.api.verticles.CancelFlowRun
 import metisloop.services.flow.app.api.verticles.ControllerEventHandler

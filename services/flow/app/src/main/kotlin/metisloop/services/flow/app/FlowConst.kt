@@ -1,4 +1,4 @@
-package metisloop.services.flow
+package metisloop.services.flow.app
 
 object FlowConst {
 
