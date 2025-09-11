@@ -6,7 +6,7 @@ import metisloop.services.scenario.api.ListScenariosRequest
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
-import metisloop.services.scenario.app.api.ScenarioMapper
+import metisloop.services.scenario.app.api.ScenarioMapper.toProtoScenario
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.successStatus
@@ -30,7 +30,7 @@ class ListScenarios(context: ScenarioContext) : BaseVerticle() {
         val scenarios =
             scenarioRecords.map { record ->
                 val objectives = objectiveDao.findByScenarioId(record.scenarioId ?: "")
-                ScenarioMapper.toProtoScenario(record, objectives)
+                toProtoScenario(record, objectives)
             }
 
         message.reply(
