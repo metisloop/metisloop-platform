@@ -9,6 +9,8 @@ import metisloop.services.flow.api.CreateFlowRequest
 import metisloop.services.flow.api.CreateFlowResponse
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.FlowServiceGrpc
+import metisloop.services.flow.api.ListFlowRunsRequest
+import metisloop.services.flow.api.ListFlowRunsResponse
 import metisloop.services.flow.api.StartFlowRunRequest
 import metisloop.services.flow.api.StartFlowRunResponse
 import metisloop.services.flow.api.StreamFlowRunRequest
@@ -41,6 +43,9 @@ class FlowServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
 
     fun submitFlowRunInput(request: SubmitFlowRunInputRequest): SubmitFlowRunInputResponse =
         flowService.submitFlowRunInput(request)
+
+    fun listFlowRuns(request: ListFlowRunsRequest): ListFlowRunsResponse =
+        flowService.listFlowRuns(request)
 
     fun service() = FlowService(this)
 }

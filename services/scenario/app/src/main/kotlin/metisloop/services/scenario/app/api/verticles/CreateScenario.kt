@@ -9,7 +9,7 @@ import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
-import metisloop.services.scenario.app.mapping.ScenarioMapper
+import metisloop.services.scenario.app.api.ScenarioMapper
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler

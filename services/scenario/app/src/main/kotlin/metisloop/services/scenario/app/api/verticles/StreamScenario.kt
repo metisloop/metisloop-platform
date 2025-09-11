@@ -6,7 +6,7 @@ import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
-import metisloop.services.scenario.app.mapping.ScenarioMapper.asScenarioEvent
+import metisloop.services.scenario.app.api.ScenarioMapper.asScenarioEvent
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.ext.fail

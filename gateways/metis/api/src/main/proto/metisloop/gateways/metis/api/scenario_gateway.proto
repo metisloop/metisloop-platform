@@ -32,9 +32,6 @@ message ListScenarioRunsRequest {
 
   message Filter {
     optional string scenario_id = 1; // UUID of the scenario to filter by
-    optional google.protobuf.Timestamp started_after = 2; // filter runs that started after this timestamp
-    optional google.protobuf.Timestamp started_before = 3; // filter runs that started before this timestamp
-    optional bool successful = 4; // filter runs by success status
   }
 }
 

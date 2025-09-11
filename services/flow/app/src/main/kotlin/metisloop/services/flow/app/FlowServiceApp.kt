@@ -6,8 +6,8 @@ import io.vertx.core.json.JsonObject
 import metisloop.services.flow.app.FlowConst.Config.APP_CONFIG
 import metisloop.services.flow.app.api.FlowService
 import metisloop.services.flow.app.api.verticles.CancelFlowRun
-import metisloop.services.flow.app.api.verticles.EventPersister
 import metisloop.services.flow.app.api.verticles.CreateFlow
+import metisloop.services.flow.app.api.verticles.EventPersister
 import metisloop.services.flow.app.api.verticles.GetFlow
 import metisloop.services.flow.app.api.verticles.ListFlowRuns
 import metisloop.services.flow.app.api.verticles.StartFlowRun

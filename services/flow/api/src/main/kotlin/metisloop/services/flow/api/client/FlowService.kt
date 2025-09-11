@@ -2,8 +2,11 @@ package metisloop.services.flow.api.client
 
 import com.google.protobuf.Message
 import io.grpc.stub.StreamObserver
+import metisloop.services.flow.api.FlowRun
 import metisloop.services.flow.api.FlowRunEvent
+import metisloop.services.flow.api.ListFlowRunsRequestKt.flowRunsFilter
 import metisloop.services.flow.api.createFlowRequest
+import metisloop.services.flow.api.listFlowRunsRequest
 import metisloop.services.flow.api.startFlowRunRequest
 import metisloop.services.flow.api.streamFlowRunRequest
 import metisloop.services.flow.api.submitFlowRunInputRequest
@@ -21,6 +24,15 @@ class FlowService(val client: FlowServiceClient) {
         val runId = runFlow(workflowId)
         streamFlow(runId, observer)
         return runId
+    }
+
+    fun fetchFlowRunsByFlowId(flowId: String): List<FlowRun> {
+        val response =
+            client.listFlowRuns(
+                listFlowRunsRequest { this.filter = flowRunsFilter { this.flowId = flowId } }
+            )
+        require(response.status.isSuccess(), { "Error listing flow runs for flow id : $flowId" })
+        return response.flowRunList
     }
 
     fun createFlow(flowName: String, input: Message): String {
