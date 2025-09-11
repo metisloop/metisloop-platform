@@ -34,7 +34,8 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
             addWorker { CreateScenarioVerticle(scenarioContext) }
             addWorker { StreamScenarioVerticle(scenarioContext) }
             addWorker { RunScenarioVerticle(scenarioContext) }
-            addWorker { ScenarioReadVerticle(scenarioContext) }
+            addWorker { ListScenarioRunsVerticle(scenarioContext) }
+            addWorker { ListScenariosVerticle(scenarioContext) }
             addGrpcService(ScenarioService(vertx.eventBus()))
         }
     }

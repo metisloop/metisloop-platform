@@ -28,7 +28,8 @@ class ScenarioService(val eventBus: EventBus) :
 
     private val runScenarioAddress = ScenarioConst.VerticleAddress.RUN_SCENARIO_ADDRESS
     private val createScenarioAddress = ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS
-    private val readScenarioAddress = ScenarioConst.VerticleAddress.READ_SCENARIO_ADDRESS
+    private val listScenariosAddress = ScenarioConst.VerticleAddress.LIST_SCENARIOS_ADDRESS
+    private val listScenarioRunsAddress = ScenarioConst.VerticleAddress.LIST_SCENARIO_RUNS_ADDRESS
     private val streamScenarioRunAddress = ScenarioConst.VerticleAddress.STREAM_SCENARIO_RUN_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
@@ -44,7 +45,7 @@ class ScenarioService(val eventBus: EventBus) :
     override suspend fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
         sendAndReceiveSafely(
             eventBus,
-            readScenarioAddress,
+            listScenariosAddress,
             request,
             onError = { error ->
                 listScenariosResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -66,7 +67,7 @@ class ScenarioService(val eventBus: EventBus) :
     ): ListScenarioRunsResponse =
         sendAndReceiveSafely(
             eventBus,
-            readScenarioAddress,
+            listScenarioRunsAddress,
             request,
             onError = { error ->
                 listScenarioRunsResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
