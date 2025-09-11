@@ -3,6 +3,7 @@ plugins {
 }
 dependencies {
     api(project(":services:flow:api"))
+    api(project(":services:flow:db"))
 
     api(project(":workflow:controller"))
 

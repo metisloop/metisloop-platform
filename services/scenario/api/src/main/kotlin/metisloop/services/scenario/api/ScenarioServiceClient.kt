@@ -1,5 +1,6 @@
 package metisloop.services.scenario.api
 
+import io.grpc.stub.StreamObserver
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import metisloop.shared.lib.app.AppClient
@@ -14,6 +15,9 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
     private val scenarioService: ScenarioServiceGrpc.ScenarioServiceBlockingStub =
         ScenarioServiceGrpc.newBlockingStub(channel)
 
+    private val scenarioStreamService: ScenarioServiceGrpc.ScenarioServiceStub =
+        ScenarioServiceGrpc.newStub(channel)
+
     fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
         scenarioService.createScenario(request)
 
@@ -26,8 +30,10 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
     fun listScenarioRuns(request: ListScenarioRunsRequest): ListScenarioRunsResponse =
         scenarioService.listScenarioRuns(request)
 
-    fun streamScenarioRun(request: StreamScenarioRunRequest): Iterator<ScenarioRunEvents> =
-        scenarioService.streamScenarioRun(request)
+    fun streamScenarioRun(
+        request: StreamScenarioRunRequest,
+        observer: StreamObserver<ScenarioRunEvent>,
+    ) = scenarioStreamService.streamScenarioRun(request, observer)
 
     fun service() = ScenarioService(this)
 }

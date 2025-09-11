@@ -9,6 +9,8 @@ import metisloop.services.flow.api.CreateFlowRequest
 import metisloop.services.flow.api.CreateFlowResponse
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.FlowServiceGrpc
+import metisloop.services.flow.api.ListFlowRunsRequest
+import metisloop.services.flow.api.ListFlowRunsResponse
 import metisloop.services.flow.api.StartFlowRunRequest
 import metisloop.services.flow.api.StartFlowRunResponse
 import metisloop.services.flow.api.StreamFlowRunRequest
@@ -22,26 +24,28 @@ class FlowServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channel =
         createChannel(channelConfig.getString("host"), channelConfig.getInteger("port"))
 
-    private val executionService: FlowServiceGrpc.FlowServiceBlockingStub =
+    private val flowService: FlowServiceGrpc.FlowServiceBlockingStub =
         FlowServiceGrpc.newBlockingStub(channel)
 
-    private val executionStreamService: FlowServiceGrpc.FlowServiceStub =
+    private val flowStreamService: FlowServiceGrpc.FlowServiceStub =
         FlowServiceGrpc.newStub(channel)
 
     fun streamFlowRun(request: StreamFlowRunRequest, streamObserver: StreamObserver<FlowRunEvent>) =
-        executionStreamService.streamFlowRun(request, streamObserver)
+        flowStreamService.streamFlowRun(request, streamObserver)
 
-    fun createFlow(request: CreateFlowRequest): CreateFlowResponse =
-        executionService.createFlow(request)
+    fun createFlow(request: CreateFlowRequest): CreateFlowResponse = flowService.createFlow(request)
 
     fun startFlowRun(request: StartFlowRunRequest): StartFlowRunResponse =
-        executionService.startFlowRun(request)
+        flowService.startFlowRun(request)
 
     fun cancelFlowRun(request: CancelFlowRunRequest): CancelFlowRunResponse =
-        executionService.cancelFlowRun(request)
+        flowService.cancelFlowRun(request)
 
     fun submitFlowRunInput(request: SubmitFlowRunInputRequest): SubmitFlowRunInputResponse =
-        executionService.submitFlowRunInput(request)
+        flowService.submitFlowRunInput(request)
+
+    fun listFlowRuns(request: ListFlowRunsRequest): ListFlowRunsResponse =
+        flowService.listFlowRuns(request)
 
     fun service() = FlowService(this)
 }

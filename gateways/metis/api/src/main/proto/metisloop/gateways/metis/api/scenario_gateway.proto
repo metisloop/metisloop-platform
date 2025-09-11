@@ -17,7 +17,7 @@ service ScenarioGateway {
 
   rpc ListScenarioRuns(ListScenarioRunsRequest) returns (ListScenarioRunsResponse); // list past scenario runs with optional filtering
 
-  rpc StreamScenarioRun(StreamScenarioRunRequest) returns (stream ScenarioRunEvents); // stream historical * real-time events of a scenario run by its run ID
+  rpc StreamScenarioRun(StreamScenarioRunRequest) returns (stream ScenarioRunEvent); // stream historical * real-time events of a scenario run by its run ID
 }
 
 message ListScenariosRequest {}
@@ -32,9 +32,6 @@ message ListScenarioRunsRequest {
 
   message Filter {
     optional string scenario_id = 1; // UUID of the scenario to filter by
-    optional google.protobuf.Timestamp started_after = 2; // filter runs that started after this timestamp
-    optional google.protobuf.Timestamp started_before = 3; // filter runs that started before this timestamp
-    optional bool successful = 4; // filter runs by success status
   }
 }
 
@@ -47,7 +44,7 @@ message StreamScenarioRunRequest {
   string run_id = 1; // UUID of the scenario run
 }
 
-message ScenarioRunEvents {
+message ScenarioRunEvent {
   oneof event {
     ScenarioRunStarted scenario_run_started = 1;
     ObjectiveStarted objective_started = 2;

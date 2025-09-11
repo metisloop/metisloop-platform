@@ -1,5 +1,6 @@
 package metisloop.services.scenario.api
 
+import io.grpc.stub.StreamObserver
 import metisloop.shared.proto.ext.requireSuccess
 
 class ScenarioService(private val client: ScenarioServiceClient) {
@@ -44,7 +45,7 @@ class ScenarioService(private val client: ScenarioServiceClient) {
         return response.scenarioRunsList
     }
 
-    fun streamScenarioRun(runId: String): Iterator<ScenarioRunEvents> {
-        return client.streamScenarioRun(streamScenarioRunRequest { this.runId = runId })
+    fun streamScenarioRun(runId: String, observer: StreamObserver<ScenarioRunEvent>) {
+        client.streamScenarioRun(streamScenarioRunRequest { this.runId = runId }, observer)
     }
 }

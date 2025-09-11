@@ -3,10 +3,12 @@ package metisloop.services.persona.app
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
-import metisloop.services.persona.PersonaConst.Config.APP_CONFIG
-import metisloop.services.persona.app.api.PersonaReadVerticle
+import metisloop.services.persona.app.PersonaConst.Config.APP_CONFIG
 import metisloop.services.persona.app.api.PersonaService
-import metisloop.services.persona.app.api.PersonaWriteVerticle
+import metisloop.services.persona.app.api.verticles.CreatePersona
+import metisloop.services.persona.app.api.verticles.DeletePersona
+import metisloop.services.persona.app.api.verticles.GetPersona
+import metisloop.services.persona.app.api.verticles.ListPersonas
 import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.services.persona.db.PersonaDbConst
 import metisloop.shared.lib.SharedConst
@@ -35,8 +37,10 @@ class PersonaServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
         val daoFactory = PersonaDaoFactory(dslContext)
 
         builder.apply {
-            addWorker { PersonaWriteVerticle(daoFactory) }
-            addWorker { PersonaReadVerticle(daoFactory) }
+            addWorker { CreatePersona(daoFactory) }
+            addWorker { DeletePersona(daoFactory) }
+            addWorker { GetPersona(daoFactory) }
+            addWorker { ListPersonas(daoFactory) }
             addGrpcService(PersonaService(vertx.eventBus()))
         }
     }

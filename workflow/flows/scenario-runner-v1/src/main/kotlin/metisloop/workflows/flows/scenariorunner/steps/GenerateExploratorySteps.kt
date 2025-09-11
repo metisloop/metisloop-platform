@@ -6,12 +6,12 @@ import metisloop.workflow.flows.prompt.PromptRunner
 import metisloop.workflow.flows.prompt.template.StepGenerationContext
 import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
 import metisloop.workflow.flows.prompt.template.StepsResponse
-import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflow.flows.shared.NodeConext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.stepPrepared
 
-class GenerateExploratorySteps(private val flowServices: FlowServices) :
+class GenerateExploratorySteps(private val nodeConext: NodeConext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
@@ -31,7 +31,7 @@ class GenerateExploratorySteps(private val flowServices: FlowServices) :
             )
 
         val response: StepsResponse =
-            PromptRunner.run(promptTemplate, context, flowServices.modelServiceClient)
+            PromptRunner.run(promptTemplate, context, nodeConext.modelServiceClient)
 
         response.steps.forEach { step ->
             add(

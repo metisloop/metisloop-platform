@@ -1,0 +1,20 @@
+package metisloop.services.flow.app
+
+object FlowConst {
+
+    object Config {
+        const val APP_CONFIG = "app_config.json"
+    }
+
+    object VerticleAddress {
+        const val FLOW_EVENTS_ADDRESS = "flow.events.address"
+
+        const val STREAM_FLOW_EVENTS_ADDRESS = "flow.stream_events.address"
+        const val CREATE_FLOW_ADDRESS = "flow.create_flow.address"
+        const val GET_FLOW_ADDRESS = "flow.get_flow.address"
+        const val LIST_FLOW_RUNS_ADDRESS = "flow.list_flow_runs.address"
+        const val START_FLOW_RUN_ADDRESS = "flow.start_flow_run.address"
+        const val CANCEL_FLOW_RUN_ADDRESS = "flow.cancel_flow_run.address"
+        const val SUBMIT_FLOW_RUN_INPUT_ADDRESS = "flow.submit_flow_run_input.address"
+    }
+}

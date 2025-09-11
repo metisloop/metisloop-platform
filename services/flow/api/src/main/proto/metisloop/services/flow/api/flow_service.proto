@@ -12,12 +12,15 @@ option java_multiple_files = true;
 service FlowService {
   // Manage definitions
   rpc CreateFlow(CreateFlowRequest) returns (CreateFlowResponse);
+  rpc GetFlow(GetFlowRequest) returns (GetFlowResponse);
 
-  // Manage executions
+  // Flow Run
+  rpc ListFlowRuns(ListFlowRunsRequest) returns (ListFlowRunsResponse);
   rpc StartFlowRun(StartFlowRunRequest) returns (StartFlowRunResponse);
   rpc StreamFlowRun(StreamFlowRunRequest) returns (stream FlowRunEvent);
   rpc SubmitFlowRunInput(SubmitFlowRunInputRequest) returns (SubmitFlowRunInputResponse);
   rpc CancelFlowRun(CancelFlowRunRequest) returns (CancelFlowRunResponse);
+
 }
 message SubmitFlowRunInputRequest {
   string run_id = 1;
@@ -27,6 +30,31 @@ message SubmitFlowRunInputRequest {
 
 message SubmitFlowRunInputResponse {
   metisloop.shared.api.ResponseStatus status = 1;
+}
+
+message GetFlowRequest {
+  string flow_id = 1;
+}
+
+message GetFlowResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional Flow flow = 2;
+}
+
+message ListFlowRunsRequest {
+  FlowRunsFilter filter = 1;
+
+  message FlowRunsFilter {
+    oneof filter {
+      string flow_run_id = 1; // only return this single flow run
+      string flow_id = 2; // return all flow runs linked to flow id
+    }
+  }
+}
+
+message ListFlowRunsResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated FlowRun flow_run = 2;
 }
 
 message CreateFlowRequest {
@@ -58,6 +86,31 @@ message CancelFlowRunResponse {
 
 message StreamFlowRunRequest {
   string run_id = 1;
+}
+
+message Flow {
+  string id = 3;
+  string flow_name = 1;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message FlowRun {
+  string id = 3;
+  string flow_name = 1;
+  string flow_id = 2;
+  FlowRunStatus status = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  optional google.protobuf.Timestamp completed_at = 7;
+
+  enum FlowRunStatus {
+    FLOW_RUN_STATUS_UNSPECIFIED = 0;
+    FLOW_RUN_STATUS_QUEUED = 1;
+    FLOW_RUN_STATUS_COMPLETED= 2;
+    FLOW_RUN_STATUS_RUNNING = 3;
+    FLOW_RUN_STATUS_FAILED = 4;
+  }
+
 }
 
 message FlowRunEvent {

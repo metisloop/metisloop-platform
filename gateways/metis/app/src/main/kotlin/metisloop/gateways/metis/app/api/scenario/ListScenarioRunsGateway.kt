@@ -1,0 +1,42 @@
+package metisloop.gateways.metis.app.api.scenario
+
+import io.vertx.core.eventbus.Message
+import io.vertx.core.json.JsonObject
+import metisloop.gateways.metis.api.ListScenarioRunsRequest
+import metisloop.gateways.metis.api.listScenarioRunsResponse
+import metisloop.gateways.metis.app.MetisConst
+import metisloop.gateways.metis.app.MetisContext
+import metisloop.services.scenario.api.listScenarioRunsRequest
+import metisloop.shared.lib.verticle.BaseVerticle
+import metisloop.shared.lib.verticle.MessageHandler
+
+@Suppress("unused")
+class ListScenarioRunsGateway(context: MetisContext) : BaseVerticle() {
+
+    private val scenarioClient = context.scenarioServiceClient
+
+    override fun resolveAddress(config: JsonObject): String {
+        return MetisConst.ScenarioAddress.LIST_SCENARIO_RUNS_ADDRESS
+    }
+
+    @MessageHandler
+    suspend fun onListScenarioRunsRequest(message: Message<ListScenarioRunsRequest>) {
+        val request = message.body()
+        logInfo("Received request to list scenario runs: $request")
+
+        val serviceRequest = listScenarioRunsRequest {
+            if (request.hasFilter()) {
+                this.filter = asServiceFilter(request.filter)
+            }
+        }
+
+        val response = scenarioClient.listScenarioRuns(serviceRequest)
+
+        message.reply(
+            listScenarioRunsResponse {
+                this.status = response.status
+                this.scenarioRuns.addAll(response.scenarioRunsList.map { asGatewayScenarioRun(it) })
+            }
+        )
+    }
+}

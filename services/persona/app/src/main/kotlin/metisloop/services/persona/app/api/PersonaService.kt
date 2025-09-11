@@ -1,7 +1,6 @@
 package metisloop.services.persona.app.api
 
 import io.vertx.core.eventbus.EventBus
-import metisloop.services.persona.PersonaConst
 import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.CreatePersonaResponse
 import metisloop.services.persona.api.DeletePersonaRequest
@@ -15,6 +14,7 @@ import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
+import metisloop.services.persona.app.PersonaConst
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
@@ -22,13 +22,10 @@ import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 class PersonaService(val eventBus: EventBus) :
     PersonaServiceGrpcKt.PersonaServiceCoroutineImplBase() {
 
-    private val writePersonaAddress = PersonaConst.VerticleAddress.WRITE_PERSONA_ADDRESS
-    private val readPersonaAddress = PersonaConst.VerticleAddress.READ_PERSONA_ADDRESS
-
     override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
         sendAndReceiveSafely(
             eventBus,
-            writePersonaAddress,
+            PersonaConst.VerticleAddress.CREATE_PERSONA_ADDRESS,
             request,
             onError = { error ->
                 createPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -38,7 +35,7 @@ class PersonaService(val eventBus: EventBus) :
     override suspend fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
         sendAndReceiveSafely(
             eventBus,
-            writePersonaAddress,
+            PersonaConst.VerticleAddress.DELETE_PERSONA_ADDRESS,
             request,
             onError = { error ->
                 deletePersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -48,7 +45,7 @@ class PersonaService(val eventBus: EventBus) :
     override suspend fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
         sendAndReceiveSafely(
             eventBus,
-            readPersonaAddress,
+            PersonaConst.VerticleAddress.GET_PERSONA_ADDRESS,
             request,
             onError = { error ->
                 getPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
@@ -58,7 +55,7 @@ class PersonaService(val eventBus: EventBus) :
     override suspend fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
         sendAndReceiveSafely(
             eventBus,
-            readPersonaAddress,
+            PersonaConst.VerticleAddress.LIST_PERSONAS_ADDRESS,
             request,
             onError = { error ->
                 listPersonasResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
