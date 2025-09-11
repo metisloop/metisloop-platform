@@ -2,6 +2,7 @@ package metisloop.services.flow.app
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import java.time.OffsetDateTime
 import java.util.*
 import metisloop.services.flow.FlowConst.VerticleAddress
 import metisloop.services.flow.api.CancelFlowRunRequest
@@ -24,16 +25,16 @@ import metisloop.workflow.controller.createControllerAddress
 import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
-import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.graph.WorkflowPrinter
 
 @Suppress("UNUSED", "UNCHECKED_CAST")
-class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
+class FlowCommandVerticle(context: FlowContext) : BaseVerticle() {
 
-    private val flows = mutableMapOf<String, FlowData>()
+    private val flowRegistry = context.flowRegistry
+    private val flowDao = context.daoFactory.createFlowDao()
+    private val flowRunDao = context.daoFactory.createFlowRunDao()
+
     private val runs = mutableMapOf<String, RunData>()
-
-    data class FlowData(val flowId: String, val flowName: String, val envelope: ProtoEnvelope)
 
     data class RunData(
         val runId: String,
@@ -51,19 +52,25 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
         logInfo("Received request to create flow: $request")
         val flowId = UUID.randomUUID().toString()
 
-        val flowData =
-            FlowData(flowId = flowId, flowName = request.flowName, envelope = request.input)
+        try {
+            // Serialize the flow input envelope to bytes
+            val flowInputBytes = request.input.toByteArray()
 
-        flows[flowId] = flowData
+            // Persist the flow in the database
+            flowDao.insert(flowId = flowId, flowName = request.flowName, flowInput = flowInputBytes)
 
-        logInfo("Created new Flow with id $flowId")
+            logInfo("Created new Flow with id $flowId")
 
-        message.reply(
-            createFlowResponse {
-                this.status = successStatus()
-                this.flowId = flowId
-            }
-        )
+            message.reply(
+                createFlowResponse {
+                    this.status = successStatus()
+                    this.flowId = flowId
+                }
+            )
+        } catch (e: Exception) {
+            logError("Failed to create flow: ${e.message}", e)
+            message.reply(createFlowResponse { this.status = notFoundStatus() })
+        }
     }
 
     @MessageHandler
@@ -72,111 +79,151 @@ class FlowCommandVerticle(val flowRegistry: FlowRegistry) : BaseVerticle() {
         val flowId = request.flowId
         logInfo("Received request to run workflow: $flowId")
 
-        val flowData = flows[flowId]
-        if (flowData == null) {
-            logError("Workflow not found: $flowId")
-            return message.reply(startFlowRunResponse { this.status = notFoundStatus() })
-        }
+        try {
+            // Retrieve flow details from database
+            val flowRecord = flowDao.findByFlowId(flowId)
+            if (flowRecord == null) {
+                logError("Workflow not found: $flowId")
+                return message.reply(startFlowRunResponse { this.status = notFoundStatus() })
+            }
 
-        val resolved = flowRegistry.resolve(flowData.flowName)
-        if (resolved == null) {
-            logError("Workflow definition not found: ${flowData.flowName}")
-            return message.reply(startFlowRunResponse { this.status = notFoundStatus() })
-        }
+            val flowName = flowRecord.flowName!!
+            val resolved = flowRegistry.resolve(flowName)
+            if (resolved == null) {
+                logError("Workflow definition not found: $flowName")
+                return message.reply(startFlowRunResponse { this.status = notFoundStatus() })
+            }
 
-        val (builder, decoder) = resolved
+            val (builder, decoder) = resolved
+            val flow = builder.build()
 
-        val flow = builder.build()
+            logInfo("Graph structure for $flowName (flow: $flowId)")
+            logInfo(WorkflowPrinter.printWorkflow(flow))
 
-        logInfo("Graph structure for ${flowData.flowName} (flow: $flowId)")
-        logInfo(WorkflowPrinter.printWorkflow(flow))
+            val runId = UUID.randomUUID().toString()
 
-        val runId = UUID.randomUUID().toString()
+            // Persist the flow run in the database
+            flowRunDao.insert(flowId = flowId, flowRunId = runId, startedAt = OffsetDateTime.now())
 
-        val controller =
-            flow.buildController(
-                ControllerContext.create(
-                    flowId,
-                    runId,
-                    flowData.flowName,
-                    VerticleAddress.WORKFLOW_EVENTS_ADDRESS,
-                    decoder,
+            val controller =
+                flow.buildController(
+                    ControllerContext.create(
+                        flowId,
+                        runId,
+                        flowName,
+                        VerticleAddress.WORKFLOW_EVENTS_ADDRESS,
+                        decoder,
+                    )
                 )
+
+            val startControllerAddress = createControllerAddress(runId)
+
+            val deploymentId =
+                VerticleDeployer(vertx)
+                    .apply { addWorker { controller } }
+                    .deployAll()
+                    .deployedIds()
+                    .first()
+
+            logInfo(
+                "Controller deployed at address: $startControllerAddress with deployment ID: $deploymentId"
             )
 
-        val startControllerAddress = createControllerAddress(runId)
+            val runData =
+                RunData(runId = runId, flowId = flowId, controllerVerticleId = deploymentId)
+            runs[runId] = runData
 
-        val deploymentId =
-            VerticleDeployer(vertx)
-                .apply { addWorker { controller } }
-                .deployAll()
-                .deployedIds()
-                .first()
+            // Recreate the envelope from stored bytes
+            val flowInputEnvelope =
+                if (flowRecord.flowInput != null) {
+                    ProtoEnvelope.parseFrom(flowRecord.flowInput)
+                } else {
+                    ProtoEnvelope.getDefaultInstance()
+                }
 
-        logInfo(
-            "Controller deployed at address: $startControllerAddress with deployment ID: $deploymentId"
-        )
+            send(startControllerAddress, startControllerRequest { this.input = flowInputEnvelope })
 
-        val runData = RunData(runId = runId, flowId = flowId, controllerVerticleId = deploymentId)
-
-        runs[runId] = runData
-
-        send(startControllerAddress, startControllerRequest { this.input = flowData.envelope })
-
-        message.reply(
-            startFlowRunResponse {
-                this.status = successStatus()
-                this.runId = runId
-            }
-        )
+            message.reply(
+                startFlowRunResponse {
+                    this.status = successStatus()
+                    this.runId = runId
+                }
+            )
+        } catch (e: Exception) {
+            logError("Failed to start flow run: ${e.message}", e)
+            message.reply(startFlowRunResponse { this.status = notFoundStatus() })
+        }
     }
 
     @MessageHandler
-    fun onCancelFlowRun(message: Message<CancelFlowRunRequest>) {
+    suspend fun onCancelFlowRun(message: Message<CancelFlowRunRequest>) {
         val runId = message.body().runId
         logInfo("Cancelling run $runId")
 
-        val runData = runs[runId]
-        if (runData == null) {
-            logError("Run not found: $runId")
-            return message.reply(cancelFlowRunResponse { this.status = successStatus() })
+        try {
+            val runData = runs[runId]
+            if (runData == null) {
+                logError("Run not found: $runId")
+                return message.reply(cancelFlowRunResponse { this.status = successStatus() })
+            }
+
+            val controllerAddress = createControllerAddress(runId)
+
+            send(
+                controllerAddress,
+                cancelControllerRequest {
+                    this.force = true
+                    this.reason = "User Cancelled"
+                },
+            )
+
+            // Mark the flow run as completed (cancelled)
+            flowRunDao.markCompleted(runId, OffsetDateTime.now())
+
+            message.reply(cancelFlowRunResponse { this.status = successStatus() })
+        } catch (e: Exception) {
+            logError("Failed to cancel flow run: ${e.message}", e)
+            message.reply(cancelFlowRunResponse { this.status = successStatus() })
         }
-
-        val controllerAddress = createControllerAddress(runId)
-
-        send(
-            controllerAddress,
-            cancelControllerRequest {
-                this.force = true
-                this.reason = "User Cancelled"
-            },
-        )
-
-        message.reply(cancelFlowRunResponse { this.status = successStatus() })
     }
 
     @MessageHandler
-    fun onSubmitFlowRunInput(message: Message<SubmitFlowRunInputRequest>) {
+    suspend fun onSubmitFlowRunInput(message: Message<SubmitFlowRunInputRequest>) {
         val body = message.body()
         val runId = body.runId
         logInfo("Submitting Response Input Request for run $runId")
 
-        val runData = runs[runId]
-        if (runData == null) {
-            logError("Run not found: $runId")
-            return message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
+        try {
+            // Check if flow run exists in database
+            val flowRunRecord = flowRunDao.findByFlowRunId(runId)
+            if (flowRunRecord == null) {
+                logError("Flow run not found in database: $runId")
+                return message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
+            }
+
+            val runData = runs[runId]
+            if (runData == null) {
+                logError("Run not found in memory: $runId")
+                return message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
+            }
+
+            val controllerAddress = createControllerAddress(runId)
+
+            send(
+                controllerAddress,
+                submitInputControllerRequest() {
+                    this.inputId = body.inputId
+                    this.input = body.input
+                },
+            )
+
+            // Update the flow run's updated_at timestamp
+            flowRunDao.updateByFlowRunId(runId)
+
+            message.reply(submitFlowRunInputResponse { this.status = successStatus() })
+        } catch (e: Exception) {
+            logError("Failed to submit flow run input: ${e.message}", e)
+            message.reply(submitFlowRunInputResponse { this.status = notFoundStatus() })
         }
-
-        val controllerAddress = createControllerAddress(runId)
-
-        send(
-            controllerAddress,
-            submitInputControllerRequest() {
-                this.inputId = body.inputId
-                this.input = body.input
-            },
-        )
-
-        message.reply(submitFlowRunInputResponse { this.status = successStatus() })
     }
 }

@@ -1,11 +1,11 @@
 package metisloop.workflows.flows.scenariosteps.steps
 
-import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflow.flows.shared.NodeConext
 
-class ScenarioStepsSteps(private val flowServices: FlowServices) {
+class ScenarioStepsSteps(private val nodeConext: NodeConext) {
     fun startScenarioStep() = StartScenarioSteps()
 
-    fun generateStep() = GenerateSteps(flowServices)
+    fun generateStep() = GenerateSteps(nodeConext)
 
     fun finishScenarioStep() = FinishScenarioSteps()
 }

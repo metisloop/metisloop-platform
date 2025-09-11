@@ -29,7 +29,10 @@ class ExploratoryScenarioStreamingIntegrationTest {
         // Setup: Start all required services
         val dbCredentials = testHarness.startDatabase()
 
-        testHarness.startFlowService()
+        testHarness.startFlowService(
+            metisloop.test.shared.FLOW_SERVICE_PORT,
+            createDbConfigStore(dbCredentials),
+        )
 
         testHarness.startPersonaService(
             metisloop.test.shared.PERSONA_SERVICE_PORT,

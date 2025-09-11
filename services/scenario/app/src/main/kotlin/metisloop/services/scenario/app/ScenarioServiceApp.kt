@@ -6,6 +6,12 @@ import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.scenario.ScenarioConst.Config.APP_CONFIG
+import metisloop.services.scenario.app.api.ScenarioService
+import metisloop.services.scenario.app.api.verticles.CreateScenarioVerticle
+import metisloop.services.scenario.app.api.verticles.ListScenarioRunsVerticle
+import metisloop.services.scenario.app.api.verticles.ListScenariosVerticle
+import metisloop.services.scenario.app.api.verticles.RunScenarioVerticle
+import metisloop.services.scenario.app.api.verticles.StreamScenarioVerticle
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.ScenarioDbConst
 import metisloop.shared.lib.app.App

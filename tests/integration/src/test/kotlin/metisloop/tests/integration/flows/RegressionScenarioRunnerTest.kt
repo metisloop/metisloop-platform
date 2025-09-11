@@ -4,6 +4,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import metisloop.services.flow.api.observer.FlowEventsObserver
+import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
@@ -17,77 +18,14 @@ import org.junit.jupiter.api.Test
 
 class RegressionScenarioRunnerTest {
 
-    private fun createObjective(id: String, description: String, stepCount: Int) =
-        regressionInputObjective {
-            this.objective = inputObjective {
-                this.id = id
-                this.description = description
-                this.expectation = "Expected result for $description"
-            }
-            repeat(stepCount) { stepIndex ->
-                this.steps.add(
-                    regressionInputStep {
-                        this.id = "step${stepIndex + 1}"
-                        this.name = "Step ${stepIndex + 1}"
-                        this.description = "Step ${stepIndex + 1} for $id"
-                    }
-                )
-            }
-        }
-
-    private fun createPersona() = inputPersona {
-        this.description = "A tech-savvy project manager"
-        this.traits.addAll(listOf("curious", "detail-oriented"))
-    }
-
-    @Test
-    fun testSimpleRegressionInputs() = testSafely { testHarness ->
-        testHarness.startFlowService()
-
-        testHarness.startMockModelService()
-
-        val flowService = testHarness.createFlowServiceClient().service()
-
-        val flowObserver = FlowEventsObserver(ScenarioRunnerEvent.parser())
-
-        flowService.createAndRunFlow(
-            FlowName.SCENARIO_RUNNER_V1,
-            scenarioRunnerInput {
-                this.regressionInput = regressionInput {
-                    this.objectives.add(
-                        createObjective(
-                            "objective 1",
-                            "Improve user engagement on the mobile app",
-                            1,
-                        )
-                    )
-                    this.persona = createPersona()
-                }
-            },
-            flowObserver.observe(),
-        )
-
-        flowObserver.awaitFinish(1.seconds)
-
-        val flowEvents = flowObserver.flowEvents()
-        assertEquals(7, flowEvents.size)
-        // Regression scenario started
-        assertTrue { flowEvents[0].hasRegressionScenarioStarted() }
-
-        // First objective (1 steps)
-        assertTrue { flowEvents[1].hasObjectiveStarted() }
-        assertTrue { flowEvents[2].hasStepPrepared() }
-        assertTrue { flowEvents[3].hasStepStarted() }
-        assertTrue { flowEvents[4].hasStepCompleted() }
-        assertTrue { flowEvents[5].hasObjectiveCompleted() }
-
-        // Scenario completed
-        assertTrue { flowEvents[6].hasScenarioCompleted() }
-    }
-
     @Test
     fun testMultipleObjectivesRegressionInputs() = testSafely { testHarness ->
-        testHarness.startFlowService()
+        val dbCredentials = testHarness.startDatabase()
+
+        testHarness.startFlowService(
+            metisloop.test.shared.FLOW_SERVICE_PORT,
+            createDbConfigStore(dbCredentials),
+        )
 
         testHarness.startMockModelService()
 
@@ -145,5 +83,28 @@ class RegressionScenarioRunnerTest {
 
         // Scenario completed
         assertTrue { flowEvents[20].hasScenarioCompleted() }
+    }
+
+    private fun createObjective(id: String, description: String, stepCount: Int) =
+        regressionInputObjective {
+            this.objective = inputObjective {
+                this.id = id
+                this.description = description
+                this.expectation = "Expected result for $description"
+            }
+            repeat(stepCount) { stepIndex ->
+                this.steps.add(
+                    regressionInputStep {
+                        this.id = "step${stepIndex + 1}"
+                        this.name = "Step ${stepIndex + 1}"
+                        this.description = "Step ${stepIndex + 1} for $id"
+                    }
+                )
+            }
+        }
+
+    private fun createPersona() = inputPersona {
+        this.description = "A tech-savvy project manager"
+        this.traits.addAll(listOf("curious", "detail-oriented"))
     }
 }

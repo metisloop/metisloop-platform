@@ -5,10 +5,10 @@ import metisloop.workflow.flows.prompt.PromptRunner
 import metisloop.workflow.flows.prompt.template.StepGenerationContext
 import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
 import metisloop.workflow.flows.prompt.template.StepsResponse
-import metisloop.workflow.flows.shared.FlowServices
+import metisloop.workflow.flows.shared.NodeConext
 import metisloop.workflows.flows.scenariosteps.v1.*
 
-class GenerateSteps(private val flowServices: FlowServices) :
+class GenerateSteps(private val nodeConext: NodeConext) :
     StepNodeVerticle<ScenarioStepsAggregate, ScenarioStepsEvent>() {
 
     override fun onStep(aggregate: ScenarioStepsAggregate): List<ScenarioStepsEvent> = buildList {
@@ -22,7 +22,7 @@ class GenerateSteps(private val flowServices: FlowServices) :
             )
 
         val response: StepsResponse =
-            PromptRunner.run(promptTemplate, context, flowServices.modelServiceClient)
+            PromptRunner.run(promptTemplate, context, nodeConext.modelServiceClient)
 
         val steps =
             response.steps.map { step ->

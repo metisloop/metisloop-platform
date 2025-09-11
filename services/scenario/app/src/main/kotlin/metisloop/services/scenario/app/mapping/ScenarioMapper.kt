@@ -1,4 +1,4 @@
-package metisloop.services.scenario.app
+package metisloop.services.scenario.app.mapping
 
 import java.time.OffsetDateTime
 import metisloop.services.scenario.api.Scenario

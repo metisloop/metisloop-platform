@@ -18,6 +18,7 @@ include("services:persona:db")
 
 include("services:flow:api")
 include("services:flow:app")
+include("services:flow:db")
 
 include("services:model:api")
 include("services:model:app")
