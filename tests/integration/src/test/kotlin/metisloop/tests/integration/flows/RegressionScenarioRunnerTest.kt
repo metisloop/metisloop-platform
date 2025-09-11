@@ -2,7 +2,6 @@ package metisloop.tests.integration.flows
 
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
@@ -49,7 +48,7 @@ class RegressionScenarioRunnerTest {
             flowObserver.observe(),
         )
 
-        flowObserver.awaitFinish(1.seconds)
+        flowObserver.awaitEvent { it.hasScenarioCompleted() }
 
         val flowEvents = flowObserver.flowEvents()
 

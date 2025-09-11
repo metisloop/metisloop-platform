@@ -39,13 +39,14 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
 
         openSessions[runId]?.let { sessionState ->
             // Check for sequence number gap
-            val expectedSequence = sessionState.lastSequenceNumber + 1
-            if (sequenceNumber > expectedSequence) {
+            var expectedSequence = sessionState.lastSequenceNumber + 1
+            while (sequenceNumber > expectedSequence) {
                 // Gap detected - fetch missing events from database
                 logWarn(
                     "Sequence gap detected for run $runId: expected $expectedSequence, got $sequenceNumber"
                 )
                 fetchMissingEvents(runId, sessionState, expectedSequence, sequenceNumber - 1)
+                expectedSequence = sessionState.lastSequenceNumber + 1
             }
 
             // Send the current event and update sequence number
