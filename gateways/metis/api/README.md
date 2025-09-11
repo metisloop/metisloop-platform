@@ -138,7 +138,7 @@ grpcurl -plaintext -d '{
   "name": "Alice Smith", 
   "role": "designer", 
   "traits": ["TRAIT_CURIOUS", "TRAIT_NOVICE"]
-}' https://metis-platform-355377125.europe-west2.run.app:8080 metisloop.gateways.metis.api.PersonaGateway/CreatePersona
+}' localhost:8080 metisloop.gateways.metis.api.PersonaGateway/CreatePersona
 
 # 2. List all personas to see the created persona
 grpcurl -plaintext localhost:8080 metisloop.gateways.metis.api.PersonaGateway/ListPersonas
