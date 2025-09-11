@@ -13,29 +13,31 @@ open class ShadowJarExtension {
 
 val shadowJarConfig = extensions.create<ShadowJarExtension>("shadowJarConfig")
 
-tasks.named<ShadowJar>("shadowJar") {
-    archiveBaseName.set(project.name)
-    isZip64 = true
+afterEvaluate {
+    tasks.named<ShadowJar>("shadowJar") {
+        archiveBaseName.set(project.name)
+        isZip64 = true
 
-    // Ensure service files are merged (default strategy EXCLUDE will drop them)
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        // Ensure service files are merged (default strategy EXCLUDE will drop them)
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
 
-    mergeServiceFiles {}
+        mergeServiceFiles {}
 
-    manifest {
-        attributes(
-            "Main-Class" to shadowJarConfig.mainClass,
-            "Implementation-Title" to project.name,
-            "Implementation-Version" to rootProject.version,
-            "Built-By" to System.getProperty("user.name"),
-            "Build-Jdk" to System.getProperty("java.version"),
-            "Build-Timestamp" to Instant.now().toString()
-        )
-    }
+        manifest {
+            attributes(
+                "Main-Class" to shadowJarConfig.mainClass,
+                "Implementation-Title" to project.name,
+                "Implementation-Version" to rootProject.version,
+                "Built-By" to System.getProperty("user.name"),
+                "Build-Jdk" to System.getProperty("java.version"),
+                "Build-Timestamp" to Instant.now().toString()
+            )
+        }
 
-    doFirst {
-        if (shadowJarConfig.mainClass.isEmpty()) {
-            throw GradleException("shadowJarConfig.mainClass must be set")
+        doFirst {
+            if (shadowJarConfig.mainClass.isEmpty()) {
+                throw GradleException("shadowJarConfig.mainClass must be set")
+            }
         }
     }
 }

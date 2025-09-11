@@ -23,10 +23,10 @@ USER root
 
 # Create app directory and copy pre-built JAR files
 WORKDIR /app
-COPY services/persona/app/build/libs/app.jar ./persona-service.jar
-COPY services/flow/app/build/libs/app.jar ./flow-service.jar
-COPY services/model/app/build/libs/app.jar ./model-service.jar
-COPY gateways/metis/app/build/libs/app.jar ./metis-gateway.jar
+COPY services/persona/app/build/libs/app-all.jar ./persona-service.jar
+COPY services/flow/app/build/libs/app-all.jar ./flow-service.jar
+COPY services/model/app/build/libs/app-all.jar ./model-service.jar
+COPY gateways/metis/app/build/libs/app-all.jar ./metis-gateway.jar
 
 # Copy configuration files
 COPY services/persona/app/src/main/resources/persona_config.json ./
