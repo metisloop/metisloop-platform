@@ -34,7 +34,7 @@ abstract class App(val vertxOptions: VertxOptions) : AutoCloseable {
             "Starting Application with $eventLoopThreads event loop threads and $workerThreads worker threads"
         )
         vertx = Vertx.vertx(this.vertxOptions)
-        val retrieverOption = ConfigRetrieverOptions()
+        val retrieverOption = ConfigRetrieverOptions().setScanPeriod(-1)
         retrieverOption.addStore(createFileConfigStore(SharedConst.Config.SERVICE_CONFIG))
         options.forEach { option -> retrieverOption.addStore(option) }
         options.forEach { option -> logger.info("Config store loaded: ${option.type}") }
