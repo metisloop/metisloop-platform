@@ -4,6 +4,10 @@ import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.FlowConst.Config.APP_CONFIG
+import metisloop.services.flow.app.api.verticles.CancelFlowRunVerticle
+import metisloop.services.flow.app.api.verticles.CreateFlowVerticle
+import metisloop.services.flow.app.api.verticles.StartFlowRunVerticle
+import metisloop.services.flow.app.api.verticles.SubmitFlowRunInputVerticle
 import metisloop.services.flow.db.FlowDaoFactory
 import metisloop.services.flow.db.FlowDbConst
 import metisloop.services.model.api.client.ModelServiceClient
@@ -41,7 +45,10 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val flowContext = FlowContext(modelServiceClient, flowRegistry, daoFactory)
 
         builder.apply {
-            addWorker { FlowCommandVerticle(flowContext) }
+            addWorker { CreateFlowVerticle(flowContext) }
+            addWorker { StartFlowRunVerticle(flowContext) }
+            addWorker { CancelFlowRunVerticle(flowContext) }
+            addWorker { SubmitFlowRunInputVerticle(flowContext) }
             addWorker { FlowEventsVerticle(flowRegistry) }
             addGrpcService(FlowService(vertx.eventBus()))
         }

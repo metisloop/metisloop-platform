@@ -25,13 +25,12 @@ import metisloop.shared.proto.ext.internalErrorStatus
 
 class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCoroutineImplBase() {
 
-    private val workflowCommandAddress = VerticleAddress.WORKFLOW_COMMAND_ADDRESS
     private val workflowEventAddress = VerticleAddress.WORKFLOW_EVENTS_ADDRESS
 
     override suspend fun createFlow(request: CreateFlowRequest): CreateFlowResponse =
         sendAndReceiveSafely(
             eventBus,
-            workflowCommandAddress,
+            VerticleAddress.CREATE_FLOW_ADDRESS,
             request,
             onError = { _ -> createFlowResponse { this.status = internalErrorStatus() } },
         )
@@ -39,7 +38,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
     override suspend fun startFlowRun(request: StartFlowRunRequest): StartFlowRunResponse =
         sendAndReceiveSafely(
             eventBus,
-            workflowCommandAddress,
+            VerticleAddress.START_FLOW_RUN_ADDRESS,
             request,
             onError = { _ -> startFlowRunResponse { this.status = internalErrorStatus() } },
         )
@@ -47,7 +46,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
     override suspend fun cancelFlowRun(request: CancelFlowRunRequest): CancelFlowRunResponse =
         sendAndReceiveSafely(
             eventBus,
-            workflowCommandAddress,
+            VerticleAddress.CANCEL_FLOW_RUN_ADDRESS,
             request,
             onError = { _ -> cancelFlowRunResponse { this.status = internalErrorStatus() } },
         )
@@ -57,7 +56,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
     ): SubmitFlowRunInputResponse =
         sendAndReceiveSafely(
             eventBus,
-            workflowCommandAddress,
+            VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS,
             request,
             onError = { _ -> submitFlowRunInputResponse { this.status = internalErrorStatus() } },
         )
