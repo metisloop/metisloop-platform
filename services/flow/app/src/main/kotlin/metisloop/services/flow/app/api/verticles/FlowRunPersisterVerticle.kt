@@ -1,19 +1,20 @@
-package metisloop.services.flow.app
+package metisloop.services.flow.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.FlowConst
+import metisloop.services.flow.app.FlowContext
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.ControllerEvent
 
 @Suppress("unused")
-class FlowRunPersister(private val flowContext: FlowContext) : BaseVerticle() {
+class FlowRunPersisterVerticle(private val flowContext: FlowContext) : BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
 
     override fun resolveAddress(config: JsonObject): String {
-        return FlowConst.VerticleAddress.WORKFLOW_EVENTS_ADDRESS
+        return FlowConst.VerticleAddress.FLOW_EVENTS_ADDRESS
     }
 
     @MessageHandler

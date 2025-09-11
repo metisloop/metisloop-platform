@@ -1,11 +1,12 @@
-package metisloop.services.flow.app
+package metisloop.services.flow.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.FlowConst
+import metisloop.services.flow.FlowConst.VerticleAddress
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.StreamFlowRunRequest
 import metisloop.services.flow.api.flowRunEvent
+import metisloop.services.flow.app.FlowContext
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -20,7 +21,12 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
     private val openSessions = mutableMapOf<String, String>()
 
     override fun resolveAddress(config: JsonObject): String {
-        return FlowConst.VerticleAddress.WORKFLOW_EVENTS_ADDRESS
+        return VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS
+    }
+
+    override suspend fun onStarted(config: JsonObject) {
+        super.onStarted(config)
+        subscribeVerticleAddress(VerticleAddress.FLOW_EVENTS_ADDRESS)
     }
 
     @MessageHandler

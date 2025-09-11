@@ -1,4 +1,4 @@
-package metisloop.services.flow.app
+package metisloop.services.flow.app.api
 
 import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
@@ -18,14 +18,11 @@ import metisloop.services.flow.api.cancelFlowRunResponse
 import metisloop.services.flow.api.createFlowResponse
 import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
-import metisloop.services.flow.command.streamWorkflowCommand
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.lib.patterns.streamSafely
 import metisloop.shared.proto.ext.internalErrorStatus
 
 class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCoroutineImplBase() {
-
-    private val workflowEventAddress = VerticleAddress.WORKFLOW_EVENTS_ADDRESS
 
     override suspend fun createFlow(request: CreateFlowRequest): CreateFlowResponse =
         sendAndReceiveSafely(
@@ -62,10 +59,9 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
         )
 
     override fun streamFlowRun(request: StreamFlowRunRequest): Flow<FlowRunEvent> =
-        streamSafely(eventBus, targetAddress = workflowEventAddress, request = request)
-
-    fun streamWorkflow(runId: String, streamAddress: String) = streamWorkflowCommand {
-        this.runId = runId
-        this.streamAddress = streamAddress
-    }
+        streamSafely(
+            eventBus,
+            targetAddress = VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS,
+            request = request,
+        )
 }

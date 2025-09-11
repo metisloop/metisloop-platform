@@ -4,9 +4,12 @@ import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.FlowConst.Config.APP_CONFIG
+import metisloop.services.flow.app.api.FlowService
 import metisloop.services.flow.app.api.verticles.CancelFlowRunVerticle
 import metisloop.services.flow.app.api.verticles.CreateFlowVerticle
+import metisloop.services.flow.app.api.verticles.FlowRunPersisterVerticle
 import metisloop.services.flow.app.api.verticles.StartFlowRunVerticle
+import metisloop.services.flow.app.api.verticles.StreamFlowRunVerticle
 import metisloop.services.flow.app.api.verticles.SubmitFlowRunInputVerticle
 import metisloop.services.flow.db.FlowDaoFactory
 import metisloop.services.flow.db.FlowDbConst
@@ -49,7 +52,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
             addWorker { StartFlowRunVerticle(flowContext) }
             addWorker { CancelFlowRunVerticle(flowContext) }
             addWorker { SubmitFlowRunInputVerticle(flowContext) }
-            addWorker { FlowRunPersister(flowContext) }
+            addWorker { FlowRunPersisterVerticle(flowContext) }
             addWorker { StreamFlowRunVerticle(flowRegistry, flowContext) }
             addGrpcService(FlowService(vertx.eventBus()))
         }
@@ -61,3 +64,9 @@ fun main() {
     val application = FlowServiceApp(options)
     application.start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }
+
+data class FlowContext(
+    val modelServiceClient: ModelServiceClient,
+    val flowRegistry: FlowRegistry,
+    val daoFactory: FlowDaoFactory,
+)

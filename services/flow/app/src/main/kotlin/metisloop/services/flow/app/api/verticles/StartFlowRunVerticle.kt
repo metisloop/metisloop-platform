@@ -69,7 +69,7 @@ class StartFlowRunVerticle(context: FlowContext) : BaseVerticle() {
                         flowId,
                         runId,
                         flowName,
-                        VerticleAddress.WORKFLOW_EVENTS_ADDRESS,
+                        VerticleAddress.FLOW_EVENTS_ADDRESS,
                         decoder,
                     )
                 )
