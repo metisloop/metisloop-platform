@@ -76,7 +76,7 @@ jobs:
             --min-instances 0 \
             --platform managed \
             --vpc-connector dev-vpc-connector \
-            --vpc-egress all-traffic \
+            --vpc-egress private-ranges-only \
             --add-cloudsql-instances ${{ vars.GCP_PROJECT_ID }}:${{ vars.GCP_REGION }}:dev-db \
             --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
             --ingress all \
