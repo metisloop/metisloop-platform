@@ -27,13 +27,9 @@ RUN service postgresql start && \
 # Switch back to root to set up application
 USER root
 
-# Create app directory and copy pre-built JAR files
+# Create app directory and copy orchestrator JAR
 WORKDIR /app
-COPY services/persona/app/build/libs/app-all.jar ./persona-service.jar
-COPY services/flow/app/build/libs/app-all.jar ./flow-service.jar
-COPY services/model/app/build/libs/app-all.jar ./model-service.jar
-COPY services/scenario/app/build/libs/app-all.jar ./scenario-service.jar
-COPY gateways/metis/app/build/libs/app-all.jar ./metis-gateway.jar
+COPY orchestrator/build/libs/orchestrator-all.jar ./orchestrator.jar
 
 # Copy configuration files
 COPY services/persona/app/src/main/resources/persona_config.json ./
@@ -58,41 +54,16 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo 'echo "PostgreSQL is ready!"' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Give PostgreSQL a moment to fully initialize' >> /app/start.sh && \
-    echo 'sleep 10' >> /app/start.sh && \
+    echo 'sleep 5' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Set database connection environment variables' >> /app/start.sh && \
     echo 'export JDBC_URL="jdbc:postgresql://localhost:5432/metisloop"' >> /app/start.sh && \
     echo 'export JDBC_USER="metisloop"' >> /app/start.sh && \
     echo 'export JDBC_PASSWORD="metisloop"' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
-    echo '# Start Model service in background (first)' >> /app/start.sh && \
-    echo 'echo "Starting Model service..."' >> /app/start.sh && \
-    echo 'java -Xlog:gc=info -jar model-service.jar &' >> /app/start.sh && \
-    echo 'MODEL_PID=$!' >> /app/start.sh && \
-    echo 'sleep 10' >> /app/start.sh && \
-    echo '' >> /app/start.sh && \
-    echo '# Start Flow service in background' >> /app/start.sh && \
-    echo 'echo "Starting Flow service..."' >> /app/start.sh && \
-    echo 'java -Xlog:gc=info -jar flow-service.jar &' >> /app/start.sh && \
-    echo 'FLOW_PID=$!' >> /app/start.sh && \
-    echo 'sleep 10' >> /app/start.sh && \
-    echo '' >> /app/start.sh && \
-    echo '# Start Scenario service in background' >> /app/start.sh && \
-    echo 'echo "Starting Scenario service..."' >> /app/start.sh && \
-    echo 'java -Xlog:gc=info -jar scenario-service.jar &' >> /app/start.sh && \
-    echo 'SCENARIO_PID=$!' >> /app/start.sh && \
-    echo 'sleep 10' >> /app/start.sh && \
-    echo '' >> /app/start.sh && \
-    echo '# Start Persona service in background' >> /app/start.sh && \
-    echo 'echo "Starting Persona service..."' >> /app/start.sh && \
-    echo 'java -Xlog:gc=info -jar persona-service.jar &' >> /app/start.sh && \
-    echo 'PERSONA_PID=$!' >> /app/start.sh && \
-    echo 'sleep 10' >> /app/start.sh && \
-    echo '' >> /app/start.sh && \
-    echo '' >> /app/start.sh && \
-    echo '# Start Metis gateway in foreground (Cloud Run needs one foreground process)' >> /app/start.sh && \
-    echo 'echo "Starting Metis gateway..."' >> /app/start.sh && \
-    echo 'exec java -Xlog:gc=info -jar metis-gateway.jar' >> /app/start.sh && \
+    echo '# Start orchestrator (runs all services in single JVM)' >> /app/start.sh && \
+    echo 'echo "Starting MetisLoop Platform Orchestrator..."' >> /app/start.sh && \
+    echo 'exec java -Xlog:gc=info -jar orchestrator.jar' >> /app/start.sh && \
     chmod +x /app/start.sh
 
 # Expose port 8080 for Cloud Run

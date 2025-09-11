@@ -48,8 +48,7 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
 }
 
 fun main() {
-    val adapter = ScenarioServiceApp()
-    adapter.start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
+    ScenarioServiceApp().start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }
 
 data class ScenarioContext(

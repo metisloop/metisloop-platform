@@ -64,8 +64,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
 }
 
 fun main() {
-    val application = FlowServiceApp()
-    application.start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
+    FlowServiceApp().start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }
 
 data class FlowContext(

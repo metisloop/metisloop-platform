@@ -47,6 +47,5 @@ class PersonaServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
 }
 
 fun main() {
-    val adapter = PersonaServiceApp()
-    adapter.start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
+    PersonaServiceApp().start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }
