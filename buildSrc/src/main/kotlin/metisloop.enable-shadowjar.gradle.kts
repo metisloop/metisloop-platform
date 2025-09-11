@@ -24,9 +24,15 @@ afterEvaluate {
         mergeServiceFiles {}
 
         manifest {
+            val implementationTitle = if (project.name == "app") {
+                listOfNotNull(project.parent?.parent?.name, project.parent?.name, project.name).joinToString("/")
+            } else {
+                project.name
+            }
+            
             attributes(
                 "Main-Class" to shadowJarConfig.mainClass,
-                "Implementation-Title" to project.name,
+                "Implementation-Title" to implementationTitle,
                 "Implementation-Version" to rootProject.version,
                 "Built-By" to System.getProperty("user.name"),
                 "Build-Jdk" to System.getProperty("java.version"),
