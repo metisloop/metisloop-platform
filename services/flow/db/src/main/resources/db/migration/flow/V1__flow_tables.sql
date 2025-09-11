@@ -1,3 +1,16 @@
+-- Enum for flow run status
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'flow_run_status') THEN
+        CREATE TYPE flow.flow_run_status AS ENUM (
+            'queued',
+            'running',
+            'completed',
+            'failed'
+        );
+    END IF;
+END$$;
+
 -- Flow table to persist flow definitions
 CREATE TABLE IF NOT EXISTS flows (
     id              SERIAL PRIMARY KEY,
@@ -12,6 +25,7 @@ CREATE TABLE IF NOT EXISTS flow_runs (
     id              SERIAL PRIMARY KEY,
     flow_id         VARCHAR(40) NOT NULL REFERENCES flows(flow_id) ON DELETE CASCADE,
     flow_run_id     VARCHAR(40) UNIQUE NOT NULL,
+    status          flow.flow_run_status NOT NULL DEFAULT 'queued',
     started_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     completed_at    TIMESTAMPTZ

@@ -59,7 +59,7 @@ class ControllerEventHandlerVerticle(private val flowContext: FlowContext) : Bas
                                 // flow run status is completed
                             }
                             lifecycleEvent.hasFlowFailed() -> {
-                                // mark failed at
+                                flowRunsDao.markCompleted(runId, timestamp)
                                 // flow run status is failed
                             }
                         }

@@ -98,6 +98,7 @@ message FlowRun {
   string id = 3;
   string flow_name = 1;
   string flow_id = 2;
+  FlowRunStatus status = 4;
   google.protobuf.Timestamp created_at = 5;
   google.protobuf.Timestamp updated_at = 6;
   optional google.protobuf.Timestamp completed_at = 7;
