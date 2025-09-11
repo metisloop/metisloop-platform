@@ -5,14 +5,14 @@ import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.FlowConst.Config.APP_CONFIG
 import metisloop.services.flow.app.api.FlowService
-import metisloop.services.flow.app.api.verticles.CancelFlowRunVerticle
-import metisloop.services.flow.app.api.verticles.ControllerEventHandlerVerticle
-import metisloop.services.flow.app.api.verticles.CreateFlowVerticle
-import metisloop.services.flow.app.api.verticles.GetFlowVerticle
-import metisloop.services.flow.app.api.verticles.ListFlowRunsVerticle
-import metisloop.services.flow.app.api.verticles.StartFlowRunVerticle
+import metisloop.services.flow.app.api.verticles.CancelFlowRun
+import metisloop.services.flow.app.api.verticles.ControllerEventHandler
+import metisloop.services.flow.app.api.verticles.CreateFlow
+import metisloop.services.flow.app.api.verticles.GetFlow
+import metisloop.services.flow.app.api.verticles.ListFlowRuns
+import metisloop.services.flow.app.api.verticles.StartFlowRun
 import metisloop.services.flow.app.api.verticles.StreamFlowRunVerticle
-import metisloop.services.flow.app.api.verticles.SubmitFlowRunInputVerticle
+import metisloop.services.flow.app.api.verticles.SubmitFlowRunInput
 import metisloop.services.flow.db.FlowDaoFactory
 import metisloop.services.flow.db.FlowDbConst
 import metisloop.services.model.api.client.ModelServiceClient
@@ -50,13 +50,13 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val flowContext = FlowContext(modelServiceClient, flowRegistry, daoFactory)
 
         builder.apply {
-            addWorker { CreateFlowVerticle(flowContext) }
-            addWorker { GetFlowVerticle(flowContext) }
-            addWorker { ListFlowRunsVerticle(flowContext) }
-            addWorker { StartFlowRunVerticle(flowContext) }
-            addWorker { CancelFlowRunVerticle(flowContext) }
-            addWorker { SubmitFlowRunInputVerticle(flowContext) }
-            addWorker { ControllerEventHandlerVerticle(flowContext) }
+            addWorker { CreateFlow(flowContext) }
+            addWorker { GetFlow(flowContext) }
+            addWorker { ListFlowRuns(flowContext) }
+            addWorker { StartFlowRun(flowContext) }
+            addWorker { CancelFlowRun(flowContext) }
+            addWorker { SubmitFlowRunInput(flowContext) }
+            addWorker { ControllerEventHandler(flowContext) }
             addWorker { StreamFlowRunVerticle(flowRegistry, flowContext) }
             addGrpcService(FlowService(vertx.eventBus()))
         }

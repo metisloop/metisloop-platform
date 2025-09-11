@@ -18,7 +18,7 @@ import metisloop.shared.proto.ext.successStatus
 import metisloop.shared.proto.ext.validationFailedStatus
 
 @Suppress("unused")
-class ListFlowRunsVerticle(context: FlowContext) : BaseVerticle() {
+class ListFlowRuns(context: FlowContext) : BaseVerticle() {
 
     private val flowDao = context.daoFactory.createFlowDao()
     private val flowRunDao = context.daoFactory.createFlowRunsDao()

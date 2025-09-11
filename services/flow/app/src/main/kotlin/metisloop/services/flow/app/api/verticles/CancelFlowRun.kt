@@ -14,7 +14,7 @@ import metisloop.workflow.controller.cancelControllerRequest
 import metisloop.workflow.controller.createControllerAddress
 
 @Suppress("unused")
-class CancelFlowRunVerticle(context: FlowContext) : BaseVerticle() {
+class CancelFlowRun(context: FlowContext) : BaseVerticle() {
 
     private val flowRunDao = context.daoFactory.createFlowRunsDao()
 

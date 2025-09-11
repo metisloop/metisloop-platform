@@ -13,8 +13,6 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.flows.shared.FlowRegistry
 
-data class SessionState(val streamAddress: String, var lastSentSequenceNumber: Int = 0)
-
 @Suppress("unused")
 class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowContext: FlowContext) :
     BaseVerticle() {
@@ -118,3 +116,5 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
         if (controllerEvent.hasFlowEvent()) this.flowEvent = controllerEvent.flowEvent
     }
 }
+
+data class SessionState(val streamAddress: String, var lastSentSequenceNumber: Int = 0)

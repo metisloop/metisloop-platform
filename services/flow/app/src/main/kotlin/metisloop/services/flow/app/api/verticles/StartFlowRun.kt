@@ -21,7 +21,7 @@ import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.graph.WorkflowPrinter
 
 @Suppress("unused")
-class StartFlowRunVerticle(context: FlowContext) : BaseVerticle() {
+class StartFlowRun(context: FlowContext) : BaseVerticle() {
 
     private val flowRegistry = context.flowRegistry
     private val flowDao = context.daoFactory.createFlowDao()

@@ -15,7 +15,7 @@ import metisloop.workflow.controller.createControllerAddress
 import metisloop.workflow.controller.submitInputControllerRequest
 
 @Suppress("unused")
-class SubmitFlowRunInputVerticle(context: FlowContext) : BaseVerticle() {
+class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
 
     private val flowRunDao = context.daoFactory.createFlowRunsDao()
 

@@ -14,7 +14,7 @@ import metisloop.shared.proto.ext.notFoundStatus
 import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
-class GetFlowVerticle(context: FlowContext) : BaseVerticle() {
+class GetFlow(context: FlowContext) : BaseVerticle() {
 
     private val flowDao = context.daoFactory.createFlowDao()
 

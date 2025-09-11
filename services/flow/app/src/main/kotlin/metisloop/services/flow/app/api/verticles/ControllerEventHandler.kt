@@ -12,7 +12,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.ControllerEvent
 
 @Suppress("unused")
-class ControllerEventHandlerVerticle(private val flowContext: FlowContext) : BaseVerticle() {
+class ControllerEventHandler(private val flowContext: FlowContext) : BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
     private val flowRunsDao = flowContext.daoFactory.createFlowRunsDao()
