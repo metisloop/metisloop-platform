@@ -37,7 +37,7 @@ COPY gateways/metis/app/build/libs/app-all.jar ./metis-gateway.jar
 
 # Copy configuration files
 COPY services/persona/app/src/main/resources/persona_config.json ./
-COPY services/flow/app/src/main/resources/app_config.json ./flow_config.json
+COPY services/flow/app/src/main/resources/flow_config.json ./
 COPY services/model/app/src/main/resources/model_config.json ./
 COPY services/scenario/app/src/main/resources/scenario_config.json ./
 COPY gateways/metis/app/src/main/resources/metis_config.json ./
