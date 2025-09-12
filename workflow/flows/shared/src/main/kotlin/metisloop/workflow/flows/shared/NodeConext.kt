@@ -1,5 +1,5 @@
 package metisloop.workflow.flows.shared
 
-import metisloop.services.model.app.api.client.ModelServiceClient
+import metisloop.services.model.api.client.ModelServiceClient
 
 class NodeConext(val modelServiceClient: ModelServiceClient)

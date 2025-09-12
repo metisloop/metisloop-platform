@@ -1,4 +1,4 @@
-package metisloop.services.model.app.api.tools
+package metisloop.services.model.api.tools
 
 import io.modelcontextprotocol.kotlin.sdk.Tool as McpTool
 import io.modelcontextprotocol.kotlin.sdk.client.Client
@@ -9,10 +9,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
-import metisloop.services.model.app.api.ParameterSchema
-import metisloop.services.model.app.api.Tool
-import metisloop.services.model.app.api.ToolCall
-import metisloop.services.model.app.api.tool
+import metisloop.services.model.api.ParameterSchema
+import metisloop.services.model.api.Tool
+import metisloop.services.model.api.ToolCall
+import metisloop.services.model.api.tool
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 

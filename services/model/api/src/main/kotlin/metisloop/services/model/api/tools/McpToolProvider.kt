@@ -1,6 +1,6 @@
-package metisloop.services.model.app.api.tools
+package metisloop.services.model.api.tools
 
-import metisloop.services.model.app.api.Tool
+import metisloop.services.model.api.Tool
 
 interface McpToolProvider : ToolExecutor {
 

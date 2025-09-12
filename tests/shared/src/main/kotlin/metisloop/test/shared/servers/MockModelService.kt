@@ -3,12 +3,12 @@ package metisloop.test.shared.servers
 import io.grpc.Server
 import io.grpc.ServerBuilder
 import java.lang.AutoCloseable
-import metisloop.services.model.app.api.ChatGenerationRequest
-import metisloop.services.model.app.api.ModelServiceGrpcKt
-import metisloop.services.model.app.api.SubmitGenerationRequest
-import metisloop.services.model.app.api.SubmitGenerationResponse
-import metisloop.services.model.app.api.SubmitGenerationResponseKt.generationResponse
-import metisloop.services.model.app.api.submitGenerationResponse
+import metisloop.services.model.api.ChatGenerationRequest
+import metisloop.services.model.api.ModelServiceGrpcKt
+import metisloop.services.model.api.SubmitGenerationRequest
+import metisloop.services.model.api.SubmitGenerationResponse
+import metisloop.services.model.api.SubmitGenerationResponseKt.generationResponse
+import metisloop.services.model.api.submitGenerationResponse
 import metisloop.shared.proto.ext.successStatus
 import org.slf4j.LoggerFactory
 

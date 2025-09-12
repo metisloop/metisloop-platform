@@ -1,8 +1,8 @@
 package metisloop.workflow.flows.prompt
 
-import metisloop.services.model.app.api.client.ModelChatService
-import metisloop.services.model.app.api.client.ModelServiceClient
-import metisloop.services.model.app.api.client.singleTextMessage
+import metisloop.services.model.api.client.ModelChatService
+import metisloop.services.model.api.client.ModelServiceClient
+import metisloop.services.model.api.client.singleTextMessage
 
 /**
  * PromptRunner provides a unified interface for executing prompt templates with model services. It

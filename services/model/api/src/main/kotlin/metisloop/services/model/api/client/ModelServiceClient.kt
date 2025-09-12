@@ -1,11 +1,11 @@
-package metisloop.services.model.app.api.client
+package metisloop.services.model.api.client
 
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
-import metisloop.services.model.app.api.ModelServiceGrpc
-import metisloop.services.model.app.api.SubmitGenerationRequest
-import metisloop.services.model.app.api.SubmitGenerationResponse
-import metisloop.services.model.app.api.tools.ToolRegistry
+import metisloop.services.model.api.ModelServiceGrpc
+import metisloop.services.model.api.SubmitGenerationRequest
+import metisloop.services.model.api.SubmitGenerationResponse
+import metisloop.services.model.api.tools.ToolRegistry
 import metisloop.shared.lib.app.AppClient
 
 class ModelServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {

@@ -1,8 +1,9 @@
-package metisloop.services.model.app.api.tools
+package metisloop.services.model.api.tools
 
 import kotlinx.coroutines.runBlocking
-import metisloop.services.model.app.api.Tool
-import metisloop.services.model.app.api.ToolCall
+import metisloop.services.model.api.Tool
+import metisloop.services.model.api.ToolCall
+import metisloop.services.model.api.tool
 
 class ToolRegistry {
 

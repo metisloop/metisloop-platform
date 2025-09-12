@@ -4,7 +4,7 @@ import com.google.protobuf.util.JsonFormat
 import com.openai.models.chat.completions.*
 import io.vertx.core.json.JsonObject
 import java.util.Base64
-import metisloop.services.model.app.api.ChatGenerationRequest
+import metisloop.services.model.api.ChatGenerationRequest
 
 /** Handles all message and prompt-related operations */
 class ChatRequestBuilder {

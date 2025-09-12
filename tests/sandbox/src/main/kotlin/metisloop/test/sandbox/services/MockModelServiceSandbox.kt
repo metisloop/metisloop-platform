@@ -1,7 +1,7 @@
 package metisloop.test.sandbox.services
 
-import metisloop.services.model.app.api.SubmitGenerationResponseKt.chatResponse
-import metisloop.services.model.app.api.client.singleTextMessage
+import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
+import metisloop.services.model.api.client.singleTextMessage
 import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.test.shared.testSafely
 

@@ -2,7 +2,11 @@ package metisloop.services.model.app.api
 
 import io.vertx.core.eventbus.EventBus
 import kotlin.time.Duration.Companion.minutes
-import metisloop.services.model.app.api.ModelServiceGrpcKt.ModelServiceCoroutineImplBase
+import metisloop.services.model.api.GenerationType
+import metisloop.services.model.api.ModelServiceGrpcKt.ModelServiceCoroutineImplBase
+import metisloop.services.model.api.SubmitGenerationRequest
+import metisloop.services.model.api.SubmitGenerationResponse
+import metisloop.services.model.api.submitGenerationResponse
 import metisloop.services.model.app.ModelServiceConst
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.proto.ext.internalErrorStatus

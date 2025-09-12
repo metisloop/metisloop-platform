@@ -1,17 +1,17 @@
-package metisloop.services.model.app.api.client
+package metisloop.services.model.api.client
 
 import com.fasterxml.jackson.databind.JsonMappingException
 import com.google.protobuf.Struct
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
-import metisloop.services.model.app.api.ChatGenerationRequest.*
-import metisloop.services.model.app.api.ChatGenerationRequestKt.chatMessage
-import metisloop.services.model.app.api.tools.ToolRegistry
-import metisloop.services.model.app.api.ChatGenerationRequest
-import metisloop.services.model.app.api.GenerationType
-import metisloop.services.model.app.api.SubmitGenerationRequest
-import metisloop.services.model.app.api.SubmitGenerationResponse
-import metisloop.services.model.app.api.ToolCall
+import metisloop.services.model.api.ChatGenerationRequest
+import metisloop.services.model.api.ChatGenerationRequest.*
+import metisloop.services.model.api.ChatGenerationRequestKt.chatMessage
+import metisloop.services.model.api.GenerationType
+import metisloop.services.model.api.SubmitGenerationRequest
+import metisloop.services.model.api.SubmitGenerationResponse
+import metisloop.services.model.api.ToolCall
+import metisloop.services.model.api.tools.ToolRegistry
 import metisloop.shared.lib.ModelConstants
 import metisloop.shared.lib.ext.isStringType
 import metisloop.shared.lib.ext.toByteString
