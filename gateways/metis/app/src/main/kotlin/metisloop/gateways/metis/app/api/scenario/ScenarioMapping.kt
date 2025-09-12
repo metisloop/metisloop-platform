@@ -149,9 +149,20 @@ fun asGatewayEvent(event: ServiceScenarioRunEvents.ObjectiveCompleted) = scenari
             .build()
 }
 
+fun asGatewayEvent(event: ServiceScenarioRunEvents.StepStarted) = scenarioRunEvent {
+    this.stepStarted =
+        ScenarioRunEvent.StepStarted.newBuilder()
+            .setStepId(event.stepId)
+            .setObjectiveId(event.objectiveId)
+            .setStepNumber(event.stepNumber)
+            .setStartedAt(event.startedAt)
+            .build()
+}
+
 fun asGatewayEvent(event: ServiceScenarioRunEvents.StepGenerated) = scenarioRunEvent {
     this.stepGenerated =
         ScenarioRunEvent.StepGenerated.newBuilder()
+            .setStepId(event.stepId)
             .setObjectiveId(event.objectiveId)
             .setStepNumber(event.stepNumber)
             .setDescription(event.description)
@@ -162,6 +173,7 @@ fun asGatewayEvent(event: ServiceScenarioRunEvents.StepGenerated) = scenarioRunE
 fun asGatewayEvent(event: ServiceScenarioRunEvents.StepExecuted) = scenarioRunEvent {
     this.stepExecuted =
         ScenarioRunEvent.StepExecuted.newBuilder()
+            .setStepId(event.stepId)
             .setObjectiveId(event.objectiveId)
             .setStepNumber(event.stepNumber)
             .setDescription(event.description)

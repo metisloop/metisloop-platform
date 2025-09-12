@@ -48,6 +48,9 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
                                 ScenarioRunEvent.EventCase.STEP_GENERATED -> {
                                     asGatewayEvent(serviceEvent.stepGenerated)
                                 }
+                                ScenarioRunEvent.EventCase.STEP_STARTED -> {
+                                    asGatewayEvent(serviceEvent.stepStarted)
+                                }
                                 ScenarioRunEvent.EventCase.STEP_EXECUTED -> {
                                     asGatewayEvent(serviceEvent.stepExecuted)
                                 }

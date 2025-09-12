@@ -1,26 +1,30 @@
-package metisloop.services.model.api.image
+package metisloop.services.model.api.verticle
 
 import com.google.protobuf.ByteString
 import com.openai.client.OpenAIClient
 import com.openai.models.ChatModel
-import com.openai.models.responses.*
-import com.openai.models.responses.ResponseInputItem.Message.Role
+import com.openai.models.responses.Response
+import com.openai.models.responses.ResponseCreateParams
+import com.openai.models.responses.ResponseInputImage
+import com.openai.models.responses.ResponseInputItem
+import com.openai.models.responses.ResponseOutputItem
+import com.openai.models.responses.Tool
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import java.util.*
+import java.util.Base64
 import kotlin.jvm.optionals.getOrNull
-import metisloop.services.model.ModelServiceConst
 import metisloop.services.model.api.ImageGenerationRequest
 import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.SubmitGenerationResponseKt
+import metisloop.services.model.app.ModelServiceConst
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ModelVendor
 import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
-class ImageGenerationVerticle(private val vendor: ModelVendor, private val client: OpenAIClient) :
+class ImageGeneration(private val vendor: ModelVendor, private val client: OpenAIClient) :
     BaseVerticle() {
 
     companion object {
@@ -67,7 +71,7 @@ class ImageGenerationVerticle(private val vendor: ModelVendor, private val clien
             // Create user message with the image generation prompt
             val messageBuilder =
                 ResponseInputItem.Message.builder()
-                    .role(Role.USER)
+                    .role(ResponseInputItem.Message.Role.Companion.USER)
                     .addInputTextContent(imageRequest.prompt)
 
             // Add input image if provided for image-to-image generation
@@ -77,7 +81,7 @@ class ImageGenerationVerticle(private val vendor: ModelVendor, private val clien
                 val imageUrl = IMAGE_DATA_PREFIX + base64Image
 
                 val imageInput =
-                    ResponseInputImage.builder()
+                    ResponseInputImage.Companion.builder()
                         .detail(ResponseInputImage.Detail.AUTO)
                         .imageUrl(imageUrl)
                         .build()
@@ -85,7 +89,7 @@ class ImageGenerationVerticle(private val vendor: ModelVendor, private val clien
                 messageBuilder.addContent(imageInput)
             }
 
-            add(ResponseInputItem.ofMessage(messageBuilder.build()))
+            add(ResponseInputItem.Companion.ofMessage(messageBuilder.build()))
         }
 
     private fun buildResponseCreateParams(
@@ -93,10 +97,10 @@ class ImageGenerationVerticle(private val vendor: ModelVendor, private val clien
         inputItems: List<ResponseInputItem>,
     ): ResponseCreateParams {
         val builder =
-            ResponseCreateParams.builder()
+            ResponseCreateParams.Companion.builder()
                 .store(false)
                 .inputOfResponse(inputItems)
-                .model(ChatModel.of(request.model))
+                .model(ChatModel.Companion.of(request.model))
                 .addTool(createImageGenerationTool(request.imageRequest))
 
         return builder.build()
@@ -121,7 +125,7 @@ class ImageGenerationVerticle(private val vendor: ModelVendor, private val clien
 
         // Style is not supported in this SDK version
 
-        return Tool.ofImageGeneration(imageGeneration.build())
+        return Tool.Companion.ofImageGeneration(imageGeneration.build())
     }
 
     private fun validateResponse(sdkResponse: Response) {

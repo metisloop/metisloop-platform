@@ -24,11 +24,11 @@ grpcurl -plaintext localhost:8080 metisloop.gateways.metis.api.PersonaGateway/Li
 ### 2. Create Persona
 
 ```bash
-grpcurl -plaintext -d '{
+grpcurl -d '{
   "name": "John Doe", 
   "role": "developer", 
   "traits": ["TRAIT_TECH_SAVVY", "TRAIT_CURIOUS"]
-}' localhost:8080 metisloop.gateways.metis.api.PersonaGateway/CreatePersona
+}' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.PersonaGateway/CreatePersona
 ```
 
 ### 3. Get Persona by ID
@@ -196,3 +196,46 @@ grpcurl -plaintext localhost:8080 describe metisloop.gateways.metis.api.PersonaG
 # Describe the ScenarioGateway service
 grpcurl -plaintext localhost:8080 describe metisloop.gateways.metis.api.ScenarioGateway
 ```
+
+## Test Case
+
+```shell
+grpcurl -d '{
+  "name": "Jane Doe", 
+  "role": "developer", 
+  "traits": ["TRAIT_TECH_SAVVY", "TRAIT_CURIOUS"]
+}' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.PersonaGateway/CreatePersona
+```
+
+```shell
+grpcurl -d '{
+  "name": "E-commerce checkout test",
+  "description": "Test complete checkout flow",
+  "persona_id": "2cbdecfa-891d-4987-9909-c10446692ccd",
+  "scenario_type": "SCENARIO_TYPE_EXPLORATORY",
+  "initial_url": "https://shop.example.com",
+  "objectives": [
+    {
+      "goal": "Add item to cart",
+      "expectation": "Cart should show 1 item"
+    },
+    {
+      "goal": "Complete checkout process",
+      "expectation": "Order confirmation should be displayed"
+    }
+  ]
+}' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/CreateScenario
+```
+
+```shell
+grpcurl -d '{
+  "scenario_id": "e4c8663d-0d3f-4775-9abd-f2b9f2384628"
+}' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/RunScenario
+```
+
+```shell
+grpcurl  -d '{
+  "run_id": "d4931fc1-c66b-444c-a861-49b72761dce9"
+}' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/StreamScenarioRun
+```
+

@@ -37,7 +37,7 @@ object PersonaMapper {
         record: PersonasRecord,
         traits: List<metisloop.services.persona.db.enums.Trait>,
     ) = persona {
-        this.id = record.personaId?.toString() ?: ""
+        this.id = record.personaId ?: ""
         this.name = record.name ?: ""
         this.role = record.role ?: ""
         this.traits.addAll(toProtoList(traits))

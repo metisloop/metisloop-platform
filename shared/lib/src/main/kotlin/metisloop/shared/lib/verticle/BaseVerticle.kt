@@ -24,7 +24,6 @@ import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.AppManifest
 import metisloop.shared.lib.app.ManifestDetails
-import metisloop.shared.lib.app.UNKNOWN_SERVICE_NAME
 import metisloop.shared.lib.ext.fail
 import org.slf4j.LoggerFactory
 
@@ -160,10 +159,7 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
         StringBuilder()
             .apply {
                 append("$icon ")
-                val serviceName = manifest().serviceName
-                if (serviceName != UNKNOWN_SERVICE_NAME) {
-                    append("[$serviceName] ")
-                }
+                append("[$appName] ")
                 append(message)
             }
             .toString()
