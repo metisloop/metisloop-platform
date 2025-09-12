@@ -73,7 +73,7 @@ jobs:
             --image $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA \
             --region ${{ vars.GCP_REGION }} \
             --max-instances 1 \
-            --min-instances 0 \
+            --min-instances 1 \
             --platform managed \
             --vpc-connector dev-vpc-connector \
             --vpc-egress private-ranges-only \
@@ -83,9 +83,9 @@ jobs:
             --allow-unauthenticated \
             --set-secrets=OPENAI_API_KEY=${{ vars.OPENAI_API_KEY }},ANTHROPIC_API_KEY=${{ vars.ANTHROPIC_API_KEY }},SLACK_WEBHOOK_NOTIFICATIONS=${{ vars.SLACK_WEBHOOK_NOTIFICATIONS }},SLACK_WEBHOOK_ALERTS=${{ vars.SLACK_WEBHOOK_ALERTS }} \
             --port 8080 \
-            --memory 4G \
             --timeout=900 \
-            --cpu 4
+            --memory 1G \
+            --cpu 1
 
       - name: Notify Slack on Success
         if: success()
