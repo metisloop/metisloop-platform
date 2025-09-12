@@ -1,7 +1,6 @@
 package metisloop.shared.lib.verticle
 
 import io.vertx.core.json.JsonObject
-import metisloop.shared.lib.app.AppManifest
 
 class SystemVerticle : BaseVerticle() {
 
@@ -9,13 +8,6 @@ class SystemVerticle : BaseVerticle() {
 
     override suspend fun onStarted(config: JsonObject) {
         super.onStarted(config)
-
-        notifyAppStarted()
-    }
-
-    private fun notifyAppStarted() {
-        val serviceName = AppManifest.details.serviceName
-        val version = AppManifest.details.serverVersion
-        notifySlack("$serviceName started with version $version", ":white_check_mark:")
+        notifySlack("${appName()} started", ":white_check_mark:")
     }
 }

@@ -1,5 +1,6 @@
 package metisloop.orchestrator
 
+import io.vertx.config.ConfigStoreOptions
 import kotlin.system.exitProcess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -13,8 +14,10 @@ import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.PersonaServiceApp
 import metisloop.services.scenario.app.ScenarioConst.Config.APP_CONFIG
 import metisloop.services.scenario.app.ScenarioServiceApp
+import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
+import metisloop.shared.lib.app.createPropertiesConfigStore
 import org.slf4j.LoggerFactory
 
 object ServiceOrchestrator {
@@ -30,6 +33,7 @@ object ServiceOrchestrator {
                     .start(
                         createEnvConfigStore(),
                         createFileConfigStore(ModelServiceConst.Config.APP_CONFIG),
+                        createAppName("services/model/app"),
                     )
             }
 
@@ -38,12 +42,17 @@ object ServiceOrchestrator {
                     .start(
                         createEnvConfigStore(),
                         createFileConfigStore(FlowConst.Config.APP_CONFIG),
+                        createAppName("services/flow/app"),
                     )
             }
 
             startService("Scenario") {
                 ScenarioServiceApp()
-                    .start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
+                    .start(
+                        createEnvConfigStore(),
+                        createFileConfigStore(APP_CONFIG),
+                        createAppName("services/scenario/app"),
+                    )
             }
 
             startService("Persona") {
@@ -51,6 +60,7 @@ object ServiceOrchestrator {
                     .start(
                         createEnvConfigStore(),
                         createFileConfigStore(PersonaConst.Config.APP_CONFIG),
+                        createAppName("services/persona/app"),
                     )
             }
 
@@ -59,6 +69,7 @@ object ServiceOrchestrator {
                     .start(
                         createEnvConfigStore(),
                         createFileConfigStore(MetisConst.Config.APP_CONFIG),
+                        createAppName("gateways/metis/app"),
                     )
             }
 
@@ -73,6 +84,9 @@ object ServiceOrchestrator {
             exitProcess(1)
         }
     }
+
+    private fun createAppName(appName: String): ConfigStoreOptions =
+        createPropertiesConfigStore(mapOf(SharedConst.Env.APP_NAME to appName))
 
     private suspend fun startService(name: String, block: suspend () -> Unit) {
         logger.info("Starting $name service...")

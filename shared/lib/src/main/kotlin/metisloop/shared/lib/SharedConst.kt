@@ -17,5 +17,7 @@ object SharedConst {
         const val JDBC_URL = "JDBC_URL"
         const val JDBC_USER = "JDBC_USER"
         const val JDBC_PASSWORD = "JDBC_PASSWORD"
+
+        const val APP_NAME = "APP_NAME"
     }
 }

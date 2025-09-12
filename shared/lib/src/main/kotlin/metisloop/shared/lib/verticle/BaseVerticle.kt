@@ -21,6 +21,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toKotlinDuration
 import kotlinx.coroutines.launch
 import metisloop.shared.lib.ErrorResponses
+import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.AppManifest
 import metisloop.shared.lib.app.ManifestDetails
 import metisloop.shared.lib.app.UNKNOWN_SERVICE_NAME
@@ -33,10 +34,12 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
     private val messageHandlers = mutableMapOf<Class<*>, suspend (Message<*>) -> Unit>()
     private lateinit var verticleAddress: String
     private lateinit var eventBus: EventBus
+    private lateinit var appName: String
 
     override suspend fun start() {
         super.start()
         try {
+            appName = resolveAppName()
             eventBus = vertx.eventBus()
 
             onStarted(config)
@@ -223,6 +226,8 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
 
     protected open suspend fun onStarted(config: JsonObject) {}
 
+    fun appName() = appName
+
     fun myVerticleId() = deploymentID
 
     fun myVerticleAddress() = verticleAddress
@@ -239,6 +244,9 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
         alertSlack("${myVerticleName()} Error: $message")
         logger.error(message, exception)
     }
+
+    private fun resolveAppName(): String =
+        config.getString(SharedConst.Env.APP_NAME, AppManifest.details.serviceName)
 }
 
 data class VerticleContext(val disableTimers: Boolean) {
