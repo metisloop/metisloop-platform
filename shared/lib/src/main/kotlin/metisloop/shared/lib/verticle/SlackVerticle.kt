@@ -7,7 +7,7 @@ import java.util.UUID
 import kotlin.jvm.java
 import metisloop.shared.lib.AlertSlackEvent
 import metisloop.shared.lib.NotifySlackEvent
-import metisloop.shared.lib.SharedConst
+import metisloop.shared.lib.SharedConst.VerticleAddress
 import metisloop.shared.lib.alertSlackEvent
 import metisloop.shared.lib.notifySlackEvent
 import okhttp3.*
@@ -24,8 +24,7 @@ class SlackVerticle(
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    override fun resolveAddress(config: JsonObject): String =
-        SharedConst.VerticleAddress.SLACK_ADDRESS
+    override fun resolveAddress(config: JsonObject): String = VerticleAddress.SLACK_ADDRESS
 
     @MessageHandler
     fun onNotifySlack(message: Message<NotifySlackEvent>) {
@@ -62,7 +61,7 @@ fun notifySlack(eventBus: EventBus, message: String) {
         id = UUID.randomUUID().toString()
         this.message = message
     }
-    eventBus.send(SharedConst.VerticleAddress.SLACK_ADDRESS, notifySlackEvent)
+    eventBus.send(VerticleAddress.SLACK_ADDRESS, notifySlackEvent)
 }
 
 fun alertSlack(eventBus: EventBus, message: String) {
@@ -70,5 +69,5 @@ fun alertSlack(eventBus: EventBus, message: String) {
         id = UUID.randomUUID().toString()
         this.message = message
     }
-    eventBus.send(SharedConst.VerticleAddress.SLACK_ADDRESS, notifySlackEvent)
+    eventBus.send(VerticleAddress.SLACK_ADDRESS, notifySlackEvent)
 }

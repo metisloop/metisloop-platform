@@ -3,10 +3,10 @@ package metisloop.services.model.app
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
-import metisloop.services.model.ModelServiceConst.Config.APP_CONFIG
 import metisloop.services.model.api.ModelService
-import metisloop.services.model.api.chat.ChatGenerationVerticle
-import metisloop.services.model.api.image.ImageGenerationVerticle
+import metisloop.services.model.api.verticle.ChatGeneration
+import metisloop.services.model.api.verticle.ImageGeneration
+import metisloop.services.model.app.ModelServiceConst.Config.APP_CONFIG
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
@@ -22,14 +22,14 @@ class ModelServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
             chatVendors().forEach { vendor ->
                 val client = vendorClientFactory.createClient(vendor)
                 logger.info("Adding chat verticle for vendor: $vendor")
-                addWorker(2) { ChatGenerationVerticle(vendor, client) }
+                addWorker(2) { ChatGeneration(vendor, client) }
             }
 
             // Create image verticles for image-capable vendors
             imageVendors().forEach { vendor ->
                 val client = vendorClientFactory.createClient(vendor)
                 logger.info("Adding image verticle for vendor: $vendor")
-                addWorker(2) { ImageGenerationVerticle(vendor, client) }
+                addWorker(2) { ImageGeneration(vendor, client) }
             }
 
             addGrpcService(ModelService(vertx.eventBus()))

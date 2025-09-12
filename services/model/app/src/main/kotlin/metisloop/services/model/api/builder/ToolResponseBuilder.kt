@@ -1,4 +1,4 @@
-package metisloop.services.model.api.chat.builder
+package metisloop.services.model.api.builder
 
 import com.openai.models.chat.completions.ChatCompletionMessage
 import io.vertx.core.json.JsonObject

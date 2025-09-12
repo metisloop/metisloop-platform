@@ -1,26 +1,26 @@
-package metisloop.services.model.api.chat
+package metisloop.services.model.api.verticle
 
 import com.openai.client.OpenAIClient
 import com.openai.models.chat.completions.ChatCompletion
 import com.openai.models.chat.completions.ChatCompletionCreateParams
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.model.ModelServiceConst
 import metisloop.services.model.api.ChatGenerationRequest
 import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.SubmitGenerationResponseKt
-import metisloop.services.model.api.chat.builder.ChatRequestBuilder
-import metisloop.services.model.api.chat.builder.ChatResponseBuilder
-import metisloop.services.model.api.chat.builder.ToolRequestBuilder
-import metisloop.services.model.api.chat.builder.ToolResponseBuilder
+import metisloop.services.model.api.builder.ChatRequestBuilder
+import metisloop.services.model.api.builder.ChatResponseBuilder
+import metisloop.services.model.api.builder.ToolRequestBuilder
+import metisloop.services.model.api.builder.ToolResponseBuilder
+import metisloop.services.model.app.ModelServiceConst
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ModelVendor
 import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
-class ChatGenerationVerticle(private val vendor: ModelVendor, private val client: OpenAIClient) :
+class ChatGeneration(private val vendor: ModelVendor, private val client: OpenAIClient) :
     BaseVerticle() {
 
     private val chatRequestBuilder = ChatRequestBuilder()
@@ -35,6 +35,8 @@ class ChatGenerationVerticle(private val vendor: ModelVendor, private val client
     fun onSubmitChatGeneration(message: Message<SubmitGenerationRequest>) {
         val request = message.body()
         logInfo("Received chat generation request (${request.vendor} / ${request.model})")
+
+        notifySlack("Chat prompt received for ${request.vendor} / ${request.model}", ":brain:")
 
         require(request.hasChatRequest()) { "Chat request is required for chat generation" }
 

@@ -1,4 +1,4 @@
-package metisloop.services.model
+package metisloop.services.model.app
 
 import metisloop.shared.proto.ModelVendor
 

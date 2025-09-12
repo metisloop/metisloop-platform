@@ -14,10 +14,10 @@ import metisloop.gateways.metis.app.MetisGatewayApp
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowServiceApp
-import metisloop.services.model.ModelServiceConst
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.services.model.app.ModelServiceApp
+import metisloop.services.model.app.ModelServiceConst
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.PersonaServiceApp
