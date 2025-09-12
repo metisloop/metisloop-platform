@@ -7,6 +7,9 @@ import metisloop.services.persona.api.Persona
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
+import metisloop.services.scenario.api.ext.isExploratory
+import metisloop.services.scenario.api.ext.isRegression
+import metisloop.services.scenario.api.ext.isUnspecified
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.api.ScenarioMapper
@@ -48,9 +51,10 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         val persona = fetchPersona(request.personaId)
 
         val objectives = assignIdsToObjectives(request.objectivesList)
-        val regressionSteps = generateRegressionStepsIfNeeded(request, persona, objectives)
 
-        val runnerInput = buildRunnerInput(request, persona, objectives, regressionSteps)
+        val scenarioType = request.scenarioType
+        val regressionSteps = generateStepsIfNeeded(scenarioType, persona, objectives)
+        val runnerInput = buildRunnerInput(scenarioType, persona, objectives, regressionSteps)
         val flowId = createScenarioFlow(runnerInput)
 
         val scenarioId = persistScenario(request, flowId, objectives, regressionSteps)
@@ -71,8 +75,8 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                 request.name.isBlank() -> "Name cannot be empty"
                 request.description.isBlank() -> "Description cannot be empty"
                 request.personaId.isBlank() -> "Persona ID cannot be empty"
-                (request.scenarioType == ScenarioType.SCENARIO_TYPE_UNSPECIFIED) ->
-                    "Scenario type must be specified (SCENARIO_TYPE_UNSPECIFIED is not allowed)"
+                request.scenarioType.isUnspecified() ->
+                    "Scenario type must be specified is not allowed"
                 request.initialUrl.isBlank() -> "Initial URL cannot be empty"
                 request.objectivesList.isEmpty() -> "At least one objective must be specified"
                 request.objectivesList.any { it.goal.isBlank() } -> "Objective goal cannot be empty"
@@ -91,67 +95,55 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         return objectives.map { ObjectiveWithId(createUUID(), it) }
     }
 
-    private suspend fun generateRegressionStepsIfNeeded(
-        request: CreateScenarioRequest,
-        persona: Persona,
-        objectives: List<ObjectiveWithId>,
-    ): List<StepWithIds> {
-        return objectives
-            .map { it.objectiveId to generateRegressionSteps(persona, it.objective) }
-            .flatMap { (objectiveId, steps) ->
-                steps.map { step -> StepWithIds(createUUID(), objectiveId, step) }
-            }
-    }
-
     private fun buildRunnerInput(
-        request: CreateScenarioRequest,
+        scenarioType: ScenarioType,
         persona: Persona,
         objectives: List<ObjectiveWithId>,
         regressionSteps: List<StepWithIds>,
     ): ScenarioRunnerInput { // Could be a sealed type if builders share a parent
-        return when (request.scenarioType) {
-            ScenarioType.SCENARIO_TYPE_EXPLORATORY -> buildExploratoryInput(persona, objectives)
-            ScenarioType.SCENARIO_TYPE_REGRESSION ->
-                buildRegressionInput(persona, objectives, regressionSteps)
+        return when {
+            scenarioType.isExploratory() -> {
+                ExploratoryInputBuilder()
+                    .apply {
+                        setPeronsa(persona.name, persona.traitsList.map { it.name })
+                        objectives.forEach {
+                            addObjective(
+                                it.objectiveId,
+                                it.objective.goal,
+                                it.objective.expectation,
+                            )
+                        }
+                    }
+                    .build()
+            }
+            scenarioType.isRegression() ->
+                RegressionInputBuilder()
+                    .apply {
+                        setPeronsa(persona.name, persona.traitsList.map { it.name })
+                        val stepsByObjective = regressionSteps.groupBy { it.objectiveId }
+                        objectives.forEach { obj ->
+                            addObjective(
+                                obj.objectiveId,
+                                obj.objective.goal,
+                                obj.objective.expectation,
+                            )
+                            stepsByObjective[obj.objectiveId]?.forEach { step ->
+                                addStep(
+                                    step.objectiveId,
+                                    step.stepId,
+                                    step.step.name,
+                                    step.step.description,
+                                )
+                            }
+                        }
+                    }
+                    .build()
 
-            else -> throw IllegalStateException("Unexpected Scenario Type: ${request.scenarioType}")
+            else -> throw IllegalStateException("Unexpected Scenario Type: $scenarioType")
         }
     }
 
-    private fun buildExploratoryInput(persona: Persona, objectives: List<ObjectiveWithId>) =
-        ExploratoryInputBuilder()
-            .setPeronsa(persona.name, persona.traitsList.map { it.name })
-            .apply {
-                objectives.forEach {
-                    addObjective(it.objectiveId, it.objective.goal, it.objective.expectation)
-                }
-            }
-            .build()
-
-    private fun buildRegressionInput(
-        persona: Persona,
-        objectives: List<ObjectiveWithId>,
-        regressionSteps: List<StepWithIds>,
-    ) =
-        RegressionInputBuilder()
-            .setPeronsa(persona.name, persona.traitsList.map { it.name })
-            .apply {
-                val stepsByObjective = regressionSteps.groupBy { it.objectiveId }
-                objectives.forEach { obj ->
-                    addObjective(obj.objectiveId, obj.objective.goal, obj.objective.expectation)
-                    stepsByObjective[obj.objectiveId]?.forEach { step ->
-                        addStep(
-                            step.objectiveId,
-                            step.stepId,
-                            step.step.name,
-                            step.step.description,
-                        )
-                    }
-                }
-            }
-            .build()
-
-    private fun createScenarioFlow(runnerInput: ScenarioRunnerInput): String {
+    fun createScenarioFlow(runnerInput: ScenarioRunnerInput): String {
         val flowId = flowService.createFlow(FlowName.SCENARIO_RUNNER_V1, runnerInput)
         logInfo("Flow created with Flow ID: $flowId")
         return flowId
@@ -203,6 +195,21 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         }
 
         return scenarioId
+    }
+
+    private suspend fun generateStepsIfNeeded(
+        scenarioType: ScenarioType,
+        persona: Persona,
+        objectives: List<ObjectiveWithId>,
+    ): List<StepWithIds> {
+        if (!scenarioType.isRegression()) {
+            return emptyList()
+        }
+        return objectives
+            .map { it.objectiveId to generateRegressionSteps(persona, it.objective) }
+            .flatMap { (objectiveId, steps) ->
+                steps.map { step -> StepWithIds(createUUID(), objectiveId, step) }
+            }
     }
 
     private suspend fun generateRegressionSteps(
