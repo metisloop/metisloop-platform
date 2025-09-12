@@ -85,7 +85,7 @@ jobs:
             --port 8080 \
             --timeout=900 \
             --memory 1G \
-            --cpu 1
+            --cpu 2
 
       - name: Notify Slack on Success
         if: success()
