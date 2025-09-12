@@ -24,7 +24,7 @@ class GenerateExploratorySteps(private val nodeConext: NodeConext) :
         val promptTemplate = StepGenerationPromptTemplate()
         val context =
             StepGenerationContext(
-                objectiveDescription = currentObjective.description,
+                objectiveDescription = currentObjective.goal,
                 validationTarget = currentObjective.expectation,
                 personaDescription = aggregate.persona.description,
                 personaTraits = aggregate.persona.traitsList,
