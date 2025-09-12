@@ -113,6 +113,15 @@ object ScenarioMapper {
             }
     }
 
+    fun asScenarioEvent(event: ScenarioRunnerEvent.StepStarted) = scenarioRunEvent {
+        stepStarted =
+            ScenarioRunEventKt.stepStarted {
+                stepId = event.stepId
+                objectiveId = event.objectiveId
+                stepNumber = 123
+            }
+    }
+
     fun asScenarioEvent(event: ScenarioRunnerEvent.StepCompleted) = scenarioRunEvent {
         stepExecuted =
             ScenarioRunEventKt.stepExecuted {

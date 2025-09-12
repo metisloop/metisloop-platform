@@ -50,8 +50,9 @@ message ScenarioRunEvent {
     ObjectiveStarted objective_started = 2;
     ObjectiveCompleted objective_completed = 3;
     StepGenerated step_generated = 4;
-    StepExecuted step_executed = 5;
-    ScenarioRunCompleted scenario_run_completed = 6;
+    StepStarted step_started = 5;
+    StepExecuted step_executed = 6;
+    ScenarioRunCompleted scenario_run_completed = 7;
   }
 
   message ScenarioRunStarted {
@@ -76,20 +77,29 @@ message ScenarioRunEvent {
   }
 
   message StepGenerated {
-    string objective_id = 1; // ID of the objective
-    int32 step_number = 2; // step number in the sequence
-    string description = 3; // e.g., "Navigate to login page"
-    google.protobuf.Timestamp generated_at = 4; // timestamp when the step was generated
+    string step_id = 1; // unique id for the step
+    string objective_id = 2; // ID of the objective
+    int32 step_number = 3; // step number in the sequence
+    string description = 4; // e.g., "Navigate to login page"
+    google.protobuf.Timestamp generated_at = 5; // timestamp when the step was generated
+  }
+
+  message StepStarted {
+    string step_id = 1; // unique id for the step
+    string objective_id = 2; // ID of the objective
+    int32 step_number = 3; // step number in the sequence
+    google.protobuf.Timestamp started_at = 4; // timestamp when the step was generated
   }
 
   message StepExecuted {
-    string objective_id = 1; // ID of the objective
-    int32 step_number = 2; // step number in the sequence
-    string description = 3; // e.g., "Navigate to login page"
-    bool successful = 4; // whether the step was executed successfully
-    optional string error_message = 5; // error message if not successful
-    Assets assets = 6; // assets captured during step execution
-    google.protobuf.Timestamp executed_at = 7; // timestamp when the step was executed
+    string step_id = 1; // unique id for the step
+    string objective_id = 2; // ID of the objective
+    int32 step_number = 3; // step number in the sequence
+    string description = 4; // e.g., "Navigate to login page"
+    bool successful = 5; // whether the step was executed successfully
+    optional string error_message = 6; // error message if not successful
+    Assets assets = 7; // assets captured during step execution
+    google.protobuf.Timestamp executed_at = 8; // timestamp when the step was executed
 
     message Assets {
       repeated string screenshot_url = 1; // URL to the screenshot taken after executing the step

@@ -81,6 +81,9 @@ class StreamScenario(context: ScenarioContext) : BaseVerticle() {
                 EventCase.STEP_PREPARED -> {
                     asScenarioEvent(flowEvent.stepPrepared)
                 }
+                EventCase.STEP_STARTED -> {
+                    asScenarioEvent(flowEvent.stepStarted)
+                }
                 EventCase.STEP_COMPLETED -> {
                     asScenarioEvent(flowEvent.stepCompleted)
                 }
