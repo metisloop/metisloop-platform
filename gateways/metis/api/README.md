@@ -197,20 +197,6 @@ grpcurl -plaintext localhost:8080 describe metisloop.gateways.metis.api.PersonaG
 grpcurl -plaintext localhost:8080 describe metisloop.gateways.metis.api.ScenarioGateway
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## Test Case
 
 ```shell
