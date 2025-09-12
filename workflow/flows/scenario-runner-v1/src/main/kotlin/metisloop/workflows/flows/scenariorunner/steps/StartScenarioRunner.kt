@@ -53,7 +53,7 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
         objectives.map { inputObj ->
             scenarioObjective {
                 this.id = inputObj.id
-                this.description = inputObj.description
+                this.goal = inputObj.goal
                 this.expectation = inputObj.expectation
                 // No steps for exploratory - they will be generated
             }
@@ -65,7 +65,7 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
         objectives.map { regressionObj ->
             scenarioObjective {
                 this.id = regressionObj.objective.id
-                this.description = regressionObj.objective.description
+                this.goal = regressionObj.objective.goal
                 this.expectation = regressionObj.objective.expectation
                 // Include steps for RegressionScenarioStarted event - they will be stored
                 // separately in aggregate

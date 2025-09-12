@@ -15,7 +15,7 @@ class GenerateSteps(private val nodeConext: NodeConext) :
         val promptTemplate = StepGenerationPromptTemplate()
         val context =
             StepGenerationContext(
-                objectiveDescription = aggregate.objectiveDescription,
+                objectiveDescription = aggregate.objectiveGoal,
                 validationTarget = aggregate.validationTarget,
                 personaDescription = aggregate.persona.description,
                 personaTraits = aggregate.persona.traitsList,

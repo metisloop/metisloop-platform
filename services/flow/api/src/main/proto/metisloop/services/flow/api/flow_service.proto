@@ -3,8 +3,8 @@ syntax = "proto3";
 package metisloop.services.flow.api;
 
 import "google/protobuf/timestamp.proto";
-import "metisloop/shared/proto/types.proto";
 import "metisloop/shared/api/types.proto";
+import "metisloop/shared/proto/types.proto";
 import "metisloop/workflow/domain/lifecycle.proto";
 
 option java_multiple_files = true;
@@ -20,7 +20,6 @@ service FlowService {
   rpc StreamFlowRun(StreamFlowRunRequest) returns (stream FlowRunEvent);
   rpc SubmitFlowRunInput(SubmitFlowRunInputRequest) returns (SubmitFlowRunInputResponse);
   rpc CancelFlowRun(CancelFlowRunRequest) returns (CancelFlowRunResponse);
-
 }
 message SubmitFlowRunInputRequest {
   string run_id = 1;
@@ -106,11 +105,10 @@ message FlowRun {
   enum FlowRunStatus {
     FLOW_RUN_STATUS_UNSPECIFIED = 0;
     FLOW_RUN_STATUS_QUEUED = 1;
-    FLOW_RUN_STATUS_COMPLETED= 2;
+    FLOW_RUN_STATUS_COMPLETED = 2;
     FLOW_RUN_STATUS_RUNNING = 3;
     FLOW_RUN_STATUS_FAILED = 4;
   }
-
 }
 
 message FlowRunEvent {
@@ -122,5 +120,3 @@ message FlowRunEvent {
     metisloop.shared.proto.ProtoEnvelope flow_event = 5;
   }
 }
-
-

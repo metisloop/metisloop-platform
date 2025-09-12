@@ -33,7 +33,7 @@ message ScenarioRunnerInput {
 
   message InputObjective {
     string id = 1;
-    string description = 2;
+    string goal = 2;
     string expectation = 3;
   }
 

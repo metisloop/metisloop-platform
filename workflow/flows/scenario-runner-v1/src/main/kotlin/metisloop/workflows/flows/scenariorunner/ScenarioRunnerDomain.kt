@@ -52,7 +52,7 @@ class ScenarioRunnerDomain :
             this.objectives.add(
                 ScenarioRunnerAggregateKt.scenarioObjective {
                     this.id = eventObj.id
-                    this.description = eventObj.description
+                    this.goal = eventObj.goal
                     this.expectation = eventObj.expectation
                     // No steps added here - they will come from StepPrepared events
                 }
@@ -93,7 +93,7 @@ class ScenarioRunnerDomain :
             this.objectiveStatuses.add(
                 ScenarioRunnerAggregateKt.objectiveStatus {
                     this.objectiveId = objective.id
-                    this.objectiveDescription = objective.description
+                    this.objectiveGoal = objective.goal
                     this.completed = false
                     this.passed = false
                     this.totalStepsForObjective = 0 // Will be updated as steps are prepared
@@ -113,7 +113,7 @@ class ScenarioRunnerDomain :
             this.objectives.add(
                 ScenarioRunnerAggregateKt.scenarioObjective {
                     this.id = eventObj.id
-                    this.description = eventObj.description
+                    this.goal = eventObj.goal
                     this.expectation = eventObj.expectation
                     // No steps added here - they will come from StepPrepared events
                 }
@@ -136,7 +136,7 @@ class ScenarioRunnerDomain :
             this.objectiveStatuses.add(
                 ScenarioRunnerAggregateKt.objectiveStatus {
                     this.objectiveId = objective.id
-                    this.objectiveDescription = objective.description
+                    this.objectiveGoal = objective.goal
                     this.completed = false
                     this.passed = false
                     this.totalStepsForObjective = 0 // Will be updated as steps are prepared

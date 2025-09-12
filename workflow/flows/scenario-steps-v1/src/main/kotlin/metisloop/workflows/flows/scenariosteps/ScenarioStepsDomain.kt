@@ -36,7 +36,7 @@ class ScenarioStepsDomain :
         aggregate: ScenarioStepsAggregate,
         event: ScenarioStepsEvent.FlowStarted,
     ): ScenarioStepsAggregate = scenarioStepsAggregate {
-        this.objectiveDescription = event.objectiveDescription
+        this.objectiveGoal = event.objectiveGoal
         this.validationTarget = event.validationTarget
         this.persona =
             ScenarioStepsAggregateKt.persona {

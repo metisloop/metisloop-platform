@@ -18,10 +18,10 @@ class ScenarioStepsInputBuilder {
         return this
     }
 
-    fun setObjective(description: String, expectation: String): ScenarioStepsInputBuilder {
+    fun setObjective(goal: String, expectation: String): ScenarioStepsInputBuilder {
         this.inputObjective = inputObjective {
             this.expectation = expectation
-            this.description = description
+            this.goal = goal
         }
         return this
     }

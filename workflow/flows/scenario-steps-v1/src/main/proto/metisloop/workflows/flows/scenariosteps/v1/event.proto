@@ -12,7 +12,7 @@ message ScenarioStepsEvent {
   }
 
   message FlowStarted {
-    string objective_description = 1;
+    string objective_goal = 1;
     string validation_target = 2;
     Persona persona = 3;
   }

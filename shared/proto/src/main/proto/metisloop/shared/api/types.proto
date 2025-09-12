@@ -16,4 +16,3 @@ message ResponseStatus {
     STATUS_CODE_INTERNAL_ERROR = 4; // general server error
   }
 }
-

@@ -5,7 +5,7 @@ package metisloop.workflows.flows.scenariosteps.v1;
 option java_multiple_files = true;
 
 message ScenarioStepsAggregate {
-  string objective_description = 1;
+  string objective_goal = 1;
   string validation_target = 2;
   Persona persona = 3;
   repeated Step generated_steps = 4;
