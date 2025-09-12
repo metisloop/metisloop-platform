@@ -1,4 +1,4 @@
-package metisloop.services.model.api.builder
+package metisloop.services.model.app.api.builder
 
 import com.google.protobuf.Struct
 import com.google.protobuf.util.JsonFormat

@@ -19,7 +19,7 @@ fun main() = testSafely {
                             listOf(
                                 inputObjective {
                                     id = "1234"
-                                    description = "User can successfully login to the application"
+                                    goal = "User can successfully login to the application"
                                     expectation = "Login page displays welcome message"
                                 }
                             )

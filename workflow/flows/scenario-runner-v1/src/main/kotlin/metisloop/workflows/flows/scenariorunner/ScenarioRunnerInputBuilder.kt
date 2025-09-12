@@ -32,7 +32,7 @@ class ExploratoryInputBuilder {
             inputObjective {
                 this.id = id
                 this.expectation = expectation
-                this.description = description
+                this.goal = description
             }
         )
         return this
@@ -64,7 +64,7 @@ class RegressionInputBuilder {
             regressionInputObjective {
                     this.objective = inputObjective {
                         this.id = id
-                        this.description = description
+                        this.goal = description
                         this.expectation = expectation
                     }
                 }

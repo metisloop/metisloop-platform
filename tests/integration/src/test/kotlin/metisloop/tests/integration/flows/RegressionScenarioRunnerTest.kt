@@ -84,12 +84,12 @@ class RegressionScenarioRunnerTest {
         assertTrue { flowEvents[20].hasScenarioCompleted() }
     }
 
-    private fun createObjective(id: String, description: String, stepCount: Int) =
+    private fun createObjective(id: String, goal: String, stepCount: Int) =
         regressionInputObjective {
             this.objective = inputObjective {
                 this.id = id
-                this.description = description
-                this.expectation = "Expected result for $description"
+                this.goal = goal
+                this.expectation = "Expected result for $goal"
             }
             repeat(stepCount) { stepIndex ->
                 this.steps.add(

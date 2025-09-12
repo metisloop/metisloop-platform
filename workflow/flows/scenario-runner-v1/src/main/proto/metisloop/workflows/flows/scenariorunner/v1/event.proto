@@ -29,15 +29,15 @@ message ScenarioRunnerEvent {
 
   message ObjectiveStarted {
     string objective_id = 1;
-    string objective_description = 2;
+    string objective_goal = 2;
   }
 
-  message StepPrepared{
+  message StepPrepared {
     string objective_id = 1;
     Step generated_step = 2;
   }
 
-  message StepStarted{
+  message StepStarted {
     string objective_id = 1;
     string step_id = 2;
   }
@@ -52,7 +52,7 @@ message ScenarioRunnerEvent {
 
   message ObjectiveCompleted {
     string objective_id = 1;
-    string objective_description = 2;
+    string objective_goal = 2;
     bool overall_passed = 3;
     int32 total_steps = 4;
     int32 passed_steps = 5;
@@ -74,7 +74,7 @@ message ScenarioRunnerEvent {
 
   message ScenarioObjective {
     string id = 1;
-    string description = 2;
+    string goal = 2;
     string expectation = 3;
     repeated Step steps = 4;
   }

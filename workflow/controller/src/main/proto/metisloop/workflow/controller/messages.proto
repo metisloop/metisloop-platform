@@ -3,8 +3,8 @@ syntax = "proto3";
 package metisloop.workflow.controller;
 
 import "google/protobuf/timestamp.proto";
-import "metisloop/shared/proto/types.proto";
 import "metisloop/shared/api/types.proto";
+import "metisloop/shared/proto/types.proto";
 import "metisloop/workflow/domain/lifecycle.proto";
 
 option java_multiple_files = true;

@@ -1,4 +1,4 @@
-package metisloop.services.model.api.verticle
+package metisloop.services.model.app.api.verticle
 
 import com.openai.client.OpenAIClient
 import com.openai.models.chat.completions.ChatCompletion
@@ -9,11 +9,11 @@ import metisloop.services.model.api.ChatGenerationRequest
 import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.SubmitGenerationResponseKt
-import metisloop.services.model.api.builder.ChatRequestBuilder
-import metisloop.services.model.api.builder.ChatResponseBuilder
-import metisloop.services.model.api.builder.ToolRequestBuilder
-import metisloop.services.model.api.builder.ToolResponseBuilder
 import metisloop.services.model.app.ModelServiceConst
+import metisloop.services.model.app.api.builder.ChatRequestBuilder
+import metisloop.services.model.app.api.builder.ChatResponseBuilder
+import metisloop.services.model.app.api.builder.ToolRequestBuilder
+import metisloop.services.model.app.api.builder.ToolResponseBuilder
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ModelVendor

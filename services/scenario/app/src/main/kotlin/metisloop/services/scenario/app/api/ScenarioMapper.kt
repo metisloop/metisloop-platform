@@ -88,7 +88,7 @@ object ScenarioMapper {
         objectiveStarted =
             ScenarioRunEventKt.objectiveStarted {
                 objectiveId = event.objectiveId
-                goal = event.objectiveDescription
+                goal = event.objectiveGoal
                 assertion = "BLAH"
                 startedAt = OffsetDateTime.now().asProtoTimestamp()
             }

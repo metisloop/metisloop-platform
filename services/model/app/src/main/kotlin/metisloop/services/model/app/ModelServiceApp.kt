@@ -3,10 +3,10 @@ package metisloop.services.model.app
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
-import metisloop.services.model.api.ModelService
-import metisloop.services.model.api.verticle.ChatGeneration
-import metisloop.services.model.api.verticle.ImageGeneration
 import metisloop.services.model.app.ModelServiceConst.Config.APP_CONFIG
+import metisloop.services.model.app.api.ModelService
+import metisloop.services.model.app.api.verticle.ChatGeneration
+import metisloop.services.model.app.api.verticle.ImageGeneration
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore

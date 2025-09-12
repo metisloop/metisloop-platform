@@ -18,4 +18,3 @@ message AlertSlackEvent {
   string id = 1;
   string message = 2;
 }
-

@@ -12,7 +12,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.ControllerEvent
 
 @Suppress("unused")
-class EventPersister(private val flowContext: FlowContext) : BaseVerticle() {
+class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
     private val flowRunsDao = flowContext.daoFactory.createFlowRunsDao()
@@ -26,13 +26,8 @@ class EventPersister(private val flowContext: FlowContext) : BaseVerticle() {
     suspend fun onControllerEvent(message: Message<ControllerEvent>) {
         val event = message.body()
         val runId = event.runId
-        val eventBytes = event.toByteArray()
-
+        notify(event)
         persistWithRetry(runId, event.sequenceNumber, event)
-
-        if (event.hasLifecycleEvent()) {
-            val lifecyckleEvent = event.lifecycleEvent
-        }
     }
 
     private suspend fun persistWithRetry(
@@ -75,6 +70,24 @@ class EventPersister(private val flowContext: FlowContext) : BaseVerticle() {
                 )
                 delay(delayMillis) // suspend instead of blocking
                 attempt++
+            }
+        }
+    }
+
+    private fun notify(event: ControllerEvent) {
+        if (!event.hasLifecycleEvent()) {
+            return
+        }
+        val lifecycleEvent = event.lifecycleEvent
+        when {
+            lifecycleEvent.hasFlowStarted() -> {
+                notifySlack("Flow ${event.flowName} has Started", ":rocket:")
+            }
+            lifecycleEvent.hasFlowCompleted() -> {
+                notifySlack("Flow ${event.flowName} has Completed", ":white_check_mark:")
+            }
+            lifecycleEvent.hasFlowFailed() -> {
+                notifySlack("Flow ${event.flowName} has Failed", ":interrobang:")
             }
         }
     }

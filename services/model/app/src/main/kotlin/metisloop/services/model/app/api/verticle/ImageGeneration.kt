@@ -1,4 +1,4 @@
-package metisloop.services.model.api.verticle
+package metisloop.services.model.app.api.verticle
 
 import com.google.protobuf.ByteString
 import com.openai.client.OpenAIClient

@@ -36,6 +36,8 @@ class CreateFlow(context: FlowContext) : BaseVerticle() {
 
             logInfo("Created new Flow with id $flowId")
 
+            notifySlack("Flow Created for ${request.flowName}", ":twisted_rightwards_arrows:")
+
             message.reply(
                 createFlowResponse {
                     this.status = successStatus()

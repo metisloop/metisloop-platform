@@ -9,10 +9,10 @@ message ScenarioStepsInput {
   InputPersona persona = 2;
 
   message InputObjective {
-    string description = 1;
+    string goal = 1;
     string expectation = 2;
   }
-  
+
   message InputPersona {
     string description = 1;
     repeated string traits = 2;

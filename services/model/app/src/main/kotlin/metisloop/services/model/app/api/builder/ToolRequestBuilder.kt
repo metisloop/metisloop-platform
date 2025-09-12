@@ -1,4 +1,4 @@
-package metisloop.services.model.api.builder
+package metisloop.services.model.app.api.builder
 
 import com.openai.core.JsonValue
 import com.openai.models.FunctionDefinition
