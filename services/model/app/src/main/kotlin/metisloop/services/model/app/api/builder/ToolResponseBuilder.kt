@@ -1,9 +1,9 @@
-package metisloop.services.model.api.builder
+package metisloop.services.model.app.api.builder
 
 import com.openai.models.chat.completions.ChatCompletionMessage
 import io.vertx.core.json.JsonObject
-import metisloop.services.model.api.SubmitGenerationResponse
-import metisloop.services.model.api.ToolCall
+import metisloop.services.model.app.api.SubmitGenerationResponse
+import metisloop.services.model.app.api.ToolCall
 
 /** Handles tool call response processing */
 class ToolResponseBuilder {

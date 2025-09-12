@@ -1,8 +1,8 @@
-package metisloop.services.model.api.client
+package metisloop.services.model.app.api.client
 
-import metisloop.services.model.api.GenerationType
-import metisloop.services.model.api.ImageGenerationRequest
-import metisloop.services.model.api.SubmitGenerationRequest
+import metisloop.services.model.app.api.GenerationType
+import metisloop.services.model.app.api.ImageGenerationRequest
+import metisloop.services.model.app.api.SubmitGenerationRequest
 import metisloop.shared.lib.ModelConstants
 import metisloop.shared.lib.ext.toByteString
 import metisloop.shared.proto.ModelVendor

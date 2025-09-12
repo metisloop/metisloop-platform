@@ -1,4 +1,4 @@
-package metisloop.services.model.api.verticle
+package metisloop.services.model.app.api.verticle
 
 import com.google.protobuf.ByteString
 import com.openai.client.OpenAIClient
@@ -13,10 +13,10 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.util.Base64
 import kotlin.jvm.optionals.getOrNull
-import metisloop.services.model.api.ImageGenerationRequest
-import metisloop.services.model.api.SubmitGenerationRequest
-import metisloop.services.model.api.SubmitGenerationResponse
-import metisloop.services.model.api.SubmitGenerationResponseKt
+import metisloop.services.model.app.api.ImageGenerationRequest
+import metisloop.services.model.app.api.SubmitGenerationRequest
+import metisloop.services.model.app.api.SubmitGenerationResponse
+import metisloop.services.model.app.api.SubmitGenerationResponseKt
 import metisloop.services.model.app.ModelServiceConst
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler

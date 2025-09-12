@@ -1,12 +1,12 @@
-package metisloop.services.model.api.tools
+package metisloop.services.model.app.api.tools
 
 import io.mockk.mockk
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
-import metisloop.services.model.api.ToolCall
-import metisloop.services.model.api.toolCall
+import metisloop.services.model.app.api.ToolCall
+import metisloop.services.model.app.api.toolCall
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Test

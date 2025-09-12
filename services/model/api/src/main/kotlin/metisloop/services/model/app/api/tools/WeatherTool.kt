@@ -1,9 +1,9 @@
-package metisloop.services.model.api.tools
+package metisloop.services.model.app.api.tools
 
-import metisloop.services.model.api.ParameterSchema
-import metisloop.services.model.api.Tool
-import metisloop.services.model.api.ToolCall
-import metisloop.services.model.api.tool
+import metisloop.services.model.app.api.ParameterSchema
+import metisloop.services.model.app.api.Tool
+import metisloop.services.model.app.api.ToolCall
+import metisloop.services.model.app.api.tool
 
 /**
  * Built-in weather tool that simulates weather data lookup. This serves as an example tool and can

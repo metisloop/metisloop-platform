@@ -1,9 +1,9 @@
-package metisloop.services.model.api.builder
+package metisloop.services.model.app.api.builder
 
 import com.google.protobuf.Struct
 import com.google.protobuf.util.JsonFormat
 import com.openai.models.chat.completions.ChatCompletionMessage
-import metisloop.services.model.api.SubmitGenerationResponse
+import metisloop.services.model.app.api.SubmitGenerationResponse
 
 /** Handles chat content response processing (text vs JSON) */
 class ChatResponseBuilder {

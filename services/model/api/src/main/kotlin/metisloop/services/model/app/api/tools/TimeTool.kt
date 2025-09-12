@@ -1,12 +1,12 @@
-package metisloop.services.model.api.tools
+package metisloop.services.model.app.api.tools
 
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import metisloop.services.model.api.ParameterSchema
-import metisloop.services.model.api.Tool
-import metisloop.services.model.api.ToolCall
-import metisloop.services.model.api.tool
+import metisloop.services.model.app.api.ParameterSchema
+import metisloop.services.model.app.api.Tool
+import metisloop.services.model.app.api.ToolCall
+import metisloop.services.model.app.api.tool
 
 /**
  * Built-in time tool that provides current time information for different timezones. This serves as

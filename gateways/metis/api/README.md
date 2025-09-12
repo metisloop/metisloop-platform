@@ -211,8 +211,8 @@ grpcurl -d '{
 grpcurl -d '{
   "name": "E-commerce checkout test",
   "description": "Test complete checkout flow",
-  "persona_id": "2cbdecfa-891d-4987-9909-c10446692ccd",
-  "scenario_type": "SCENARIO_TYPE_EXPLORATORY",
+  "persona_id": "296d4d68-c374-44e2-8448-c71043ca6176",
+  "scenario_type": "SCENARIO_TYPE_REGRESSION",
   "initial_url": "https://shop.example.com",
   "objectives": [
     {
@@ -229,7 +229,7 @@ grpcurl -d '{
 
 ```shell
 grpcurl -d '{
-  "scenario_id": "e4c8663d-0d3f-4775-9abd-f2b9f2384628"
+  "scenario_id": "d6716a82-1cc3-4167-85f5-5d08d6aacba2"
 }' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/RunScenario
 ```
 

@@ -1,13 +1,13 @@
-package metisloop.services.model.api.builder
+package metisloop.services.model.app.api.builder
 
 import com.openai.core.JsonValue
 import com.openai.models.FunctionDefinition
 import com.openai.models.FunctionParameters
 import com.openai.models.chat.completions.ChatCompletionCreateParams
 import com.openai.models.chat.completions.ChatCompletionFunctionTool
-import metisloop.services.model.api.ChatGenerationRequest
-import metisloop.services.model.api.ParameterSchema
-import metisloop.services.model.api.Tool
+import metisloop.services.model.app.api.ChatGenerationRequest
+import metisloop.services.model.app.api.ParameterSchema
+import metisloop.services.model.app.api.Tool
 
 /** Handles all tool-related operations */
 class ToolRequestBuilder {

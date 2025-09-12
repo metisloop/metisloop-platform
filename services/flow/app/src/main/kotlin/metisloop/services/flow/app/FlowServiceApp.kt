@@ -15,7 +15,7 @@ import metisloop.services.flow.app.api.verticles.StreamFlowRunVerticle
 import metisloop.services.flow.app.api.verticles.SubmitFlowRunInput
 import metisloop.services.flow.db.FlowDaoFactory
 import metisloop.services.flow.db.FlowDbConst
-import metisloop.services.model.api.client.ModelServiceClient
+import metisloop.services.model.app.api.client.ModelServiceClient
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore

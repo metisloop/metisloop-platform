@@ -1,6 +1,6 @@
 package metisloop.test.sandbox.services
 
-import metisloop.services.model.api.client.singleTextMessage
+import metisloop.services.model.app.api.client.singleTextMessage
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely {
