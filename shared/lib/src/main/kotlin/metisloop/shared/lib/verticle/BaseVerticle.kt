@@ -25,6 +25,8 @@ import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.AppManifest
 import metisloop.shared.lib.app.ManifestDetails
 import metisloop.shared.lib.ext.fail
+import metisloop.shared.lib.lang.NotFoundException
+import metisloop.shared.lib.lang.ValidationException
 import org.slf4j.LoggerFactory
 
 abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleContext.DEFAULT) :
@@ -74,6 +76,14 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
                     )
                     msg.replyAddress()?.run { msg.fail(ErrorResponses.REQUEST_ERROR_RESPONSE) }
                 }
+        } catch (e: ValidationException) {
+            msg.replyAddress()?.run {
+                msg.fail(ErrorResponses.VALIDATION_ERROR_RESPONSE.copy(message = e.message!!))
+            }
+        } catch (e: NotFoundException) {
+            msg.replyAddress()?.run {
+                msg.fail(ErrorResponses.NOT_FOUND_ERROR_RESPONSE.copy(message = e.message!!))
+            }
         } catch (e: Exception) {
             logError("Error processing message ${msgClass.simpleName}", e)
             msg.replyAddress()?.run { msg.fail(ErrorResponses.INTERNAL_ERROR_RESPONSE) }
