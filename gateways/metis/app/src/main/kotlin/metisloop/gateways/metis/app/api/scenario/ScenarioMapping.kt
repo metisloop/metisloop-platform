@@ -4,7 +4,14 @@ import metisloop.gateways.metis.api.CreateScenarioRequest as GatewayCreateReques
 import metisloop.gateways.metis.api.ListScenarioRunsRequest
 import metisloop.gateways.metis.api.Scenario
 import metisloop.gateways.metis.api.ScenarioRun
-import metisloop.gateways.metis.api.ScenarioRunEvent
+import metisloop.gateways.metis.api.ScenarioRunEventKt.StepExecutedKt.assets
+import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveCompleted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStarted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunCompleted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunStarted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.stepExecuted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.stepGenerated
+import metisloop.gateways.metis.api.ScenarioRunEventKt.stepStarted
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.scenario
 import metisloop.gateways.metis.api.scenarioRun
@@ -120,82 +127,82 @@ fun asServiceStreamRequest(request: StreamScenarioRunRequest) =
     ServiceStreamRequest.newBuilder().setRunId(request.runId).build()
 
 fun asGatewayEvent(event: ServiceScenarioRunEvents.ScenarioRunStarted) = scenarioRunEvent {
-    this.scenarioRunStarted =
-        ScenarioRunEvent.ScenarioRunStarted.newBuilder()
-            .setRunId(event.runId)
-            .setScenarioId(event.scenarioId)
-            .setInitialUrl(event.initialUrl)
-            .setStartedAt(event.startedAt)
-            .build()
+    this.scenarioRunStarted = scenarioRunStarted {
+        runId = event.runId
+        scenarioId = event.scenarioId
+        initialUrl = event.initialUrl
+        startedAt = event.startedAt
+    }
 }
 
 fun asGatewayEvent(event: ServiceScenarioRunEvents.ObjectiveStarted) = scenarioRunEvent {
-    this.objectiveStarted =
-        ScenarioRunEvent.ObjectiveStarted.newBuilder()
-            .setObjectiveId(event.objectiveId)
-            .setGoal(event.goal)
-            .apply { if (event.hasAssertion()) setAssertion(event.assertion) }
-            .setStartedAt(event.startedAt)
-            .build()
+    this.objectiveStarted = objectiveStarted {
+        objectiveId = event.objectiveId
+        goal = event.goal
+        if (event.hasAssertion()) {
+            assertion = event.assertion
+        }
+        startedAt = event.startedAt
+    }
 }
 
 fun asGatewayEvent(event: ServiceScenarioRunEvents.ObjectiveCompleted) = scenarioRunEvent {
-    this.objectiveCompleted =
-        ScenarioRunEvent.ObjectiveCompleted.newBuilder()
-            .setObjectiveId(event.objectiveId)
-            .setSuccessful(event.successful)
-            .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
-            .setCompletedAt(event.completedAt)
-            .build()
+    this.objectiveCompleted = objectiveCompleted {
+        objectiveId = event.objectiveId
+        successful = event.successful
+        if (event.hasErrorMessage()) {
+            errorMessage = event.errorMessage
+        }
+        completedAt = event.completedAt
+    }
 }
 
 fun asGatewayEvent(event: ServiceScenarioRunEvents.StepStarted) = scenarioRunEvent {
-    this.stepStarted =
-        ScenarioRunEvent.StepStarted.newBuilder()
-            .setStepId(event.stepId)
-            .setObjectiveId(event.objectiveId)
-            .setStepNumber(event.stepNumber)
-            .setStartedAt(event.startedAt)
-            .build()
+    this.stepStarted = stepStarted {
+        stepId = event.stepId
+        objectiveId = event.objectiveId
+        stepNumber = event.stepNumber
+        startedAt = event.startedAt
+    }
 }
 
 fun asGatewayEvent(event: ServiceScenarioRunEvents.StepGenerated) = scenarioRunEvent {
-    this.stepGenerated =
-        ScenarioRunEvent.StepGenerated.newBuilder()
-            .setStepId(event.stepId)
-            .setObjectiveId(event.objectiveId)
-            .setStepNumber(event.stepNumber)
-            .setDescription(event.description)
-            .setGeneratedAt(event.generatedAt)
-            .build()
+    this.stepGenerated = stepGenerated {
+        stepId = event.stepId
+        objectiveId = event.objectiveId
+        stepNumber = event.stepNumber
+        description = event.description
+        generatedAt = event.generatedAt
+    }
 }
 
 fun asGatewayEvent(event: ServiceScenarioRunEvents.StepExecuted) = scenarioRunEvent {
-    this.stepExecuted =
-        ScenarioRunEvent.StepExecuted.newBuilder()
-            .setStepId(event.stepId)
-            .setObjectiveId(event.objectiveId)
-            .setStepNumber(event.stepNumber)
-            .setDescription(event.description)
-            .setSuccessful(event.successful)
-            .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
-            .setAssets(
-                ScenarioRunEvent.StepExecuted.Assets.newBuilder()
-                    .addAllScreenshotUrl(event.assets.screenshotUrlList)
-                    .setHtmlSnapshotUrl(event.assets.htmlSnapshotUrl)
-                    .setRecordingUrl(event.assets.recordingUrl)
-                    .build()
-            )
-            .setExecutedAt(event.executedAt)
-            .build()
+    this.stepExecuted = stepExecuted {
+        stepId = event.stepId
+        objectiveId = event.objectiveId
+        stepNumber = event.stepNumber
+        description = event.description
+        successful = event.successful
+        if (event.hasErrorMessage()) {
+            errorMessage = event.errorMessage
+        }
+        executedAt = event.executedAt
+        assets = assets {
+            val serviceAssets = event.assets
+            screenshotUrl.addAll(serviceAssets.screenshotUrlList)
+            htmlSnapshotUrl = serviceAssets.htmlSnapshotUrl
+            recordingUrl = serviceAssets.recordingUrl
+        }
+    }
 }
 
 fun asGatewayEvent(event: ServiceScenarioRunEvents.ScenarioRunCompleted) = scenarioRunEvent {
-    this.scenarioRunCompleted =
-        ScenarioRunEvent.ScenarioRunCompleted.newBuilder()
-            .setRunId(event.runId)
-            .setSuccessful(event.successful)
-            .apply { if (event.hasErrorMessage()) setErrorMessage(event.errorMessage) }
-            .setCompletedAt(event.completedAt)
-            .build()
+    this.scenarioRunCompleted = scenarioRunCompleted {
+        runId = event.runId
+        successful = event.successful
+        if (event.hasErrorMessage()) {
+            errorMessage = event.errorMessage
+        }
+        completedAt = event.completedAt
+    }
 }

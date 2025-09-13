@@ -230,6 +230,10 @@ class ScenarioStreamingIntegrationTest {
                                     assertEquals(runId, event.scenarioRunStarted.runId)
                                     assertEquals(scenarioId, event.scenarioRunStarted.scenarioId)
                                     assertTrue(event.scenarioRunStarted.hasStartedAt())
+                                    assertEquals(
+                                        testData.initialUrl,
+                                        event.scenarioRunStarted.initialUrl,
+                                    )
                                 }
 
                                 ScenarioRunEvent.EventCase.OBJECTIVE_STARTED -> {

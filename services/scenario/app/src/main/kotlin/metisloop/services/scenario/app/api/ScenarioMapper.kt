@@ -146,6 +146,7 @@ object ScenarioMapper {
                     stepId = event.stepId
                     objectiveId = event.objectiveId
                     stepNumber = event.stepNumber
+                    startedAt = metadata.createdAt
                 }
         }
 
