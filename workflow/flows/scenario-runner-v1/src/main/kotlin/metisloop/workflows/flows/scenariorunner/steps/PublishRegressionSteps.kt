@@ -25,13 +25,13 @@ class PublishRegressionSteps : StepNodeVerticle<ScenarioRunnerAggregate, Scenari
                     this.stepPrepared = stepPrepared {
                         this.objectiveId = objectiveId
                         this.stepId = step.id
-                        this.stepIndex = index + 1
+                        this.stepNumber = index + 1
                         this.generatedStep =
                             ScenarioRunnerEventKt.step {
                                 this.id = step.id
                                 this.name = step.name
                                 this.description = step.description
-                                this.stepIndex = index + 1
+                                this.stepNumber = index + 1
                             }
                     }
                 }

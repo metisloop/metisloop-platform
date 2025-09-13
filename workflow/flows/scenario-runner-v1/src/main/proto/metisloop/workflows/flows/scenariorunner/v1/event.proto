@@ -35,20 +35,20 @@ message ScenarioRunnerEvent {
   message StepPrepared {
     string objective_id = 1;
     string step_id = 2;
-    int32 step_index = 3;
+    int32 step_number = 3;
     Step generated_step = 4;
   }
 
   message StepStarted {
     string objective_id = 1;
     string step_id = 2;
-    int32 step_index = 3;
+    int32 step_number = 3;
   }
 
   message StepCompleted {
     string objective_id = 1;
     string step_id = 2;
-    int32 step_index = 3;
+    int32 step_number = 3;
     string step_name = 4;
     bool passed = 5;
     string result_message = 6;
@@ -87,7 +87,7 @@ message ScenarioRunnerEvent {
     string id = 1;
     string name = 2;
     string description = 3;
-    int32 step_index = 4;
+    int32 step_number = 4;
   }
 
   message ScenarioPersona {

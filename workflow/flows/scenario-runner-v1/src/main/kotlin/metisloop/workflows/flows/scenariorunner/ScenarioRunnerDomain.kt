@@ -69,7 +69,7 @@ class ScenarioRunnerDomain :
                                     this.id = step.id
                                     this.name = step.name
                                     this.description = step.description
-                                    this.stepIndex = step.stepIndex
+                                    this.stepNumber = step.stepNumber
                                 }
                             )
                         }
@@ -166,7 +166,7 @@ class ScenarioRunnerDomain :
                                     this.id = event.generatedStep.id
                                     this.name = event.generatedStep.name
                                     this.description = event.generatedStep.description
-                                    this.stepIndex = event.stepIndex
+                                    this.stepNumber = event.stepNumber
                                 }
                             )
                         }
@@ -193,7 +193,7 @@ class ScenarioRunnerDomain :
                                     this.executed = false
                                     this.passed = false
                                     this.resultMessage = ""
-                                    this.stepIndex = event.stepIndex
+                                    this.stepNumber = event.stepNumber
                                 }
                             )
                         }

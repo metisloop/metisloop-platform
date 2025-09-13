@@ -40,13 +40,13 @@ class GenerateExploratorySteps(private val nodeConext: NodeConext) :
                     this.stepPrepared = stepPrepared {
                         this.objectiveId = objectiveId
                         this.stepId = stepId
-                        this.stepIndex = index + 1
+                        this.stepNumber = index + 1
                         this.generatedStep =
                             ScenarioRunnerEventKt.step {
                                 this.id = stepId
                                 this.name = step.name
                                 this.description = step.description
-                                this.stepIndex = index + 1
+                                this.stepNumber = index + 1
                             }
                     }
                 }
