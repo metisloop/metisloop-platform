@@ -249,6 +249,8 @@ class ScenarioStreamingIntegrationTest {
                                 ScenarioRunEvent.EventCase.STEP_GENERATED -> {
                                     stepsGenerated++
                                     val stepEvent = event.stepGenerated
+                                    assertNotNull(stepEvent.stepId, "StepGenerated should have step_id")
+                                    assertTrue(stepEvent.stepId.isNotEmpty(), "StepGenerated step_id should not be empty")
                                     assertNotNull(stepEvent.objectiveId)
                                     assertTrue(stepEvent.stepNumber > 0)
                                     assertTrue(stepEvent.description.isNotEmpty())
@@ -258,6 +260,8 @@ class ScenarioStreamingIntegrationTest {
                                 ScenarioRunEvent.EventCase.STEP_EXECUTED -> {
                                     stepsExecuted++
                                     val stepEvent = event.stepExecuted
+                                    assertNotNull(stepEvent.stepId, "StepExecuted should have step_id")
+                                    assertTrue(stepEvent.stepId.isNotEmpty(), "StepExecuted step_id should not be empty")
                                     assertNotNull(stepEvent.objectiveId)
                                     assertTrue(stepEvent.stepNumber > 0)
                                     assertTrue(stepEvent.description.isNotEmpty())
