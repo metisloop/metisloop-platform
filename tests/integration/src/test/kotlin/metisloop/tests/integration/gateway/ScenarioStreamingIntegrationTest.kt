@@ -211,6 +211,7 @@ class ScenarioStreamingIntegrationTest {
             val stepIdToStepNumber = mutableMapOf<String, Int>()
             var successfulSteps = 0
             var failedSteps = 0
+            var stepNumber = 0
 
             runBlocking {
                 withTimeout(testData.timeoutMinutes.minutes) {
@@ -232,13 +233,15 @@ class ScenarioStreamingIntegrationTest {
                                 }
 
                                 ScenarioRunEvent.EventCase.OBJECTIVE_STARTED -> {
+                                    stepNumber = 0 // reset steps
                                     objectivesStarted++
                                     val objEvent = event.objectiveStarted
                                     assertNotNull(objEvent.objectiveId)
                                     assertTrue(objEvent.goal.isNotEmpty())
                                     assertTrue(objEvent.hasStartedAt())
 
-                                    // No need to reset step mapping - step IDs are unique across objectives
+                                    // No need to reset step mapping - step IDs are unique across
+                                    // objectives
 
                                     // Regression scenarios should have validation patterns
                                     if (testData.type == ScenarioType.SCENARIO_TYPE_REGRESSION) {
@@ -263,6 +266,7 @@ class ScenarioStreamingIntegrationTest {
                                     )
                                     assertNotNull(stepEvent.objectiveId)
                                     // Store step_id -> step_number mapping for later validation
+                                    assertEquals(++stepNumber, stepEvent.stepNumber)
                                     stepIdToStepNumber[stepEvent.stepId] = stepEvent.stepNumber
                                     assertTrue(stepEvent.description.isNotEmpty())
                                     assertTrue(stepEvent.hasGeneratedAt())
@@ -282,8 +286,15 @@ class ScenarioStreamingIntegrationTest {
                                     assertNotNull(stepEvent.objectiveId)
                                     // Validate step_number matches the one from STEP_GENERATED
                                     val expectedStepNumber = stepIdToStepNumber[stepEvent.stepId]
-                                    assertNotNull(expectedStepNumber, "Step ID ${stepEvent.stepId} should have been seen in STEP_GENERATED")
-                                    assertEquals(expectedStepNumber, stepEvent.stepNumber, "Step number should match STEP_GENERATED for step ${stepEvent.stepId}")
+                                    assertNotNull(
+                                        expectedStepNumber,
+                                        "Step ID ${stepEvent.stepId} should have been seen in STEP_GENERATED",
+                                    )
+                                    assertEquals(
+                                        expectedStepNumber,
+                                        stepEvent.stepNumber,
+                                        "Step number should match STEP_GENERATED for step ${stepEvent.stepId}",
+                                    )
                                     assertTrue(stepEvent.hasStartedAt())
                                 }
 
@@ -301,8 +312,15 @@ class ScenarioStreamingIntegrationTest {
                                     assertNotNull(stepEvent.objectiveId)
                                     // Validate step_number matches the one from STEP_GENERATED
                                     val expectedStepNumber = stepIdToStepNumber[stepEvent.stepId]
-                                    assertNotNull(expectedStepNumber, "Step ID ${stepEvent.stepId} should have been seen in STEP_GENERATED")
-                                    assertEquals(expectedStepNumber, stepEvent.stepNumber, "Step number should match STEP_GENERATED for step ${stepEvent.stepId}")
+                                    assertNotNull(
+                                        expectedStepNumber,
+                                        "Step ID ${stepEvent.stepId} should have been seen in STEP_GENERATED",
+                                    )
+                                    assertEquals(
+                                        expectedStepNumber,
+                                        stepEvent.stepNumber,
+                                        "Step number should match STEP_GENERATED for step ${stepEvent.stepId}",
+                                    )
                                     assertTrue(stepEvent.description.isNotEmpty())
                                     assertTrue(stepEvent.hasExecutedAt())
                                     assertTrue(stepEvent.hasAssets())
