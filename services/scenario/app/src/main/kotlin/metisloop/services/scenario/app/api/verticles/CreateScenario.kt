@@ -54,7 +54,8 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
         val scenarioType = request.scenarioType
         val regressionSteps = generateStepsIfNeeded(scenarioType, persona, objectives)
-        val runnerInput = buildRunnerInput(scenarioType, persona, objectives, regressionSteps)
+        val runnerInput =
+            buildRunnerInput(scenarioType, persona, objectives, regressionSteps, request.initialUrl)
         val flowId = createScenarioFlow(runnerInput)
 
         val scenarioId = persistScenario(request, flowId, objectives, regressionSteps)
@@ -100,12 +101,14 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         persona: Persona,
         objectives: List<ObjectiveWithId>,
         regressionSteps: List<StepWithIds>,
+        initialUrl: String,
     ): ScenarioRunnerInput { // Could be a sealed type if builders share a parent
         return when {
             scenarioType.isExploratory() -> {
                 ExploratoryInputBuilder()
                     .apply {
                         setPeronsa(persona.name, persona.traitsList.map { it.name })
+                        setInitialUrl(initialUrl)
                         objectives.forEach {
                             addObjective(
                                 it.objectiveId,
@@ -120,6 +123,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                 RegressionInputBuilder()
                     .apply {
                         setPeronsa(persona.name, persona.traitsList.map { it.name })
+                        setInitialUrl(initialUrl)
                         val stepsByObjective = regressionSteps.groupBy { it.objectiveId }
                         objectives.forEach { obj ->
                             addObjective(

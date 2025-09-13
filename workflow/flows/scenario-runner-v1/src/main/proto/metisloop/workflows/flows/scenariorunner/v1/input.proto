@@ -13,6 +13,7 @@ message ScenarioRunnerInput {
   message RegressionInput {
     repeated RegressionInputObjective objectives = 1;
     InputPersona persona = 2;
+    string initial_url = 3;
 
     message RegressionInputObjective {
       InputObjective objective = 1;
@@ -29,6 +30,7 @@ message ScenarioRunnerInput {
   message ExploratoryInput {
     repeated InputObjective objectives = 1;
     InputPersona persona = 2;
+    string initial_url = 3;
   }
 
   message InputObjective {

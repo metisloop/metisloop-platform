@@ -18,6 +18,7 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
                         regressionScenarioStarted = regressionScenarioStarted {
                             this.persona = persona
                             this.objectives.addAll(objectives)
+                            this.initialUrl = input.regressionInput.initialUrl
                         }
                     }
                 )
@@ -29,6 +30,7 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
                         exploratoryScenarioStarted = exploratoryScenarioStarted {
                             this.persona = persona
                             this.objectives.addAll(objectives)
+                            this.initialUrl = input.exploratoryInput.initialUrl
                         }
                     }
                 )

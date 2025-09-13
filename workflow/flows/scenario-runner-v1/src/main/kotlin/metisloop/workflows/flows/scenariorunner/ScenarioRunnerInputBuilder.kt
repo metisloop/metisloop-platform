@@ -14,12 +14,18 @@ class ExploratoryInputBuilder {
 
     private lateinit var inputPersona: ScenarioRunnerInput.InputPersona
     private val exploratoryObjectives = mutableListOf<ScenarioRunnerInput.InputObjective>()
+    private lateinit var initialUrl: String
 
     fun setPeronsa(description: String, traits: List<String>): ExploratoryInputBuilder {
         inputPersona = inputPersona {
             this.traits.addAll(traits)
             this.description = description
         }
+        return this
+    }
+
+    fun setInitialUrl(url: String): ExploratoryInputBuilder {
+        this.initialUrl = url
         return this
     }
 
@@ -42,6 +48,7 @@ class ExploratoryInputBuilder {
         this.exploratoryInput = exploratoryInput {
             this.persona = inputPersona
             this.objectives.addAll(exploratoryObjectives)
+            this.initialUrl = this@ExploratoryInputBuilder.initialUrl
         }
     }
 }
@@ -50,12 +57,18 @@ class RegressionInputBuilder {
 
     private lateinit var inputPersona: ScenarioRunnerInput.InputPersona
     private val idToObjective = mutableMapOf<String, RegressionInputObjective.Builder>()
+    private lateinit var initialUrl: String
 
     fun setPeronsa(description: String, traits: List<String>): RegressionInputBuilder {
         inputPersona = inputPersona {
             this.traits.addAll(traits)
             this.description = description
         }
+        return this
+    }
+
+    fun setInitialUrl(url: String): RegressionInputBuilder {
+        this.initialUrl = url
         return this
     }
 
@@ -93,6 +106,7 @@ class RegressionInputBuilder {
         this.regressionInput = regressionInput {
             this.persona = inputPersona
             this.objectives.addAll(idToObjective.values.map { it.build() })
+            this.initialUrl = this@RegressionInputBuilder.initialUrl
         }
     }
 }
