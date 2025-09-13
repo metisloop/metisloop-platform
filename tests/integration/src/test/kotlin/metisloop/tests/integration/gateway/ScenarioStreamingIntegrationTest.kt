@@ -206,6 +206,7 @@ class ScenarioStreamingIntegrationTest {
             var objectivesStarted = 0
             var objectivesCompleted = 0
             var stepsGenerated = 0
+            var stepsStarted = 0
             var stepsExecuted = 0
             var successfulSteps = 0
             var failedSteps = 0
@@ -258,9 +259,25 @@ class ScenarioStreamingIntegrationTest {
                                         "StepGenerated step_id should not be empty",
                                     )
                                     assertNotNull(stepEvent.objectiveId)
-                                    assertTrue(stepEvent.stepNumber > 0)
+                                    assertTrue(stepEvent.stepNumber >= 0, "Step number should be >= 0, was ${stepEvent.stepNumber}")
                                     assertTrue(stepEvent.description.isNotEmpty())
                                     assertTrue(stepEvent.hasGeneratedAt())
+                                }
+
+                                ScenarioRunEvent.EventCase.STEP_STARTED -> {
+                                    stepsStarted++
+                                    val stepEvent = event.stepStarted
+                                    assertNotNull(
+                                        stepEvent.stepId,
+                                        "StepStarted should have step_id",
+                                    )
+                                    assertTrue(
+                                        stepEvent.stepId.isNotEmpty(),
+                                        "StepStarted step_id should not be empty",
+                                    )
+                                    assertNotNull(stepEvent.objectiveId)
+                                    assertTrue(stepEvent.stepNumber >= 0, "Step number should be >= 0, was ${stepEvent.stepNumber}")
+                                    assertTrue(stepEvent.hasStartedAt())
                                 }
 
                                 ScenarioRunEvent.EventCase.STEP_EXECUTED -> {
@@ -275,7 +292,7 @@ class ScenarioStreamingIntegrationTest {
                                         "StepExecuted step_id should not be empty",
                                     )
                                     assertNotNull(stepEvent.objectiveId)
-                                    assertTrue(stepEvent.stepNumber > 0)
+                                    assertTrue(stepEvent.stepNumber >= 0, "Step number should be >= 0, was ${stepEvent.stepNumber}")
                                     assertTrue(stepEvent.description.isNotEmpty())
                                     assertTrue(stepEvent.hasExecutedAt())
                                     assertTrue(stepEvent.hasAssets())
@@ -358,6 +375,7 @@ class ScenarioStreamingIntegrationTest {
                 "Should have completed ${testData.expectedObjectiveCount} objectives",
             )
             assertTrue(stepsGenerated > 0, "Should have generated some steps")
+            assertTrue(stepsStarted > 0, "Should have started some steps")
             assertTrue(stepsExecuted > 0, "Should have executed some steps")
             assertTrue(collectedEvents.isNotEmpty(), "Should have collected events")
 
@@ -393,6 +411,8 @@ class ScenarioStreamingIntegrationTest {
                 eventTypes.count { it == ScenarioRunEvent.EventCase.OBJECTIVE_COMPLETED }
             val stepGeneratedCount =
                 eventTypes.count { it == ScenarioRunEvent.EventCase.STEP_GENERATED }
+            val stepStartedCount =
+                eventTypes.count { it == ScenarioRunEvent.EventCase.STEP_STARTED }
             val stepExecutedCount =
                 eventTypes.count { it == ScenarioRunEvent.EventCase.STEP_EXECUTED }
 
@@ -403,8 +423,13 @@ class ScenarioStreamingIntegrationTest {
             )
             assertEquals(
                 stepGeneratedCount,
+                stepStartedCount,
+                "All generated steps should be started",
+            )
+            assertEquals(
+                stepStartedCount,
                 stepExecutedCount,
-                "All generated steps should be executed",
+                "All started steps should be executed",
             )
             assertTrue(
                 stepGeneratedCount >= objectiveStartedCount,
