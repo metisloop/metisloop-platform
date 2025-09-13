@@ -1,7 +1,7 @@
 package metisloop.services.scenario.app.api
 
-import java.time.OffsetDateTime
 import metisloop.services.flow.api.FlowRun.FlowRunStatus
+import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.scenario.api.Scenario
 import metisloop.services.scenario.api.ScenarioRun
 import metisloop.services.scenario.api.ScenarioRunEventKt
@@ -74,93 +74,124 @@ object ScenarioMapper {
         }
     }
 
-    fun asScenarioEvent(scenarioRun: ScenarioRunsRecord) = scenarioRunEvent {
+    fun asScenarioEvent(
+        scenarioRun: ScenarioRunsRecord,
+        event: ScenarioRunnerEvent.RegressionScenarioStarted,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
         scenarioRunStarted =
             ScenarioRunEventKt.scenarioRunStarted {
                 runId = scenarioRun.scenarioRunId!!
                 scenarioId = scenarioRun.scenarioId!!
-                startedAt = OffsetDateTime.now().asProtoTimestamp()
-                initialUrl = "TODO"
-            }
-    }
-
-    fun asScenarioEvent(event: ScenarioRunnerEvent.ObjectiveStarted) = scenarioRunEvent {
-        objectiveStarted =
-            ScenarioRunEventKt.objectiveStarted {
-                objectiveId = event.objectiveId
-                goal = event.objectiveGoal
-                assertion = "BLAH"
-                startedAt = OffsetDateTime.now().asProtoTimestamp()
-            }
-    }
-
-    fun asScenarioEvent(event: ScenarioRunnerEvent.ObjectiveCompleted) = scenarioRunEvent {
-        objectiveCompleted =
-            ScenarioRunEventKt.objectiveCompleted {
-                objectiveId = event.objectiveId
-                successful = true
-                completedAt = OffsetDateTime.now().asProtoTimestamp()
-            }
-    }
-
-    fun asScenarioEvent(event: ScenarioRunnerEvent.StepPrepared) = scenarioRunEvent {
-        stepGenerated =
-            ScenarioRunEventKt.stepGenerated {
-                stepId = event.stepId
-                objectiveId = event.objectiveId
-                stepNumber = event.stepNumber
-                description = event.generatedStep.name
-                generatedAt = OffsetDateTime.now().asProtoTimestamp()
-            }
-    }
-
-    fun asScenarioEvent(event: ScenarioRunnerEvent.StepStarted) = scenarioRunEvent {
-        stepStarted =
-            ScenarioRunEventKt.stepStarted {
-                stepId = event.stepId
-                objectiveId = event.objectiveId
-                stepNumber = event.stepNumber
-            }
-    }
-
-    fun asScenarioEvent(event: ScenarioRunnerEvent.StepCompleted) = scenarioRunEvent {
-        stepExecuted =
-            ScenarioRunEventKt.stepExecuted {
-                stepId = event.stepId
-                objectiveId = event.objectiveId
-                stepNumber = event.stepNumber
-                description = event.stepName
-                successful = event.passed
-                executedAt = OffsetDateTime.now().asProtoTimestamp()
-                assets =
-                    ScenarioRunEventKt.StepExecutedKt.assets {
-                        recordingUrl = "TODO"
-                        screenshotUrl.add("TODO")
-                        htmlSnapshotUrl = "TODO"
-                    }
+                startedAt = metadata.createdAt
+                initialUrl = event.initialUrl
             }
     }
 
     fun asScenarioEvent(
         scenarioRun: ScenarioRunsRecord,
+        event: ScenarioRunnerEvent.ExploratoryScenarioStarted,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        scenarioRunStarted =
+            ScenarioRunEventKt.scenarioRunStarted {
+                runId = scenarioRun.scenarioRunId!!
+                scenarioId = scenarioRun.scenarioId!!
+                startedAt = metadata.createdAt
+                initialUrl = event.initialUrl
+            }
+    }
+
+    fun asScenarioEvent(
+        event: ScenarioRunnerEvent.ObjectiveStarted,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        objectiveStarted =
+            ScenarioRunEventKt.objectiveStarted {
+                objectiveId = event.objectiveId
+                goal = event.objectiveGoal
+                assertion = "BLAH"
+                startedAt = metadata.createdAt
+            }
+    }
+
+    fun asScenarioEvent(
+        event: ScenarioRunnerEvent.ObjectiveCompleted,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        objectiveCompleted =
+            ScenarioRunEventKt.objectiveCompleted {
+                objectiveId = event.objectiveId
+                successful = true
+                completedAt = metadata.createdAt
+            }
+    }
+
+    fun asScenarioEvent(event: ScenarioRunnerEvent.StepPrepared, metadata: FlowRunEvent.Metadata) =
+        scenarioRunEvent {
+            stepGenerated =
+                ScenarioRunEventKt.stepGenerated {
+                    stepId = event.stepId
+                    objectiveId = event.objectiveId
+                    stepNumber = event.stepNumber
+                    description = event.generatedStep.name
+                    generatedAt = metadata.createdAt
+                }
+        }
+
+    fun asScenarioEvent(event: ScenarioRunnerEvent.StepStarted, metadata: FlowRunEvent.Metadata) =
+        scenarioRunEvent {
+            stepStarted =
+                ScenarioRunEventKt.stepStarted {
+                    stepId = event.stepId
+                    objectiveId = event.objectiveId
+                    stepNumber = event.stepNumber
+                }
+        }
+
+    fun asScenarioEvent(event: ScenarioRunnerEvent.StepCompleted, metadata: FlowRunEvent.Metadata) =
+        scenarioRunEvent {
+            stepExecuted =
+                ScenarioRunEventKt.stepExecuted {
+                    stepId = event.stepId
+                    objectiveId = event.objectiveId
+                    stepNumber = event.stepNumber
+                    description = event.stepName
+                    successful = event.passed
+                    executedAt = metadata.createdAt
+                    assets =
+                        ScenarioRunEventKt.StepExecutedKt.assets {
+                            recordingUrl = "TODO"
+                            screenshotUrl.add("TODO")
+                            htmlSnapshotUrl = "TODO"
+                        }
+                }
+        }
+
+    fun asScenarioEvent(
+        scenarioRun: ScenarioRunsRecord,
         event: ScenarioRunnerEvent.ScenarioCompleted,
+        metadata: FlowRunEvent.Metadata,
     ) = scenarioRunEvent {
         scenarioRunCompleted =
             ScenarioRunEventKt.scenarioRunCompleted {
                 runId = scenarioRun.scenarioRunId!!
                 successful = true
-                completedAt = OffsetDateTime.now().asProtoTimestamp()
+                completedAt = metadata.createdAt
             }
     }
 
-    fun asScenarioEvent(scenarioRun: ScenarioRunsRecord, event: ScenarioRunnerEvent.ScenarioError) =
-        scenarioRunEvent {
-            scenarioRunCompleted =
-                ScenarioRunEventKt.scenarioRunCompleted {
-                    runId = scenarioRun.scenarioRunId!!
-                    successful = false
-                    errorMessage = event.errorMessage
-                    completedAt = OffsetDateTime.now().asProtoTimestamp()
-                }
-        }
+    fun asScenarioEvent(
+        scenarioRun: ScenarioRunsRecord,
+        event: ScenarioRunnerEvent.ScenarioError,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        scenarioRunCompleted =
+            ScenarioRunEventKt.scenarioRunCompleted {
+                runId = scenarioRun.scenarioRunId!!
+                successful = false
+                errorMessage = event.errorMessage
+                completedAt = metadata.createdAt
+            }
+    }
 }

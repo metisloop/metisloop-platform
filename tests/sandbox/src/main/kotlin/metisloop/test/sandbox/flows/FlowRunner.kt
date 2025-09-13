@@ -87,7 +87,7 @@ class FlowRunner(
         if (streamEvent.hasLifecycleEvent()) {
             val event = streamEvent.lifecycleEvent
             if (event.hasNodeInputRequested()) {
-                handleInputRequested(streamEvent.runId, event, flowService)
+                handleInputRequested(streamEvent.metadata.runId, event, flowService)
             }
         }
     }

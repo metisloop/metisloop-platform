@@ -48,7 +48,12 @@ class StreamScenario(context: ScenarioContext) : BaseVerticle() {
                 onNext = { flowRunEvent ->
                     if (flowRunEvent.hasFlowEvent()) {
                         val flowEvent = flowRunEvent.flowEvent.unpack(ScenarioRunnerEvent.parser())
-                        handleFlowEvent(streamAddress, scenarioRun)(flowEvent)
+                        handleFlowEvent(
+                            streamAddress,
+                            scenarioRun,
+                            flowRunEvent.metadata,
+                            flowEvent,
+                        )
                     }
                 },
                 onError = { error ->
@@ -63,35 +68,45 @@ class StreamScenario(context: ScenarioContext) : BaseVerticle() {
     private fun handleFlowEvent(
         streamAddress: String,
         scenarioRun: ScenarioRunsRecord,
-    ): (ScenarioRunnerEvent) -> Unit = { flowEvent: ScenarioRunnerEvent ->
+        metadata: FlowRunEvent.Metadata,
+        flowEvent: ScenarioRunnerEvent,
+    ) {
         val event =
             when (flowEvent.eventCase) {
                 EventCase.REGRESSION_SCENARIO_STARTED -> {
-                    asScenarioEvent(scenarioRun)
+                    asScenarioEvent(scenarioRun, flowEvent.regressionScenarioStarted, metadata)
                 }
+
                 EventCase.EXPLORATORY_SCENARIO_STARTED -> {
-                    asScenarioEvent(scenarioRun)
+                    asScenarioEvent(scenarioRun, flowEvent.exploratoryScenarioStarted, metadata)
                 }
+
                 EventCase.OBJECTIVE_STARTED -> {
-                    asScenarioEvent(flowEvent.objectiveStarted)
+                    asScenarioEvent(flowEvent.objectiveStarted, metadata)
                 }
+
                 EventCase.OBJECTIVE_COMPLETED -> {
-                    asScenarioEvent(flowEvent.objectiveCompleted)
+                    asScenarioEvent(flowEvent.objectiveCompleted, metadata)
                 }
+
                 EventCase.STEP_PREPARED -> {
-                    asScenarioEvent(flowEvent.stepPrepared)
+                    asScenarioEvent(flowEvent.stepPrepared, metadata)
                 }
+
                 EventCase.STEP_STARTED -> {
-                    asScenarioEvent(flowEvent.stepStarted)
+                    asScenarioEvent(flowEvent.stepStarted, metadata)
                 }
+
                 EventCase.STEP_COMPLETED -> {
-                    asScenarioEvent(flowEvent.stepCompleted)
+                    asScenarioEvent(flowEvent.stepCompleted, metadata)
                 }
+
                 EventCase.SCENARIO_COMPLETED -> {
-                    asScenarioEvent(scenarioRun, flowEvent.scenarioCompleted)
+                    asScenarioEvent(scenarioRun, flowEvent.scenarioCompleted, metadata)
                 }
+
                 EventCase.SCENARIO_ERROR -> {
-                    asScenarioEvent(scenarioRun, flowEvent.scenarioError)
+                    asScenarioEvent(scenarioRun, flowEvent.scenarioError, metadata)
                 }
 
                 else -> {
