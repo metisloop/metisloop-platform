@@ -112,11 +112,17 @@ message FlowRun {
 }
 
 message FlowRunEvent {
-  string flow_name = 1;
-  string flow_id = 2;
-  string run_id = 3;
+  Metadata metadata = 1;
+
   oneof event {
     metisloop.workflow.domain.LifecycleEvent lifecycle_event = 4;
     metisloop.shared.proto.ProtoEnvelope flow_event = 5;
+  }
+
+  message Metadata {
+    string flow_name = 1;
+    string flow_id = 2;
+    string run_id = 3;
+    google.protobuf.Timestamp created_at = 4;
   }
 }
