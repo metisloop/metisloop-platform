@@ -19,16 +19,19 @@ class PublishRegressionSteps : StepNodeVerticle<ScenarioRunnerAggregate, Scenari
             aggregate.originalRegressionObjectivesList.find { it.objectiveId == objectiveId }
                 ?: return emptyList()
 
-        originalObjective.originalStepsList.forEach { step ->
+        originalObjective.originalStepsList.forEachIndexed { index, step ->
             add(
                 scenarioRunnerEvent {
                     this.stepPrepared = stepPrepared {
                         this.objectiveId = objectiveId
+                        this.stepId = step.id
+                        this.stepIndex = index + 1
                         this.generatedStep =
                             ScenarioRunnerEventKt.step {
                                 this.id = step.id
                                 this.name = step.name
                                 this.description = step.description
+                                this.stepIndex = index + 1
                             }
                     }
                 }

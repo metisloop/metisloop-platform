@@ -106,8 +106,9 @@ object ScenarioMapper {
     fun asScenarioEvent(event: ScenarioRunnerEvent.StepPrepared) = scenarioRunEvent {
         stepGenerated =
             ScenarioRunEventKt.stepGenerated {
+                stepId = event.stepId
                 objectiveId = event.objectiveId
-                stepNumber = 123
+                stepNumber = event.stepIndex
                 description = event.generatedStep.name
                 generatedAt = OffsetDateTime.now().asProtoTimestamp()
             }
@@ -118,7 +119,7 @@ object ScenarioMapper {
             ScenarioRunEventKt.stepStarted {
                 stepId = event.stepId
                 objectiveId = event.objectiveId
-                stepNumber = 123
+                stepNumber = event.stepIndex
             }
     }
 
@@ -126,7 +127,7 @@ object ScenarioMapper {
         stepExecuted =
             ScenarioRunEventKt.stepExecuted {
                 objectiveId = event.objectiveId
-                stepNumber = 123
+                stepNumber = event.stepIndex
                 description = event.stepName
                 successful = event.passed
                 executedAt = OffsetDateTime.now().asProtoTimestamp()
