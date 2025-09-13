@@ -206,9 +206,12 @@ class ScenarioStreamingIntegrationTest {
             var objectivesStarted = 0
             var objectivesCompleted = 0
             var stepsGenerated = 0
+            var stepsStarted = 0
             var stepsExecuted = 0
+            val stepIdToStepNumber = mutableMapOf<String, Int>()
             var successfulSteps = 0
             var failedSteps = 0
+            var stepNumber = 0
 
             runBlocking {
                 withTimeout(testData.timeoutMinutes.minutes) {
@@ -230,11 +233,15 @@ class ScenarioStreamingIntegrationTest {
                                 }
 
                                 ScenarioRunEvent.EventCase.OBJECTIVE_STARTED -> {
+                                    stepNumber = 0 // reset steps
                                     objectivesStarted++
                                     val objEvent = event.objectiveStarted
                                     assertNotNull(objEvent.objectiveId)
                                     assertTrue(objEvent.goal.isNotEmpty())
                                     assertTrue(objEvent.hasStartedAt())
+
+                                    // No need to reset step mapping - step IDs are unique across
+                                    // objectives
 
                                     // Regression scenarios should have validation patterns
                                     if (testData.type == ScenarioType.SCENARIO_TYPE_REGRESSION) {
@@ -249,17 +256,71 @@ class ScenarioStreamingIntegrationTest {
                                 ScenarioRunEvent.EventCase.STEP_GENERATED -> {
                                     stepsGenerated++
                                     val stepEvent = event.stepGenerated
+                                    assertNotNull(
+                                        stepEvent.stepId,
+                                        "StepGenerated should have step_id",
+                                    )
+                                    assertTrue(
+                                        stepEvent.stepId.isNotEmpty(),
+                                        "StepGenerated step_id should not be empty",
+                                    )
                                     assertNotNull(stepEvent.objectiveId)
-                                    assertTrue(stepEvent.stepNumber > 0)
+                                    // Store step_id -> step_number mapping for later validation
+                                    assertEquals(++stepNumber, stepEvent.stepNumber)
+                                    stepIdToStepNumber[stepEvent.stepId] = stepEvent.stepNumber
                                     assertTrue(stepEvent.description.isNotEmpty())
                                     assertTrue(stepEvent.hasGeneratedAt())
+                                }
+
+                                ScenarioRunEvent.EventCase.STEP_STARTED -> {
+                                    stepsStarted++
+                                    val stepEvent = event.stepStarted
+                                    assertNotNull(
+                                        stepEvent.stepId,
+                                        "StepStarted should have step_id",
+                                    )
+                                    assertTrue(
+                                        stepEvent.stepId.isNotEmpty(),
+                                        "StepStarted step_id should not be empty",
+                                    )
+                                    assertNotNull(stepEvent.objectiveId)
+                                    // Validate step_number matches the one from STEP_GENERATED
+                                    val expectedStepNumber = stepIdToStepNumber[stepEvent.stepId]
+                                    assertNotNull(
+                                        expectedStepNumber,
+                                        "Step ID ${stepEvent.stepId} should have been seen in STEP_GENERATED",
+                                    )
+                                    assertEquals(
+                                        expectedStepNumber,
+                                        stepEvent.stepNumber,
+                                        "Step number should match STEP_GENERATED for step ${stepEvent.stepId}",
+                                    )
+                                    assertTrue(stepEvent.hasStartedAt())
                                 }
 
                                 ScenarioRunEvent.EventCase.STEP_EXECUTED -> {
                                     stepsExecuted++
                                     val stepEvent = event.stepExecuted
+                                    assertNotNull(
+                                        stepEvent.stepId,
+                                        "StepExecuted should have step_id",
+                                    )
+                                    assertTrue(
+                                        stepEvent.stepId.isNotEmpty(),
+                                        "StepExecuted step_id should not be empty",
+                                    )
                                     assertNotNull(stepEvent.objectiveId)
-                                    assertTrue(stepEvent.stepNumber > 0)
+                                    // Validate step_number matches the one from STEP_GENERATED
+                                    val expectedStepNumber = stepIdToStepNumber[stepEvent.stepId]
+                                    assertNotNull(
+                                        expectedStepNumber,
+                                        "Step ID ${stepEvent.stepId} should have been seen in STEP_GENERATED",
+                                    )
+                                    assertEquals(
+                                        expectedStepNumber,
+                                        stepEvent.stepNumber,
+                                        "Step number should match STEP_GENERATED for step ${stepEvent.stepId}",
+                                    )
                                     assertTrue(stepEvent.description.isNotEmpty())
                                     assertTrue(stepEvent.hasExecutedAt())
                                     assertTrue(stepEvent.hasAssets())
@@ -342,6 +403,7 @@ class ScenarioStreamingIntegrationTest {
                 "Should have completed ${testData.expectedObjectiveCount} objectives",
             )
             assertTrue(stepsGenerated > 0, "Should have generated some steps")
+            assertTrue(stepsStarted > 0, "Should have started some steps")
             assertTrue(stepsExecuted > 0, "Should have executed some steps")
             assertTrue(collectedEvents.isNotEmpty(), "Should have collected events")
 
@@ -377,6 +439,8 @@ class ScenarioStreamingIntegrationTest {
                 eventTypes.count { it == ScenarioRunEvent.EventCase.OBJECTIVE_COMPLETED }
             val stepGeneratedCount =
                 eventTypes.count { it == ScenarioRunEvent.EventCase.STEP_GENERATED }
+            val stepStartedCount =
+                eventTypes.count { it == ScenarioRunEvent.EventCase.STEP_STARTED }
             val stepExecutedCount =
                 eventTypes.count { it == ScenarioRunEvent.EventCase.STEP_EXECUTED }
 
@@ -387,8 +451,13 @@ class ScenarioStreamingIntegrationTest {
             )
             assertEquals(
                 stepGeneratedCount,
+                stepStartedCount,
+                "All generated steps should be started",
+            )
+            assertEquals(
+                stepStartedCount,
                 stepExecutedCount,
-                "All generated steps should be executed",
+                "All started steps should be executed",
             )
             assertTrue(
                 stepGeneratedCount >= objectiveStartedCount,

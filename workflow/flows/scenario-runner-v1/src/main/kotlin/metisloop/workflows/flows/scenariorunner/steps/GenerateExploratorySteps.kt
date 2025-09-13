@@ -33,16 +33,20 @@ class GenerateExploratorySteps(private val nodeConext: NodeConext) :
         val response: StepsResponse =
             PromptRunner.run(promptTemplate, context, nodeConext.modelServiceClient)
 
-        response.steps.forEach { step ->
+        response.steps.forEachIndexed { index, step ->
+            val stepId = createUUID()
             add(
                 scenarioRunnerEvent {
                     this.stepPrepared = stepPrepared {
                         this.objectiveId = objectiveId
+                        this.stepId = stepId
+                        this.stepNumber = index + 1
                         this.generatedStep =
                             ScenarioRunnerEventKt.step {
-                                this.id = createUUID()
+                                this.id = stepId
                                 this.name = step.name
                                 this.description = step.description
+                                this.stepNumber = index + 1
                             }
                     }
                 }

@@ -32,6 +32,7 @@ class CompleteScenarioStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioR
                 this.stepCompleted = stepCompleted {
                     this.objectiveId = objectiveId
                     this.stepId = step.stepId
+                    this.stepNumber = step.stepNumber
                     this.stepName = step.stepName
                     this.passed = passed
                     this.resultMessage = resultMessage

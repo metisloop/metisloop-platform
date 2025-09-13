@@ -22,6 +22,7 @@ class StartScenarioStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunn
                 this.stepStarted = stepStarted {
                     this.objectiveId = objectiveId
                     this.stepId = step.stepId
+                    this.stepNumber = step.stepNumber
                 }
             }
         )

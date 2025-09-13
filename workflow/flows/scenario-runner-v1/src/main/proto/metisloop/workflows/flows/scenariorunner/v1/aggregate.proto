@@ -33,6 +33,7 @@ message ScenarioRunnerAggregate {
     string id = 1;
     string name = 2;
     string description = 3;
+    int32 step_number = 4;
   }
 
   message RunnerPersona {
@@ -56,6 +57,7 @@ message ScenarioRunnerAggregate {
     bool executed = 4;
     bool passed = 5;
     string result_message = 6;
+    int32 step_number = 7;
   }
 
   message RegressionObjectiveWithSteps {
