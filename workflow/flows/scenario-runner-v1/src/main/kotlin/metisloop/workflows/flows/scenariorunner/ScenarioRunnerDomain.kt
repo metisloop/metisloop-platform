@@ -82,6 +82,7 @@ class ScenarioRunnerDomain :
                 this.description = event.persona.description
                 this.traits.addAll(event.persona.traitsList)
             }
+        this.initialUrl = event.initialUrl
         this.totalObjectives = event.objectivesCount
         this.currentObjectiveIndex = 0
         this.runnerComplete = false
@@ -125,6 +126,7 @@ class ScenarioRunnerDomain :
                 this.description = event.persona.description
                 this.traits.addAll(event.persona.traitsList)
             }
+        this.initialUrl = event.initialUrl
         this.totalObjectives = event.objectivesCount
         this.currentObjectiveIndex = 0
         this.runnerComplete = false

@@ -21,6 +21,7 @@ message ScenarioRunnerAggregate {
   int32 passed_steps = 9;
   ScenarioType scenario_type = 10;
   repeated RegressionObjectiveWithSteps original_regression_objectives = 11;
+  string initial_url = 12;
 
   message ScenarioObjective {
     string id = 1;

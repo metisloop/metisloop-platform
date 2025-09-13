@@ -20,11 +20,13 @@ message ScenarioRunnerEvent {
   message RegressionScenarioStarted {
     repeated ScenarioObjective objectives = 1;
     ScenarioPersona persona = 2;
+    string initial_url = 3;
   }
 
   message ExploratoryScenarioStarted {
     repeated ScenarioObjective objectives = 1;
     ScenarioPersona persona = 2;
+    string initial_url = 3;
   }
 
   message ObjectiveStarted {
