@@ -1,6 +1,5 @@
 package metisloop.gateways.metis.app.api.scenario
 
-import metisloop.gateways.metis.api.ListScenarioRunsRequest
 import metisloop.gateways.metis.api.ScenarioRun.RunStatus as GatewayRunStatus
 import metisloop.gateways.metis.api.ScenarioRunEventKt.StepExecutedKt.assets
 import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveCompleted
@@ -11,15 +10,12 @@ import metisloop.gateways.metis.api.ScenarioRunEventKt.stepExecuted
 import metisloop.gateways.metis.api.ScenarioRunEventKt.stepGenerated
 import metisloop.gateways.metis.api.ScenarioRunEventKt.stepStarted
 import metisloop.gateways.metis.api.ScenarioType as GatewayScenarioType
-import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.scenarioRun
 import metisloop.gateways.metis.api.scenarioRunEvent
-import metisloop.services.scenario.api.ListScenarioRunsRequestKt.filter
 import metisloop.services.scenario.api.ScenarioRun as ServiceScenarioRun
 import metisloop.services.scenario.api.ScenarioRun.RunStatus as ServiceRunStatus
 import metisloop.services.scenario.api.ScenarioRunEvent as ServiceScenarioRunEvents
 import metisloop.services.scenario.api.ScenarioType as ServiceScenarioType
-import metisloop.services.scenario.api.StreamScenarioRunRequest as ServiceStreamRequest
 
 fun asGatewayScenarioRun(scenarioRun: ServiceScenarioRun) = scenarioRun {
     this.id = scenarioRun.id
@@ -62,15 +58,6 @@ fun asGatewayRunStatus(status: ServiceRunStatus) =
         ServiceRunStatus.RUN_STATUS_FAILED -> GatewayRunStatus.RUN_STATUS_FAILED
         ServiceRunStatus.UNRECOGNIZED -> GatewayRunStatus.UNRECOGNIZED
     }
-
-fun asServiceFilter(filter: ListScenarioRunsRequest.Filter) = filter {
-    if (filter.hasScenarioId()) {
-        this.scenarioId = filter.scenarioId
-    }
-}
-
-fun asServiceStreamRequest(request: StreamScenarioRunRequest) =
-    ServiceStreamRequest.newBuilder().setRunId(request.runId).build()
 
 fun asGatewayEvent(event: ServiceScenarioRunEvents.ScenarioRunStarted) = scenarioRunEvent {
     this.scenarioRunStarted = scenarioRunStarted {

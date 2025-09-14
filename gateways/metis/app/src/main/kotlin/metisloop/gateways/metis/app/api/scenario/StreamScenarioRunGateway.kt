@@ -6,6 +6,7 @@ import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.ScenarioRunEvent
+import metisloop.services.scenario.api.streamScenarioRunRequest
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.patterns.observeSafely
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -29,7 +30,7 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
             "Received request to stream scenario run: $request with reply address $streamAddress"
         )
 
-        val serviceRequest = asServiceStreamRequest(request)
+        val serviceRequest = streamScenarioRunRequest { runId = request.runId }
 
         val observer =
             observeSafely<ScenarioRunEvent>(
