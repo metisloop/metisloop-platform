@@ -6,6 +6,8 @@ import metisloop.gateways.metis.api.CreateScenarioRequest
 import metisloop.gateways.metis.api.createScenarioResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
+import metisloop.services.scenario.api.CreateScenarioRequestKt.objective
+import metisloop.services.scenario.api.createScenarioRequest
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -23,7 +25,17 @@ class CreateScenarioGateway(context: MetisContext) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to create scenario: $request")
 
-        val response = scenarioClient.createScenario(asServiceCreateRequest(request))
+        val response =
+            scenarioClient.createScenario(
+                createScenarioRequest {
+                    name = request.name
+                    description = request.description
+                    personaId = request.personaId
+                    scenarioType = asServiceScenarioType(request.scenarioType)
+                    initialUrl = request.initialUrl
+                    objectives.addAll(request.objectivesList.map { asServiceObjective(it) })
+                }
+            )
 
         message.reply(
             createScenarioResponse {
@@ -31,5 +43,12 @@ class CreateScenarioGateway(context: MetisContext) : BaseVerticle() {
                 this.id = response.id
             }
         )
+    }
+
+    private fun asServiceObjective(objective: CreateScenarioRequest.Objective) = objective {
+        goal = objective.goal
+        if (objective.hasAssertion()) {
+            assertion = objective.assertion
+        }
     }
 }

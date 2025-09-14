@@ -1,9 +1,7 @@
 package metisloop.gateways.metis.app.api.scenario
 
-import metisloop.gateways.metis.api.CreateScenarioRequest as GatewayCreateRequest
 import metisloop.gateways.metis.api.ListScenarioRunsRequest
-import metisloop.gateways.metis.api.ScenarioKt as GatewayScenarioKt
-import metisloop.gateways.metis.api.ScenarioRun
+import metisloop.gateways.metis.api.ScenarioRun.RunStatus as GatewayRunStatus
 import metisloop.gateways.metis.api.ScenarioRunEventKt.StepExecutedKt.assets
 import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveCompleted
 import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStarted
@@ -12,32 +10,16 @@ import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunStarted
 import metisloop.gateways.metis.api.ScenarioRunEventKt.stepExecuted
 import metisloop.gateways.metis.api.ScenarioRunEventKt.stepGenerated
 import metisloop.gateways.metis.api.ScenarioRunEventKt.stepStarted
+import metisloop.gateways.metis.api.ScenarioType as GatewayScenarioType
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
-import metisloop.gateways.metis.api.scenario
 import metisloop.gateways.metis.api.scenarioRun
 import metisloop.gateways.metis.api.scenarioRunEvent
-import metisloop.services.scenario.api.CreateScenarioRequest as ServiceCreateRequest
 import metisloop.services.scenario.api.ListScenarioRunsRequestKt.filter
-import metisloop.services.scenario.api.Scenario as ServiceScenario
 import metisloop.services.scenario.api.ScenarioRun as ServiceScenarioRun
+import metisloop.services.scenario.api.ScenarioRun.RunStatus as ServiceRunStatus
 import metisloop.services.scenario.api.ScenarioRunEvent as ServiceScenarioRunEvents
-import metisloop.services.scenario.api.ScenarioType
+import metisloop.services.scenario.api.ScenarioType as ServiceScenarioType
 import metisloop.services.scenario.api.StreamScenarioRunRequest as ServiceStreamRequest
-
-fun asGatewayScenario(scenario: ServiceScenario) = scenario {
-    this.id = scenario.id
-    this.name = scenario.name
-    this.description = scenario.description
-    this.personaId = scenario.personaId
-    this.scenarioType = asGatewayScenarioType(scenario.scenarioType)
-    this.initialUrl = scenario.initialUrl
-    this.objectives.addAll(scenario.objectivesList.map { asGatewayObjective(it) })
-    this.createdAt = scenario.createdAt
-    this.updatedAt = scenario.updatedAt
-    if (scenario.hasLastRun()) {
-        this.lastRun = asGatewayScenarioRun(scenario.lastRun)
-    }
-}
 
 fun asGatewayScenarioRun(scenarioRun: ServiceScenarioRun) = scenarioRun {
     this.id = scenarioRun.id
@@ -51,68 +33,34 @@ fun asGatewayScenarioRun(scenarioRun: ServiceScenarioRun) = scenarioRun {
     }
 }
 
-fun asGatewayObjective(objective: ServiceScenario.Objective) =
-    GatewayScenarioKt.objective {
-        id = objective.id
-        goal = objective.goal
-        if (objective.hasAssertion()) {
-            assertion = objective.assertion
-        }
-    }
-
-fun asServiceObjective(objective: GatewayCreateRequest.Objective) =
-    ServiceCreateRequest.Objective.newBuilder()
-        .setGoal(objective.goal)
-        .apply {
-            if (objective.hasAssertion()) {
-                setAssertion(objective.assertion)
-            }
-        }
-        .build()
-
-fun asServiceCreateRequest(request: GatewayCreateRequest) =
-    ServiceCreateRequest.newBuilder()
-        .setName(request.name)
-        .setDescription(request.description)
-        .setPersonaId(request.personaId)
-        .setScenarioType(asServiceScenarioType(request.scenarioType))
-        .setInitialUrl(request.initialUrl)
-        .addAllObjectives(request.objectivesList.map { asServiceObjective(it) })
-        .build()
-
-fun asGatewayScenarioType(scenarioType: ScenarioType) =
+fun asGatewayScenarioType(scenarioType: ServiceScenarioType) =
     when (scenarioType) {
-        ScenarioType.SCENARIO_TYPE_UNSPECIFIED ->
-            metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED
-        ScenarioType.SCENARIO_TYPE_EXPLORATORY ->
-            metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY
-        ScenarioType.SCENARIO_TYPE_REGRESSION ->
-            metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_REGRESSION
-        ScenarioType.UNRECOGNIZED -> metisloop.gateways.metis.api.ScenarioType.UNRECOGNIZED
+        ServiceScenarioType.SCENARIO_TYPE_UNSPECIFIED ->
+            GatewayScenarioType.SCENARIO_TYPE_UNSPECIFIED
+        ServiceScenarioType.SCENARIO_TYPE_EXPLORATORY ->
+            GatewayScenarioType.SCENARIO_TYPE_EXPLORATORY
+        ServiceScenarioType.SCENARIO_TYPE_REGRESSION -> GatewayScenarioType.SCENARIO_TYPE_REGRESSION
+        ServiceScenarioType.UNRECOGNIZED -> GatewayScenarioType.UNRECOGNIZED
     }
 
-fun asServiceScenarioType(scenarioType: metisloop.gateways.metis.api.ScenarioType) =
+fun asServiceScenarioType(scenarioType: GatewayScenarioType) =
     when (scenarioType) {
-        metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_UNSPECIFIED ->
-            ScenarioType.SCENARIO_TYPE_UNSPECIFIED
-        metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_EXPLORATORY ->
-            ScenarioType.SCENARIO_TYPE_EXPLORATORY
-        metisloop.gateways.metis.api.ScenarioType.SCENARIO_TYPE_REGRESSION ->
-            ScenarioType.SCENARIO_TYPE_REGRESSION
-        metisloop.gateways.metis.api.ScenarioType.UNRECOGNIZED -> ScenarioType.UNRECOGNIZED
+        GatewayScenarioType.SCENARIO_TYPE_UNSPECIFIED ->
+            ServiceScenarioType.SCENARIO_TYPE_UNSPECIFIED
+        GatewayScenarioType.SCENARIO_TYPE_EXPLORATORY ->
+            ServiceScenarioType.SCENARIO_TYPE_EXPLORATORY
+        GatewayScenarioType.SCENARIO_TYPE_REGRESSION -> ServiceScenarioType.SCENARIO_TYPE_REGRESSION
+        GatewayScenarioType.UNRECOGNIZED -> ServiceScenarioType.UNRECOGNIZED
     }
 
-fun asGatewayRunStatus(status: ServiceScenarioRun.RunStatus) =
+fun asGatewayRunStatus(status: ServiceRunStatus) =
     when (status) {
-        ServiceScenarioRun.RunStatus.RUN_STATUS_UNSPECIFIED ->
-            ScenarioRun.RunStatus.RUN_STATUS_UNSPECIFIED
-        ServiceScenarioRun.RunStatus.RUN_STATUS_QUEUED -> ScenarioRun.RunStatus.RUN_STATUS_QUEUED
-        ServiceScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS ->
-            ScenarioRun.RunStatus.RUN_STATUS_IN_PROGRESS
-        ServiceScenarioRun.RunStatus.RUN_STATUS_COMPLETED ->
-            ScenarioRun.RunStatus.RUN_STATUS_COMPLETED
-        ServiceScenarioRun.RunStatus.RUN_STATUS_FAILED -> ScenarioRun.RunStatus.RUN_STATUS_FAILED
-        ServiceScenarioRun.RunStatus.UNRECOGNIZED -> ScenarioRun.RunStatus.UNRECOGNIZED
+        ServiceRunStatus.RUN_STATUS_UNSPECIFIED -> GatewayRunStatus.RUN_STATUS_UNSPECIFIED
+        ServiceRunStatus.RUN_STATUS_QUEUED -> GatewayRunStatus.RUN_STATUS_QUEUED
+        ServiceRunStatus.RUN_STATUS_IN_PROGRESS -> GatewayRunStatus.RUN_STATUS_IN_PROGRESS
+        ServiceRunStatus.RUN_STATUS_COMPLETED -> GatewayRunStatus.RUN_STATUS_COMPLETED
+        ServiceRunStatus.RUN_STATUS_FAILED -> GatewayRunStatus.RUN_STATUS_FAILED
+        ServiceRunStatus.UNRECOGNIZED -> GatewayRunStatus.UNRECOGNIZED
     }
 
 fun asServiceFilter(filter: ListScenarioRunsRequest.Filter) = filter {
