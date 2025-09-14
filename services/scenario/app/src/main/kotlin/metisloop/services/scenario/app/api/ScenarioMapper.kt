@@ -2,7 +2,7 @@ package metisloop.services.scenario.app.api
 
 import metisloop.services.flow.api.FlowRun.FlowRunStatus
 import metisloop.services.flow.api.FlowRunEvent
-import metisloop.services.scenario.api.Scenario
+import metisloop.services.scenario.api.ScenarioKt.objective
 import metisloop.services.scenario.api.ScenarioRun
 import metisloop.services.scenario.api.ScenarioRunEventKt
 import metisloop.services.scenario.api.scenario
@@ -38,14 +38,14 @@ object ScenarioMapper {
         record.createdAt?.let { timestamp -> this.createdAt = timestamp.asProtoTimestamp() }
         record.updatedAt?.let { timestamp -> this.updatedAt = timestamp.asProtoTimestamp() }
 
-        // Add objectives
+        // Add objectives using Kotlin DSL
         objectives.forEach { objective ->
             this.objectives.add(
-                Scenario.Objective.newBuilder()
-                    .setId(objective.objectiveId ?: "")
-                    .setGoal(objective.objectiveGoal ?: "")
-                    .apply { objective.objectiveAssertion?.let { setAssertion(it) } }
-                    .build()
+                objective {
+                    id = objective.objectiveId ?: ""
+                    goal = objective.objectiveGoal ?: ""
+                    objective.objectiveAssertion?.let { assertion = it }
+                }
             )
         }
     }
@@ -111,7 +111,6 @@ object ScenarioMapper {
                 objectiveId = event.objectiveId
                 goal = event.objectiveGoal
                 assertion = event.objectiveAssertion
-                assertion = "BLAH"
                 startedAt = metadata.createdAt
             }
     }
