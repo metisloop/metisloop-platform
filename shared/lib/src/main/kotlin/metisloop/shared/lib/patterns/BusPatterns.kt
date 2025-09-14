@@ -10,6 +10,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import metisloop.shared.lib.createUUID
+import metisloop.shared.lib.unsubscribeStream
 import metisloop.shared.lib.verticle.alertSlack
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -37,6 +38,10 @@ inline fun <REQ, reified RES> streamSafely(
             logger.info("Unregistering consumer for $streamAddress")
             consumer.unregister().onComplete { ar ->
                 if (ar.succeeded()) {
+                    eventBus.send(
+                        targetAddress,
+                        unsubscribeStream { this.streamAddress = streamAddress },
+                    )
                     logger.info("Unregistered consumer for $streamAddress")
                 } else {
                     logger.warn("Failed to unregister consumer for $streamAddress", ar.cause())

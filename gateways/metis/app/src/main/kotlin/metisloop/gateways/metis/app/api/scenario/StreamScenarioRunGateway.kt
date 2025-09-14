@@ -16,6 +16,8 @@ import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.ScenarioRunEvent
 import metisloop.services.scenario.api.streamScenarioRunRequest
+import metisloop.shared.lib.UnsubscribeStream
+import metisloop.shared.lib.patterns.CancellableObserver
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.patterns.observeSafely
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -25,6 +27,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
 
     private val scenarioClient = context.scenarioServiceClient
+    private val observers = mutableMapOf<String, CancellableObserver<Any, ScenarioRunEvent>>()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(MetisConst.ScenarioAddress.STREAM_SCENARIO_RUN_ADDRESS)
@@ -81,6 +84,20 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
             )
 
         scenarioClient.streamScenarioRun(serviceRequest, observer)
+
+        observers[streamAddress] = observer
+    }
+
+    @MessageHandler
+    fun onUnsubscribeStream(message: Message<UnsubscribeStream>) {
+        val request = message.body()
+        val streamAddress = request.streamAddress
+        logInfo("Received unsubscribe for stream address :$streamAddress")
+        val observer =
+            observers.remove(streamAddress)
+                ?: return logWarn("No observers found for stream address $streamAddress")
+        logInfo("Cancelling observer for stream address : $streamAddress")
+        observer.cancel("user requested")
     }
 
     fun asGatewayEvent(event: ScenarioRunEvent.ScenarioRunStarted) = scenarioRunEvent {
