@@ -31,6 +31,11 @@ inline fun <REQ, reified RES> streamSafely(
         // Send the request to trigger event streaming for this session
         val deliveryOption = DeliveryOptions().addHeader(STREAM_REPLY_ADDRESS, streamAddress)
         eventBus.send(targetAddress, request, deliveryOption)
+
+        invokeOnClose { cause ->
+            // cause != null if cancelled with exception, null if normal close
+            logger.warn("Stream closed for $streamAddress (cause=$cause)")
+        }
         awaitClose { consumer.unregister() }
     }
 }
