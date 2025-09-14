@@ -242,6 +242,7 @@ class ScenarioStreamingIntegrationTest {
                                     val objEvent = event.objectiveStarted
                                     assertNotNull(objEvent.objectiveId)
                                     assertTrue(objEvent.goal.isNotEmpty())
+                                    assertTrue(objEvent.assertion.isNotEmpty())
                                     assertTrue(objEvent.hasStartedAt())
 
                                     // No need to reset step mapping - step IDs are unique across
