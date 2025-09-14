@@ -27,13 +27,13 @@ class ObjectiveDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
-    fun insert(scenarioId: String, objectiveId: String, goal: String, expectation: String? = null) =
+    fun insert(scenarioId: String, objectiveId: String, goal: String, assertion: String? = null) =
         withTransaction {
             it.insertInto(OBJECTIVES)
                 .set(OBJECTIVES.OBJECTIVE_ID, objectiveId)
                 .set(OBJECTIVES.SCENARIO_ID, scenarioId)
-                .set(OBJECTIVES.GOAL, goal)
-                .set(OBJECTIVES.EXPECTATION, expectation)
+                .set(OBJECTIVES.OBJECTIVE_GOAL, goal)
+                .set(OBJECTIVES.OBJECTIVE_ASSERTION, assertion)
                 .execute()
         }
 
@@ -44,8 +44,8 @@ class ObjectiveDao(dslContext: DSLContext) : Dao(dslContext) {
     ) = withTransaction {
         val query = it.update(OBJECTIVES).set(OBJECTIVES.UPDATED_AT, OffsetDateTime.now())
 
-        goal?.let { g -> query.set(OBJECTIVES.GOAL, g) }
-        expectation?.let { e -> query.set(OBJECTIVES.EXPECTATION, e) }
+        goal?.let { g -> query.set(OBJECTIVES.OBJECTIVE_GOAL, g) }
+        expectation?.let { e -> query.set(OBJECTIVES.OBJECTIVE_ASSERTION, e) }
 
         query.where(OBJECTIVES.OBJECTIVE_ID.eq(objectiveId)).execute()
     }

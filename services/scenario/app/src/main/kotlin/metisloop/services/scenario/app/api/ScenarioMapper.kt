@@ -43,8 +43,8 @@ object ScenarioMapper {
             this.objectives.add(
                 Scenario.Objective.newBuilder()
                     .setId(objective.objectiveId ?: "")
-                    .setGoal(objective.goal ?: "")
-                    .apply { objective.expectation?.let { setAssertion(it) } }
+                    .setGoal(objective.objectiveGoal ?: "")
+                    .apply { objective.objectiveAssertion?.let { setAssertion(it) } }
                     .build()
             )
         }

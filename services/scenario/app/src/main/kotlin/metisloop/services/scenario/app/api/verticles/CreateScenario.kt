@@ -177,7 +177,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                     scenarioId = scenarioId,
                     objectiveId = objective.objectiveId,
                     goal = objective.objective.goal,
-                    expectation = objective.objective.takeIf { it.hasAssertion() }?.assertion,
+                    assertion = objective.objective.takeIf { it.hasAssertion() }?.assertion,
                 )
             }
 
