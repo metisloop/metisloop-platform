@@ -5,18 +5,17 @@ import io.vertx.core.json.JsonObject
 import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.Trait
 import metisloop.services.persona.api.createPersonaResponse
-import metisloop.services.persona.api.persona
 import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.api.PersonaMapper.fromProto
 import metisloop.services.persona.app.api.PersonaMapper.toProtoPersona
 import metisloop.services.persona.db.PersonaDaoFactory
-import metisloop.services.persona.db.enums.Trait as DbTrait
 import metisloop.shared.lib.createUUID
+import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.failStatus
+import metisloop.shared.proto.ext.internalErrorStatus
 import metisloop.shared.proto.ext.successStatus
-import metisloop.shared.proto.status.StatusErrors
+import metisloop.services.persona.db.enums.Trait as DbTrait
 
 @Suppress("unused")
 class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
@@ -36,12 +35,7 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
         val validationError = validateCreatePersonaRequest(request)
         if (validationError != null) {
-            logError("Validation failed: $validationError")
-            return message.reply(
-                createPersonaResponse {
-                    this.status = failStatus(StatusErrors.VALIDATION_STATUS_ERROR)
-                }
-            )
+            throw ValidationException(validationError)
         }
 
         val traits = asDbTrait(request.traitsList)
@@ -64,11 +58,7 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             message.reply(response)
         } else {
             logError("Failed to retrieve created persona with ID: $personaId")
-            return message.reply(
-                createPersonaResponse {
-                    this.status = failStatus(StatusErrors.INTERNAL_ERROR_STATUS_ERROR)
-                }
-            )
+            return message.reply(createPersonaResponse { this.status = internalErrorStatus() })
         }
     }
 
