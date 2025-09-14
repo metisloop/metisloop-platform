@@ -2,7 +2,16 @@ package metisloop.gateways.metis.app.api.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import metisloop.gateways.metis.api.ScenarioRunEventKt.StepExecutedKt.assets
+import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveCompleted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStarted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunCompleted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunStarted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.stepExecuted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.stepGenerated
+import metisloop.gateways.metis.api.ScenarioRunEventKt.stepStarted
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
+import metisloop.gateways.metis.api.scenarioRunEvent
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.ScenarioRunEvent
@@ -72,5 +81,86 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
             )
 
         scenarioClient.streamScenarioRun(serviceRequest, observer)
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.ScenarioRunStarted) = scenarioRunEvent {
+        this.scenarioRunStarted = scenarioRunStarted {
+            runId = event.runId
+            scenarioId = event.scenarioId
+            initialUrl = event.initialUrl
+            startedAt = event.startedAt
+        }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.ObjectiveStarted) = scenarioRunEvent {
+        this.objectiveStarted = objectiveStarted {
+            objectiveId = event.objectiveId
+            goal = event.goal
+            if (event.hasAssertion()) {
+                assertion = event.assertion
+            }
+            startedAt = event.startedAt
+        }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.ObjectiveCompleted) = scenarioRunEvent {
+        this.objectiveCompleted = objectiveCompleted {
+            objectiveId = event.objectiveId
+            successful = event.successful
+            if (event.hasErrorMessage()) {
+                errorMessage = event.errorMessage
+            }
+            completedAt = event.completedAt
+        }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.StepStarted) = scenarioRunEvent {
+        this.stepStarted = stepStarted {
+            stepId = event.stepId
+            objectiveId = event.objectiveId
+            stepNumber = event.stepNumber
+            startedAt = event.startedAt
+        }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.StepGenerated) = scenarioRunEvent {
+        this.stepGenerated = stepGenerated {
+            stepId = event.stepId
+            objectiveId = event.objectiveId
+            stepNumber = event.stepNumber
+            description = event.description
+            generatedAt = event.generatedAt
+        }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.StepExecuted) = scenarioRunEvent {
+        this.stepExecuted = stepExecuted {
+            stepId = event.stepId
+            objectiveId = event.objectiveId
+            stepNumber = event.stepNumber
+            description = event.description
+            successful = event.successful
+            if (event.hasErrorMessage()) {
+                errorMessage = event.errorMessage
+            }
+            executedAt = event.executedAt
+            assets = assets {
+                val serviceAssets = event.assets
+                screenshotUrls.addAll(serviceAssets.screenshotUrlsList)
+                htmlSnapshotUrl = serviceAssets.htmlSnapshotUrl
+                recordingUrl = serviceAssets.recordingUrl
+            }
+        }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.ScenarioRunCompleted) = scenarioRunEvent {
+        this.scenarioRunCompleted = scenarioRunCompleted {
+            runId = event.runId
+            successful = event.successful
+            if (event.hasErrorMessage()) {
+                errorMessage = event.errorMessage
+            }
+            completedAt = event.completedAt
+        }
     }
 }
