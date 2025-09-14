@@ -23,11 +23,7 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS)
-    }
-
-    override suspend fun onStarted(config: JsonObject) {
-        super.onStarted(config)
-        subscribeVerticleAddress(VerticleAddress.FLOW_EVENTS_ADDRESS)
+        add(VerticleAddress.FLOW_EVENTS_ADDRESS)
     }
 
     @MessageHandler
