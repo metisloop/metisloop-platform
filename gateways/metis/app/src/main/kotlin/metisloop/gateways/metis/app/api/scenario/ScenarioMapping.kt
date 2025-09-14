@@ -2,7 +2,7 @@ package metisloop.gateways.metis.app.api.scenario
 
 import metisloop.gateways.metis.api.CreateScenarioRequest as GatewayCreateRequest
 import metisloop.gateways.metis.api.ListScenarioRunsRequest
-import metisloop.gateways.metis.api.Scenario
+import metisloop.gateways.metis.api.ScenarioKt as GatewayScenarioKt
 import metisloop.gateways.metis.api.ScenarioRun
 import metisloop.gateways.metis.api.ScenarioRunEventKt.StepExecutedKt.assets
 import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveCompleted
@@ -52,15 +52,13 @@ fun asGatewayScenarioRun(scenarioRun: ServiceScenarioRun) = scenarioRun {
 }
 
 fun asGatewayObjective(objective: ServiceScenario.Objective) =
-    Scenario.Objective.newBuilder()
-        .setId(objective.id)
-        .setGoal(objective.goal)
-        .apply {
-            if (objective.hasAssertion()) {
-                setAssertion(objective.assertion)
-            }
+    GatewayScenarioKt.objective {
+        id = objective.id
+        goal = objective.goal
+        if (objective.hasAssertion()) {
+            assertion = objective.assertion
         }
-        .build()
+    }
 
 fun asServiceObjective(objective: GatewayCreateRequest.Objective) =
     ServiceCreateRequest.Objective.newBuilder()
