@@ -8,6 +8,7 @@ import metisloop.services.flow.api.StreamFlowRunRequest
 import metisloop.services.flow.api.flowRunEvent
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
+import metisloop.shared.lib.UnsubscribeStream
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -19,7 +20,7 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
     BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
-    private val openSessions = mutableMapOf<String, SessionState>()
+    private val openSessions = mutableMapOf<String, MutableList<SessionState>>()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS)
@@ -32,18 +33,20 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
         val runId = event.runId
         val sequenceNumber = event.sequenceNumber
 
-        openSessions[runId]?.let { session ->
-            // Handle gaps
-            var expected = session.lastSentSequenceNumber + 1
-            while (sequenceNumber > expected) {
-                logWarn("Sequence gap for run $runId: expected $expected, got $sequenceNumber")
-                val missingEvents = fetchMissingEvents(runId, expected, sequenceNumber - 1)
-                missingEvents.forEach { sendEvent(session, it) }
-                expected = session.lastSentSequenceNumber + 1
-            }
+        openSessions[runId]?.let { sessions ->
+            sessions.forEach { session ->
+                // Handle gaps
+                var expected = session.lastSentSequenceNumber + 1
+                while (sequenceNumber > expected) {
+                    logWarn("Sequence gap for run $runId: expected $expected, got $sequenceNumber")
+                    val missingEvents = fetchMissingEvents(runId, expected, sequenceNumber - 1)
+                    missingEvents.forEach { sendEvent(session, it) }
+                    expected = session.lastSentSequenceNumber + 1
+                }
 
-            // Deliver the actual event
-            sendEvent(session, event)
+                // Deliver the actual event
+                sendEvent(session, event)
+            }
         }
 
         // Cleanup on completion
@@ -75,10 +78,35 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
             }
         }
 
-        openSessions[runId] = session
+        openSessions.computeIfAbsent(runId) { mutableListOf() }.add(session)
+
+        val lastSentSequenceNumber = session.lastSentSequenceNumber
         logInfo(
-            "Streamed ${storedEvents.size} events for run $runId, last sequence: ${session.lastSentSequenceNumber}"
+            "Streamed ${storedEvents.size} events  $runId -> $streamAddress, last sequence: $lastSentSequenceNumber"
         )
+    }
+
+    fun onUnsubscribeStream(message: Message<UnsubscribeStream>) {
+        val request = message.body()
+        val unsubscribeStreamAddress = request.streamAddress
+        logInfo("Unsubscribing from stream address : $unsubscribeStreamAddress")
+        val sessionState =
+            openSessions.filter { it.value.any { it.streamAddress == unsubscribeStreamAddress } }
+        if (sessionState.isEmpty()) {
+            return logInfo("Session not found for $unsubscribeStreamAddress")
+        }
+        sessionState.forEach {
+            val runId = it.key
+            logInfo(
+                "Cleaning up session state for stream address $unsubscribeStreamAddress and run id $runId"
+            )
+            val removed =
+                openSessions[runId]?.removeIf { it.streamAddress == unsubscribeStreamAddress }
+                    ?: false
+            if (!removed) {
+                logWarn("Could not find session state to remove for $unsubscribeStreamAddress")
+            }
+        }
     }
 
     private fun fetchMissingEvents(runId: String, from: Int, to: Int): List<ControllerEvent> {
