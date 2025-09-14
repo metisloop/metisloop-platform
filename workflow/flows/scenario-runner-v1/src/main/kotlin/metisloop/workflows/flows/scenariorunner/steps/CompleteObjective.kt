@@ -23,6 +23,7 @@ class CompleteObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunn
                 this.objectiveCompleted = objectiveCompleted {
                     this.objectiveId = objectiveId
                     this.objectiveGoal = currentObjectiveStatus.objectiveGoal
+                    this.objectiveAssertion = currentObjectiveStatus.objectiveAssertion
                     this.overallPassed = overallPassed
                     this.totalSteps = totalSteps
                     this.passedSteps = passedSteps

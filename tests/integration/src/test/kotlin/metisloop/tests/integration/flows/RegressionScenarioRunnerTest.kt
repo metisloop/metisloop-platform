@@ -89,7 +89,7 @@ class RegressionScenarioRunnerTest {
             this.objective = inputObjective {
                 this.id = id
                 this.goal = goal
-                this.expectation = "Expected result for $goal"
+                this.assertion = "Expected result for $goal"
             }
             repeat(stepCount) { stepIndex ->
                 this.steps.add(

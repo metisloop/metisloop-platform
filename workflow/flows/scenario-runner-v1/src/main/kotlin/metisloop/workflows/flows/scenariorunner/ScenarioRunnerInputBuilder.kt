@@ -29,15 +29,11 @@ class ExploratoryInputBuilder {
         return this
     }
 
-    fun addObjective(
-        id: String,
-        description: String,
-        expectation: String,
-    ): ExploratoryInputBuilder {
+    fun addObjective(id: String, description: String, assertion: String): ExploratoryInputBuilder {
         exploratoryObjectives.add(
             inputObjective {
                 this.id = id
-                this.expectation = expectation
+                this.assertion = assertion
                 this.goal = description
             }
         )
@@ -72,13 +68,13 @@ class RegressionInputBuilder {
         return this
     }
 
-    fun addObjective(id: String, description: String, expectation: String): RegressionInputBuilder {
+    fun addObjective(id: String, description: String, assertion: String): RegressionInputBuilder {
         idToObjective[id] =
             regressionInputObjective {
                     this.objective = inputObjective {
                         this.id = id
                         this.goal = description
-                        this.expectation = expectation
+                        this.assertion = assertion
                     }
                 }
                 .toBuilder()
