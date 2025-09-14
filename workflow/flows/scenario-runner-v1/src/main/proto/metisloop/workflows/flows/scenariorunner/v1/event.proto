@@ -31,8 +31,8 @@ message ScenarioRunnerEvent {
 
   message ObjectiveStarted {
     string objective_id = 1;
-    string goal = 2;
-    string assertion = 3;
+    string objective_goal = 2;
+    string objective_assertion = 3;
   }
 
   message StepPrepared {
@@ -59,8 +59,8 @@ message ScenarioRunnerEvent {
 
   message ObjectiveCompleted {
     string objective_id = 1;
-    string goal = 2;
-    string assertion = 3;
+    string objective_goal = 2;
+    string objective_assertion = 3;
     bool overall_passed = 4;
     int32 total_steps = 5;
     int32 passed_steps = 6;

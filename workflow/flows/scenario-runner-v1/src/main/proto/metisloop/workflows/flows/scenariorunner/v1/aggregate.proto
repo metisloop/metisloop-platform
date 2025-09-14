@@ -44,8 +44,8 @@ message ScenarioRunnerAggregate {
 
   message ObjectiveStatus {
     string objective_id = 1;
-    string goal = 2;
-    string assertion = 3;
+    string objective_goal = 2;
+    string objective_assertion = 3;
     bool completed = 4;
     bool passed = 5;
     repeated StepResult steps = 6;

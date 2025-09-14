@@ -95,8 +95,8 @@ class ScenarioRunnerDomain :
             this.objectiveStatuses.add(
                 ScenarioRunnerAggregateKt.objectiveStatus {
                     this.objectiveId = objective.id
-                    this.goal = objective.goal
-                    this.assertion = objective.assertion
+                    this.objectiveGoal = objective.goal
+                    this.objectiveAssertion = objective.assertion
                     this.completed = false
                     this.passed = false
                     this.totalStepsForObjective = 0 // Will be updated as steps are prepared
@@ -140,8 +140,8 @@ class ScenarioRunnerDomain :
             this.objectiveStatuses.add(
                 ScenarioRunnerAggregateKt.objectiveStatus {
                     this.objectiveId = objective.id
-                    this.goal = objective.goal
-                    this.assertion = objective.assertion
+                    this.objectiveGoal = objective.goal
+                    this.objectiveAssertion = objective.assertion
                     this.completed = false
                     this.passed = false
                     this.totalStepsForObjective = 0 // Will be updated as steps are prepared
