@@ -26,17 +26,23 @@ inline fun <REQ, reified RES> streamSafely(
 ): Flow<RES> {
     return callbackFlow {
         val streamAddress = createUUID()
+        logger.info("CREATING STREAM CONSUMER FOR : $streamAddress")
         val consumer: MessageConsumer<RES> =
             eventBus.consumer(streamAddress) { message -> trySend(message.body()) }
         // Send the request to trigger event streaming for this session
         val deliveryOption = DeliveryOptions().addHeader(STREAM_REPLY_ADDRESS, streamAddress)
         eventBus.send(targetAddress, request, deliveryOption)
 
-        invokeOnClose { cause ->
-            // cause != null if cancelled with exception, null if normal close
-            logger.warn("Stream closed for $streamAddress (cause=$cause)")
+        awaitClose {
+            logger.info("Unregistering consumer for $streamAddress")
+            consumer.unregister().onComplete { ar ->
+                if (ar.succeeded()) {
+                    logger.info("Unregistered consumer for $streamAddress")
+                } else {
+                    logger.warn("Failed to unregister consumer for $streamAddress", ar.cause())
+                }
+            }
         }
-        awaitClose { consumer.unregister() }
     }
 }
 
