@@ -172,7 +172,7 @@ class ScenarioStreamingIntegrationTest {
                                 metisloop.gateways.metis.api.CreateScenarioRequest.Objective
                                     .newBuilder()
                                     .setGoal(goal)
-                                    .setExpectation(expectation)
+                                    .setAssertion(expectation)
                                     .build()
                             )
                         }

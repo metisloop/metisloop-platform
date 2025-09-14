@@ -56,8 +56,8 @@ fun asGatewayObjective(objective: ServiceScenario.Objective) =
         .setId(objective.id)
         .setGoal(objective.goal)
         .apply {
-            if (objective.hasExpectation()) {
-                setExpectation(objective.expectation)
+            if (objective.hasAssertion()) {
+                setAssertion(objective.assertion)
             }
         }
         .build()
@@ -66,8 +66,8 @@ fun asServiceObjective(objective: GatewayCreateRequest.Objective) =
     ServiceCreateRequest.Objective.newBuilder()
         .setGoal(objective.goal)
         .apply {
-            if (objective.hasExpectation()) {
-                setExpectation(objective.expectation)
+            if (objective.hasAssertion()) {
+                setAssertion(objective.assertion)
             }
         }
         .build()
@@ -189,7 +189,7 @@ fun asGatewayEvent(event: ServiceScenarioRunEvents.StepExecuted) = scenarioRunEv
         executedAt = event.executedAt
         assets = assets {
             val serviceAssets = event.assets
-            screenshotUrl.addAll(serviceAssets.screenshotUrlList)
+            screenshotUrls.addAll(serviceAssets.screenshotUrlsList)
             htmlSnapshotUrl = serviceAssets.htmlSnapshotUrl
             recordingUrl = serviceAssets.recordingUrl
         }

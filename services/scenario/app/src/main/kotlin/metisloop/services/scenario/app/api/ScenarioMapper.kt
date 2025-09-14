@@ -44,7 +44,7 @@ object ScenarioMapper {
                 Scenario.Objective.newBuilder()
                     .setId(objective.objectiveId ?: "")
                     .setGoal(objective.goal ?: "")
-                    .apply { objective.expectation?.let { setExpectation(it) } }
+                    .apply { objective.expectation?.let { setAssertion(it) } }
                     .build()
             )
         }
@@ -164,7 +164,7 @@ object ScenarioMapper {
                     assets =
                         ScenarioRunEventKt.StepExecutedKt.assets {
                             recordingUrl = "TODO"
-                            screenshotUrl.add("TODO")
+                            screenshotUrls.add("TODO")
                             htmlSnapshotUrl = "TODO"
                         }
                 }
