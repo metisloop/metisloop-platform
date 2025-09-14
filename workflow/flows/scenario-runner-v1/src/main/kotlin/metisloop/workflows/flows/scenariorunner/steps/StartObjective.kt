@@ -15,7 +15,7 @@ class StartObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerE
                 this.objectiveStarted = objectiveStarted {
                     this.objectiveId = currentObjective.id
                     this.goal = currentObjective.goal
-                    this.expectation = currentObjective.expectation
+                    this.assertion = currentObjective.assertion
                 }
             }
         )

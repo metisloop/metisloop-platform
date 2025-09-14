@@ -25,7 +25,7 @@ class GenerateExploratorySteps(private val nodeConext: NodeConext) :
         val context =
             StepGenerationContext(
                 objectiveDescription = currentObjective.goal,
-                validationTarget = currentObjective.expectation,
+                validationTarget = currentObjective.assertion,
                 personaDescription = aggregate.persona.description,
                 personaTraits = aggregate.persona.traitsList,
             )
