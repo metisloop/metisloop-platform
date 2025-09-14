@@ -109,7 +109,8 @@ object ScenarioMapper {
         objectiveStarted =
             ScenarioRunEventKt.objectiveStarted {
                 objectiveId = event.objectiveId
-                goal = event.objectiveGoal
+                goal = event.goal
+                assertion = event.expectation
                 assertion = "BLAH"
                 startedAt = metadata.createdAt
             }
