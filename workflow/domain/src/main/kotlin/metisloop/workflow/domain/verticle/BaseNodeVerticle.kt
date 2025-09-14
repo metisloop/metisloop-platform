@@ -25,7 +25,9 @@ abstract class BaseNodeVerticle : BaseVerticle() {
         )
     }
 
-    final override fun resolveAddress(config: JsonObject) = nodeConfig.inputAddress
+    final override fun resolveAddresses(config: JsonObject) = buildList {
+        add(nodeConfig.inputAddress)
+    }
 
     fun doSafely(block: () -> Unit) {
         var attempt = 0

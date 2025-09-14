@@ -17,8 +17,8 @@ class DeletePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
     private val personaDao = daoFactory.createPersonaDao()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return PersonaConst.VerticleAddress.DELETE_PERSONA_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(PersonaConst.VerticleAddress.DELETE_PERSONA_ADDRESS)
     }
 
     @MessageHandler

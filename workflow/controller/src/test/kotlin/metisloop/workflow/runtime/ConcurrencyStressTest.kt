@@ -38,7 +38,7 @@ class ConcurrencyStressTest : VerticleTestCase() {
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
         // This method is required by VerticleTestCase but not used in these tests
         return object : BaseVerticle() {
-            override fun resolveAddress(config: JsonObject): String = "unused"
+            override fun resolveAddresses(config: JsonObject) = buildList { add("unused") }
         }
     }
 
@@ -272,7 +272,7 @@ class ConcurrencyEventVerticle(
     private val eventAddress: String,
     private val sink: CopyOnWriteArrayList<ControllerEvent>,
 ) : BaseVerticle() {
-    override fun resolveAddress(config: JsonObject) = eventAddress
+    override fun resolveAddresses(config: JsonObject) = buildList { add(eventAddress) }
 
     @MessageHandler fun onEvent(msg: Message<ControllerEvent>) = sink.add(msg.body())
 }

@@ -18,8 +18,8 @@ class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
     private val flowRunsDao = flowContext.daoFactory.createFlowRunsDao()
     private val transactionManager = flowContext.daoFactory.createTransactionManager()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return FlowConst.VerticleAddress.FLOW_EVENTS_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(FlowConst.VerticleAddress.FLOW_EVENTS_ADDRESS)
     }
 
     @MessageHandler

@@ -26,8 +26,8 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
 
     private val scenarioClient = context.scenarioServiceClient
 
-    override fun resolveAddress(config: JsonObject): String {
-        return MetisConst.ScenarioAddress.STREAM_SCENARIO_RUN_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(MetisConst.ScenarioAddress.STREAM_SCENARIO_RUN_ADDRESS)
     }
 
     @MessageHandler

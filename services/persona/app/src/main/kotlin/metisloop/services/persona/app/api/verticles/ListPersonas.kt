@@ -17,8 +17,8 @@ class ListPersonas(daoFactory: PersonaDaoFactory) : BaseVerticle() {
     private val personaDao = daoFactory.createPersonaDao()
     private val traitDao = daoFactory.createTraitDao()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return PersonaConst.VerticleAddress.LIST_PERSONAS_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(PersonaConst.VerticleAddress.LIST_PERSONAS_ADDRESS)
     }
 
     @MessageHandler

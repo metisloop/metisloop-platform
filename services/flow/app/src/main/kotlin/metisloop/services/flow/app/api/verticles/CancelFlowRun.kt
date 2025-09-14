@@ -18,8 +18,8 @@ class CancelFlowRun(context: FlowContext) : BaseVerticle() {
 
     private val flowRunDao = context.daoFactory.createFlowRunsDao()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return VerticleAddress.CANCEL_FLOW_RUN_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(VerticleAddress.CANCEL_FLOW_RUN_ADDRESS)
     }
 
     @MessageHandler

@@ -24,7 +24,9 @@ class SlackVerticle(
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    override fun resolveAddress(config: JsonObject): String = VerticleAddress.SLACK_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(VerticleAddress.SLACK_ADDRESS)
+    }
 
     @MessageHandler
     fun onNotifySlack(message: Message<NotifySlackEvent>) {

@@ -9,13 +9,13 @@ import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.api.PersonaMapper.fromProto
 import metisloop.services.persona.app.api.PersonaMapper.toProtoPersona
 import metisloop.services.persona.db.PersonaDaoFactory
+import metisloop.services.persona.db.enums.Trait as DbTrait
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.internalErrorStatus
 import metisloop.shared.proto.ext.successStatus
-import metisloop.services.persona.db.enums.Trait as DbTrait
 
 @Suppress("unused")
 class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
@@ -24,8 +24,8 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
     private val traitDao = daoFactory.createTraitDao()
     private val transactionManager = daoFactory.createTransactionManager()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return PersonaConst.VerticleAddress.CREATE_PERSONA_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(PersonaConst.VerticleAddress.CREATE_PERSONA_ADDRESS)
     }
 
     @MessageHandler

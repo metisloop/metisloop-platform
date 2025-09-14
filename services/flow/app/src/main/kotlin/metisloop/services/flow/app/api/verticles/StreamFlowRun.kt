@@ -21,8 +21,9 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
     private val openSessions = mutableMapOf<String, SessionState>()
 
-    override fun resolveAddress(config: JsonObject): String =
-        VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS)
+    }
 
     override suspend fun onStarted(config: JsonObject) {
         super.onStarted(config)

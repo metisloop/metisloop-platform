@@ -22,8 +22,8 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
 
     private val flowService = context.flowServiceClient.service()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return ScenarioConst.VerticleAddress.RUN_SCENARIO_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(ScenarioConst.VerticleAddress.RUN_SCENARIO_ADDRESS)
     }
 
     @MessageHandler

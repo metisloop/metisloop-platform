@@ -135,7 +135,7 @@ class EventVerticle(
     private val eventAddress: String,
     private val sink: CopyOnWriteArrayList<ControllerEvent>,
 ) : BaseVerticle() {
-    override fun resolveAddress(config: JsonObject) = eventAddress
+    override fun resolveAddresses(config: JsonObject) = buildList { add(eventAddress) }
 
     @MessageHandler fun onEvent(msg: Message<ControllerEvent>) = sink.add(msg.body())
 }

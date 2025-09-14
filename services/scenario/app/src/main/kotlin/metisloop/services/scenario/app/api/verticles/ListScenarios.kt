@@ -23,8 +23,8 @@ class ListScenarios(context: ScenarioContext) : BaseVerticle() {
     private val scenarioDao = context.daoFactory.createScenarioDao()
     private val objectiveDao = context.daoFactory.createObjectiveDao()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return ScenarioConst.VerticleAddress.LIST_SCENARIOS_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(ScenarioConst.VerticleAddress.LIST_SCENARIOS_ADDRESS)
     }
 
     @MessageHandler

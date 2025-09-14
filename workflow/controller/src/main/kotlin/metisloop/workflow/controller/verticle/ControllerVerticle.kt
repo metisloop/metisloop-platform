@@ -38,7 +38,7 @@ class ControllerVerticle<
     private lateinit var resultHandler: ControllerResultHandler<INPUT, AGGREGATE, EVENT>
     private lateinit var publisher: ControllerPublisher
 
-    override fun resolveAddress(config: JsonObject): String = context.controllerAddress
+    override fun resolveAddresses(config: JsonObject) = buildList { add(context.controllerAddress) }
 
     override suspend fun onStarted(config: JsonObject) {
 

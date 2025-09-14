@@ -18,7 +18,9 @@ class BaseVerticleTest {
     class TestVerticle : BaseVerticle() {
         var receivedEvent: ScheduledEvent? = null
 
-        override fun resolveAddress(config: JsonObject): String = "test-verticle-address"
+        override fun resolveAddresses(config: JsonObject) = buildList {
+            add("test-verticle-address")
+        }
 
         @MessageHandler
         suspend fun handleScheduledEvent(message: Message<ScheduledEvent>) {

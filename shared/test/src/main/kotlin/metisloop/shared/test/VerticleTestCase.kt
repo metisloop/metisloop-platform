@@ -24,7 +24,7 @@ abstract class VerticleTestCase {
         val verticle = createVerticle(context)
 
         vertx.deployVerticle(verticle, DeploymentOptions()).get()
-        verticleAddress = verticle.verticleAddress()
+        verticleAddress = verticle.addresses().first()
         context.completeNow()
     }
 
