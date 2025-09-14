@@ -1,7 +1,12 @@
 package metisloop.shared.lib.patterns
 
+import io.grpc.Status
 import io.grpc.stub.ClientCallStreamObserver
 import io.grpc.stub.ClientResponseObserver
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+
+val observerLogger: Logger = LoggerFactory.getLogger("ObserverPatterns")
 
 fun <RES> observeSafely(
     onNext: (RES) -> Unit = { println("Received event: $it") },
@@ -28,7 +33,13 @@ class CancellableObserver<REQ, RES>(
     }
 
     override fun onError(t: Throwable) {
-        this.onError.invoke(t)
+        val status = Status.fromThrowable(t)
+        if (status.code == Status.Code.CANCELLED) {
+            observerLogger.info("Stream cancelled by client")
+            onComplete.invoke() // optional
+        } else {
+            onError.invoke(t)
+        }
     }
 
     override fun onCompleted() {

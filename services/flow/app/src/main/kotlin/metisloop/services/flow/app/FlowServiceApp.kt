@@ -11,7 +11,7 @@ import metisloop.services.flow.app.api.verticles.EventHandler
 import metisloop.services.flow.app.api.verticles.GetFlow
 import metisloop.services.flow.app.api.verticles.ListFlowRuns
 import metisloop.services.flow.app.api.verticles.StartFlowRun
-import metisloop.services.flow.app.api.verticles.StreamFlowRunVerticle
+import metisloop.services.flow.app.api.verticles.StreamFlowRun
 import metisloop.services.flow.app.api.verticles.SubmitFlowRunInput
 import metisloop.services.flow.db.FlowDaoFactory
 import metisloop.services.flow.db.FlowDbConst
@@ -57,7 +57,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
             addWorker { CancelFlowRun(flowContext) }
             addWorker { SubmitFlowRunInput(flowContext) }
             addWorker { EventHandler(flowContext) }
-            addWorker { StreamFlowRunVerticle(flowRegistry, flowContext) }
+            addWorker { StreamFlowRun(flowRegistry, flowContext) }
             addGrpcService(FlowService(vertx.eventBus()))
         }
     }

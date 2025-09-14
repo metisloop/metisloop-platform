@@ -31,8 +31,9 @@ class ImageGeneration(private val vendor: ModelVendor, private val client: OpenA
         private const val IMAGE_DATA_PREFIX = "data:image/jpeg;base64,"
     }
 
-    override fun resolveAddress(config: JsonObject): String =
-        ModelServiceConst.VerticleAddress.getImageGenerationAddress(vendor)
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(ModelServiceConst.VerticleAddress.getImageGenerationAddress(vendor))
+    }
 
     @MessageHandler
     fun onSubmitImageGeneration(message: Message<SubmitGenerationRequest>) {

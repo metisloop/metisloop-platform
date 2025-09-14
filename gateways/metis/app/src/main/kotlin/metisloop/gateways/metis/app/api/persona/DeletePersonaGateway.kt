@@ -15,8 +15,8 @@ class DeletePersonaGateway(context: MetisContext) : BaseVerticle() {
 
     private val personaClient = context.personaServiceClient
 
-    override fun resolveAddress(config: JsonObject): String {
-        return MetisConst.PersonaAddress.DELETE_PERSONA_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(MetisConst.PersonaAddress.DELETE_PERSONA_ADDRESS)
     }
 
     @MessageHandler

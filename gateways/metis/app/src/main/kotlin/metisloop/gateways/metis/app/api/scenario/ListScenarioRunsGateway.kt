@@ -6,6 +6,7 @@ import metisloop.gateways.metis.api.ListScenarioRunsRequest
 import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
+import metisloop.services.scenario.api.ListScenarioRunsRequestKt.filter
 import metisloop.services.scenario.api.listScenarioRunsRequest
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -15,8 +16,8 @@ class ListScenarioRunsGateway(context: MetisContext) : BaseVerticle() {
 
     private val scenarioClient = context.scenarioServiceClient
 
-    override fun resolveAddress(config: JsonObject): String {
-        return MetisConst.ScenarioAddress.LIST_SCENARIO_RUNS_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(MetisConst.ScenarioAddress.LIST_SCENARIO_RUNS_ADDRESS)
     }
 
     @MessageHandler
@@ -26,7 +27,12 @@ class ListScenarioRunsGateway(context: MetisContext) : BaseVerticle() {
 
         val serviceRequest = listScenarioRunsRequest {
             if (request.hasFilter()) {
-                this.filter = asServiceFilter(request.filter)
+                val requestFilter = request.filter
+                this.filter = filter {
+                    if (requestFilter.hasScenarioId()) {
+                        this.scenarioId = requestFilter.scenarioId
+                    }
+                }
             }
         }
 

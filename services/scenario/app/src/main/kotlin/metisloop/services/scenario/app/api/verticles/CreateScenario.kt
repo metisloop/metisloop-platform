@@ -37,8 +37,8 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     private val flowService = context.flowServiceClient.service()
     private val personaService = context.personaServiceClient.service()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS)
     }
 
     @MessageHandler
@@ -110,11 +110,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                         setPeronsa(persona.name, persona.traitsList.map { it.name })
                         setInitialUrl(initialUrl)
                         objectives.forEach {
-                            addObjective(
-                                it.objectiveId,
-                                it.objective.goal,
-                                it.objective.expectation,
-                            )
+                            addObjective(it.objectiveId, it.objective.goal, it.objective.assertion)
                         }
                     }
                     .build()
@@ -129,7 +125,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                             addObjective(
                                 obj.objectiveId,
                                 obj.objective.goal,
-                                obj.objective.expectation,
+                                obj.objective.assertion,
                             )
                             stepsByObjective[obj.objectiveId]?.forEach { step ->
                                 addStep(
@@ -181,7 +177,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                     scenarioId = scenarioId,
                     objectiveId = objective.objectiveId,
                     goal = objective.objective.goal,
-                    expectation = objective.objective.takeIf { it.hasExpectation() }?.expectation,
+                    assertion = objective.objective.takeIf { it.hasAssertion() }?.assertion,
                 )
             }
 
@@ -223,7 +219,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         val input =
             ScenarioStepsInputBuilder()
                 .setPeronsa(persona.name, persona.traitsList.map { it.toString() })
-                .setObjective(objective.goal, objective.expectation)
+                .setObjective(objective.goal, objective.assertion)
                 .build()
 
         FlowEventsObserver(ScenarioStepsEvent.parser()).use { observer ->

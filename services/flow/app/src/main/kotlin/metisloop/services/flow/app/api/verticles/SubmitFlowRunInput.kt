@@ -19,8 +19,8 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
 
     private val flowRunDao = context.daoFactory.createFlowRunsDao()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS)
     }
 
     @MessageHandler

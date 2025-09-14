@@ -23,7 +23,6 @@ import kotlinx.coroutines.launch
 import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.AppManifest
-import metisloop.shared.lib.app.ManifestDetails
 import metisloop.shared.lib.ext.fail
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
@@ -33,7 +32,7 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
     CoroutineVerticle() {
     private val logger = LoggerFactory.getLogger(this::class.java)
     private val messageHandlers = mutableMapOf<Class<*>, suspend (Message<*>) -> Unit>()
-    private lateinit var verticleAddress: String
+    private lateinit var verticleAddresses: List<String>
     private lateinit var eventBus: EventBus
     private lateinit var appName: String
 
@@ -46,17 +45,16 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
             onStarted(config)
             logInfo("Started verticle: ${myVerticleName()}")
 
-            verticleAddress = resolveAddress(config)
+            verticleAddresses = resolveAddresses(config)
 
             registerMessageHandlers()
-            subscribeVerticleAddress(verticleAddress)
+            subscribeVerticleAddress(myVerticleId())
+            verticleAddresses.forEach { subscribeVerticleAddress(it) }
         } catch (e: Exception) {
             logError("Error starting verticle: ${myVerticleName()}", e)
             throw e
         }
     }
-
-    fun verticleAddress() = verticleAddress
 
     protected fun subscribeVerticleAddress(address: String) {
         eventBus.localConsumer<Message<*>>(address) { msg -> launch { processMessage(msg) } }
@@ -179,7 +177,7 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
             logInfo("Timers disabled, skipping scheduled event: $event")
             return
         }
-        vertx.setTimer(delay.inWholeMilliseconds) { eventBus.send(verticleAddress, event) }
+        vertx.setTimer(delay.inWholeMilliseconds) { eventBus.send(myVerticleId(), event) }
     }
 
     protected fun scheduleOnceAt(dateTime: LocalDateTime, event: GeneratedMessage) {
@@ -211,7 +209,7 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
         }
 
         vertx.setPeriodic(scheduledDelay.inWholeMilliseconds) {
-            eventBus.send(verticleAddress, event)
+            eventBus.send(myVerticleId(), event)
         }
     }
 
@@ -228,7 +226,9 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
         vertx.eventBus().publish(address, request)
     }
 
-    protected abstract fun resolveAddress(config: JsonObject): String
+    fun addresses() = this.verticleAddresses
+
+    protected abstract fun resolveAddresses(config: JsonObject): List<String>
 
     protected open suspend fun onStarted(config: JsonObject) {}
 
@@ -236,11 +236,7 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
 
     fun myVerticleId() = deploymentID
 
-    fun myVerticleAddress() = verticleAddress
-
     private fun myVerticleName(): String? = this::class.simpleName ?: "lambda"
-
-    protected fun manifest(): ManifestDetails = AppManifest.details
 
     protected open fun logInfo(message: String) = logger.info("[${myVerticleName()}]:  $message")
 

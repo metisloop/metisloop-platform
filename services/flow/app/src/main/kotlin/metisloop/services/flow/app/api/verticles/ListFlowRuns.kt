@@ -23,8 +23,8 @@ class ListFlowRuns(context: FlowContext) : BaseVerticle() {
     private val flowDao = context.daoFactory.createFlowDao()
     private val flowRunDao = context.daoFactory.createFlowRunsDao()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return VerticleAddress.LIST_FLOW_RUNS_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(VerticleAddress.LIST_FLOW_RUNS_ADDRESS)
     }
 
     @MessageHandler

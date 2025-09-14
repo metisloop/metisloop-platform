@@ -102,7 +102,7 @@ message ScenarioRunEvent {
     google.protobuf.Timestamp executed_at = 8; // timestamp when the step was executed
 
     message Assets {
-      repeated string screenshot_url = 1; // URL to the screenshot taken after executing the step
+      repeated string screenshot_urls = 1; // URL to the screenshot taken after executing the step
       string html_snapshot_url = 2; // URL to the HTML snapshot taken after executing the step
       string recording_url = 3; // URL to the video recording of the step execution
     }
@@ -135,7 +135,7 @@ message CreateScenarioRequest {
 
   message Objective {
     string goal = 1; // e.g., "A user tries to log in with valid credentials"
-    optional string expectation = 2; // e.g., "User should see the dashboard after logging in"
+    optional string assertion = 2; // e.g., "User should see the dashboard after logging in"
   }
 }
 
@@ -159,7 +159,7 @@ message Scenario {
   message Objective {
     string id = 1; // ID of the objective
     string goal = 2; // e.g., "A user tries to log in with valid credentials"
-    optional string expectation = 3; // e.g., "User should see the dashboard after logging in"
+    optional string assertion = 3; // e.g., "User should see the dashboard after logging in"
   }
 }
 

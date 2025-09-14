@@ -28,8 +28,9 @@ class ChatGeneration(private val vendor: ModelVendor, private val client: OpenAI
     private val chatResponseBuilder = ChatResponseBuilder()
     private val toolResponseBuilder = ToolResponseBuilder()
 
-    override fun resolveAddress(config: JsonObject): String =
-        ModelServiceConst.VerticleAddress.getChatGenerationAddress(vendor)
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(ModelServiceConst.VerticleAddress.getChatGenerationAddress(vendor))
+    }
 
     @MessageHandler
     fun onSubmitChatGeneration(message: Message<SubmitGenerationRequest>) {

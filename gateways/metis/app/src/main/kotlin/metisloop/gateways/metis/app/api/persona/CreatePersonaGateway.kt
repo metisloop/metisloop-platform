@@ -15,8 +15,8 @@ class CreatePersonaGateway(context: MetisContext) : BaseVerticle() {
 
     private val personaClient = context.personaServiceClient
 
-    override fun resolveAddress(config: JsonObject): String {
-        return MetisConst.PersonaAddress.CREATE_PERSONA_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(MetisConst.PersonaAddress.CREATE_PERSONA_ADDRESS)
     }
 
     @MessageHandler

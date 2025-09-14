@@ -15,8 +15,8 @@ class RunScenarioGateway(context: MetisContext) : BaseVerticle() {
 
     private val scenarioClient = context.scenarioServiceClient
 
-    override fun resolveAddress(config: JsonObject): String {
-        return MetisConst.ScenarioAddress.RUN_SCENARIO_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(MetisConst.ScenarioAddress.RUN_SCENARIO_ADDRESS)
     }
 
     @MessageHandler

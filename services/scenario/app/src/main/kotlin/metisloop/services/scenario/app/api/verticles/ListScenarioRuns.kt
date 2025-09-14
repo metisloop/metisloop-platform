@@ -22,8 +22,8 @@ class ListScenarioRuns(context: ScenarioContext) : BaseVerticle() {
     private val scenarioRunsDao = context.daoFactory.createScenarioRunsDao()
     private val flowService = context.flowServiceClient.service()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return ScenarioConst.VerticleAddress.LIST_SCENARIO_RUNS_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(ScenarioConst.VerticleAddress.LIST_SCENARIO_RUNS_ADDRESS)
     }
 
     @MessageHandler

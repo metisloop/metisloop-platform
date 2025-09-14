@@ -4,7 +4,7 @@ import io.vertx.core.json.JsonObject
 
 class SystemVerticle : BaseVerticle() {
 
-    override fun resolveAddress(config: JsonObject) = myVerticleId()
+    override fun resolveAddresses(config: JsonObject) = buildList { add(myVerticleId()) }
 
     override suspend fun onStarted(config: JsonObject) {
         super.onStarted(config)

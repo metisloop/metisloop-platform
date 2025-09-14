@@ -28,8 +28,8 @@ CREATE TABLE IF NOT EXISTS objectives (
     id          SERIAL PRIMARY KEY,
     objective_id VARCHAR(40) UNIQUE NOT NULL,
     scenario_id VARCHAR(40) NOT NULL REFERENCES scenarios(scenario_id) ON DELETE CASCADE,
-    goal        TEXT NOT NULL,
-    expectation   TEXT,
+    objective_goal        TEXT NOT NULL,
+    objective_assertion   TEXT,
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );

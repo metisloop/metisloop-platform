@@ -5,13 +5,13 @@ import io.vertx.core.json.JsonObject
 import metisloop.services.persona.api.GetPersonaRequest
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.app.PersonaConst
-import metisloop.services.persona.app.api.PersonaMapper
+import metisloop.services.persona.app.api.PersonaMapper.toProtoPersona
 import metisloop.services.persona.db.PersonaDaoFactory
+import metisloop.shared.lib.lang.NotFoundException
+import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.failStatus
 import metisloop.shared.proto.ext.successStatus
-import metisloop.shared.proto.status.StatusErrors
 
 @Suppress("unused")
 class GetPersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
@@ -19,8 +19,8 @@ class GetPersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
     private val personaDao = daoFactory.createPersonaDao()
     private val traitDao = daoFactory.createTraitDao()
 
-    override fun resolveAddress(config: JsonObject): String {
-        return PersonaConst.VerticleAddress.GET_PERSONA_ADDRESS
+    override fun resolveAddresses(config: JsonObject) = buildList {
+        add(PersonaConst.VerticleAddress.GET_PERSONA_ADDRESS)
     }
 
     @MessageHandler
@@ -30,26 +30,17 @@ class GetPersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
         val validationError = validateGetPersonaRequest(request)
         if (validationError != null) {
-            logError("Validation failed: $validationError")
-            return message.reply(
-                getPersonaResponse {
-                    this.status = failStatus(StatusErrors.VALIDATION_STATUS_ERROR)
-                }
-            )
+            throw ValidationException(validationError)
         }
 
         val personaId = request.id
 
-        val personaRecord = personaDao.findByPersonaId(personaId)
-        if (personaRecord == null) {
-            logWarn("Persona not found with ID: $personaId")
-            return message.reply(
-                getPersonaResponse { this.status = failStatus(StatusErrors.NOT_FOUND_STATUS_ERROR) }
-            )
-        }
+        val personaRecord =
+            personaDao.findByPersonaId(personaId)
+                ?: throw NotFoundException("Persona not found with ID: $personaId")
 
         val traits = traitDao.findByPersonaId(personaId)
-        val persona = PersonaMapper.toProtoPersona(personaRecord, traits)
+        val persona = toProtoPersona(personaRecord, traits)
 
         message.reply(
             getPersonaResponse {

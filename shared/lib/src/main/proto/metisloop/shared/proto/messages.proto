@@ -18,3 +18,7 @@ message AlertSlackEvent {
   string id = 1;
   string message = 2;
 }
+
+message UnsubscribeStream {
+  string streamAddress = 1;
+}
