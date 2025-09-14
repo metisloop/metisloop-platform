@@ -15,7 +15,8 @@ import metisloop.shared.lib.verticle.alertSlack
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-val logger: Logger = LoggerFactory.getLogger("VertxPatterns")
+val busLogger: Logger = LoggerFactory.getLogger("BusPatterns")
+
 const val ERROR_MESSAGE = "Internal server error"
 
 const val STREAM_REPLY_ADDRESS = "stream-reply-address"
@@ -27,7 +28,7 @@ inline fun <REQ, reified RES> streamSafely(
 ): Flow<RES> {
     return callbackFlow {
         val streamAddress = createUUID()
-        logger.info("CREATING STREAM CONSUMER FOR : $streamAddress")
+        busLogger.info("CREATING STREAM CONSUMER FOR : $streamAddress")
         val consumer: MessageConsumer<RES> =
             eventBus.consumer(streamAddress) { message -> trySend(message.body()) }
         // Send the request to trigger event streaming for this session
@@ -35,16 +36,16 @@ inline fun <REQ, reified RES> streamSafely(
         eventBus.send(targetAddress, request, deliveryOption)
 
         awaitClose {
-            logger.info("Unregistering consumer for $streamAddress")
+            busLogger.info("Unregistering consumer for $streamAddress")
             consumer.unregister().onComplete { ar ->
                 if (ar.succeeded()) {
                     eventBus.send(
                         targetAddress,
                         unsubscribeStream { this.streamAddress = streamAddress },
                     )
-                    logger.info("Unregistered consumer for $streamAddress")
+                    busLogger.info("Unregistered consumer for $streamAddress")
                 } else {
-                    logger.warn("Failed to unregister consumer for $streamAddress", ar.cause())
+                    busLogger.warn("Failed to unregister consumer for $streamAddress", ar.cause())
                 }
             }
         }
@@ -64,7 +65,7 @@ suspend inline fun <REQ, reified RES> sendAndReceiveSafely(
             is RES -> response
             else -> {
                 val message = "Unexpected response type: ${response::class.java.simpleName}"
-                logger.error(message)
+                busLogger.error(message)
                 alertSlack(eventBus, message)
                 onError(ERROR_MESSAGE)
             }
@@ -72,7 +73,7 @@ suspend inline fun <REQ, reified RES> sendAndReceiveSafely(
     } catch (e: Exception) {
         val errorMsg =
             "[${request!!::class.java.simpleName}] Service execution failed: ${e.message}"
-        logger.error(errorMsg, e)
+        busLogger.error(errorMsg, e)
         alertSlack(eventBus, errorMsg)
         onError(ERROR_MESSAGE)
     }

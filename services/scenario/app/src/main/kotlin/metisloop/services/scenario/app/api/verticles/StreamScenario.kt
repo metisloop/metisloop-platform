@@ -10,7 +10,9 @@ import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.shared.lib.ErrorResponses
+import metisloop.shared.lib.UnsubscribeStream
 import metisloop.shared.lib.ext.fail
+import metisloop.shared.lib.patterns.CancellableObserver
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.patterns.observeSafely
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -23,6 +25,8 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent.EventCase
 class StreamScenario(context: ScenarioContext) : BaseVerticle() {
 
     private val scenarioRunDao = context.daoFactory.createScenarioRunsDao()
+
+    private val observers = mutableMapOf<String, CancellableObserver<Any, FlowRunEvent>>()
 
     private val flowService = context.flowServiceClient.service()
 
@@ -64,6 +68,20 @@ class StreamScenario(context: ScenarioContext) : BaseVerticle() {
             )
 
         flowService.streamFlow(scenarioRun.flowRunId!!, observer)
+
+        observers[streamAddress] = observer
+    }
+
+    @MessageHandler
+    fun onUnsubscribeStream(message: Message<UnsubscribeStream>) {
+        val request = message.body()
+        val streamAddress = request.streamAddress
+        logInfo("Received unsubscribe for stream address :$streamAddress")
+        val observer =
+            observers.remove(streamAddress)
+                ?: return logWarn("No observers found for stream address $streamAddress")
+        logInfo("Cancelling observer for stream address : $streamAddress")
+        observer.cancel()
     }
 
     private fun handleFlowEvent(

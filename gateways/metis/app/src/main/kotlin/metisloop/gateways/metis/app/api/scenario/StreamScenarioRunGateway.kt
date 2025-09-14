@@ -97,7 +97,7 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
             observers.remove(streamAddress)
                 ?: return logWarn("No observers found for stream address $streamAddress")
         logInfo("Cancelling observer for stream address : $streamAddress")
-        observer.cancel("user requested")
+        observer.cancel()
     }
 
     fun asGatewayEvent(event: ScenarioRunEvent.ScenarioRunStarted) = scenarioRunEvent {

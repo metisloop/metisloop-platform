@@ -27,10 +27,11 @@ import metisloop.services.scenario.app.ScenarioServiceApp
 import metisloop.shared.lib.app.createDotEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
-import metisloop.shared.lib.patterns.logger
 import metisloop.shared.tools.server.DbServer
 import metisloop.test.shared.servers.ChatGenerator
 import metisloop.test.shared.servers.MockModelServer
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 const val METIS_GATEWAY_PORT = 8085
 const val PERSONA_SERVICE_PORT = 8080
@@ -39,6 +40,8 @@ const val MODEL_SERVICE_PORT = 8095
 const val SCENARIO_SERVICE_PORT = 8100
 
 class TestHarness : Closeable {
+
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private val startedApps = mutableListOf<AutoCloseable>()
     private val createdClients = mutableListOf<AutoCloseable>()

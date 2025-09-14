@@ -16,7 +16,7 @@ import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.flows.shared.FlowRegistry
 
 @Suppress("unused")
-class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowContext: FlowContext) :
+class StreamFlowRun(val flowRegistry: FlowRegistry, private val flowContext: FlowContext) :
     BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
@@ -86,6 +86,7 @@ class StreamFlowRunVerticle(val flowRegistry: FlowRegistry, private val flowCont
         )
     }
 
+    @MessageHandler
     fun onUnsubscribeStream(message: Message<UnsubscribeStream>) {
         val request = message.body()
         val unsubscribeStreamAddress = request.streamAddress
