@@ -3,11 +3,14 @@ package metisloop.services.persona.app.api.verticles
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.persona.api.CreatePersonaRequest
+import metisloop.services.persona.api.Trait
 import metisloop.services.persona.api.createPersonaResponse
+import metisloop.services.persona.api.persona
 import metisloop.services.persona.app.PersonaConst
-import metisloop.services.persona.app.api.PersonaMapper
+import metisloop.services.persona.app.api.PersonaMapper.fromProto
 import metisloop.services.persona.app.api.PersonaMapper.toProtoPersona
 import metisloop.services.persona.db.PersonaDaoFactory
+import metisloop.services.persona.db.enums.Trait as DbTrait
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -41,7 +44,7 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             )
         }
 
-        val traits = PersonaMapper.fromProtoList(request.traitsList)
+        val traits = asDbTrait(request.traitsList)
 
         val personaId = createUUID()
         transactionManager.withDaos(personaDao, traitDao) {
@@ -76,10 +79,14 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         if (request.role.isBlank()) {
             return "Role cannot be empty"
         }
-        val traits = PersonaMapper.fromProtoList(request.traitsList)
+        val traits = asDbTrait(request.traitsList)
         if (traits.isEmpty()) {
             return "At least one valid trait must be specified"
         }
         return null
+    }
+
+    fun asDbTrait(protoTraits: List<Trait>): List<DbTrait> {
+        return protoTraits.mapNotNull { fromProto(it) }
     }
 }

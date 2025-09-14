@@ -5,7 +5,7 @@ import io.vertx.core.json.JsonObject
 import metisloop.services.persona.api.GetPersonaRequest
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.app.PersonaConst
-import metisloop.services.persona.app.api.PersonaMapper
+import metisloop.services.persona.app.api.PersonaMapper.toProtoPersona
 import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -49,7 +49,7 @@ class GetPersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         }
 
         val traits = traitDao.findByPersonaId(personaId)
-        val persona = PersonaMapper.toProtoPersona(personaRecord, traits)
+        val persona = toProtoPersona(personaRecord, traits)
 
         message.reply(
             getPersonaResponse {
