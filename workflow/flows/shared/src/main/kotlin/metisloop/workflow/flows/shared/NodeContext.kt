@@ -5,5 +5,5 @@ import metisloop.services.model.api.client.ModelServiceClient
 
 class NodeContext(
     val modelServiceClient: ModelServiceClient,
-    val browserUseServiceClient: BrowserUseServiceClient
+    val browserUseServiceClient: BrowserUseServiceClient,
 )
