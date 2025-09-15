@@ -12,8 +12,8 @@ include("tests:integration")
 include("gateways:metis:api")
 include("gateways:metis:app")
 
-include("services:browser-use:api")
-include("services:browser-use:app")
+include("services:browseruse:api")
+include("services:browseruse:app")
 
 include("services:persona:api")
 include("services:persona:app")

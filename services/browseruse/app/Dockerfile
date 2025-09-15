@@ -1,4 +1,4 @@
-# Multi-stage build for browser-use service
+# Multi-stage build for browseruse service
 FROM gradle:8.5-jdk21 AS builder
 
 # Copy the entire project structure needed for build
@@ -6,12 +6,12 @@ WORKDIR /app
 COPY . .
 
 # Build the project and generate Python stubs
-RUN ./gradlew services:browser-use:app:build
+RUN ./gradlew services:browseruse:app:build
 
 # Runtime stage
 FROM python:3.11-slim
 
-# Install system dependencies needed for browser-use
+# Install system dependencies needed for browseruse
 RUN apt-get update && apt-get install -y \
     wget \
     gnupg \
@@ -27,11 +27,11 @@ ENV CHROME_PATH=/usr/bin/chromium
 WORKDIR /app
 
 # Copy Python requirements and install dependencies
-COPY services/browser-use/requirements.txt .
+COPY services/browseruse/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy Python source code from the builder stage (can be overridden with volume mount)
-COPY --from=builder /app/services/browser-use/app/src/main/python/ ./src/main/python/
+COPY --from=builder /app/services/browseruse/app/src/main/python/ ./src/main/python/
 
 # Create .env placeholder (will be overridden with volume mount in development)
 RUN touch .env

@@ -1,6 +1,6 @@
-# Docker Setup for Browser-Use Service
+# Docker Setup for Browseruse Service
 
-This directory contains a Dockerfile for running the browser-use service as a standalone container.
+This directory contains a Dockerfile for running the browseruse service as a standalone container.
 
 ## Quick Start
 
@@ -8,17 +8,17 @@ From the project root directory:
 
 ```bash
 # Build the Docker image
-docker build -f services/browser-use/app/Dockerfile -t browser-use-service .
+docker build -f services/browseruse/app/Dockerfile -t browseruse-service .
 
 # Run the container (production)
 docker run -d \
-  --name browser-use \
+  --name browseruse \
   -p 8090:8090 \
   -e OPENAI_API_KEY=your_openai_key \
   -e ANTHROPIC_API_KEY=your_anthropic_key \
   -e GROQ_API_KEY=your_groq_key \
   -e OPENROUTER_API_KEY=your_openrouter_key \
-  browser-use-service
+  browseruse-service
 ```
 
 ## Development Mode
@@ -28,19 +28,19 @@ For development, mount your local files so you can edit without rebuilding:
 ```bash
 # Run with mounted .env and Python source files
 docker run -d \
-  --name browser-use-dev \
+  --name browseruse-dev \
   -p 8090:8090 \
-  -v $(pwd)/services/browser-use/app/.env:/app/.env \
-  -v $(pwd)/services/browser-use/app/src/main/python:/app/src/main/python \
-  browser-use-service
+  -v $(pwd)/services/browseruse/app/.env:/app/.env \
+  -v $(pwd)/services/browseruse/app/src/main/python:/app/src/main/python \
+  browseruse-service
 
 # Or using absolute paths
 docker run -d \
-  --name browser-use-dev \
+  --name browseruse-dev \
   -p 8090:8090 \
-  -v /Users/daniel/IdeaProjects/metisloop-platform/services/browser-use/app/.env:/app/.env \
-  -v /Users/daniel/IdeaProjects/metisloop-platform/services/browser-use/app/src/main/python:/app/src/main/python \
-  browser-use-service
+  -v /Users/daniel/IdeaProjects/metisloop-platform/services/browseruse/app/.env:/app/.env \
+  -v /Users/daniel/IdeaProjects/metisloop-platform/services/browseruse/app/src/main/python:/app/src/main/python \
+  browseruse-service
 ```
 
 Now you can:
@@ -65,7 +65,7 @@ You can also use an environment file:
 
 ```bash
 # Create a .env file with your keys
-cat > browser-use.env << EOF
+cat > browseruse.env << EOF
 OPENAI_API_KEY=your_openai_key
 ANTHROPIC_API_KEY=your_anthropic_key
 GROQ_API_KEY=your_groq_key
@@ -76,10 +76,10 @@ EOF
 
 # Run with environment file
 docker run -d \
-  --name browser-use \
+  --name browseruse \
   -p 8090:8090 \
-  --env-file browser-use.env \
-  browser-use-service
+  --env-file browseruse.env \
+  browseruse-service
 ```
 
 ## Service Details
@@ -106,7 +106,7 @@ grpcurl -plaintext localhost:8090 list metisloop.services.browseruse.api.AgentSe
 To rebuild after code changes:
 
 ```bash
-docker build -f services/browser-use/app/Dockerfile -t browser-use-service .
+docker build -f services/browseruse/app/Dockerfile -t browseruse-service .
 ```
 
 The Dockerfile uses a multi-stage build:

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a Kotlin-based microservices platform using Gradle, Vert.x, gRPC, and Protocol Buffers. The project follows a multi-module architecture:
 
-- **Services**: Core business logic services (persona, flow, scenario, browser-use)
+- **Services**: Core business logic services (persona, flow, scenario, browseruse)
 - **Gateways**: API gateways that expose services externally (metis)
 - **Workflow**: Workflow orchestration framework with controller, graph, and domain modules
 - **Shared**: Common libraries, protocols, and utilities
@@ -38,13 +38,13 @@ This is a Kotlin-based microservices platform using Gradle, Vert.x, gRPC, and Pr
 ./gradlew koverHtmlReport         # Generate test coverage report
 ```
 
-### Python Service Commands (browser-use)
+### Python Service Commands (browseruse)
 ```bash
-./gradlew :services:browser-use:app:setupPythonEnv    # Set up Python virtual environment
-./gradlew :services:browser-use:app:copyProtoPythonStubs # Generate and copy Python gRPC stubs
-./gradlew :services:browser-use:app:pythonTest        # Run Python tests
-./gradlew :services:browser-use:app:runMain          # Run main.py using virtual environment
-./gradlew :services:browser-use:app:clean            # Clean Python build artifacts
+./gradlew :services:browseruse:app:setupPythonEnv    # Set up Python virtual environment
+./gradlew :services:browseruse:app:copyProtoPythonStubs # Generate and copy Python gRPC stubs
+./gradlew :services:browseruse:app:pythonTest        # Run Python tests
+./gradlew :services:browseruse:app:runMain          # Run main.py using virtual environment
+./gradlew :services:browseruse:app:clean            # Clean Python build artifacts
 ```
 
 ### Docker Deployment
@@ -84,7 +84,7 @@ docker run -p 8080:8080 metisloop-platform
 - APP modules contain service implementations (Kotlin/JVM or Python)
 - Gateway modules depend on service API modules
 - Workflow modules are self-contained with domain-specific logic
-- Python services (like browser-use) use Gradle Python plugin for build integration
+- Python services (like browseruse) use Gradle Python plugin for build integration
 
 ## Configuration
 - Service configs in `*_config.json` files

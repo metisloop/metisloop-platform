@@ -44,21 +44,21 @@ COPY services/persona/app/src/main/resources/persona_config.json ./
 COPY services/flow/app/src/main/resources/flow_config.json ./
 COPY services/model/app/src/main/resources/model_config.json ./
 COPY services/scenario/app/src/main/resources/scenario_config.json ./
-COPY services/browser-use/app/src/main/resources/browseruse_config.json ./browser-use/resources/browseruse_config.json
+COPY services/browseruse/app/src/main/resources/browseruse_config.json ./browseruse/resources/browseruse_config.json
 COPY gateways/metis/app/src/main/resources/metis_config.json ./
 COPY shared/lib/src/main/resources/service_config.json ./
 
-# Copy browser-use Python service files
-COPY services/browser-use/app/requirements.txt ./browser-use/
-COPY services/browser-use/app/src/main/python/ ./browser-use/
+# Copy browseruse Python service files
+COPY services/browseruse/app/requirements.txt ./browseruse/
+COPY services/browseruse/app/src/main/python/ ./browseruse/
 
-# Create resources directory for browser-use config
-RUN mkdir -p /app/browser-use/resources
+# Create resources directory for browseruse config
+RUN mkdir -p /app/browseruse/resources
 
-# Setup Python virtual environment for browser-use service
-RUN python3 -m venv /app/browser-use-venv && \
-    /app/browser-use-venv/bin/pip install --upgrade pip && \
-    /app/browser-use-venv/bin/pip install --no-cache-dir --prefer-binary -r /app/browser-use/requirements.txt
+# Setup Python virtual environment for browseruse service
+RUN python3 -m venv /app/browseruse-venv && \
+    /app/browseruse-venv/bin/pip install --upgrade pip && \
+    /app/browseruse-venv/bin/pip install --no-cache-dir --prefer-binary -r /app/browseruse/requirements.txt
 
 # Create startup script
 RUN echo '#!/bin/bash' > /app/start.sh && \
@@ -82,15 +82,15 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo 'export JDBC_USER="metisloop"' >> /app/start.sh && \
     echo 'export JDBC_PASSWORD="metisloop"' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
-    echo '# Start browser-use Python service in background' >> /app/start.sh && \
-    echo 'echo "Starting browser-use service..."' >> /app/start.sh && \
-    echo 'cd /app/browser-use' >> /app/start.sh && \
-    echo '/app/browser-use-venv/bin/python main.py 2>&1 | tee /var/log/browser-use.log &' >> /app/start.sh && \
-    echo 'BROWSER_USE_PID=$!' >> /app/start.sh && \
-    echo 'echo "Browser-use service started with PID: $BROWSER_USE_PID"' >> /app/start.sh && \
+    echo '# Start browseruse Python service in background' >> /app/start.sh && \
+    echo 'echo "Starting browseruse service..."' >> /app/start.sh && \
+    echo 'cd /app/browseruse' >> /app/start.sh && \
+    echo '/app/browseruse-venv/bin/python main.py 2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
+    echo 'BROWSERUSE_PID=$!' >> /app/start.sh && \
+    echo 'echo "Browseruse service started with PID: $BROWSERUSE_PID"' >> /app/start.sh && \
     echo 'cd /app' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
-    echo '# Wait a moment for browser-use service to initialize' >> /app/start.sh && \
+    echo '# Wait a moment for browseruse service to initialize' >> /app/start.sh && \
     echo 'sleep 3' >> /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start orchestrator (runs all services in single JVM)' >> /app/start.sh && \
