@@ -28,6 +28,8 @@ class RegressionScenarioRunnerTest {
 
         testHarness.startMockModelService()
 
+        testHarness.startMockBrowserUseService()
+
         val flowService = testHarness.createFlowServiceClient().service()
 
         val flowObserver = FlowEventsObserver(ScenarioRunnerEvent.parser())
@@ -52,36 +54,42 @@ class RegressionScenarioRunnerTest {
 
         val flowEvents = flowObserver.flowEvents()
 
-        assertEquals(21, flowEvents.size)
+        assertEquals(23, flowEvents.size)
 
         // Regression scenario started
         assertTrue { flowEvents[0].hasRegressionScenarioStarted() }
 
+        // Browser session created
+        assertTrue { flowEvents[1].hasBrowserSessionCreated() }
+
         // First objective (2 steps) - all steps prepared, then all steps execute
-        assertTrue { flowEvents[1].hasObjectiveStarted() }
-        assertTrue { flowEvents[2].hasStepPrepared() } // step 1 prepared
-        assertTrue { flowEvents[3].hasStepPrepared() } // step 2 prepared
-        assertTrue { flowEvents[4].hasStepStarted() } // step 1 started
-        assertTrue { flowEvents[5].hasStepCompleted() } // step 1 completed
-        assertTrue { flowEvents[6].hasStepStarted() } // step 2 started
-        assertTrue { flowEvents[7].hasStepCompleted() } // step 2 completed
-        assertTrue { flowEvents[8].hasObjectiveCompleted() } // objective completed
+        assertTrue { flowEvents[2].hasObjectiveStarted() }
+        assertTrue { flowEvents[3].hasStepPrepared() } // step 1 prepared
+        assertTrue { flowEvents[4].hasStepPrepared() } // step 2 prepared
+        assertTrue { flowEvents[5].hasStepStarted() } // step 1 started
+        assertTrue { flowEvents[6].hasStepCompleted() } // step 1 completed
+        assertTrue { flowEvents[7].hasStepStarted() } // step 2 started
+        assertTrue { flowEvents[8].hasStepCompleted() } // step 2 completed
+        assertTrue { flowEvents[9].hasObjectiveCompleted() } // objective completed
 
         // Second objective (3 steps) - all steps prepared, then all steps execute
-        assertTrue { flowEvents[9].hasObjectiveStarted() }
-        assertTrue { flowEvents[10].hasStepPrepared() } // step 1 prepared
-        assertTrue { flowEvents[11].hasStepPrepared() } // step 2 prepared
-        assertTrue { flowEvents[12].hasStepPrepared() } // step 3 prepared
-        assertTrue { flowEvents[13].hasStepStarted() } // step 1 started
-        assertTrue { flowEvents[14].hasStepCompleted() } // step 1 completed
-        assertTrue { flowEvents[15].hasStepStarted() } // step 2 started
-        assertTrue { flowEvents[16].hasStepCompleted() } // step 2 completed
-        assertTrue { flowEvents[17].hasStepStarted() } // step 3 started
-        assertTrue { flowEvents[18].hasStepCompleted() } // step 3 completed
-        assertTrue { flowEvents[19].hasObjectiveCompleted() } // objective completed
+        assertTrue { flowEvents[10].hasObjectiveStarted() }
+        assertTrue { flowEvents[11].hasStepPrepared() } // step 1 prepared
+        assertTrue { flowEvents[12].hasStepPrepared() } // step 2 prepared
+        assertTrue { flowEvents[13].hasStepPrepared() } // step 3 prepared
+        assertTrue { flowEvents[14].hasStepStarted() } // step 1 started
+        assertTrue { flowEvents[15].hasStepCompleted() } // step 1 completed
+        assertTrue { flowEvents[16].hasStepStarted() } // step 2 started
+        assertTrue { flowEvents[17].hasStepCompleted() } // step 2 completed
+        assertTrue { flowEvents[18].hasStepStarted() } // step 3 started
+        assertTrue { flowEvents[19].hasStepCompleted() } // step 3 completed
+        assertTrue { flowEvents[20].hasObjectiveCompleted() } // objective completed
+
+        // Browser session stopped
+        assertTrue { flowEvents[21].hasBrowserSessionStopped() }
 
         // Scenario completed
-        assertTrue { flowEvents[20].hasScenarioCompleted() }
+        assertTrue { flowEvents[22].hasScenarioCompleted() }
     }
 
     private fun createObjective(id: String, goal: String, stepCount: Int) =

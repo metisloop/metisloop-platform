@@ -11,6 +11,7 @@ import java.lang.AutoCloseable
 import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.api.MetisGatewayClient
 import metisloop.gateways.metis.app.MetisGatewayApp
+import metisloop.services.browseruse.api.RunAgentResponseKt.runResult
 import metisloop.services.browseruse.api.client.BrowserUseServiceClient
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowConst
@@ -29,7 +30,9 @@ import metisloop.shared.lib.app.createDotEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
 import metisloop.shared.tools.server.DbServer
+import metisloop.test.shared.servers.AgentGenerator
 import metisloop.test.shared.servers.ChatGenerator
+import metisloop.test.shared.servers.MockBrowserUseServer
 import metisloop.test.shared.servers.MockModelServer
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -64,6 +67,11 @@ class TestHarness : Closeable {
         port: Int = MODEL_SERVICE_PORT,
         chatGenerator: ChatGenerator = { chatResponse {} },
     ) = MockModelServer(port, chatGenerator).also { startedApps.add(it) }.apply { start() }
+
+    fun startMockBrowserUseService(
+        port: Int = BROWSER_USE_SERVICE_PORT,
+        agentGenerator: AgentGenerator = { runResult { this.taskCompleted = true } },
+    ) = MockBrowserUseServer(port, agentGenerator).also { startedApps.add(it) }.apply { start() }
 
     fun startModelService(
         port: Int = MODEL_SERVICE_PORT,

@@ -141,6 +141,8 @@ class ScenarioStreamingIntegrationTest {
                 }
             )
 
+            testHarness.startMockBrowserUseService()
+
             testHarness.startMetisGateway()
 
             val gatewayClient = testHarness.createMetisGatewayClient()
