@@ -23,6 +23,9 @@ protobuf {
                 create("kotlin") {
                     outputSubDir = "kotlin"
                 }
+                create("python") {
+                    outputSubDir = "python"
+                }
             }
         }
     }
