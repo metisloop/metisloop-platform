@@ -16,8 +16,7 @@ import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.flows.shared.FlowRegistry
 
 @Suppress("unused")
-class StreamFlowRun(val flowRegistry: FlowRegistry, private val flowContext: FlowContext) :
-    BaseVerticle() {
+class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
     private val openSessions = mutableMapOf<String, MutableList<SessionState>>()
@@ -43,18 +42,7 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, private val flowContext: Flo
                     missingEvents.forEach { sendEvent(session, it) }
                     expected = session.lastSentSequenceNumber + 1
                 }
-
-                // Deliver the actual event
                 sendEvent(session, event)
-            }
-        }
-
-        // Cleanup on completion
-        if (event.hasLifecycleEvent()) {
-            val lifecycle = event.lifecycleEvent
-            if (lifecycle.hasFlowCompleted() || lifecycle.hasFlowFailed()) {
-                logInfo("Workflow run completed for $runId. Cleaning up.")
-                openSessions.remove(runId)
             }
         }
     }
@@ -101,11 +89,17 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, private val flowContext: Flo
             logInfo(
                 "Cleaning up session state for stream address $unsubscribeStreamAddress and run id $runId"
             )
+            val sessions = openSessions[runId]
             val removed =
-                openSessions[runId]?.removeIf { it.streamAddress == unsubscribeStreamAddress }
-                    ?: false
+                sessions?.removeIf { s -> s.streamAddress == unsubscribeStreamAddress } ?: false
             if (!removed) {
-                logWarn("Could not find session state to remove for $unsubscribeStreamAddress")
+                return logWarn(
+                    "Could not find session state to remove for $unsubscribeStreamAddress"
+                )
+            }
+            if (sessions.isEmpty()) {
+                logInfo("No session states for runid $runId, cleaning up")
+                openSessions.remove(runId)
             }
         }
     }
