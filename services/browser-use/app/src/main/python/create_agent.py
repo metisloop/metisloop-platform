@@ -7,7 +7,7 @@ from browser_use import Agent, Tools
 
 from agent_state import AgentState
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
-from metisloop.shared.proto import types_pb2 as common_pb
+from metisloop.shared.api import types_pb2 as common_pb
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +80,7 @@ async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: d
         logger.error(f"CreateAgent failed: {e}", exc_info=True)
         return pb2.CreateAgentResponse(
             status=common_pb.ResponseStatus(
-                code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_FAILURE,
+                code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,
                 error_message=str(e),
             )
         )
