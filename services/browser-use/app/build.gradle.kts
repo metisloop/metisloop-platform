@@ -1,116 +1,124 @@
 plugins {
-    alias(libs.plugins.pythonPlugin)
+    base // Provides 'clean' and 'build' tasks
 }
 
-pythonPlugin {
-    pythonVersion = "3.11"
-    installDir = file("venv")
-}
+// --- Configuration ---
+val pythonCmd = "python3.11"
+val venvDir = file("venv")
+val venvPython = venvDir.resolve("bin/python")
+val venvPip = venvDir.resolve("bin/pip")
 
-val setupPythonEnv by tasks.registering {
+// --- Python Virtual Environment Setup ---
+val setupPythonEnv by tasks.registering(Exec::class) {
     group = "python"
-    description = "Sets up Python virtual environment and installs dependencies"
+    description = "Sets up Python virtual environment"
+    enabled = !venvDir.exists() // skip if venv already exists
 
-    dependsOn(installRequirements)
+    commandLine(pythonCmd, "-m", "venv", venvDir.absolutePath)
+
+    doFirst { println("🐍 Creating virtual environment in $venvDir") }
 }
 
-val installRequirements by tasks.registering(com.pswidersk.gradle.python.VenvTask::class) {
+// --- Install Python Requirements ---
+val installRequirements by tasks.registering(Exec::class) {
     group = "python"
     description = "Install Python dependencies from requirements.txt"
-
-    venvExec = "pip"
-    args = listOf("install", "-r", "requirements.txt")
-    workingDir = projectDir
-}
-
-val generatePythonGrpc by tasks.registering(com.pswidersk.gradle.python.VenvTask::class) {
     dependsOn(setupPythonEnv)
 
-    val protoSrcs = listOf(
-        "../api/src/main/proto",
-        "../../../shared/proto/src/main/proto"
-    )
-    val protoFile = "../api/src/main/proto/metisloop/services/browseruse/api/agent_service.proto"
-    val outputDir = layout.buildDirectory.dir("generated/sources/proto/main/python")
+    commandLine(venvPip.absolutePath, "install", "-r", "requirements.txt")
+}
 
-    doFirst {
-        mkdir(outputDir.get().asFile)
+// --- Generate Python gRPC Stubs for ALL protos ---
+val generatePythonGrpc by tasks.registering(Exec::class) {
+    group = "python"
+    description = "Generate Python gRPC stubs for all protos"
+    dependsOn(installRequirements)
+
+    val protoDirs = listOf(
+        projectDir.resolve("../api/src/main/proto").absoluteFile,          // browser-use
+        projectDir.resolve("../../../shared/proto/src/main/proto").absoluteFile // shared
+    )
+
+    val outputDir = layout.buildDirectory.dir("generated/sources/proto/main/python")
+    doFirst { outputDir.get().asFile.mkdirs() }
+
+    // Collect proto files as *relative to their root include path*
+    val protoFiles = protoDirs.flatMap { dir ->
+        fileTree(dir) { include("**/*.proto") }.files.map { file ->
+            dir.toPath().relativize(file.toPath()).toString() // relative path
+        }.map { relPath -> dir.absolutePath + "/" + relPath } // reattach to correct base
     }
 
-    val includes = protoSrcs.flatMap { listOf("-I=$it") }
+    val includes = protoDirs.map { "-I=$it" }
 
-    venvExec = "python"
-    args = listOf(
+    commandLine(
+        venvPython.absolutePath,
         "-m", "grpc_tools.protoc",
         *includes.toTypedArray(),
         "--python_out=${outputDir.get().asFile.absolutePath}",
         "--grpc_python_out=${outputDir.get().asFile.absolutePath}",
-        protoFile
+        *protoFiles.toTypedArray()
     )
-    workingDir = projectDir
 }
 
+
+// --- Copy Generated Stubs into src/main/python ---
 val copyProtoPythonStubs by tasks.registering(Copy::class) {
-    // generate stubs first
-    dependsOn(":services:browser-use:api:generateProto")
-    dependsOn(":shared:proto:generateProto")
+    group = "python"
+    description = "Copy generated Python stubs into src/main/python"
     dependsOn(generatePythonGrpc)
 
+    val generatedStubs = file("build/generated/sources/proto/main/python")
     val outputDir = file("src/main/python")
-    val browserApiStubs = file("../app/build/generated/sources/proto/main/python")
-    val sharedApiStubs = file("../../../shared/proto/build/generated/sources/proto/main/python")
 
-    from(browserApiStubs)
-    from(sharedApiStubs)
+    from(generatedStubs)
     into(outputDir)
 
-    doFirst {
-        outputDir.mkdirs()
-    }
+    doFirst { outputDir.mkdirs() }
 
     doLast {
-        // drop __init__.py into every subdirectory except the root
+        // add __init__.py recursively
         outputDir.walkTopDown()
             .filter { it.isDirectory && it != outputDir }
             .forEach { dir ->
                 val init = File(dir, "__init__.py")
                 if (!init.exists()) init.writeText("")
             }
-        println("✔ Copied stubs; package root is src/main/python/com/…")
+        println("✔ Copied stubs from browser-use and shared into src/main/python")
     }
 }
 
-val build by tasks.registering {
-    group = "build"
-    description = "Assembles the Python stubs and sets up the module."
-
-    dependsOn(setupPythonEnv)
-    dependsOn(copyProtoPythonStubs)
+// --- Hook Python tasks into build ---
+tasks.named("build") {
+    dependsOn(copyProtoPythonStubs, installRequirements)
 }
 
-val pythonTest by tasks.registering(com.pswidersk.gradle.python.VenvTask::class) {
-    group = "python"
-    description = "Run Python tests"
-    dependsOn(setupPythonEnv)
-
-    venvExec = "python"
-    args = listOf("-m", "pytest", "src/main/python/tests")
-    workingDir = projectDir
-}
-
-val runMain by tasks.registering(com.pswidersk.gradle.python.VenvTask::class) {
+// --- Run Python Main ---
+val runMain by tasks.registering(Exec::class) {
     group = "application"
-    description = "Run main.py using the virtual environment"
-    dependsOn(setupPythonEnv, copyProtoPythonStubs)
+    description = "Run main.py"
+    dependsOn(tasks.named("build"))
 
-    venvExec = "python"
-    args = listOf("src/main/python/main.py")
-    workingDir = projectDir
+    commandLine(venvPython.absolutePath, "src/main/python/main.py")
 }
 
-val clean by tasks.registering(Delete::class) {
+// --- Run Python Tests ---
+val pythonTest by tasks.registering(Exec::class) {
+    group = "verification"
+    description = "Run Python tests"
+    dependsOn(installRequirements)
+
+    commandLine(venvPython.absolutePath, "-m", "pytest", "src/main/python/tests")
+}
+
+// --- Clean Python Artifacts ---
+val cleanPython by tasks.registering(Delete::class) {
     group = "build"
-    description = "Cleans generated Python stubs and build artifacts"
-    delete("src/main/python/metisloop")
-    delete("build")
+    description = "Clean Python artifacts"
+    delete(venvDir)
+    delete("build/generated")
+    delete("src/main/python/metisloop") // wipe generated stubs
 }
+
+// --- Hook into standard clean ---
+tasks.findByName("clean")?.dependsOn(cleanPython)
