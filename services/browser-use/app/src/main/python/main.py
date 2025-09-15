@@ -66,15 +66,30 @@ def load_config():
     try:
         # Get the directory of this script
         current_dir = Path(__file__).parent
-        # Navigate to the resources directory relative to the Python source
-        # main.py is at src/main/python/main.py, config is at src/main/resources/browseruse_config.json
-        config_path = current_dir.parent / "resources" / "browseruse_config.json"
 
-        with open(config_path, 'r') as f:
-            config = json.load(f)
+        # Try multiple possible locations for the config file
+        possible_paths = [
+            # Docker environment: /app/browser-use/resources/browseruse_config.json
+            current_dir / "resources" / "browseruse_config.json",
+            # Development environment: src/main/resources/browseruse_config.json
+            current_dir.parent / "resources" / "browseruse_config.json",
+        ]
 
-        logger.info(f"Loaded configuration from {config_path}")
-        return config
+        for config_path in possible_paths:
+            if config_path.exists():
+                with open(config_path, 'r') as f:
+                    config = json.load(f)
+                logger.info(f"Loaded configuration from {config_path}")
+                return config
+
+        # If no config file found, log all attempted paths
+        logger.warning(f"Config file not found. Tried: {[str(p) for p in possible_paths]}")
+        logger.info("Using default configuration")
+        return {
+            "grpc_server": {
+                "port": 8110
+            }
+        }
     except Exception as e:
         logger.warning(f"Failed to load config from browseruse_config.json: {e}")
         logger.info("Using default configuration")
