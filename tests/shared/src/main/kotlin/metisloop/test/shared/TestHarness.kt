@@ -11,6 +11,7 @@ import java.lang.AutoCloseable
 import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.api.MetisGatewayClient
 import metisloop.gateways.metis.app.MetisGatewayApp
+import metisloop.services.browseruse.api.client.BrowserUseServiceClient
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowServiceApp
@@ -38,6 +39,7 @@ const val PERSONA_SERVICE_PORT = 8080
 const val FLOW_SERVICE_PORT = 8090
 const val MODEL_SERVICE_PORT = 8095
 const val SCENARIO_SERVICE_PORT = 8100
+const val BROWSER_USE_SERVICE_PORT = 8110
 
 class TestHarness : Closeable {
 
@@ -129,6 +131,13 @@ class TestHarness : Closeable {
                 serviceConfigStore(),
             )
 
+    fun createBrowserUseServiceClient(
+        port: Int = BROWSER_USE_SERVICE_PORT
+    ): BrowserUseServiceClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "browser_use", port))
+        return BrowserUseServiceClient(vertx, config).also { createdClients.add(it) }
+    }
+
     fun createModelServiceClient(port: Int = MODEL_SERVICE_PORT): ModelServiceClient {
         val (vertx, config) = setupClientVertx(serviceConfigStore("services", "model", port))
         return ModelServiceClient(vertx, config).also { createdClients.add(it) }
@@ -162,7 +171,8 @@ class TestHarness : Closeable {
                       "persona": { "host": "localhost", "port": $PERSONA_SERVICE_PORT },
                       "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT },
                       "model": { "host": "localhost", "port": $MODEL_SERVICE_PORT },
-                      "scenario": { "host": "localhost", "port": $SCENARIO_SERVICE_PORT }
+                      "scenario": { "host": "localhost", "port": $SCENARIO_SERVICE_PORT },
+                      "browser_use": { "host": "localhost", "port": $BROWSER_USE_SERVICE_PORT }
                },
                "gateways": {
                       "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT }

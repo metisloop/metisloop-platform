@@ -4,7 +4,7 @@ plugins {
 
 pythonPlugin {
     pythonVersion = "3.11"
-    installDir = file("../venv")
+    installDir = file("venv")
 }
 
 val setupPythonEnv by tasks.registering {
@@ -19,7 +19,7 @@ val installRequirements by tasks.registering(com.pswidersk.gradle.python.VenvTas
     description = "Install Python dependencies from requirements.txt"
 
     venvExec = "pip"
-    args = listOf("install", "-r", "../requirements.txt")
+    args = listOf("install", "-r", "requirements.txt")
     workingDir = projectDir
 }
 

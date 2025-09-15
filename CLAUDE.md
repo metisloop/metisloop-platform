@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a Kotlin-based microservices platform using Gradle, Vert.x, gRPC, and Protocol Buffers. The project follows a multi-module architecture:
 
-- **Services**: Core business logic services (persona, flow, scenario)
+- **Services**: Core business logic services (persona, flow, scenario, browser-use)
 - **Gateways**: API gateways that expose services externally (metis)
 - **Workflow**: Workflow orchestration framework with controller, graph, and domain modules
 - **Shared**: Common libraries, protocols, and utilities
@@ -38,6 +38,15 @@ This is a Kotlin-based microservices platform using Gradle, Vert.x, gRPC, and Pr
 ./gradlew koverHtmlReport         # Generate test coverage report
 ```
 
+### Python Service Commands (browser-use)
+```bash
+./gradlew :services:browser-use:app:setupPythonEnv    # Set up Python virtual environment
+./gradlew :services:browser-use:app:copyProtoPythonStubs # Generate and copy Python gRPC stubs
+./gradlew :services:browser-use:app:pythonTest        # Run Python tests
+./gradlew :services:browser-use:app:runMain          # Run main.py using virtual environment
+./gradlew :services:browser-use:app:clean            # Clean Python build artifacts
+```
+
 ### Docker Deployment
 ```bash
 ./gradlew shadowJar               # Build JARs first
@@ -56,6 +65,7 @@ docker run -p 8080:8080 metisloop-platform
 - **PersonaService**: Manages persona entities with CRUD operations
 - **FlowService**: Handles workflow execution flows
 - **ScenarioService**: Manages test scenarios with objectives and execution runs
+- **BrowserUseService**: Python-based service for browser automation using browser-use library
 - **MetisGateway**: External API gateway on port 8080 exposing all services
 - **WorkflowController**: Orchestrates workflow execution with graph-based routing
 
@@ -71,9 +81,10 @@ docker run -p 8080:8080 metisloop-platform
 
 ## Module Dependencies
 - API modules contain service definitions and clients
-- APP modules contain service implementations
+- APP modules contain service implementations (Kotlin/JVM or Python)
 - Gateway modules depend on service API modules
 - Workflow modules are self-contained with domain-specific logic
+- Python services (like browser-use) use Gradle Python plugin for build integration
 
 ## Configuration
 - Service configs in `*_config.json` files
@@ -91,7 +102,7 @@ docker run -p 8080:8080 metisloop-platform
 
 This CLAUDE.md provides an overview of the platform architecture and development commands. For detailed implementation guides, see the domain-specific documentation:
 
-### =Ë [Services Implementation Guide](./services/CLAUDE.md)
+### =ï¿½ [Services Implementation Guide](./services/CLAUDE.md)
 Comprehensive guide for creating new microservices including:
 - Complete service architecture (api/app/db modules)
 - Step-by-step implementation templates

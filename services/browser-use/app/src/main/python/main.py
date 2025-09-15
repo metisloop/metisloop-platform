@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from agent_state import AgentState
 from create_agent import create_agent
 from run_agent import run_agent
 from stop_agent import stop_agent
+from slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.services.browseruse.api import agent_service_pb2_grpc as pb2_grpc
 
@@ -50,10 +52,59 @@ class LoggingInterceptor(grpc.aio.ServerInterceptor):
             return response
         except Exception as e:
             logger.error(f"gRPC method failed: {handler_call_details.method}, error: {e}")
+            # Send alert for gRPC failures
+            try:
+                slack = SlackClient()
+                slack.send_alert(f"gRPC method failed: {handler_call_details.method}, error: {e}", "❌")
+            except:
+                pass  # Don't let Slack failures break the service
             raise
 
 
+def load_config():
+    """Load configuration from browseruse_config.json."""
+    try:
+        # Get the directory of this script
+        current_dir = Path(__file__).parent
+
+        # Try multiple possible locations for the config file
+        possible_paths = [
+            # Docker environment: /app/browser-use/resources/browseruse_config.json
+            current_dir / "resources" / "browseruse_config.json",
+            # Development environment: src/main/resources/browseruse_config.json
+            current_dir.parent / "resources" / "browseruse_config.json",
+        ]
+
+        for config_path in possible_paths:
+            if config_path.exists():
+                with open(config_path, 'r') as f:
+                    config = json.load(f)
+                logger.info(f"Loaded configuration from {config_path}")
+                return config
+
+        # If no config file found, log all attempted paths
+        logger.warning(f"Config file not found. Tried: {[str(p) for p in possible_paths]}")
+        logger.info("Using default configuration")
+        return {
+            "grpc_server": {
+                "port": 8110
+            }
+        }
+    except Exception as e:
+        logger.warning(f"Failed to load config from browseruse_config.json: {e}")
+        logger.info("Using default configuration")
+        return {
+            "grpc_server": {
+                "port": 8110
+            }
+        }
+
+
 async def serve():
+    # Load configuration
+    config = load_config()
+    port = config.get("grpc_server", {}).get("port", 8110)
+
     interceptors = [LoggingInterceptor()]
     server = grpc.aio.server(interceptors=interceptors, compression=grpc.Compression.Gzip)
     agent_service = AgentService()
@@ -65,10 +116,14 @@ async def serve():
     )
     reflection.enable_server_reflection(SERVICE_NAMES, server)
 
-    server.add_insecure_port("[::]:8090")
+    server.add_insecure_port(f"[::]:{port}")
     await server.start()
-    logger.info("gRPC server with gzip compression running on port 8090")
+    logger.info(f"gRPC server with gzip compression running on port {port}")
     logger.info("Waiting for client connections...")
+
+    # Send startup notification to Slack
+    slack = SlackClient()
+    slack.send_notification(f"{slack.app_name} started", "✅")
 
     try:
         await server.wait_for_termination()
@@ -81,10 +136,26 @@ async def serve():
                 logger.info(f"Cleaned up agent state: {session_id}")
             except Exception as e:
                 logger.error(f"Error cleaning up session {session_id}: {e}")
+                # Send alert for cleanup failures
+                try:
+                    slack = SlackClient()
+                    slack.send_alert(f"Error cleaning up session {session_id}: {e}", "⚠️")
+                except:
+                    pass  # Don't let Slack failures break the service
 
 
 async def main():
-    await serve()
+    try:
+        await serve()
+    except Exception as e:
+        logger.error(f"Failed to start service: {e}", exc_info=True)
+        # Send alert for startup failures
+        try:
+            slack = SlackClient()
+            slack.send_alert(f"Failed to start {slack.app_name}: {str(e)}", "❌")
+        except:
+            pass  # Don't let Slack failures prevent error logging
+        raise
 
 
 if __name__ == "__main__":

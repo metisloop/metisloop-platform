@@ -4,7 +4,7 @@ import grpc
 
 from agent_state import AgentState
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
-from metisloop.shared.proto import types_pb2 as common_pb
+from metisloop.shared.api import types_pb2 as common_pb
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
         logger.error(f"StopAgent failed for session_id={request.session_id}: {e}", exc_info=True)
         return pb2.StopAgentResponse(
             status=common_pb.ResponseStatus(
-                code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_FAILURE,
+                code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,
                 error_message=str(e),
             )
         )

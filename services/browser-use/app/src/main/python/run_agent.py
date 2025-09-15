@@ -12,7 +12,7 @@ from json_schema_to_pydantic import create_model
 
 from agent_state import AgentState
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
-from metisloop.shared.proto import types_pb2 as common_pb
+from metisloop.shared.api import types_pb2 as common_pb
 
 logger = logging.getLogger(__name__)
 
@@ -219,7 +219,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         logger.error(f"RunAgent failed for session_id={request.session_id}: {e}", exc_info=True)
         return pb2.RunAgentResponse(
             status=common_pb.ResponseStatus(
-                code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_FAILURE,
+                code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,
                 error_message=str(e),
             ),
             result=pb2.RunAgentResponse.RunResult(task_completed=False),
