@@ -44,7 +44,7 @@ COPY services/persona/app/src/main/resources/persona_config.json ./
 COPY services/flow/app/src/main/resources/flow_config.json ./
 COPY services/model/app/src/main/resources/model_config.json ./
 COPY services/scenario/app/src/main/resources/scenario_config.json ./
-COPY services/browser-use/app/src/main/resources/browseruse_config.json ./
+COPY services/browser-use/app/src/main/resources/browseruse_config.json ./browser-use/resources/browseruse_config.json
 COPY gateways/metis/app/src/main/resources/metis_config.json ./
 COPY shared/lib/src/main/resources/service_config.json ./
 
@@ -52,10 +52,13 @@ COPY shared/lib/src/main/resources/service_config.json ./
 COPY services/browser-use/app/requirements.txt ./browser-use/
 COPY services/browser-use/app/src/main/python/ ./browser-use/
 
+# Create resources directory for browser-use config
+RUN mkdir -p /app/browser-use/resources
+
 # Setup Python virtual environment for browser-use service
 RUN python3 -m venv /app/browser-use-venv && \
     /app/browser-use-venv/bin/pip install --upgrade pip && \
-    /app/browser-use-venv/bin/pip install -r /app/browser-use/requirements.txt
+    /app/browser-use-venv/bin/pip install --no-cache-dir --prefer-binary -r /app/browser-use/requirements.txt
 
 # Create startup script
 RUN echo '#!/bin/bash' > /app/start.sh && \
