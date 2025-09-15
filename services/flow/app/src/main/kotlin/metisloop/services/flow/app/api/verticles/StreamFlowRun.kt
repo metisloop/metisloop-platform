@@ -89,15 +89,15 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
             logInfo(
                 "Cleaning up session state for stream address $unsubscribeStreamAddress and run id $runId"
             )
-            val sessionStates = openSessions[runId]
+            val sessions = openSessions[runId]
             val removed =
-                sessionStates?.removeIf { it.streamAddress == unsubscribeStreamAddress } ?: false
+                sessions?.removeIf { s -> s.streamAddress == unsubscribeStreamAddress } ?: false
             if (!removed) {
                 return logWarn(
                     "Could not find session state to remove for $unsubscribeStreamAddress"
                 )
             }
-            if (sessionState.isEmpty()) {
+            if (sessions.isEmpty()) {
                 logInfo("No session states for runid $runId, cleaning up")
                 openSessions.remove(runId)
             }
