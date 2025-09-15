@@ -12,6 +12,9 @@ include("tests:integration")
 include("gateways:metis:api")
 include("gateways:metis:app")
 
+include("services:browser-use:api")
+include("services:browser-use:app")
+
 include("services:persona:api")
 include("services:persona:app")
 include("services:persona:db")
