@@ -20,6 +20,7 @@ class ScenarioRunnerBuilder(nodeContext: NodeContext) :
     override fun build() =
         buildFlow()
             .start("start-scenario-runner") { steps.startScenarioRunner() }
+            .step("create-browser-session") { steps.createBrowserSession() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step("start-objective") { steps.startObjective() }
                 objLoop.route({ it.isExploratory() }) { route ->
@@ -28,15 +29,18 @@ class ScenarioRunnerBuilder(nodeContext: NodeContext) :
                 objLoop.route({ it.isRegression() }) { route ->
                     route.step("publish-regression-steps") { steps.publishRegressionSteps() }
                 }
+
                 objLoop.whileTrue({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
                     stepLoop.step("start-scenario-step") { steps.startScenarioStep() }
-                    // work will be done here
+                    stepLoop.step("run-browser-agent") { steps.runBrowserAgent() }
                     stepLoop.step("complete-scenario-step") { steps.completeScenarioStep() }
                 }
+
                 objLoop.step("complete-objective") { steps.completeObjective() }
             }
+            .step("stop-browser-session") { steps.stopBrowserSession() }
             .onError("handle-error") { steps.handleScenarioError() }
-            .finish("finsh-scenario-runner") { steps.finishScenarioRunner() }
+            .finish("finish-scenario-runner") { steps.finishScenarioRunner() }
             .build()
 }
 
