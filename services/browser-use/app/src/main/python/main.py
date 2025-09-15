@@ -65,9 +65,9 @@ async def serve():
     )
     reflection.enable_server_reflection(SERVICE_NAMES, server)
 
-    server.add_insecure_port("[::]:8090")
+    server.add_insecure_port("[::]:8110")
     await server.start()
-    logger.info("gRPC server with gzip compression running on port 8090")
+    logger.info("gRPC server with gzip compression running on port 8110")
     logger.info("Waiting for client connections...")
 
     try:

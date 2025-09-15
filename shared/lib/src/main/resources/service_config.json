@@ -3,7 +3,8 @@
     "persona": { "host": "localhost", "port": 8085 },
     "flow": { "host": "localhost", "port": 8090 },
     "model": { "host": "localhost", "port": 8095 },
-    "scenario": { "host": "localhost", "port": 9000 }
+    "scenario": { "host": "localhost", "port": 9000 },
+    "browser_use": { "host": "localhost", "port": 9100 }
   },
   "gateways": {
     "metis": { "host": "localhost", "port": 8080 }

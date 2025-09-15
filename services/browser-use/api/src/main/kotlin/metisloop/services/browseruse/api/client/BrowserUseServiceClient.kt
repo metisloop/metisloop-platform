@@ -1,10 +1,7 @@
 package metisloop.services.browseruse.api.client
 
-import io.grpc.CompressorRegistry
-import io.grpc.DecompressorRegistry
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
-import io.vertx.grpc.VertxChannelBuilder
 import metisloop.services.browseruse.api.AgentServiceGrpc
 import metisloop.services.browseruse.api.CreateAgentRequest
 import metisloop.services.browseruse.api.CreateAgentResponse
@@ -12,22 +9,14 @@ import metisloop.services.browseruse.api.RunAgentRequest
 import metisloop.services.browseruse.api.RunAgentResponse
 import metisloop.services.browseruse.api.StopAgentRequest
 import metisloop.services.browseruse.api.StopAgentResponse
+import metisloop.shared.lib.app.AppClient
 
-class BrowserUseServiceClient(vertx: Vertx, config: JsonObject) {
+class BrowserUseServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channelConfig: JsonObject =
-        config.getJsonObject("adapter").getJsonObject("browseruse")
+        config.getJsonObject("services").getJsonObject("browser_use")
 
     private val channel =
-        VertxChannelBuilder.forAddress(
-                vertx,
-                channelConfig.getString("host"),
-                channelConfig.getInteger("port"),
-            )
-            .usePlaintext()
-            .compressorRegistry(CompressorRegistry.getDefaultInstance())
-            .decompressorRegistry(DecompressorRegistry.getDefaultInstance())
-            .build()
-
+        createChannel(channelConfig.getString("host"), channelConfig.getInteger("port"))
     private val agent: AgentServiceGrpc.AgentServiceBlockingStub =
         AgentServiceGrpc.newBlockingStub(channel)
 
@@ -36,10 +25,6 @@ class BrowserUseServiceClient(vertx: Vertx, config: JsonObject) {
     fun runAgent(request: RunAgentRequest): RunAgentResponse = agent.runAgent(request)
 
     fun stopAgent(request: StopAgentRequest): StopAgentResponse = agent.stopAgent(request)
-
-    fun shutdown() {
-        channel.shutdown()
-    }
 
     fun service() = BrowserUseService(this)
 }
