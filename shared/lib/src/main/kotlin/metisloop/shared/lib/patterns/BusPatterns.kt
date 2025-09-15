@@ -39,7 +39,7 @@ inline fun <REQ, reified RES> streamSafely(
             busLogger.info("Unregistering consumer for $streamAddress")
             consumer.unregister().onComplete { ar ->
                 if (ar.succeeded()) {
-                    eventBus.send(
+                    eventBus.publish(
                         targetAddress,
                         unsubscribeStream { this.streamAddress = streamAddress },
                     )
