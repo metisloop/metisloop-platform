@@ -63,7 +63,7 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start orchestrator (runs all services in single JVM)' >> /app/start.sh && \
     echo 'echo "Starting MetisLoop Platform Orchestrator..."' >> /app/start.sh && \
-    echo 'exec java -Xlog:gc=info -jar orchestrator.jar' >> /app/start.sh && \
+    echo 'exec java -XX:+UseParallelGC -Xmx512m -Xms512m -Xlog:gc=info -jar orchestrator.jar' >> /app/start.sh && \
     chmod +x /app/start.sh
 
 # Expose port 8080 for Cloud Run
