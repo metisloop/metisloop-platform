@@ -7,6 +7,15 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import io.vertx.kotlin.coroutines.CoroutineVerticle
 import io.vertx.kotlin.coroutines.coAwait
+import kotlinx.coroutines.launch
+import metisloop.shared.lib.ErrorResponses
+import metisloop.shared.lib.SharedConst
+import metisloop.shared.lib.app.AppManifest
+import metisloop.shared.lib.ext.fail
+import metisloop.shared.lib.lang.NotFoundException
+import metisloop.shared.lib.lang.ValidationException
+import org.slf4j.LoggerFactory
+import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.TypeVariable
 import java.time.LocalDateTime
@@ -19,14 +28,6 @@ import kotlin.reflect.javaType
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toKotlinDuration
-import kotlinx.coroutines.launch
-import metisloop.shared.lib.ErrorResponses
-import metisloop.shared.lib.SharedConst
-import metisloop.shared.lib.app.AppManifest
-import metisloop.shared.lib.ext.fail
-import metisloop.shared.lib.lang.NotFoundException
-import metisloop.shared.lib.lang.ValidationException
-import org.slf4j.LoggerFactory
 
 abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleContext.DEFAULT) :
     CoroutineVerticle() {
@@ -74,15 +75,25 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
                     )
                     msg.replyAddress()?.run { msg.fail(ErrorResponses.REQUEST_ERROR_RESPONSE) }
                 }
-        } catch (e: ValidationException) {
-            msg.replyAddress()?.run {
-                msg.fail(ErrorResponses.VALIDATION_ERROR_RESPONSE.copy(message = e.message!!))
+        } catch (e: InvocationTargetException) {
+            when (val te = e.targetException) {
+                is ValidationException -> {
+                    msg.replyAddress()?.run {
+                        msg.fail(ErrorResponses.VALIDATION_ERROR_RESPONSE.copy(message = te.message!!))
+                    }
+                }
+                is NotFoundException -> {
+                    msg.replyAddress()?.run {
+                        msg.fail(ErrorResponses.NOT_FOUND_ERROR_RESPONSE.copy(message = te.message!!))
+                    }
+                }
+                else -> {
+                    logError("Unexpected exception received", e)
+                    msg.replyAddress()?.run { msg.fail(ErrorResponses.INTERNAL_ERROR_RESPONSE) }
+                }
             }
-        } catch (e: NotFoundException) {
-            msg.replyAddress()?.run {
-                msg.fail(ErrorResponses.NOT_FOUND_ERROR_RESPONSE.copy(message = e.message!!))
-            }
-        } catch (e: Exception) {
+        }
+        catch (e: Exception) {
             logError("Error processing message ${msgClass.simpleName}", e)
             msg.replyAddress()?.run { msg.fail(ErrorResponses.INTERNAL_ERROR_RESPONSE) }
         } finally {
