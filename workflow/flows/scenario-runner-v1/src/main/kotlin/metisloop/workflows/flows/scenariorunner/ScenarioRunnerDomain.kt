@@ -36,6 +36,8 @@ class ScenarioRunnerDomain :
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
+            event.hasBrowserSessionCreated() -> apply(aggregate, event.browserSessionCreated)
+            event.hasBrowserSessionStopped() -> apply(aggregate, event.browserSessionStopped)
             event.hasScenarioCompleted() -> apply(aggregate, event.scenarioCompleted)
             else -> aggregate
         }
@@ -297,4 +299,14 @@ class ScenarioRunnerDomain :
             this.totalSteps = event.totalSteps
             this.passedSteps = event.passedSteps
         }
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.BrowserSessionCreated,
+    ): ScenarioRunnerAggregate = aggregate.copy { this.browserSessionId = event.sessionId }
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.BrowserSessionStopped,
+    ): ScenarioRunnerAggregate = aggregate.copy { this.browserSessionId = "" }
 }

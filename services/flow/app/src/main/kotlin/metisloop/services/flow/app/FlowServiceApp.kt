@@ -3,6 +3,7 @@ package metisloop.services.flow.app
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
+import metisloop.services.browseruse.api.client.BrowserUseServiceClient
 import metisloop.services.flow.app.FlowConst.Config.APP_CONFIG
 import metisloop.services.flow.app.api.FlowService
 import metisloop.services.flow.app.api.verticles.CancelFlowRun
@@ -23,7 +24,7 @@ import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.db.createDslContext
 import metisloop.shared.tools.db.DbMigrator
 import metisloop.workflow.flows.shared.FlowRegistry
-import metisloop.workflow.flows.shared.NodeConext
+import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerBuilder
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
 import metisloop.workflows.flows.scenariosteps.ScenarioStepsBuilder
@@ -40,7 +41,8 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val daoFactory = FlowDaoFactory(dslContext)
 
         val modelServiceClient = registerClient { ModelServiceClient(vertx, cfg) }
-        val nodeContext = NodeConext(modelServiceClient)
+        val browserUseServiceClient = registerClient { BrowserUseServiceClient(vertx, cfg) }
+        val nodeContext = NodeContext(modelServiceClient, browserUseServiceClient)
         val flowRegistry =
             FlowRegistry().apply {
                 register(ScenarioRunnerBuilder(nodeContext), ScenarioRunnerDomain())

@@ -88,7 +88,11 @@ jobs:
             --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
             --ingress internal-and-cloud-load-balancing \
             --allow-unauthenticated \
-            --set-secrets=OPENAI_API_KEY=${{ vars.OPENAI_API_KEY }},ANTHROPIC_API_KEY=${{ vars.ANTHROPIC_API_KEY }},SLACK_WEBHOOK_NOTIFICATIONS=${{ vars.SLACK_WEBHOOK_NOTIFICATIONS }},SLACK_WEBHOOK_ALERTS=${{ vars.SLACK_WEBHOOK_ALERTS }} \
+            --set-secrets=OPENAI_API_KEY=OPENAI_API_KEY:latest \
+            --set-secrets=ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest \
+            --set-secrets=GROQ_API_KEY=GROQ_API_KEY:latest \
+            --set-secrets=SLACK_WEBHOOK_NOTIFICATIONS=SLACK_WEBHOOK_NOTIFICATIONS:latest \
+            --set-secrets=SLACK_WEBHOOK_ALERTS=SLACK_WEBHOOK_ALERTS:latest \
             --port 8080 \
             --timeout=900 \
             --memory 2G \

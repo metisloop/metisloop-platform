@@ -1,4 +1,4 @@
-# Browser-Use App
+# Browseruse App
 
 Python-based browser automation service using the browser-use library with gRPC integration.
 
@@ -10,64 +10,64 @@ This module uses the Gradle Python plugin to manage a Python virtual environment
 
 ```bash
 # Setup Python virtual environment and install dependencies
-./gradlew :services:browser-use:app:setupPythonEnv
+./gradlew :services:browseruse:app:setupPythonEnv
 
 # Install/update Python dependencies from requirements.txt
-./gradlew :services:browser-use:app:installRequirements
+./gradlew :services:browseruse:app:installRequirements
 ```
 
 ### Protocol Buffer Generation
 
 ```bash
 # Generate Python gRPC stubs from proto files
-./gradlew :services:browser-use:app:generatePythonGrpc
+./gradlew :services:browseruse:app:generatePythonGrpc
 
 # Copy Protocol Buffer stubs from API and shared modules to src/main/python
-./gradlew :services:browser-use:app:copyProtoPythonStubs
+./gradlew :services:browseruse:app:copyProtoPythonStubs
 ```
 
 ### Build Tasks
 
 ```bash
 # Build Python stubs (does not setup venv - run setupPythonEnv manually if needed)
-./gradlew :services:browser-use:app:build
+./gradlew :services:browseruse:app:build
 
 # Clean Python build artifacts and generated stubs
-./gradlew :services:browser-use:app:clean
+./gradlew :services:browseruse:app:clean
 ```
 
 ### Development Tasks
 
 ```bash
 # Run Python tests using the virtual environment
-./gradlew :services:browser-use:app:pythonTest
+./gradlew :services:browseruse:app:pythonTest
 
 # Run main.py using the virtual environment
-./gradlew :services:browser-use:app:runMain
+./gradlew :services:browseruse:app:runMain
 ```
 
 ## Task Dependencies
 
 The Gradle tasks have the following dependency relationships:
 
-- `setupPythonEnv` ’ depends on `installRequirements`
-- `installRequirements` ’ installs from `requirements.txt` using pip
-- `generatePythonGrpc` ’ depends on `setupPythonEnv`
-- `copyProtoPythonStubs` ’ depends on API proto generation + `generatePythonGrpc`
-- `build` ’ depends on `copyProtoPythonStubs` (venv setup removed for manual control)
-- `runMain` ’ depends on `setupPythonEnv` + `copyProtoPythonStubs`
-- `pythonTest` ’ depends on `setupPythonEnv`
+- `setupPythonEnv` ï¿½ depends on `installRequirements`
+- `installRequirements` ï¿½ installs from `requirements.txt` using pip
+- `generatePythonGrpc` ï¿½ depends on `setupPythonEnv`
+- `copyProtoPythonStubs` ï¿½ depends on API proto generation + `generatePythonGrpc`
+- `build` ï¿½ depends on `copyProtoPythonStubs` (venv setup removed for manual control)
+- `runMain` ï¿½ depends on `setupPythonEnv` + `copyProtoPythonStubs`
+- `pythonTest` ï¿½ depends on `setupPythonEnv`
 
 ## Virtual Environment Location
 
 The Python virtual environment is created at:
 ```
-services/browser-use/app/venv/
+services/browseruse/app/venv/
 ```
 
 To activate manually:
 ```bash
-cd services/browser-use/app
+cd services/browseruse/app
 source venv/bin/activate
 python src/main/python/main.py
 ```
@@ -76,7 +76,7 @@ python src/main/python/main.py
 
 The service loads configuration from:
 - **Development**: `src/main/resources/browseruse_config.json`
-- **Docker**: `/app/browser-use/resources/browseruse_config.json`
+- **Docker**: `/app/browseruse/resources/browseruse_config.json`
 
 ## Dependencies
 

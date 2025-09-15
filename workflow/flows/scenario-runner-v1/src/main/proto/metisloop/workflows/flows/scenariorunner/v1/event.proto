@@ -13,6 +13,8 @@ message ScenarioRunnerEvent {
     StepStarted step_started = 5;
     StepCompleted step_completed = 6;
     ObjectiveCompleted objective_completed = 7;
+    BrowserSessionCreated browser_session_created = 8;
+    BrowserSessionStopped browser_session_stopped = 9;
     ScenarioError scenario_error = 98;
     ScenarioCompleted scenario_completed = 99;
   }
@@ -79,6 +81,12 @@ message ScenarioRunnerEvent {
     int32 passed_steps = 4;
     bool runner_successful = 5;
   }
+
+  message BrowserSessionCreated {
+    string session_id = 1;
+  }
+
+  message BrowserSessionStopped {}
 
   message ScenarioObjective {
     string id = 1;

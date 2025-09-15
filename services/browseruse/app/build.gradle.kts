@@ -12,20 +12,69 @@ val venvPip = venvDir.resolve("bin/pip")
 val setupPythonEnv by tasks.registering(Exec::class) {
     group = "python"
     description = "Sets up Python virtual environment"
-    enabled = !venvDir.exists() // skip if venv already exists
 
     commandLine(pythonCmd, "-m", "venv", venvDir.absolutePath)
 
-    doFirst { println("🐍 Creating virtual environment in $venvDir") }
+    // Check if setup is needed at execution time (not configuration time)
+    onlyIf {
+        val shouldRun = !venvDir.exists() || !venvPip.exists()
+        if (!shouldRun) {
+            println("✅ Python virtual environment already exists and is functional")
+        }
+        shouldRun
+    }
+
+    // Clean up broken venv if it exists but pip is missing
+    doFirst {
+        if (venvDir.exists() && !venvPip.exists()) {
+            println("🧹 Cleaning up broken virtual environment")
+            delete(venvDir)
+        }
+    }
+
+    doFirst {
+        if (!venvDir.exists()) {
+            println("🐍 Creating virtual environment in $venvDir")
+        } else {
+            println("🐍 Recreating virtual environment in $venvDir (pip missing)")
+        }
+    }
+}
+
+// --- Validate Python Environment ---
+val validatePythonEnv by tasks.registering {
+    group = "python"
+    description = "Validates that Python environment is functional"
+    dependsOn(setupPythonEnv)
+
+    doLast {
+        if (!venvDir.exists()) {
+            throw GradleException("Python virtual environment directory does not exist: $venvDir")
+        }
+        if (!venvPython.exists()) {
+            throw GradleException("Python executable not found: $venvPython")
+        }
+        if (!venvPip.exists()) {
+            throw GradleException("Pip executable not found: $venvPip")
+        }
+        println("✅ Python environment validated successfully")
+    }
 }
 
 // --- Install Python Requirements ---
 val installRequirements by tasks.registering(Exec::class) {
     group = "python"
     description = "Install Python dependencies from requirements.txt"
-    dependsOn(setupPythonEnv)
+    dependsOn(validatePythonEnv)
 
     commandLine(venvPip.absolutePath, "install", "-r", "requirements.txt")
+
+    // Ensure requirements.txt exists
+    doFirst {
+        if (!file("requirements.txt").exists()) {
+            throw GradleException("requirements.txt not found in ${projectDir}")
+        }
+    }
 }
 
 // --- Generate Python gRPC Stubs for ALL protos ---
@@ -88,16 +137,28 @@ val copyProtoPythonStubs by tasks.registering(Copy::class) {
     }
 }
 
+// --- Ensure Python Environment for Build ---
+val ensurePythonEnv by tasks.registering {
+    group = "python"
+    description = "Ensures Python environment is ready for any operation"
+    dependsOn(installRequirements)
+}
+
 // --- Hook Python tasks into build ---
 tasks.named("build") {
-    dependsOn(copyProtoPythonStubs, installRequirements)
+    dependsOn(ensurePythonEnv, copyProtoPythonStubs)
+}
+
+// Make sure any task that might be run directly has the environment ready
+tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "runMain", "pythonTest") }.configureEach {
+    dependsOn(ensurePythonEnv)
 }
 
 // --- Run Python Main ---
 val runMain by tasks.registering(Exec::class) {
     group = "application"
     description = "Run main.py"
-    dependsOn(tasks.named("build"))
+    // Dependencies handled by ensurePythonEnv through tasks.matching above
 
     commandLine(venvPython.absolutePath, "src/main/python/main.py")
 }
@@ -106,7 +167,7 @@ val runMain by tasks.registering(Exec::class) {
 val pythonTest by tasks.registering(Exec::class) {
     group = "verification"
     description = "Run Python tests"
-    dependsOn(installRequirements)
+    // Dependencies handled by ensurePythonEnv through tasks.matching above
 
     commandLine(venvPython.absolutePath, "-m", "pytest", "src/main/python/tests")
 }

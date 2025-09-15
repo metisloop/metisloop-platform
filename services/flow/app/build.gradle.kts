@@ -5,8 +5,12 @@ dependencies {
     api(project(":services:flow:api"))
     api(project(":services:flow:db"))
 
-    api(project(":workflow:controller"))
+    // flow services
+    api(project(":services:model:api"))
+    api(project(":services:browseruse:api"))
 
+    // workflow infra
+    api(project(":workflow:controller"))
     api(project(":workflow:flows:scenario-runner-v1"))
     api(project(":workflow:flows:scenario-steps-v1"))
 }

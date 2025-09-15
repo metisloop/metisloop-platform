@@ -1,21 +1,27 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
-import metisloop.workflow.flows.shared.NodeConext
+import metisloop.workflow.flows.shared.NodeContext
 
-class ScenarioRunnerSteps(private val nodeConext: NodeConext) {
+class ScenarioRunnerSteps(private val nodeContext: NodeContext) {
     fun startScenarioRunner() = StartScenarioRunner()
+
+    fun createBrowserSession() = CreateBrowserSession(nodeContext)
 
     fun startObjective() = StartObjective()
 
-    fun generateExploratorySteps() = GenerateExploratorySteps(nodeConext)
+    fun generateExploratorySteps() = GenerateExploratorySteps(nodeContext)
 
     fun publishRegressionSteps() = PublishRegressionSteps()
 
     fun startScenarioStep() = StartScenarioStep()
 
+    fun runBrowserAgent() = RunBrowserAgent(nodeContext)
+
     fun completeScenarioStep() = CompleteScenarioStep()
 
     fun completeObjective() = CompleteObjective()
+
+    fun stopBrowserSession() = StopBrowserSession(nodeContext)
 
     fun finishScenarioRunner() = FinishScenarioRunner()
 

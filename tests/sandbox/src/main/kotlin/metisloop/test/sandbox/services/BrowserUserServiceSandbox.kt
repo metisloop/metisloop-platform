@@ -15,7 +15,6 @@ fun main() = testSafely { harness ->
             - Use multi-action sequences whenever possible to reduce steps
         """
             .trimIndent()
-
     val service = harness.createBrowserUseServiceClient().service()
 
     val sessionId =

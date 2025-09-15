@@ -2,7 +2,7 @@ package metisloop.workflows.flows.scenariorunner
 
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflow.flows.shared.NodeConext
+import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.buildFlow
 import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerSteps
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
@@ -10,16 +10,17 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioType
 
-class ScenarioRunnerBuilder(nodeConext: NodeConext) :
+class ScenarioRunnerBuilder(nodeContext: NodeContext) :
     FlowBuilder<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
 
-    private val steps = ScenarioRunnerSteps(nodeConext)
+    private val steps = ScenarioRunnerSteps(nodeContext)
 
     override fun name() = FlowName.SCENARIO_RUNNER_V1
 
     override fun build() =
         buildFlow()
             .start("start-scenario-runner") { steps.startScenarioRunner() }
+            .step("create-browser-session") { steps.createBrowserSession() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step("start-objective") { steps.startObjective() }
                 objLoop.route({ it.isExploratory() }) { route ->
@@ -28,15 +29,18 @@ class ScenarioRunnerBuilder(nodeConext: NodeConext) :
                 objLoop.route({ it.isRegression() }) { route ->
                     route.step("publish-regression-steps") { steps.publishRegressionSteps() }
                 }
+
                 objLoop.whileTrue({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
                     stepLoop.step("start-scenario-step") { steps.startScenarioStep() }
-                    // work will be done here
+                    stepLoop.step("run-browser-agent") { steps.runBrowserAgent() }
                     stepLoop.step("complete-scenario-step") { steps.completeScenarioStep() }
                 }
+
                 objLoop.step("complete-objective") { steps.completeObjective() }
             }
+            .step("stop-browser-session") { steps.stopBrowserSession() }
             .onError("handle-error") { steps.handleScenarioError() }
-            .finish("finsh-scenario-runner") { steps.finishScenarioRunner() }
+            .finish("finish-scenario-runner") { steps.finishScenarioRunner() }
             .build()
 }
 
