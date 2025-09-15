@@ -13,7 +13,7 @@ class SystemVerticle : BaseVerticle() {
 
     override suspend fun onStarted(config: JsonObject) {
         super.onStarted(config)
-        notifySlack("${appName()} started", ":white_check_mark:")
+        notifySlack("App started", ":white_check_mark:")
 
         schedulePeriodic(1.minutes, scheduledEvent {})
     }
