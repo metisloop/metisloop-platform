@@ -1,13 +1,12 @@
 name: DEV GCP Deploy
 
 on:
-  # Automatic trigger on pushes to the main branch
   push:
     branches:
       - main
 
 env:
-  ARTIFICATS_LOCATION: ${{ vars.GCP_REGION }}-docker.pkg.dev
+  ARTIFACTS_LOCATION: ${{ vars.GCP_REGION }}-docker.pkg.dev
   ARTIFACTS_BUCKET: ${{ vars.GCP_PROJECT_ID }}/dev-repo
 
 permissions:
@@ -45,23 +44,29 @@ jobs:
           project_id: ${{ vars.GCP_PROJECT_ID }}
 
       - name: Configure Docker
-        run: gcloud auth configure-docker $ARTIFICATS_LOCATION
+        run: gcloud auth configure-docker $ARTIFACTS_LOCATION --quiet
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
       - name: Use pre-installed Java 21
         run: |
           echo "Using pre-installed Java 21"
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> $GITHUB_ENV
+          echo "$JAVA_HOME_21_X64/bin" >> $GITHUB_PATH
 
       - name: Build shadowJar
         run: ./gradlew build shadowJar
 
       - name: Build Docker image
         run: |
-          docker build -t $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA -f Dockerfile .
+          docker build -t $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA -f Dockerfile .
 
       - name: Push Docker image to GCR
         run: |
-          docker push $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA
+          docker push $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA
 
       - name: Create env file
         run: |
@@ -70,7 +75,7 @@ jobs:
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy metis-platform \
-            --image $ARTIFICATS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA \
+            --image $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA \
             --region ${{ vars.GCP_REGION }} \
             --max-instances 1 \
             --min-instances 1 \
