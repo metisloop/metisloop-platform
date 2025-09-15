@@ -6,12 +6,12 @@ import metisloop.workflow.flows.prompt.PromptRunner
 import metisloop.workflow.flows.prompt.template.StepGenerationContext
 import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
 import metisloop.workflow.flows.prompt.template.StepsResponse
-import metisloop.workflow.flows.shared.NodeConext
+import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.stepPrepared
 
-class GenerateExploratorySteps(private val nodeConext: NodeConext) :
+class GenerateExploratorySteps(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
@@ -31,7 +31,7 @@ class GenerateExploratorySteps(private val nodeConext: NodeConext) :
             )
 
         val response: StepsResponse =
-            PromptRunner.run(promptTemplate, context, nodeConext.modelServiceClient)
+            PromptRunner.run(promptTemplate, context, nodeContext.modelServiceClient)
 
         response.steps.forEachIndexed { index, step ->
             val stepId = createUUID()

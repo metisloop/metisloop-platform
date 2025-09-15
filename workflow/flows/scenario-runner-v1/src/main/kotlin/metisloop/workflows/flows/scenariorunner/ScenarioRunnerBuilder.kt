@@ -2,7 +2,7 @@ package metisloop.workflows.flows.scenariorunner
 
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflow.flows.shared.NodeConext
+import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.buildFlow
 import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerSteps
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
@@ -10,10 +10,10 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioType
 
-class ScenarioRunnerBuilder(nodeConext: NodeConext) :
+class ScenarioRunnerBuilder(nodeContext: NodeContext) :
     FlowBuilder<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
 
-    private val steps = ScenarioRunnerSteps(nodeConext)
+    private val steps = ScenarioRunnerSteps(nodeContext)
 
     override fun name() = FlowName.SCENARIO_RUNNER_V1
 

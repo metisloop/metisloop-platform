@@ -1,13 +1,13 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
-import metisloop.workflow.flows.shared.NodeConext
+import metisloop.workflow.flows.shared.NodeContext
 
-class ScenarioRunnerSteps(private val nodeConext: NodeConext) {
+class ScenarioRunnerSteps(private val nodeContext: NodeContext) {
     fun startScenarioRunner() = StartScenarioRunner()
 
     fun startObjective() = StartObjective()
 
-    fun generateExploratorySteps() = GenerateExploratorySteps(nodeConext)
+    fun generateExploratorySteps() = GenerateExploratorySteps(nodeContext)
 
     fun publishRegressionSteps() = PublishRegressionSteps()
 

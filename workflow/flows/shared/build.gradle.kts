@@ -10,6 +10,7 @@ dependencies {
 
     // flow services
     api(project(":services:model:api"))
+    api(project(":services:browseruse:api"))
 }
 
 
