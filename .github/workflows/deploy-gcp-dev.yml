@@ -57,6 +57,37 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> $GITHUB_ENV
           echo "$JAVA_HOME_21_X64/bin" >> $GITHUB_PATH
 
+      - name: Initialize conda for Python service
+        run: |
+          # First run conda download and setup to ensure conda is installed
+          ./gradlew :services:browser-use:app:condaDownload :services:browser-use:app:condaSetup
+
+          # Find the conda installation directory
+          CONDA_DIR=$(find services/browser-use/app/venv -name "Miniconda3*" -type d | head -1)
+
+          if [ -n "$CONDA_DIR" ]; then
+            echo "Found conda installation at: $CONDA_DIR"
+
+            # Initialize conda for bash
+            source "$CONDA_DIR/etc/profile.d/conda.sh"
+
+            # Add conda to PATH
+            echo "$CONDA_DIR/bin" >> $GITHUB_PATH
+            echo "$CONDA_DIR/condabin" >> $GITHUB_PATH
+
+            # Export conda paths for subsequent steps
+            echo "CONDA_EXE=$CONDA_DIR/bin/conda" >> $GITHUB_ENV
+            echo "CONDA_PREFIX=$CONDA_DIR" >> $GITHUB_ENV
+            echo "_CE_CONDA=" >> $GITHUB_ENV
+            echo "_CE_M=" >> $GITHUB_ENV
+
+            # Test conda is working
+            "$CONDA_DIR/bin/conda" --version
+          else
+            echo "ERROR: Could not find conda installation directory"
+            exit 1
+          fi
+
       - name: Build shadowJar
         run: ./gradlew build shadowJar
 
