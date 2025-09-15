@@ -45,8 +45,8 @@ class ModelChatService(
             val response =
                 client.submitGeneration(
                     SubmitGenerationRequest.newBuilder()
-                        .setVendor(options.vendor)
-                        .setModel(options.model)
+                        .setVendor(options.modelVendor)
+                        .setModel(options.modelName)
                         .setGenerationType(GenerationType.CHAT)
                         .setChatRequest(chatRequest)
                         .build()
@@ -143,8 +143,8 @@ class ModelChatService(
     }
 
     data class ChatOptions(
-        val vendor: ModelVendor = ModelVendor.MODEL_VENDOR_OPENAI,
-        val model: String = ModelConstants.OpenAI.Chat.GPT_4O_MINI,
+        val modelVendor: ModelVendor = ModelVendor.MODEL_VENDOR_GROQ,
+        val modelName: String = ModelConstants.Groq.Chat.LLAMA_4_MAVERICK,
         val systemMessage: String? = null,
         val maxTokens: Int? = null,
         val temperature: Double? = null,

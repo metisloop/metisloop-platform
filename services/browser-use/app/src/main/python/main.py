@@ -123,7 +123,7 @@ async def serve():
 
     # Send startup notification to Slack
     slack = SlackClient()
-    slack.send_notification(f"{slack.app_name} started", "✅")
+    slack.send_notification(f"App started", "✅")
 
     try:
         await server.wait_for_termination()
