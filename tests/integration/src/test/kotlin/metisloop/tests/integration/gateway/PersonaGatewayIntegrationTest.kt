@@ -5,7 +5,6 @@ import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.deletePersonaRequest
 import metisloop.gateways.metis.api.getPersonaRequest
 import metisloop.gateways.metis.api.listPersonasRequest
-import metisloop.shared.api.ResponseStatus
 import metisloop.shared.api.ResponseStatus.StatusCode
 import metisloop.shared.proto.ext.isSuccess
 import metisloop.shared.proto.ext.requireSuccess
@@ -44,7 +43,10 @@ class PersonaGatewayIntegrationTest {
                 )
 
             // Should fail validation
-            assertEquals(createWithoutTraitsResponse.status.code, StatusCode.STATUS_CODE_INTERNAL_ERROR)
+            assertEquals(
+                createWithoutTraitsResponse.status.code,
+                StatusCode.STATUS_CODE_INTERNAL_ERROR,
+            )
 
             // Test 1: Create a persona
             val createResponse =
