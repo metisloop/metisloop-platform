@@ -5,6 +5,9 @@ plugins {
 pythonPlugin {
     pythonVersion = "3.11"
     installDir = file("venv")
+    // Use a more stable conda version that works better with Ubuntu 24.04
+    condaVersion = "py311_24.7.1-0"
+    condaInstaller = "Miniconda3"
 }
 
 val setupPythonEnv by tasks.registering {
