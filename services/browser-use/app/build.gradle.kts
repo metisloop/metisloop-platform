@@ -84,7 +84,6 @@ val build by tasks.registering {
     group = "build"
     description = "Assembles the Python stubs and sets up the module."
 
-    dependsOn(setupPythonEnv)
     dependsOn(copyProtoPythonStubs)
 }
 
