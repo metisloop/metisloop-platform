@@ -5,7 +5,6 @@ import metisloop.services.browseruse.api.client.singleCredentials
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely { harness ->
-
     val extendSystemPrompt =
         """
             You are a QA testing agent that will perform a series of steps to test the functionality of a website.
