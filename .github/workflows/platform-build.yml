@@ -16,6 +16,11 @@ jobs:
           echo "Using pre-installed Java 21"
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> $GITHUB_ENV
 
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
         with:
