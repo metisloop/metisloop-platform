@@ -20,12 +20,38 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
         val currentStep =
             currentObjectiveStatus.stepsList.firstOrNull { !it.executed } ?: return emptyList()
 
+        val executedSteps = currentObjectiveStatus.stepsList.filter { it.executed }
+        val totalSteps = currentObjectiveStatus.stepsList.size
+        val currentStepIndex = currentObjectiveStatus.stepsList.indexOf(currentStep) + 1
+
+        val executedStepsText = if (executedSteps.isEmpty()) {
+            "No steps have been executed yet."
+        } else {
+            executedSteps.mapIndexed { index, step ->
+                "${index + 1}. ${step.stepDescription}"
+            }.joinToString("\n")
+        }
+
         val prompt =
             """
-            ONLY execute this step, do not execute any additional steps: ${currentStep.stepDescription}
-            
-            Return the details of the step run, include why the task was completed or not
-        """
+                OBJECTIVE: ${currentObjectiveStatus.objectiveGoal}
+
+                PROGRESS: This is step $currentStepIndex out of $totalSteps
+
+                COMPLETED STEPS:
+                $executedStepsText
+
+                CURRENT TASK:
+                Execute ONLY this step: ${currentStep.stepDescription}
+
+                IMPORTANT INSTRUCTIONS:
+                - Do not execute any additional steps beyond the current task
+                - Focus solely on completing the specified step
+                - Use browser automation to interact with web pages as needed
+                ${if (currentStepIndex == totalSteps) "- This is the FINAL step. The task is complete only if: ${currentObjectiveStatus.objectiveAssertion}" else ""}
+
+                Please execute the current step and provide details about what actions you took.
+            """
                 .trimIndent()
 
         logInfo("Executing browser step: ${currentStep.stepDescription}")
