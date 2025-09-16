@@ -61,7 +61,14 @@ RUN apt-get install -y \
     xauth \
     curl \
     unzip \
+    # Enhanced font packages for better browser compatibility
     fonts-liberation \
+    fonts-unifont \
+    fonts-dejavu-core \
+    fonts-freefont-ttf \
+    fonts-noto-core \
+    fontconfig \
+    # Core browser dependencies
     libnss3 \
     libxss1 \
     libasound2 \
@@ -80,6 +87,12 @@ RUN apt-get install -y \
     libpango-1.0-0 \
     libgbm1 \
     libglib2.0-0 \
+    # Additional dependencies for browser stability
+    libdrm2 \
+    libxrandr2 \
+    libxkbcommon0 \
+    libegl1 \
+    libgl1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-privileged user for browseruse and chrome
@@ -128,10 +141,12 @@ RUN python3 -m venv /app/browseruse-venv && \
     /app/browseruse-venv/bin/pip install --upgrade pip && \
     /app/browseruse-venv/bin/pip install --no-cache-dir --prefer-binary -r /app/browseruse/requirements.txt
 
-# Set up browser user directories and permissions
+# Set up browser user directories and permissions with enhanced browser setup
 RUN mkdir -p "/home/${BROWSERUSE_USER}/.config/chromium/Crash Reports/pending/" \
     && mkdir -p "$DATA_DIR/profiles/default" \
     && mkdir -p "/assets" \
+    && mkdir -p "/tmp/.X11-unix" \
+    && chmod 1777 "/tmp/.X11-unix" \
     && chown -R "$BROWSERUSE_USER:$BROWSERUSE_USER" "/home/${BROWSERUSE_USER}/.config" \
     && chown -R "$BROWSERUSE_USER:$BROWSERUSE_USER" "$DATA_DIR" \
     && chown -R "$BROWSERUSE_USER:$BROWSERUSE_USER" "/assets" \
@@ -164,17 +179,17 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start browseruse Python service in background' >> /app/start.sh && \
     echo 'echo "Starting browseruse service..."' >> /app/start.sh && \
-    echo '# Set up virtual display and browser environment' >> /app/start.sh && \
+    echo '# Set up virtual display and browser environment with enhanced configuration' >> /app/start.sh && \
     echo 'export DISPLAY=:99' >> /app/start.sh && \
     echo 'export CHROME_BIN=/usr/bin/chromium' >> /app/start.sh && \
-    echo 'export CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu"' >> /app/start.sh && \
-    echo 'Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 &' >> /app/start.sh && \
-    echo 'sleep 2' >> /app/start.sh && \
+    echo 'export CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu --disable-web-security --disable-features=VizDisplayCompositor --disable-extensions --no-first-run --disable-default-apps --disable-translate --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-field-trial-config --disable-ipc-flooding-protection"' >> /app/start.sh && \
+    echo 'Xvfb :99 -screen 0 1920x1080x24 -ac +extension GLX +render -noreset > /dev/null 2>&1 &' >> /app/start.sh && \
+    echo 'sleep 3' >> /app/start.sh && \
     echo '# Run browseruse service as non-root user with environment variables' >> /app/start.sh && \
     echo 'sudo -u $BROWSERUSE_USER env \' >> /app/start.sh && \
     echo '  DISPLAY=:99 \' >> /app/start.sh && \
     echo '  CHROME_BIN=/usr/bin/chromium \' >> /app/start.sh && \
-    echo '  CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu" \' >> /app/start.sh && \
+    echo '  CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu --disable-web-security --disable-features=VizDisplayCompositor --disable-extensions --no-first-run --disable-default-apps --disable-translate --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-field-trial-config --disable-ipc-flooding-protection" \' >> /app/start.sh && \
     echo '  GROQ_API_KEY="$GROQ_API_KEY" \' >> /app/start.sh && \
     echo '  OPENAI_API_KEY="$OPENAI_API_KEY" \' >> /app/start.sh && \
     echo '  bash -c "cd /app/browseruse && /app/browseruse-venv/bin/python /app/browseruse/main.py" \' >> /app/start.sh && \
