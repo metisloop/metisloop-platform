@@ -3,7 +3,7 @@ plugins {
 }
 
 // --- Configuration ---
-val pythonCmd = "python3.11"
+val pythonCmd = "/opt/homebrew/bin/python3.11"
 val venvDir = file("venv")
 val venvPython = venvDir.resolve("bin/python")
 val venvPip = venvDir.resolve("bin/pip")
