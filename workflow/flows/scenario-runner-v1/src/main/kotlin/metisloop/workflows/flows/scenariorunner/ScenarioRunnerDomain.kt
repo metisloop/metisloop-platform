@@ -235,7 +235,7 @@ class ScenarioRunnerDomain :
                                     step.copy {
                                         this.executed = true
                                         this.passed = event.passed
-                                        this.resultMessage = event.resultMessage
+                                        this.resultMessage = event.details
                                     }
                                 } else {
                                     step
@@ -320,7 +320,7 @@ class ScenarioRunnerDomain :
             this.lastTaskCompleted = event.taskCompleted
             this.browserStepHistory.clear()
             this.browserStepHistory.addAll(
-                event.stepHistoryList.map { step ->
+                event.browserHistoryList.map { step ->
                     ScenarioRunnerAggregateKt.browserStep {
                         this.urlVisited = step.urlVisited
                         this.thought = step.thought
@@ -334,6 +334,58 @@ class ScenarioRunnerDomain :
             )
             if (event.hasGifUrl()) {
                 this.lastGifUrl = event.gifUrl
+            }
+
+            // Update the current step in the current objective with browser execution results
+            val currentObjectiveIndex = aggregate.currentObjectiveIndex
+            if (currentObjectiveIndex < aggregate.objectiveStatusesCount) {
+                val updatedObjectiveStatuses =
+                    aggregate.objectiveStatusesList.mapIndexed { index, objectiveStatus ->
+                        if (index == currentObjectiveIndex) {
+                            // Find the first unexecuted step and update it with browser results
+                            var stepExecuted = false
+                            val updatedSteps =
+                                objectiveStatus.stepsList.map { step ->
+                                    if (!step.executed && !stepExecuted) {
+                                        // Mark this step as the one that was just executed by the
+                                        // browser agent
+                                        stepExecuted = true
+                                        step.copy {
+                                            this.executed = true
+                                            this.passed = event.taskCompleted
+                                            this.resultMessage = event.details
+
+                                            // Add screenshot URLs from browser history
+                                            this.screenshotUrls.clear()
+                                            event.browserHistoryList.forEach { historyStep ->
+                                                if (historyStep.hasScreenshotUrl()) {
+                                                    this.screenshotUrls.add(
+                                                        historyStep.screenshotUrl
+                                                    )
+                                                }
+                                            }
+
+                                            // Add GIF URL if available
+                                            if (event.hasGifUrl()) {
+                                                this.gifUrl = event.gifUrl
+                                            }
+                                        }
+                                    } else {
+                                        step
+                                    }
+                                }
+
+                            objectiveStatus.copy {
+                                this.steps.clear()
+                                this.steps.addAll(updatedSteps)
+                            }
+                        } else {
+                            objectiveStatus
+                        }
+                    }
+
+                this.objectiveStatuses.clear()
+                this.objectiveStatuses.addAll(updatedObjectiveStatuses)
             }
         }
 }

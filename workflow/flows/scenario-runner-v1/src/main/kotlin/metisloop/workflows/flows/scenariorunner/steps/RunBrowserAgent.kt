@@ -4,8 +4,8 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
 import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.BrowserAgentRunCompletedKt.browserHistory
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentRunCompleted
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserStep
 
 class RunBrowserAgent(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
@@ -40,15 +40,16 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
         val browserAgentRunCompletedEvent = scenarioRunnerEvent {
             this.browserAgentRunCompleted = browserAgentRunCompleted {
                 this.runId = runResult.runId
-                this.taskCompleted = runResult.taskCompleted
+                // Use the passed field from the nested RunResult for task completion
+                this.taskCompleted = runResult.result?.passed ?: runResult.taskCompleted
 
                 // Handle response content - runResult.result is the actual response content
-                runResult.result?.let { result -> this.textResponse = result.details }
+                runResult.result?.let { result -> this.details = result.details }
 
                 // Add step history
                 runResult.stepHistory.stepsList.forEach { step ->
-                    this.stepHistory.add(
-                        browserStep {
+                    this.browserHistory.add(
+                        browserHistory {
                             this.urlVisited = step.urlVisited
                             this.thought = step.thought
                             this.memory = step.memory

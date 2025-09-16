@@ -1,6 +1,5 @@
 package metisloop.workflows.flows.scenariorunner.steps
 
-import kotlin.random.Random
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
@@ -14,18 +13,9 @@ class CompleteStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEve
         val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
         val objectiveId = currentObjective.id
 
-        // Find the next unexecuted step
+        // Find the step that was just executed by the browser agent
         val step =
-            currentObjectiveStatus.stepsList.firstOrNull { !it.executed } ?: return emptyList()
-
-        // Simulate random pass/fail (configurable probability - 70% pass rate by default)
-        val passed = Random.nextDouble() < 0.7
-        val resultMessage =
-            if (passed) {
-                generatePassMessage(step.stepName)
-            } else {
-                generateFailMessage(step.stepName)
-            }
+            currentObjectiveStatus.stepsList.firstOrNull { it.executed } ?: return emptyList()
 
         add(
             scenarioRunnerEvent {
@@ -34,36 +24,19 @@ class CompleteStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEve
                     this.stepId = step.stepId
                     this.stepNumber = step.stepNumber
                     this.stepName = step.stepName
-                    this.passed = passed
-                    this.resultMessage = resultMessage
+                    this.passed = step.passed
+                    this.details = step.resultMessage
+
+                    // Add browser execution assets
+                    this.assets =
+                        ScenarioRunnerEventKt.StepCompletedKt.stepAssets {
+                            this.screenshotUrls.addAll(step.screenshotUrlsList)
+                            if (step.hasGifUrl()) {
+                                this.gifUrl = step.gifUrl
+                            }
+                        }
                 }
             }
         )
-    }
-
-    private fun generatePassMessage(stepName: String): String {
-        val successMessages =
-            listOf(
-                "✅ Successfully completed",
-                "✅ Passed validation",
-                "✅ Operation successful",
-                "✅ Step executed successfully",
-                "✅ All checks passed",
-            )
-        return "${successMessages.random()}: $stepName"
-    }
-
-    private fun generateFailMessage(stepName: String): String {
-        val failureMessages =
-            listOf(
-                "❌ Element not found",
-                "❌ Validation failed",
-                "❌ Timeout occurred",
-                "❌ Assertion failed",
-                "❌ Network error",
-                "❌ Permission denied",
-                "❌ Invalid state",
-            )
-        return "${failureMessages.random()}: $stepName"
     }
 }

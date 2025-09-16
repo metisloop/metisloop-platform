@@ -65,6 +65,8 @@ message ScenarioRunnerAggregate {
     bool passed = 5;
     string result_message = 6;
     int32 step_number = 7;
+    repeated string screenshot_urls = 8;
+    optional string gif_url = 9;
   }
 
   message RegressionObjectiveWithSteps {
