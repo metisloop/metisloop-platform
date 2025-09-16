@@ -3,6 +3,7 @@ import logging
 import grpc
 
 from agent_state import AgentState
+from slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
 
@@ -25,6 +26,10 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
         # Close the agent state (which will close the browser session)
         await agent_state.cleanup()
 
+        # Send success notification to Slack
+        slack = SlackClient()
+        slack.send_notification("Agent Stopped", ":robot_face:")
+
         logger.info(f"Agent session stopped: session_id={session_id}")
         return pb2.StopAgentResponse(
             status=common_pb.ResponseStatus(
@@ -34,6 +39,9 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
 
     except Exception as e:
         logger.error(f"StopAgent failed for session_id={request.session_id}: {e}", exc_info=True)
+        # Send alert for StopAgent failures
+        slack = SlackClient()
+        slack.send_alert(f"StopAgent failed for session_id={request.session_id}: {str(e)}", "❌")
         return pb2.StopAgentResponse(
             status=common_pb.ResponseStatus(
                 code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,
