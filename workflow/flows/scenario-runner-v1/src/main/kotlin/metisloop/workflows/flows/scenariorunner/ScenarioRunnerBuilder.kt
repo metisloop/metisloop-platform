@@ -4,7 +4,7 @@ import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.buildFlow
-import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerSteps
+import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerCommands
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
@@ -13,34 +13,34 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioType
 class ScenarioRunnerBuilder(nodeContext: NodeContext) :
     FlowBuilder<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
 
-    private val steps = ScenarioRunnerSteps(nodeContext)
+    private val commands = ScenarioRunnerCommands(nodeContext)
 
     override fun name() = FlowName.SCENARIO_RUNNER_V1
 
     override fun build() =
         buildFlow()
-            .start("start-scenario-runner") { steps.startScenarioRunner() }
-            .step("create-browser-session") { steps.createBrowserSession() }
+            .start("start-scenario-runner") { commands.startScenarioRunner() }
+            .step("create-browser-session") { commands.createBrowserSession() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
-                objLoop.step("start-objective") { steps.startObjective() }
+                objLoop.step("start-objective") { commands.startObjective() }
                 objLoop.route({ it.isExploratory() }) { route ->
-                    route.step("generate-exploratory-steps") { steps.generateExploratorySteps() }
+                    route.step("generate-exploratory-steps") { commands.generateExploratorySteps() }
                 }
                 objLoop.route({ it.isRegression() }) { route ->
-                    route.step("publish-regression-steps") { steps.publishRegressionSteps() }
+                    route.step("publish-regression-steps") { commands.publishRegressionSteps() }
                 }
 
                 objLoop.whileTrue({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
-                    stepLoop.step("start-scenario-step") { steps.startScenarioStep() }
-                    stepLoop.step("run-browser-agent") { steps.runBrowserAgent() }
-                    stepLoop.step("complete-scenario-step") { steps.completeScenarioStep() }
+                    stepLoop.step("start-step") { commands.startStep() }
+                    stepLoop.step("run-browser-agent") { commands.runBrowserAgent() }
+                    stepLoop.step("complete-step") { commands.completeStep() }
                 }
 
-                objLoop.step("complete-objective") { steps.completeObjective() }
+                objLoop.step("complete-objective") { commands.completeObjective() }
             }
-            .step("stop-browser-session") { steps.stopBrowserSession() }
-            .onError("handle-error") { steps.handleScenarioError() }
-            .finish("finish-scenario-runner") { steps.finishScenarioRunner() }
+            .step("stop-browser-session") { commands.stopBrowserSession() }
+            .onError("handle-error") { commands.handleScenarioError() }
+            .finish("finish-scenario-runner") { commands.finishScenarioRunner() }
             .build()
 }
 
