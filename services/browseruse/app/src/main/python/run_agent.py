@@ -43,6 +43,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         # Create agent for this specific step
         agent_kwargs = {
             "task": request.run_prompt,
+            "exclude_actions": ['search_google'],
             "llm": agent_state.llm,
             "browser": agent_state.browser,
             # "tools": Tools(),
