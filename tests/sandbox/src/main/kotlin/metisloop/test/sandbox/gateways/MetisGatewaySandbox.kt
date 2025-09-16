@@ -1,13 +1,19 @@
 package metisloop.test.sandbox.gateways
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import metisloop.gateways.metis.api.CreateScenarioRequestKt.objective
 import metisloop.gateways.metis.api.ScenarioType
 import metisloop.gateways.metis.api.Trait
 import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.createScenarioRequest
 import metisloop.gateways.metis.api.runScenarioRequest
+import metisloop.gateways.metis.api.streamScenarioRunRequest
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.test.shared.testSafely
+import kotlin.time.Duration.Companion.minutes
 
 fun main() = testSafely { harness ->
     val gatewayClient = harness.createMetisGatewayClient("localhost", 8080)
@@ -47,4 +53,19 @@ fun main() = testSafely { harness ->
     val rsResult = gatewayClient.runScenario(runScenarioRequest { this.scenarioId = csResponse.id })
 
     csResponse.status.requireSuccess("Failed to run scenario")
+
+    runBlocking {
+        withTimeout(5.minutes) {
+            withContext(Dispatchers.IO) {
+                val eventIterator =
+                    gatewayClient.streamScenarioRun(
+                        streamScenarioRunRequest { this.runId = rsResult.id }
+                    )
+
+                for (event in eventIterator) {
+                    println(event)
+                }
+            }
+        }
+    }
 }
