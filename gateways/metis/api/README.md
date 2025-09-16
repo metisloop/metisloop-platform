@@ -210,8 +210,8 @@ grpcurl -d '{
 ```shell
 grpcurl -d '{
   "name": "E-commerce checkout test",
-  "description": "Test complete checkout flow",
-  "persona_id": "02a225f9-0f97-4052-851e-fb297f9663dc",
+  "description": "Navigate Wikipedia",
+  "persona_id": "ccf4922e-5634-43dc-a959-e2f0706d159d",
   "scenario_type": "SCENARIO_TYPE_REGRESSION",
   "initial_url": "https://www.wikipedia.org/",
   "objectives": [
@@ -225,13 +225,13 @@ grpcurl -d '{
 
 ```shell
 grpcurl -d '{
-  "scenario_id": "9cf65104-08a8-48e5-a15a-7872eebc34c1"
+  "scenario_id": "c3aab087-4564-432e-a2b5-200d169955a2"
 }' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/RunScenario
 ```
 
 ```shell
 grpcurl  -d '{
-  "run_id": "5a5c4a19-402f-4a2c-8fdc-bd27b827a457"
+  "run_id": "a7e8d380-6efb-4724-b319-59822d44a8f2"
 }' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/StreamScenarioRun
 ```
 
