@@ -23,6 +23,10 @@ message ScenarioRunnerAggregate {
   repeated RegressionObjectiveWithSteps original_regression_objectives = 11;
   string initial_url = 12;
   string browser_session_id = 13;
+  string last_browser_run_id = 14;
+  bool last_task_completed = 15;
+  repeated BrowserStep browser_step_history = 16;
+  optional string last_gif_url = 17;
 
   message ScenarioObjective {
     string id = 1;
@@ -61,10 +65,20 @@ message ScenarioRunnerAggregate {
     bool passed = 5;
     string result_message = 6;
     int32 step_number = 7;
+    repeated string screenshot_urls = 8;
+    optional string gif_url = 9;
   }
 
   message RegressionObjectiveWithSteps {
     string objective_id = 1;
     repeated Step original_steps = 2;
+  }
+
+  message BrowserStep {
+    string url_visited = 1;
+    string thought = 2;
+    string memory = 3;
+    string action = 4;
+    optional string screenshot_url = 5;
   }
 }

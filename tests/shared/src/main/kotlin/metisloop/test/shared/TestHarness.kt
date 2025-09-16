@@ -30,10 +30,10 @@ import metisloop.shared.lib.app.createDotEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
 import metisloop.shared.tools.server.DbServer
-import metisloop.test.shared.servers.AgentGenerator
 import metisloop.test.shared.servers.ChatGenerator
 import metisloop.test.shared.servers.MockBrowserUseServer
 import metisloop.test.shared.servers.MockModelServer
+import metisloop.test.shared.servers.RunResultGenerator
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -70,8 +70,11 @@ class TestHarness : Closeable {
 
     fun startMockBrowserUseService(
         port: Int = BROWSER_USE_SERVICE_PORT,
-        agentGenerator: AgentGenerator = { runResult { this.taskCompleted = true } },
-    ) = MockBrowserUseServer(port, agentGenerator).also { startedApps.add(it) }.apply { start() }
+        runResultGenerator: RunResultGenerator = { runResult { this.taskCompleted = true } },
+    ) =
+        MockBrowserUseServer(port, runResultGenerator)
+            .also { startedApps.add(it) }
+            .apply { start() }
 
     fun startModelService(
         port: Int = MODEL_SERVICE_PORT,

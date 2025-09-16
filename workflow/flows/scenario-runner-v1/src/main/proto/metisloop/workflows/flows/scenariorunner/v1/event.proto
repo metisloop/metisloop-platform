@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package metisloop.workflows.flows.scenariorunner.v1;
 
+import "google/protobuf/struct.proto";
+
 option java_multiple_files = true;
 
 message ScenarioRunnerEvent {
@@ -13,8 +15,9 @@ message ScenarioRunnerEvent {
     StepStarted step_started = 5;
     StepCompleted step_completed = 6;
     ObjectiveCompleted objective_completed = 7;
-    BrowserSessionCreated browser_session_created = 8;
-    BrowserSessionStopped browser_session_stopped = 9;
+    BrowserAgentStarted browser_agent_started = 8;
+    BrowserAgentStopped browser_agent_stopped = 9;
+    BrowserAgentRunCompleted browser_agent_run_completed = 10; // multiple per agent
     ScenarioError scenario_error = 98;
     ScenarioCompleted scenario_completed = 99;
   }
@@ -56,7 +59,13 @@ message ScenarioRunnerEvent {
     int32 step_number = 3;
     string step_name = 4;
     bool passed = 5;
-    string result_message = 6;
+    string details = 6;
+    StepAssets assets = 7;
+
+    message StepAssets {
+      repeated string screenshot_urls = 1; // URL to the screenshot taken after executing the step
+      string gif_url = 3; // URL to the video recording of the step execution
+    }
   }
 
   message ObjectiveCompleted {
@@ -82,11 +91,27 @@ message ScenarioRunnerEvent {
     bool runner_successful = 5;
   }
 
-  message BrowserSessionCreated {
+  message BrowserAgentStarted {
     string session_id = 1;
   }
 
-  message BrowserSessionStopped {}
+  message BrowserAgentStopped {}
+
+  message BrowserAgentRunCompleted {
+    string run_id = 1;
+    bool task_completed = 2;
+    string details = 3;
+    repeated BrowserHistory browser_history = 5;
+    optional string gif_url = 6;
+
+    message BrowserHistory {
+      string url_visited = 1;
+      string thought = 2;
+      string memory = 3;
+      string action = 4;
+      optional string screenshot_url = 5;
+    }
+  }
 
   message ScenarioObjective {
     string id = 1;

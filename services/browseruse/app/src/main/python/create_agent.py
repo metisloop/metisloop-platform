@@ -6,6 +6,7 @@ import grpc
 from browser_use import Agent, Tools
 
 from agent_state import AgentState
+from slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
 
@@ -69,6 +70,10 @@ async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: d
 
         agent_states[session_id] = agent_state
 
+        # Send success notification to Slack
+        slack = SlackClient()
+        slack.send_notification("Agent Created", ":robot_face:")
+
         logger.info(f"Agent session created successfully: session_id={session_id}")
         return pb2.CreateAgentResponse(
             status=common_pb.ResponseStatus(
@@ -78,6 +83,9 @@ async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: d
         )
     except Exception as e:
         logger.error(f"CreateAgent failed: {e}", exc_info=True)
+        # Send alert for CreateAgent failures
+        slack = SlackClient()
+        slack.send_alert(f"CreateAgent failed: {str(e)}", "❌")
         return pb2.CreateAgentResponse(
             status=common_pb.ResponseStatus(
                 code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,

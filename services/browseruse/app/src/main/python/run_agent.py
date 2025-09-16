@@ -11,6 +11,7 @@ from google.protobuf.struct_pb2 import Struct
 from json_schema_to_pydantic import create_model
 
 from agent_state import AgentState
+from slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
 
@@ -43,6 +44,8 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         # Create agent for this specific step
         agent_kwargs = {
             "task": request.run_prompt,
+            "max_steps": 10,
+            "exclude_actions": ['search_google'],
             "llm": agent_state.llm,
             "browser": agent_state.browser,
             # "tools": Tools(),
@@ -73,6 +76,10 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         # Add sensitive data if available
         if agent_state.sensitive_data:
             agent_kwargs["sensitive_data"] = agent_state.sensitive_data
+
+        # Send notification to Slack that agent is running
+        slack = SlackClient()
+        slack.send_notification("Agent Running", ":robot_face:")
 
         # Create and run agent for this step
         agent = Agent(**agent_kwargs)
@@ -217,6 +224,9 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         return pb2.RunAgentResponse(**response_builder)
     except Exception as e:
         logger.error(f"RunAgent failed for session_id={request.session_id}: {e}", exc_info=True)
+        # Send alert for RunAgent failures
+        slack = SlackClient()
+        slack.send_alert(f"RunAgent failed for session_id={request.session_id}: {str(e)}", "❌")
         return pb2.RunAgentResponse(
             status=common_pb.ResponseStatus(
                 code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,

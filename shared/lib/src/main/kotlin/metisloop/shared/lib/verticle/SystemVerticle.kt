@@ -15,7 +15,7 @@ class SystemVerticle : BaseVerticle() {
         super.onStarted(config)
         notifySlack("App started", ":white_check_mark:")
 
-        schedulePeriodic(1.minutes, scheduledEvent {})
+        schedulePeriodic(5.minutes, scheduledEvent {})
     }
 
     @Suppress("unused")

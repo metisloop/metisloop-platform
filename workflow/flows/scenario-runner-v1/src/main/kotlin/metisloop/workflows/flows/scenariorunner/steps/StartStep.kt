@@ -6,7 +6,7 @@ import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.stepStarted
 
-class StartScenarioStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
+class StartStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
         val currentObjectiveStatus = aggregate.getCurrentObjectiveStatus() ?: return emptyList()
