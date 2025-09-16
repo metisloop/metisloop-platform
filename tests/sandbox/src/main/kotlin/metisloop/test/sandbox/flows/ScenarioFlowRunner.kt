@@ -8,9 +8,9 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputOb
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
-fun main() = testSafely {
+fun main() = testSafely { harness ->
     FlowRunner(
-            it,
+            harness,
             FlowName.SCENARIO_RUNNER_V1,
             flowInput =
                 scenarioRunnerInput {

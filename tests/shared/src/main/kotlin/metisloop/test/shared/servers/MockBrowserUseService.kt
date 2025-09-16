@@ -5,15 +5,15 @@ import io.grpc.ServerBuilder
 import java.lang.AutoCloseable
 import java.util.UUID
 import metisloop.services.browseruse.api.*
-import metisloop.shared.lib.ext.toJsonStruct
+import metisloop.services.browseruse.api.RunAgentResponseKt.StepHistoryKt.step
+import metisloop.services.browseruse.api.RunAgentResponseKt.stepHistory
+import metisloop.shared.lib.createUUID
 import metisloop.shared.proto.ext.successStatus
 import org.slf4j.LoggerFactory
 
-data class RunResult(val passed: Boolean, val details: String)
+typealias RunResultGenerator = () -> RunAgentResponse.RunResult
 
-typealias AgentGenerator = (RunAgentRequest) -> RunResult
-
-class MockBrowserUseServer(private val port: Int, private val response: AgentGenerator) :
+class MockBrowserUseServer(private val port: Int, private val response: RunResultGenerator) :
     AutoCloseable {
 
     private val logger = LoggerFactory.getLogger(MockBrowserUseServer::class.java)
@@ -31,57 +31,48 @@ class MockBrowserUseServer(private val port: Int, private val response: AgentGen
     }
 }
 
-private class MockAgentService(private val response: AgentGenerator) :
+private class MockAgentService(private val result: RunResultGenerator) :
     AgentServiceGrpcKt.AgentServiceCoroutineImplBase() {
+
+    private val logger = LoggerFactory.getLogger(MockAgentService::class.java)
 
     override suspend fun createAgent(request: CreateAgentRequest): CreateAgentResponse {
         val sessionId = UUID.randomUUID().toString()
-        println("Created browser agent with session ID: $sessionId")
+        logger.info("Created browser agent with session ID: $sessionId")
 
-        return CreateAgentResponse.newBuilder()
-            .setStatus(successStatus())
-            .setSessionId(sessionId)
-            .build()
+        return createAgentResponse {
+            this.status = successStatus()
+            this.sessionId = sessionId
+        }
     }
 
     override suspend fun runAgent(request: RunAgentRequest): RunAgentResponse {
-        println("Received run agent request for session: ${request.sessionId}")
-        println("Prompt: ${request.runPrompt}")
+        logger.info("Received run agent request for session: ${request.sessionId}")
+        logger.info("Prompt: ${request.runPrompt}")
+        val runId = createUUID()
 
-        val runResult = response(request)
-
-        // Convert our RunResult data class to protobuf RunResult
-        val protoRunResult =
-            RunAgentResponse.RunResult.newBuilder()
-                .setTaskCompleted(runResult.passed)
-                .setJsonResponse(runResult.toJsonStruct())
-                .build()
-
-        val stepHistory =
-            RunAgentResponse.StepHistory.newBuilder()
-                .addSteps(
-                    RunAgentResponse.StepHistory.Step.newBuilder()
-                        .setUrlVisited("https://example.com")
-                        .setThought("Executing step: ${request.runPrompt}")
-                        .setMemory("Previous context")
-                        .setAction("Performed requested action")
-                        .setScreenshotUrl("https://example.com/screenshot.png")
-                        .build()
+        return runAgentResponse {
+            this.status = successStatus()
+            this.runId = runId
+            this.result = result()
+            this.stepHistory = stepHistory {
+                this.steps.add(
+                    step {
+                        this.urlVisited = "https://example.com"
+                        this.thought = "Executing step: ${request.runPrompt}"
+                        this.memory = "my memory"
+                        this.action = "clicked button"
+                        this.screenshotUrl = "https://example.com/screenshot.png"
+                    }
                 )
-                .setGifUrl("https://example.com/session.gif")
-                .build()
-
-        return RunAgentResponse.newBuilder()
-            .setStatus(successStatus())
-            .setRunId(UUID.randomUUID().toString())
-            .setResult(protoRunResult)
-            .setStepHistory(stepHistory)
-            .build()
+                this.gifUrl = "https://example.com/session.gif"
+            }
+        }
     }
 
     override suspend fun stopAgent(request: StopAgentRequest): StopAgentResponse {
         println("Stopped browser agent with session ID: ${request.sessionId}")
 
-        return StopAgentResponse.newBuilder().setStatus(successStatus()).build()
+        return stopAgentResponse { this.status = successStatus() }
     }
 }

@@ -12,6 +12,7 @@ import metisloop.services.flow.api.client.FlowService
 import metisloop.shared.lib.patterns.CancellableObserver
 import metisloop.shared.lib.patterns.observeSafely
 import metisloop.test.shared.TestHarness
+import metisloop.test.shared.createDbConfigStore
 import metisloop.workflow.domain.LifecycleEvent
 import metisloop.workflow.flows.shared.FlowDomain
 import org.slf4j.LoggerFactory
@@ -39,9 +40,17 @@ class FlowRunner(
     }
 
     suspend fun start() {
-        harness.startFlowService()
+
+        val dbCredentials = harness.startDatabase()
+
+        harness.startFlowService(
+            metisloop.test.shared.FLOW_SERVICE_PORT,
+            createDbConfigStore(dbCredentials),
+        )
 
         harness.startModelService()
+
+        harness.startMockBrowserUseService()
 
         val flowService = harness.createFlowServiceClient().service()
 

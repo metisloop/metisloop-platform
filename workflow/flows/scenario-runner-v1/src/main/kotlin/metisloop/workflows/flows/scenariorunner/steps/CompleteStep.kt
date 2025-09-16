@@ -14,8 +14,7 @@ class CompleteStep : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEve
         val objectiveId = currentObjective.id
 
         // Find the step that was just executed by the browser agent
-        val step =
-            currentObjectiveStatus.stepsList.firstOrNull { it.executed } ?: return emptyList()
+        val step = currentObjectiveStatus.stepsList.lastOrNull { it.executed } ?: return emptyList()
 
         add(
             scenarioRunnerEvent {
