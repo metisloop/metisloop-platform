@@ -211,17 +211,13 @@ grpcurl -d '{
 grpcurl -d '{
   "name": "E-commerce checkout test",
   "description": "Test complete checkout flow",
-  "persona_id": "296d4d68-c374-44e2-8448-c71043ca6176",
+  "persona_id": "02a225f9-0f97-4052-851e-fb297f9663dc",
   "scenario_type": "SCENARIO_TYPE_REGRESSION",
-  "initial_url": "https://shop.example.com",
+  "initial_url": "https://www.wikipedia.org/",
   "objectives": [
     {
-      "goal": "Add item to cart",
-      "expectation": "Cart should show 1 item"
-    },
-    {
-      "goal": "Complete checkout process",
-      "expectation": "Order confirmation should be displayed"
+      "goal": "Find an article on the current president of America",
+      "assertion": "An article was displayed for Donald Trump"
     }
   ]
 }' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/CreateScenario
@@ -229,13 +225,13 @@ grpcurl -d '{
 
 ```shell
 grpcurl -d '{
-  "scenario_id": "d6716a82-1cc3-4167-85f5-5d08d6aacba2"
+  "scenario_id": "9cf65104-08a8-48e5-a15a-7872eebc34c1"
 }' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/RunScenario
 ```
 
 ```shell
 grpcurl  -d '{
-  "run_id": "d4931fc1-c66b-444c-a861-49b72761dce9"
+  "run_id": "5a5c4a19-402f-4a2c-8fdc-bd27b827a457"
 }' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.ScenarioGateway/StreamScenarioRun
 ```
 

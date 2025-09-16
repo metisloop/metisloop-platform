@@ -1,9 +1,9 @@
-package metisloop.shared.proto.ext
+package metisloop.shared.lib.ext
 
 import metisloop.shared.api.ResponseStatus
 import metisloop.shared.api.responseStatus
-import metisloop.shared.proto.status.StatusError
-import metisloop.shared.proto.status.StatusErrors.NOT_FOUND_STATUS_ERROR
+import metisloop.shared.lib.StatusError
+import metisloop.shared.lib.StatusErrors.NOT_FOUND_STATUS_ERROR
 
 fun failStatus(message: StatusError) = responseStatus {
     code = message.code

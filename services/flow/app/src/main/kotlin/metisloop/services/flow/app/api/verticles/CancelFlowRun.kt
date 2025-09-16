@@ -7,9 +7,9 @@ import metisloop.services.flow.api.CancelFlowRunRequest
 import metisloop.services.flow.api.cancelFlowRunResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.successStatus
 import metisloop.workflow.controller.cancelControllerRequest
 import metisloop.workflow.controller.createControllerAddress
 

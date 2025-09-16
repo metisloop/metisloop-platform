@@ -9,11 +9,11 @@ import metisloop.services.scenario.api.scenarioRun
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.api.ScenarioMapper.asScenarioRunStatus
+import metisloop.shared.lib.ext.notFoundStatus
+import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.ext.validationFailedStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.notFoundStatus
-import metisloop.shared.proto.ext.successStatus
-import metisloop.shared.proto.ext.validationFailedStatus
 
 @Suppress("unused")
 class ListScenarioRuns(context: ScenarioContext) : BaseVerticle() {

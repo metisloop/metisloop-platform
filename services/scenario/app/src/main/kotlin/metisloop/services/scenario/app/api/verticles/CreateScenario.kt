@@ -14,11 +14,11 @@ import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.api.ScenarioMapper
 import metisloop.shared.lib.createUUID
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.successStatus
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.objectivesteps.ObjectiveStepsInputBuilder
 import metisloop.workflows.flows.objectivesteps.v1.ObjectiveStepsEvent

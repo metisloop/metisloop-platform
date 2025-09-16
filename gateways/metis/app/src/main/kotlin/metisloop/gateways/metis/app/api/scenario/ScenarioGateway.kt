@@ -18,10 +18,10 @@ import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
 import metisloop.gateways.metis.api.runScenarioResponse
 import metisloop.gateways.metis.app.MetisConst
+import metisloop.shared.lib.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
+import metisloop.shared.lib.ext.failStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.lib.patterns.streamSafely
-import metisloop.shared.proto.ext.failStatus
-import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 
 class ScenarioGateway(val eventBus: EventBus) :
     ScenarioGatewayGrpcKt.ScenarioGatewayCoroutineImplBase() {

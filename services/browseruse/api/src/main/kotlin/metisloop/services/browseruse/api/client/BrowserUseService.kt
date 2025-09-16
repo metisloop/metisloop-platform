@@ -9,11 +9,11 @@ import metisloop.services.browseruse.api.stopAgentRequest
 import metisloop.shared.lib.ModelConstants
 import metisloop.shared.lib.ext.isStringType
 import metisloop.shared.lib.ext.isUnit
+import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonSchema
 import metisloop.shared.lib.ext.toStruct
 import metisloop.shared.lib.ext.toType
 import metisloop.shared.proto.ModelVendor
-import metisloop.shared.proto.ext.requireSuccess
 
 class BrowserUseService(
     val client: BrowserUseServiceClient,

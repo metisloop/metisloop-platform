@@ -7,11 +7,11 @@ import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.api.PersonaMapper.toProtoPersona
 import metisloop.services.persona.db.PersonaDaoFactory
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
 class GetPersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {

@@ -18,10 +18,10 @@ import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
+import metisloop.shared.lib.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
+import metisloop.shared.lib.ext.failStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.lib.patterns.streamSafely
-import metisloop.shared.proto.ext.failStatus
-import metisloop.shared.proto.status.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
 
 class ScenarioService(val eventBus: EventBus) :
     ScenarioServiceGrpcKt.ScenarioServiceCoroutineImplBase() {

@@ -1,7 +1,7 @@
 package metisloop.services.persona.api
 
-import metisloop.shared.proto.ext.isNotFound
-import metisloop.shared.proto.ext.requireSuccess
+import metisloop.shared.lib.ext.isNotFound
+import metisloop.shared.lib.ext.requireSuccess
 
 class PersonaService(private val client: PersonaServiceClient) {
 

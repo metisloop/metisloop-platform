@@ -3,7 +3,6 @@ plugins {
 }
 dependencies{
     api(project(":shared:lib"))
-    api(project(":shared:proto"))
 
     // APIs
     api(project(":services:persona:api"))

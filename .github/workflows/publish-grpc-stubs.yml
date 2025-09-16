@@ -7,13 +7,13 @@ on:
       - main
     paths:
       - 'gateways/metis/api/src/main/proto/**'
-      - 'shared/proto/src/main/proto/metisloop/shared/api/**'
+      - 'shared/lib/src/main/proto/metisloop/shared/api/**'
 
 env:
   GCP_BUCKET_NAME: "metisloop-shd-packages"
   PROTO_PATH_GATEWAY: "gateways/metis/api/src/main/proto"
-  PROTO_PATH_SHARED: "shared/proto/src/main/proto/metisloop/shared/api"
-  PROTO_PATH_SHARED_ROOT: "shared/proto/src/main/proto"
+  PROTO_PATH_SHARED: "shared/lib/src/main/proto/metisloop/shared/api"
+  PROTO_PATH_SHARED_ROOT: "shared/lib/src/main/proto"
 
 permissions:
   id-token: write

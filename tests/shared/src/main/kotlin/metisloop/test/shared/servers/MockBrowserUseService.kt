@@ -8,7 +8,7 @@ import metisloop.services.browseruse.api.*
 import metisloop.services.browseruse.api.RunAgentResponseKt.StepHistoryKt.step
 import metisloop.services.browseruse.api.RunAgentResponseKt.stepHistory
 import metisloop.shared.lib.createUUID
-import metisloop.shared.proto.ext.successStatus
+import metisloop.shared.lib.ext.successStatus
 import org.slf4j.LoggerFactory
 
 typealias RunResultGenerator = () -> RunAgentResponse.RunResult

@@ -13,9 +13,9 @@ import metisloop.services.scenario.app.api.ScenarioMapper.mapScenarioType
 import metisloop.services.scenario.db.tables.records.ObjectivesRecord
 import metisloop.services.scenario.db.tables.records.ScenariosRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
 class ListScenarios(context: ScenarioContext) : BaseVerticle() {

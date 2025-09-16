@@ -1,4 +1,4 @@
-package metisloop.shared.proto.status
+package metisloop.shared.lib
 
 import metisloop.shared.api.ResponseStatus
 

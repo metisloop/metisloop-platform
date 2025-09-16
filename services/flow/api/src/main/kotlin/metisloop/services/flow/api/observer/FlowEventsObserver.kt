@@ -8,9 +8,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
 import metisloop.services.flow.api.FlowRunEvent
+import metisloop.shared.lib.ext.unpack
 import metisloop.shared.lib.patterns.CancellableObserver
 import metisloop.shared.lib.patterns.observeSafely
-import metisloop.shared.proto.ext.unpack
 import metisloop.workflow.domain.LifecycleEvent
 import org.slf4j.LoggerFactory
 

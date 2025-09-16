@@ -4,8 +4,8 @@ import io.vertx.core.Vertx
 import io.vertx.junit5.VertxTestContext
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.seconds
+import metisloop.shared.lib.ext.pack
 import metisloop.shared.lib.verticle.BaseVerticle
-import metisloop.shared.proto.ext.pack
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ext.buildController

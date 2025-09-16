@@ -9,8 +9,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 import kotlinx.coroutines.runBlocking
+import metisloop.shared.lib.ext.pack
 import metisloop.shared.lib.verticle.VerticleDeployer
-import metisloop.shared.proto.ext.pack
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.createControllerAddress
 import metisloop.workflow.controller.ext.buildController

@@ -1,7 +1,7 @@
 package metisloop.workflows.flows.scenariorunner
 
+import metisloop.shared.lib.ext.unpack
 import metisloop.shared.proto.ProtoEnvelope
-import metisloop.shared.proto.ext.unpack
 import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.*
