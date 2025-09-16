@@ -44,12 +44,13 @@ class AgentState:
         self.sensitive_data = sensitive_data
         self.initial_url = initial_url
 
-        # Create persistent browser with keep_alive=True
+        # Create persistent browser with keep_alive=True and Cloud Run optimizations
         self.browser = Browser(
             headless=True,
             keep_alive=True,
             highlight_elements=True,
             user_data_dir=None,
+            chromium_sandbox=False,  # Enables CHROME_DOCKER_ARGS for Cloud Run compatibility
         )
         await self.browser.start()
 
