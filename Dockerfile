@@ -1,6 +1,36 @@
 # Runtime environment with PostgreSQL and services
 FROM debian:12-slim
 
+# Essential environment variables for Docker browser automation
+ENV TZ=UTC \
+    LANGUAGE=en_US:en \
+    LC_ALL=C.UTF-8 \
+    LANG=C.UTF-8 \
+    DEBIAN_FRONTEND=noninteractive \
+    APT_KEY_DONT_WARN_ON_DANGEROUS_USAGE=1 \
+    PYTHONIOENCODING=UTF-8 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    IN_DOCKER=True
+
+# User config for browser automation
+ENV BROWSERUSE_USER="browseruse" \
+    DEFAULT_PUID=911 \
+    DEFAULT_PGID=911
+
+# Paths
+ENV CODE_DIR=/app \
+    DATA_DIR=/data
+
+# Build shell config for better error handling
+SHELL ["/bin/bash", "-o", "pipefail", "-o", "errexit", "-o", "errtrace", "-o", "nounset", "-c"]
+
+# Force apt to leave downloaded binaries in /var/cache/apt (massively speeds up Docker builds)
+RUN echo 'Binary::apt::APT::Keep-Downloaded-Packages "1";' > /etc/apt/apt.conf.d/99keep-cache \
+    && echo 'APT::Install-Recommends "0";' > /etc/apt/apt.conf.d/99no-intall-recommends \
+    && echo 'APT::Install-Suggests "0";' > /etc/apt/apt.conf.d/99no-intall-suggests \
+    && rm -f /etc/apt/apt.conf.d/docker-clean
+
 # Add Amazon Corretto repository for Java 21 and PostgreSQL repository
 RUN apt-get update && apt-get install -y \
     wget \
@@ -29,7 +59,6 @@ RUN apt-get install -y \
     chromium \
     xvfb \
     xauth \
-    dbus-x11 \
     curl \
     unzip \
     fonts-liberation \
@@ -52,6 +81,16 @@ RUN apt-get install -y \
     libgbm1 \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
+
+# Create non-privileged user for browseruse and chrome
+RUN echo "[*] Setting up $BROWSERUSE_USER user uid=${DEFAULT_PUID}..." \
+    && groupadd --system $BROWSERUSE_USER \
+    && useradd --system --create-home --gid $BROWSERUSE_USER --groups audio,video $BROWSERUSE_USER \
+    && usermod -u "$DEFAULT_PUID" "$BROWSERUSE_USER" \
+    && groupmod -g "$DEFAULT_PGID" "$BROWSERUSE_USER" \
+    && mkdir -p /data \
+    && mkdir -p /home/$BROWSERUSE_USER/.config \
+    && chown -R $BROWSERUSE_USER:$BROWSERUSE_USER /home/$BROWSERUSE_USER
 
 # Set up PostgreSQL
 USER postgres
@@ -89,6 +128,18 @@ RUN python3 -m venv /app/browseruse-venv && \
     /app/browseruse-venv/bin/pip install --upgrade pip && \
     /app/browseruse-venv/bin/pip install --no-cache-dir --prefer-binary -r /app/browseruse/requirements.txt
 
+# Set up browser user directories and permissions
+RUN mkdir -p "/home/${BROWSERUSE_USER}/.config/chromium/Crash Reports/pending/" \
+    && mkdir -p "$DATA_DIR/profiles/default" \
+    && mkdir -p "/assets" \
+    && chown -R "$BROWSERUSE_USER:$BROWSERUSE_USER" "/home/${BROWSERUSE_USER}/.config" \
+    && chown -R "$BROWSERUSE_USER:$BROWSERUSE_USER" "$DATA_DIR" \
+    && chown -R "$BROWSERUSE_USER:$BROWSERUSE_USER" "/assets" \
+    && ln -s /usr/bin/chromium /usr/bin/chromium-browser \
+    && ln -s /usr/bin/chromium /app/chromium-browser \
+    && chown -R "$BROWSERUSE_USER:$BROWSERUSE_USER" "/app/browseruse" \
+    && chown -R "$BROWSERUSE_USER:$BROWSERUSE_USER" "/app/browseruse-venv"
+
 # Create startup script
 RUN echo '#!/bin/bash' > /app/start.sh && \
     echo 'set -e' >> /app/start.sh && \
@@ -113,15 +164,19 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '' >> /app/start.sh && \
     echo '# Start browseruse Python service in background' >> /app/start.sh && \
     echo 'echo "Starting browseruse service..."' >> /app/start.sh && \
-    echo 'cd /app/browseruse' >> /app/start.sh && \
     echo '# Set up virtual display and browser environment' >> /app/start.sh && \
-    echo 'service dbus start' >> /app/start.sh && \
     echo 'export DISPLAY=:99' >> /app/start.sh && \
     echo 'export CHROME_BIN=/usr/bin/chromium' >> /app/start.sh && \
     echo 'export CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu"' >> /app/start.sh && \
     echo 'Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 &' >> /app/start.sh && \
     echo 'sleep 2' >> /app/start.sh && \
-    echo '/app/browseruse-venv/bin/python /app/browseruse/main.py 2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
+    echo '# Run browseruse service as non-root user' >> /app/start.sh && \
+    echo 'sudo -u $BROWSERUSE_USER bash -c "' >> /app/start.sh && \
+    echo '  export DISPLAY=:99' >> /app/start.sh && \
+    echo '  export CHROME_BIN=/usr/bin/chromium' >> /app/start.sh && \
+    echo '  export CHROMIUM_FLAGS=\"--no-sandbox --disable-dev-shm-usage --disable-gpu\"' >> /app/start.sh && \
+    echo '  cd /app/browseruse && /app/browseruse-venv/bin/python /app/browseruse/main.py' >> /app/start.sh && \
+    echo '" 2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
     echo 'BROWSERUSE_PID=$!' >> /app/start.sh && \
     echo 'echo "Browseruse service started with PID: $BROWSERUSE_PID"' >> /app/start.sh && \
     echo 'cd /app' >> /app/start.sh && \
@@ -135,7 +190,10 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     chmod +x /app/start.sh
 
 # Expose ports for services
-EXPOSE 8080 8110
+EXPOSE 8080 8110 9222
+
+# Add volume for browser data persistence
+VOLUME "$DATA_DIR"
 
 # Health check - check if both gRPC servers are listening
 HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
