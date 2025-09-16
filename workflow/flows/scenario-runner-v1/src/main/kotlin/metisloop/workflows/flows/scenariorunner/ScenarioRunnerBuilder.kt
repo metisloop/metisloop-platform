@@ -4,7 +4,7 @@ import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.buildFlow
-import metisloop.workflows.flows.scenariorunner.steps.ScenarioRunnerCommands
+import metisloop.workflows.flows.scenariorunner.commands.ScenarioRunnerCommands
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput

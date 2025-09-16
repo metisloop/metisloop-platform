@@ -20,11 +20,11 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ext.successStatus
 import metisloop.workflow.flows.shared.FlowName
+import metisloop.workflows.flows.objectivesteps.ObjectiveStepsInputBuilder
+import metisloop.workflows.flows.objectivesteps.v1.ObjectiveStepsEvent
 import metisloop.workflows.flows.scenariorunner.ExploratoryInputBuilder
 import metisloop.workflows.flows.scenariorunner.RegressionInputBuilder
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
-import metisloop.workflows.flows.scenariosteps.ScenarioStepsInputBuilder
-import metisloop.workflows.flows.scenariosteps.v1.ScenarioStepsEvent
 
 @Suppress("unused")
 class CreateScenario(context: ScenarioContext) : BaseVerticle() {
@@ -215,15 +215,15 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     private suspend fun generateRegressionSteps(
         persona: Persona,
         objective: CreateScenarioRequest.Objective,
-    ): List<ScenarioStepsEvent.Step> {
+    ): List<ObjectiveStepsEvent.Step> {
         val input =
-            ScenarioStepsInputBuilder()
+            ObjectiveStepsInputBuilder()
                 .setPeronsa(persona.name, persona.traitsList.map { it.toString() })
                 .setObjective(objective.goal, objective.assertion)
                 .build()
 
-        FlowEventsObserver(ScenarioStepsEvent.parser()).use { observer ->
-            flowService.createAndRunFlow(FlowName.SCENARIO_STEPS_V1, input, observer.observe())
+        FlowEventsObserver(ObjectiveStepsEvent.parser()).use { observer ->
+            flowService.createAndRunFlow(FlowName.OBJECTIVE_STEPS_V1, input, observer.observe())
             val event = observer.awaitEvent { it.hasStepsGenerated() }
             if (event != null) return event.stepsGenerated.stepsList
         }
@@ -238,6 +238,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     data class StepWithIds(
         val stepId: String,
         val objectiveId: String,
-        val step: ScenarioStepsEvent.Step,
+        val step: ObjectiveStepsEvent.Step,
     )
 }

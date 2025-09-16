@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.objectivesteps.v1;
+
+option java_multiple_files = true;
+
+message ObjectiveStepsAggregate {
+  string objective_goal = 1;
+  string validation_target = 2;
+  Persona persona = 3;
+  repeated Step generated_steps = 4;
+  bool completed = 5;
+
+  message Persona {
+    string description = 1;
+    repeated string traits = 2;
+  }
+
+  message Step {
+    string name = 1;
+    string description = 2;
+  }
+}
