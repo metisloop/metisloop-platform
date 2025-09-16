@@ -23,13 +23,15 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
         val prompt =
             """
             ONLY execute this step, do not execute any additional steps: ${currentStep.stepDescription}
+            
+            Return when the step passed or failed, with addition details in the message about the run, and why it passed or not 
         """
                 .trimIndent()
 
         logInfo("Executing browser step: ${currentStep.stepDescription}")
 
         // Execute the current step
-        val runResult = browserService.runAgent<String>(sessionId, prompt)
+        val runResult = browserService.runAgent<RunResult>(sessionId, prompt)
 
         logInfo("Browser step completed - Task completed: ${runResult.taskCompleted}")
         logInfo("Run ID: ${runResult.runId}")
@@ -41,12 +43,7 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
                 this.taskCompleted = runResult.taskCompleted
 
                 // Handle response content - runResult.result is the actual response content
-                runResult.result?.let { result ->
-                    when (result) {
-                        is String -> this.textResponse = result
-                        else -> this.textResponse = result.toString()
-                    }
-                }
+                runResult.result?.let { result -> this.textResponse = result.details }
 
                 // Add step history
                 runResult.stepHistory.stepsList.forEach { step ->
@@ -72,4 +69,6 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
 
         return listOf(browserAgentRunCompletedEvent)
     }
+
+    data class RunResult(val passed: Boolean, val details: String)
 }

@@ -17,7 +17,7 @@ message ScenarioRunnerEvent {
     ObjectiveCompleted objective_completed = 7;
     BrowserAgentStarted browser_agent_started = 8;
     BrowserAgentStopped browser_agent_stopped = 9;
-    BrowserAgentRunCompleted browser_agent_run_completed = 10;
+    BrowserAgentRunCompleted browser_agent_run_completed = 10; // multiple per agent
     ScenarioError scenario_error = 98;
     ScenarioCompleted scenario_completed = 99;
   }

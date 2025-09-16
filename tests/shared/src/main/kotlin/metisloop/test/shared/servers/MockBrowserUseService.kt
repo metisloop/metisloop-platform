@@ -5,10 +5,13 @@ import io.grpc.ServerBuilder
 import java.lang.AutoCloseable
 import java.util.UUID
 import metisloop.services.browseruse.api.*
+import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.shared.proto.ext.successStatus
 import org.slf4j.LoggerFactory
 
-typealias AgentGenerator = (RunAgentRequest) -> RunAgentResponse.RunResult
+data class RunResult(val passed: Boolean, val details: String)
+
+typealias AgentGenerator = (RunAgentRequest) -> RunResult
 
 class MockBrowserUseServer(private val port: Int, private val response: AgentGenerator) :
     AutoCloseable {
@@ -45,7 +48,14 @@ private class MockAgentService(private val response: AgentGenerator) :
         println("Received run agent request for session: ${request.sessionId}")
         println("Prompt: ${request.runPrompt}")
 
-        val result = response(request)
+        val runResult = response(request)
+
+        // Convert our RunResult data class to protobuf RunResult
+        val protoRunResult =
+            RunAgentResponse.RunResult.newBuilder()
+                .setTaskCompleted(runResult.passed)
+                .setJsonResponse(runResult.toJsonStruct())
+                .build()
 
         val stepHistory =
             RunAgentResponse.StepHistory.newBuilder()
@@ -64,7 +74,7 @@ private class MockAgentService(private val response: AgentGenerator) :
         return RunAgentResponse.newBuilder()
             .setStatus(successStatus())
             .setRunId(UUID.randomUUID().toString())
-            .setResult(result)
+            .setResult(protoRunResult)
             .setStepHistory(stepHistory)
             .build()
     }
