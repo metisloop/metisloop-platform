@@ -1,5 +1,6 @@
 package metisloop.test.sandbox.gateways
 
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -13,7 +14,6 @@ import metisloop.gateways.metis.api.runScenarioRequest
 import metisloop.gateways.metis.api.streamScenarioRunRequest
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.test.shared.testSafely
-import kotlin.time.Duration.Companion.minutes
 
 fun main() = testSafely { harness ->
     val gatewayClient = harness.createMetisGatewayClient("localhost", 8080)

@@ -4,6 +4,7 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.scenario.api.ScenarioRunEventKt
+import metisloop.services.scenario.api.ScenarioRunEventKt.StepExecutedKt.assets
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.scenarioRunEvent
 import metisloop.services.scenario.app.ScenarioConst
@@ -222,12 +223,14 @@ class StreamScenario(context: ScenarioContext) : BaseVerticle() {
                     description = event.stepName
                     successful = event.passed
                     executedAt = metadata.createdAt
-                    assets =
-                        ScenarioRunEventKt.StepExecutedKt.assets {
-                            recordingUrl = "TODO"
-                            screenshotUrls.add("TODO")
+                    if (event.hasAssets()) {
+                        val eventAssets = event.assets
+                        assets = assets {
+                            recordingUrl = eventAssets.gifUrl
+                            screenshotUrls.addAll(eventAssets.screenshotUrlsList)
                             htmlSnapshotUrl = "TODO"
                         }
+                    }
                 }
         }
 
