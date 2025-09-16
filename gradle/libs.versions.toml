@@ -25,6 +25,7 @@ mcp-kotlin = "0.7.0"
 opentelemetry = "1.54.0"
 postgresql = "42.7.7"
 flyway = "11.13.0"
+pebble = "3.2.4"
 
 # test versions
 testContainers = "1.21.3"
@@ -89,6 +90,8 @@ log4j-slf4j-impl = { module = "org.apache.logging.log4j:log4j-slf4j-impl", versi
 log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", version.ref = "log4jCompat" }
 
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+
+pebble = { module = "io.pebbletemplates:pebble", version.ref = "pebble" }
 
 
 
