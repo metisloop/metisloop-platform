@@ -3,7 +3,7 @@ package metisloop.workflows.flows.scenariorunner.steps
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.v1.*
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserSessionStopped
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentStopped
 
 class StopBrowserSession(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
@@ -16,6 +16,6 @@ class StopBrowserSession(private val nodeContext: NodeContext) :
             logInfo("Browser session stopped: ${aggregate.browserSessionId}")
         }
 
-        return listOf(scenarioRunnerEvent { this.browserSessionStopped = browserSessionStopped {} })
+        return listOf(scenarioRunnerEvent { this.browserAgentStopped = browserAgentStopped {} })
     }
 }

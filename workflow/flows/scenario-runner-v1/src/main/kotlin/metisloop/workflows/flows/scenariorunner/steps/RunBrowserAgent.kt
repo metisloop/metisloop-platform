@@ -4,6 +4,8 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjectiveStatus
 import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentRunCompleted
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserStep
 
 class RunBrowserAgent(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
@@ -32,7 +34,42 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
         logInfo("Browser step completed - Task completed: ${runResult.taskCompleted}")
         logInfo("Run ID: ${runResult.runId}")
 
-        // Return empty list as step completion will be handled by CompleteScenarioStep
-        return emptyList()
+        // Create BrowserAgentRunCompleted event with the full browser agent state
+        val browserAgentRunCompletedEvent = scenarioRunnerEvent {
+            this.browserAgentRunCompleted = browserAgentRunCompleted {
+                this.runId = runResult.runId
+                this.taskCompleted = runResult.taskCompleted
+
+                // Handle response content - runResult.result is the actual response content
+                runResult.result?.let { result ->
+                    when (result) {
+                        is String -> this.textResponse = result
+                        else -> this.textResponse = result.toString()
+                    }
+                }
+
+                // Add step history
+                runResult.stepHistory.stepsList.forEach { step ->
+                    this.stepHistory.add(
+                        browserStep {
+                            this.urlVisited = step.urlVisited
+                            this.thought = step.thought
+                            this.memory = step.memory
+                            this.action = step.action
+                            if (step.hasScreenshotUrl()) {
+                                this.screenshotUrl = step.screenshotUrl
+                            }
+                        }
+                    )
+                }
+
+                // Add GIF URL if available
+                if (runResult.stepHistory.hasGifUrl()) {
+                    this.gifUrl = runResult.stepHistory.gifUrl
+                }
+            }
+        }
+
+        return listOf(browserAgentRunCompletedEvent)
     }
 }

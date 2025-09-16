@@ -36,8 +36,9 @@ class ScenarioRunnerDomain :
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
-            event.hasBrowserSessionCreated() -> apply(aggregate, event.browserSessionCreated)
-            event.hasBrowserSessionStopped() -> apply(aggregate, event.browserSessionStopped)
+            event.hasBrowserAgentStarted() -> apply(aggregate, event.browserAgentStarted)
+            event.hasBrowserAgentStopped() -> apply(aggregate, event.browserAgentStopped)
+            event.hasBrowserAgentRunCompleted() -> apply(aggregate, event.browserAgentRunCompleted)
             event.hasScenarioCompleted() -> apply(aggregate, event.scenarioCompleted)
             else -> aggregate
         }
@@ -302,11 +303,37 @@ class ScenarioRunnerDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.BrowserSessionCreated,
+        event: ScenarioRunnerEvent.BrowserAgentStarted,
     ): ScenarioRunnerAggregate = aggregate.copy { this.browserSessionId = event.sessionId }
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.BrowserSessionStopped,
+        event: ScenarioRunnerEvent.BrowserAgentStopped,
     ): ScenarioRunnerAggregate = aggregate.copy { this.browserSessionId = "" }
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.BrowserAgentRunCompleted,
+    ): ScenarioRunnerAggregate =
+        aggregate.copy {
+            this.lastBrowserRunId = event.runId
+            this.lastTaskCompleted = event.taskCompleted
+            this.browserStepHistory.clear()
+            this.browserStepHistory.addAll(
+                event.stepHistoryList.map { step ->
+                    ScenarioRunnerAggregateKt.browserStep {
+                        this.urlVisited = step.urlVisited
+                        this.thought = step.thought
+                        this.memory = step.memory
+                        this.action = step.action
+                        if (step.hasScreenshotUrl()) {
+                            this.screenshotUrl = step.screenshotUrl
+                        }
+                    }
+                }
+            )
+            if (event.hasGifUrl()) {
+                this.lastGifUrl = event.gifUrl
+            }
+        }
 }

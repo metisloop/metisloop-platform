@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package metisloop.workflows.flows.scenariorunner.v1;
 
+import "google/protobuf/struct.proto";
+
 option java_multiple_files = true;
 
 message ScenarioRunnerEvent {
@@ -13,8 +15,9 @@ message ScenarioRunnerEvent {
     StepStarted step_started = 5;
     StepCompleted step_completed = 6;
     ObjectiveCompleted objective_completed = 7;
-    BrowserSessionCreated browser_session_created = 8;
-    BrowserSessionStopped browser_session_stopped = 9;
+    BrowserAgentStarted browser_agent_started = 8;
+    BrowserAgentStopped browser_agent_stopped = 9;
+    BrowserAgentRunCompleted browser_agent_run_completed = 10;
     ScenarioError scenario_error = 98;
     ScenarioCompleted scenario_completed = 99;
   }
@@ -82,11 +85,30 @@ message ScenarioRunnerEvent {
     bool runner_successful = 5;
   }
 
-  message BrowserSessionCreated {
+  message BrowserAgentStarted {
     string session_id = 1;
   }
 
-  message BrowserSessionStopped {}
+  message BrowserAgentStopped {}
+
+  message BrowserAgentRunCompleted {
+    string run_id = 1;
+    bool task_completed = 2;
+    oneof response {
+      google.protobuf.Struct json_response = 3;
+      string text_response = 4;
+    }
+    repeated BrowserStep step_history = 5;
+    optional string gif_url = 6;
+  }
+
+  message BrowserStep {
+    string url_visited = 1;
+    string thought = 2;
+    string memory = 3;
+    string action = 4;
+    optional string screenshot_url = 5;
+  }
 
   message ScenarioObjective {
     string id = 1;
