@@ -18,7 +18,7 @@ To build and run the complete Metisloop platform using Docker:
 
 3. **Run the container:**
    ```bash
-   docker run -p 8080:8080 metisloop-platform
+   docker run -p 8080:8080 -e GROQ_API_KEY=xxx  OPENAI_API_KEY=sk-xxx metisloop-platform
    ```
 
 4. **Access the services:**

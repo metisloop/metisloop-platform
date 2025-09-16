@@ -85,7 +85,7 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '# Start browseruse Python service in background' >> /app/start.sh && \
     echo 'echo "Starting browseruse service..."' >> /app/start.sh && \
     echo 'cd /app/browseruse' >> /app/start.sh && \
-    echo '/app/browseruse-venv/bin/python main.py 2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
+    echo '/app/browseruse-venv/bin/python /app/browseruse/main.py 2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
     echo 'BROWSERUSE_PID=$!' >> /app/start.sh && \
     echo 'echo "Browseruse service started with PID: $BROWSERUSE_PID"' >> /app/start.sh && \
     echo 'cd /app' >> /app/start.sh && \
