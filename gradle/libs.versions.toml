@@ -30,7 +30,7 @@ flyway = "11.12.0"
 testContainers = "1.21.3"
 mockk = "1.14.5"
 junitJupiter = "6.0.0-RC3"
-kover = "0.9.1"
+kover = "0.9.2"
 
 [libraries]
 
