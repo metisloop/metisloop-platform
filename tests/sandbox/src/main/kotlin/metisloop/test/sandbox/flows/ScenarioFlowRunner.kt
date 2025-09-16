@@ -9,18 +9,23 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPe
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
 fun main() = testSafely { harness ->
+    val dbCredentials = harness.startDatabase()
+
+    harness.startModelService()
+
     FlowRunner(
             harness,
             FlowName.SCENARIO_RUNNER_V1,
             flowInput =
                 scenarioRunnerInput {
                     this.exploratoryInput = exploratoryInput {
+                        this.initialUrl = "https://www.wikipedia.org/"
                         this.objectives.addAll(
                             listOf(
                                 inputObjective {
                                     id = "1234"
-                                    goal = "User can successfully login to the application"
-                                    assertion = "Login page displays welcome message"
+                                    goal = "Find an article on the current president of America"
+                                    assertion = "An article was displayed for Donald Trump"
                                 }
                             )
                         )
@@ -33,5 +38,5 @@ fun main() = testSafely { harness ->
             flowDomain = ScenarioRunnerDomain(),
             flowUserInput = null,
         )
-        .start()
+        .start(dbCredentials)
 }

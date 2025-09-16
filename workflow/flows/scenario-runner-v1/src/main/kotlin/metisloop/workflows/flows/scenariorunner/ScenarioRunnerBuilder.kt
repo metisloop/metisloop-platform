@@ -20,7 +20,7 @@ class ScenarioRunnerBuilder(nodeContext: NodeContext) :
     override fun build() =
         buildFlow()
             .start("start-scenario-runner") { commands.startScenarioRunner() }
-            .step("create-browser-session") { commands.createBrowserSession() }
+            .step("start-browser-agent") { commands.startBrowserAgent() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step("start-objective") { commands.startObjective() }
                 objLoop.route({ it.isExploratory() }) { route ->
@@ -38,7 +38,7 @@ class ScenarioRunnerBuilder(nodeContext: NodeContext) :
 
                 objLoop.step("complete-objective") { commands.completeObjective() }
             }
-            .step("stop-browser-session") { commands.stopBrowserSession() }
+            .step("stop-browser-agent") { commands.stopBrowserAgent() }
             .onError("handle-error") { commands.handleScenarioError() }
             .finish("finish-scenario-runner") { commands.finishScenarioRunner() }
             .build()

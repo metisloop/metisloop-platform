@@ -5,7 +5,7 @@ import metisloop.workflow.flows.shared.NodeContext
 class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     fun startScenarioRunner() = StartScenarioRunner()
 
-    fun createBrowserSession() = CreateBrowserSession(nodeContext)
+    fun startBrowserAgent() = StartBrowserAgent(nodeContext)
 
     fun startObjective() = StartObjective()
 
@@ -21,7 +21,7 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
 
     fun completeObjective() = CompleteObjective()
 
-    fun stopBrowserSession() = StopBrowserSession(nodeContext)
+    fun stopBrowserAgent() = StopBrowserSession(nodeContext)
 
     fun finishScenarioRunner() = FinishScenarioRunner()
 

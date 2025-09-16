@@ -6,7 +6,7 @@ import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentStarted
 
-class CreateBrowserSession(private val nodeContext: NodeContext) :
+class StartBrowserAgent(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {

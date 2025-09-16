@@ -39,18 +39,12 @@ class FlowRunner(
         println("📁 Logging events to: ${eventsFile.absolutePath}")
     }
 
-    suspend fun start() {
-
-        val dbCredentials = harness.startDatabase()
+    suspend fun start(dbCredentials: TestHarness.DatabaseCredentials) {
 
         harness.startFlowService(
             metisloop.test.shared.FLOW_SERVICE_PORT,
             createDbConfigStore(dbCredentials),
         )
-
-        harness.startModelService()
-
-        harness.startMockBrowserUseService()
 
         val flowService = harness.createFlowServiceClient().service()
 
