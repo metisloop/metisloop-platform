@@ -47,3 +47,7 @@ private class MockService(private val response: ChatGenerator) :
         }
     }
 }
+
+data class StepsResponse(val steps: List<Step>)
+
+data class Step(val name: String, val description: String)

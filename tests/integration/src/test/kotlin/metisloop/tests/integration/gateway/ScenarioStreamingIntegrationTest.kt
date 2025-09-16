@@ -20,9 +20,9 @@ import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.test.shared.createDbConfigStore
+import metisloop.test.shared.servers.Step
+import metisloop.test.shared.servers.StepsResponse
 import metisloop.test.shared.testSafely
-import metisloop.workflow.flows.prompt.template.Step
-import metisloop.workflow.flows.prompt.template.StepsResponse
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource

@@ -16,7 +16,7 @@ import metisloop.shared.lib.ext.requireSuccess
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely { harness ->
-    val gatewayClient = harness.createMetisGatewayClient("localhost", 8080)
+    val gatewayClient = harness.createMetisGatewayClient("platform-dev.metisloop.com", 443)
 
     val pResponse =
         gatewayClient.createPersona(

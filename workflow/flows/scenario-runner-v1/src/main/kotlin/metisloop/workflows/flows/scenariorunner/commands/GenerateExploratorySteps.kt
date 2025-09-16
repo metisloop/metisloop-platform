@@ -1,15 +1,18 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
+import metisloop.services.model.api.client.singleTextMessage
 import metisloop.shared.lib.createUUID
 import metisloop.workflow.domain.verticle.StepNodeVerticle
-import metisloop.workflow.flows.prompt.PromptRunner
-import metisloop.workflow.flows.prompt.template.StepGenerationContext
-import metisloop.workflow.flows.prompt.template.StepGenerationPromptTemplate
-import metisloop.workflow.flows.prompt.template.StepsResponse
 import metisloop.workflow.flows.shared.NodeContext
+import metisloop.workflow.flows.shared.prompt.TemplateEngine
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
-import metisloop.workflows.flows.scenariorunner.v1.*
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.stepPrepared
+import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerEvent
+
+private const val PROMPT_TEMPLATE = "GenerateExploratorySteps"
 
 class GenerateExploratorySteps(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
@@ -21,17 +24,19 @@ class GenerateExploratorySteps(private val nodeContext: NodeContext) :
         // Only generate steps if current objective has no steps (exploratory mode)
         if (currentObjective.stepsCount > 0) return emptyList()
 
-        val promptTemplate = StepGenerationPromptTemplate()
-        val context =
-            StepGenerationContext(
-                objectiveDescription = currentObjective.goal,
-                validationTarget = currentObjective.assertion,
-                personaDescription = aggregate.persona.description,
-                personaTraits = aggregate.persona.traitsList,
-            )
+        val prompt =
+            TemplateEngine.render(PROMPT_TEMPLATE) {
+                listOf(
+                    "objectiveGoal" to currentObjective.goal,
+                    "objectiveAssertion" to currentObjective.assertion,
+                    "personaDescription" to aggregate.persona.description,
+                    "personaTraits" to aggregate.persona.traitsList.joinToString { it.toString() },
+                )
+            }
 
-        val response: StepsResponse =
-            PromptRunner.run(promptTemplate, context, nodeContext.modelServiceClient)
+        val chatService = nodeContext.modelServiceClient.chatService()
+
+        val response: StepsResponse = chatService.runChatRequest(singleTextMessage(prompt))
 
         response.steps.forEachIndexed { index, step ->
             val stepId = createUUID()
@@ -53,4 +58,8 @@ class GenerateExploratorySteps(private val nodeContext: NodeContext) :
             )
         }
     }
+
+    private data class StepsResponse(val steps: List<Step>)
+
+    private data class Step(val name: String, val description: String)
 }
