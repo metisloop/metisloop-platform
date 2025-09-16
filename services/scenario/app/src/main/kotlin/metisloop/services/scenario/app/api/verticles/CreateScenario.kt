@@ -20,8 +20,8 @@ import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.objectivesteps.ObjectiveStepsInputBuilder
-import metisloop.workflows.flows.objectivesteps.v1.ObjectiveStepsEvent
+import metisloop.workflows.flows.regressionsteps.RegressionStepsInputBuilder
+import metisloop.workflows.flows.regressionsteps.v1.RegressionStepsEvent
 import metisloop.workflows.flows.scenariorunner.ExploratoryInputBuilder
 import metisloop.workflows.flows.scenariorunner.RegressionInputBuilder
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
@@ -215,15 +215,15 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     private suspend fun generateRegressionSteps(
         persona: Persona,
         objective: CreateScenarioRequest.Objective,
-    ): List<ObjectiveStepsEvent.Step> {
+    ): List<RegressionStepsEvent.Step> {
         val input =
-            ObjectiveStepsInputBuilder()
+            RegressionStepsInputBuilder()
                 .setPeronsa(persona.name, persona.traitsList.map { it.toString() })
                 .setObjective(objective.goal, objective.assertion)
                 .build()
 
-        FlowEventsObserver(ObjectiveStepsEvent.parser()).use { observer ->
-            flowService.createAndRunFlow(FlowName.OBJECTIVE_STEPS_V1, input, observer.observe())
+        FlowEventsObserver(RegressionStepsEvent.parser()).use { observer ->
+            flowService.createAndRunFlow(FlowName.REGRESSION_STEPS_V1, input, observer.observe())
             val event = observer.awaitEvent { it.hasStepsGenerated() }
             if (event != null) return event.stepsGenerated.stepsList
         }
@@ -238,6 +238,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     data class StepWithIds(
         val stepId: String,
         val objectiveId: String,
-        val step: ObjectiveStepsEvent.Step,
+        val step: RegressionStepsEvent.Step,
     )
 }

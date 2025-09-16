@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.regressionsteps.v1;
+
+option java_multiple_files = true;
+
+message RegressionStepsInput {
+  InputObjective objective = 1;
+  InputPersona persona = 2;
+
+  message InputObjective {
+    string goal = 1;
+    string expectation = 2;
+  }
+
+  message InputPersona {
+    string description = 1;
+    repeated string traits = 2;
+  }
+}
