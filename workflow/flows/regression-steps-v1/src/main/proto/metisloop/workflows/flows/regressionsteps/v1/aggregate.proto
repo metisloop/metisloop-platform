@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package metisloop.workflows.flows.objectivesteps.v1;
+package metisloop.workflows.flows.regressionsteps.v1;
 
 option java_multiple_files = true;
 
-message ObjectiveStepsAggregate {
+message RegressionStepsAggregate {
   string objective_goal = 1;
   string validation_target = 2;
   Persona persona = 3;

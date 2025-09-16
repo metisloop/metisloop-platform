@@ -1,19 +1,19 @@
-package metisloop.workflows.flows.objectivesteps.commands
+package metisloop.workflows.flows.regressionsteps.commands
 
 import metisloop.workflow.domain.verticle.StartNodeVerticle
-import metisloop.workflows.flows.objectivesteps.v1.*
+import metisloop.workflows.flows.regressionsteps.v1.*
 
-class StartObjectiveSteps : StartNodeVerticle<ObjectiveStepsInput, ObjectiveStepsEvent>() {
+class StartRegressionSteps : StartNodeVerticle<RegressionStepsInput, RegressionStepsEvent>() {
 
-    override fun onStart(input: ObjectiveStepsInput): List<ObjectiveStepsEvent> = buildList {
+    override fun onStart(input: RegressionStepsInput): List<RegressionStepsEvent> = buildList {
         add(
-            objectiveStepsEvent {
+            regressionStepsEvent {
                 this.flowStarted =
-                    ObjectiveStepsEventKt.flowStarted {
+                    RegressionStepsEventKt.flowStarted {
                         this.objectiveGoal = input.objective.goal
                         this.validationTarget = input.objective.expectation
                         this.persona =
-                            ObjectiveStepsEventKt.persona {
+                            RegressionStepsEventKt.persona {
                                 this.description = input.persona.description
                                 this.traits.addAll(input.persona.traitsList)
                             }

@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package metisloop.workflows.flows.objectivesteps.v1;
+package metisloop.workflows.flows.regressionsteps.v1;
 
 option java_multiple_files = true;
 
-message ObjectiveStepsEvent {
+message RegressionStepsEvent {
   oneof event {
     FlowStarted flow_started = 1;
     StepsGenerated steps_generated = 2;
