@@ -44,7 +44,6 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         # Create agent for this specific step
         agent_kwargs = {
             "task": request.run_prompt,
-            "max_steps": 10,
             "exclude_actions": ['search_google'],
             "llm": agent_state.llm,
             "browser": agent_state.browser,
@@ -84,7 +83,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         # Create and run agent for this step
         agent = Agent(**agent_kwargs)
         logger.info(f"Running agent for step {agent_state.step_counter}: '{request.run_prompt}'")
-        history = await agent.run()
+        history = await agent.run(max_steps=3)
 
         # Extract all history data from this step
         is_done = history.is_done()

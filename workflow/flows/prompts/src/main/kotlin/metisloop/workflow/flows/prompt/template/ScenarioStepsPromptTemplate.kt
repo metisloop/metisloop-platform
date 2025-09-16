@@ -20,21 +20,29 @@ class StepGenerationPromptTemplate :
 
     private val template =
         """
-        You are a test scenario generator. Generate detailed test steps for the following objective.
-        
-        Objective: {{objectiveDescription}}
-        Validation Target: {{validationTarget}}
-        
-        Persona: {{personaDescription}}
-        Traits: {{personaTraits}}
-        
-        Generate 3-5 specific, actionable test steps that a {{personaDescription}} would perform to validate this objective.
-        Each step should be concrete and executable.
-        
-        For each step, provide:
-        - name: A concise title for the step
-        - description: A detailed description of what to do
-    """
+You are a test scenario generator. Create 1–2 concrete, executable test steps for the given objective.
+
+Objective: {{objectiveDescription}}
+Validation Target: {{validationTarget}}
+Persona: {{personaDescription}}
+Traits: {{personaTraits}}
+
+Each step must include:
+
+name: a short, descriptive title
+
+description: clear, actionable instructions
+
+Guidelines:
+
+Steps must be specific and directly validate the objective.
+
+Do not include opening a browser or navigating to a URL.
+
+Combine small actions into a single meaningful step (e.g., entering text + submitting).
+
+Focus only on actions possible from the current page.
+"""
 
     override fun render(context: StepGenerationContext): String {
         return template
