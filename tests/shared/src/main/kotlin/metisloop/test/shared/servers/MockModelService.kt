@@ -9,7 +9,7 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.SubmitGenerationResponseKt.generationResponse
 import metisloop.services.model.api.submitGenerationResponse
-import metisloop.shared.proto.ext.successStatus
+import metisloop.shared.lib.ext.successStatus
 import org.slf4j.LoggerFactory
 
 typealias ChatGenerator = (ChatGenerationRequest) -> SubmitGenerationResponse.ChatResponse

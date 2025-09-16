@@ -85,7 +85,7 @@ val generatePythonGrpc by tasks.registering(Exec::class) {
 
     val protoDirs = listOf(
         projectDir.resolve("../api/src/main/proto").absoluteFile,          // browser-use
-        projectDir.resolve("../../../shared/proto/src/main/proto").absoluteFile // shared
+        projectDir.resolve("../../../shared/lib/src/main/proto").absoluteFile // shared
     )
 
     val outputDir = layout.buildDirectory.dir("generated/sources/proto/main/python")

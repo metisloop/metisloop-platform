@@ -1,7 +1,7 @@
 package metisloop.workflow.runtime
 
+import metisloop.shared.lib.ext.unpack
 import metisloop.shared.proto.ProtoEnvelope
-import metisloop.shared.proto.ext.unpack
 import metisloop.workflow.domain.Domain
 import test.metisloop.workflow.flows.TestAggregate
 import test.metisloop.workflow.flows.TestEvent

@@ -14,10 +14,10 @@ import metisloop.services.model.app.api.builder.ChatRequestBuilder
 import metisloop.services.model.app.api.builder.ChatResponseBuilder
 import metisloop.services.model.app.api.builder.ToolRequestBuilder
 import metisloop.services.model.app.api.builder.ToolResponseBuilder
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ModelVendor
-import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
 class ChatGeneration(private val vendor: ModelVendor, private val client: OpenAIClient) :

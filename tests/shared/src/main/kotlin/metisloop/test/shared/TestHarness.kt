@@ -169,8 +169,11 @@ class TestHarness : Closeable {
         return ScenarioServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
-    fun createMetisGatewayClient(port: Int = METIS_GATEWAY_PORT): MetisGatewayClient {
-        val (vertx, config) = setupClientVertx(serviceConfigStore("gateways", "metis", port))
+    fun createMetisGatewayClient(
+        host: String = "localhost",
+        port: Int = METIS_GATEWAY_PORT,
+    ): MetisGatewayClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("gateways", "metis", port, host))
         return MetisGatewayClient(vertx, config).also { createdClients.add(it) }
     }
 
@@ -192,12 +195,17 @@ class TestHarness : Closeable {
         """
         )
 
-    private fun serviceConfigStore(type: String, component: String, port: Int) =
+    private fun serviceConfigStore(
+        type: String,
+        component: String,
+        port: Int,
+        host: String = "localhost",
+    ) =
         createJsonConfigStore(
             """
             {
                "$type": {
-                    "$component": { "host": "localhost", "port": $port }
+                    "$component": { "host": "$host", "port": $port }
                }
              }
         """

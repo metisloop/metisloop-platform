@@ -1,4 +1,4 @@
-package metisloop.shared.proto.ext
+package metisloop.shared.lib.ext
 
 import com.google.protobuf.Message
 import com.google.protobuf.Parser

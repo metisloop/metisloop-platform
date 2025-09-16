@@ -1,40 +1,71 @@
 package metisloop.test.sandbox.gateways
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import metisloop.gateways.metis.api.CreateScenarioRequestKt.objective
+import metisloop.gateways.metis.api.ScenarioType
 import metisloop.gateways.metis.api.Trait
 import metisloop.gateways.metis.api.createPersonaRequest
-import metisloop.gateways.metis.api.getPersonaRequest
-import metisloop.shared.proto.ext.requireSuccess
-import metisloop.test.shared.createDbConfigStore
+import metisloop.gateways.metis.api.createScenarioRequest
+import metisloop.gateways.metis.api.runScenarioRequest
+import metisloop.gateways.metis.api.streamScenarioRunRequest
+import metisloop.shared.lib.ext.requireSuccess
 import metisloop.test.shared.testSafely
+import kotlin.time.Duration.Companion.minutes
 
-fun main() = testSafely {
-    val dbCredentials = it.startDatabase()
+fun main() = testSafely { harness ->
+    val gatewayClient = harness.createMetisGatewayClient("localhost", 8080)
 
-    it.startPersonaService(
-        metisloop.test.shared.PERSONA_SERVICE_PORT,
-        createDbConfigStore(dbCredentials),
-    )
-
-    it.startMetisGateway()
-
-    val gatewayClient = it.createMetisGatewayClient()
-
-    val createResponse =
+    val pResponse =
         gatewayClient.createPersona(
             createPersonaRequest {
-                this.name = "TEST"
-                this.role = "Test Role"
-                this.traits.add(Trait.TRAIT_NOVICE)
+                this.name = "Test Persona"
+                this.role = "CTO"
                 this.traits.add(Trait.TRAIT_CURIOUS)
             }
         )
 
-    createResponse.status.requireSuccess("Create Persona failed")
+    pResponse.status.requireSuccess("Failed to create persona")
 
-    val getResponse =
-        gatewayClient.getPersona(getPersonaRequest { this.id = createResponse.persona.id })
+    val personaId = pResponse.persona.id
 
-    getResponse.status.requireSuccess("Get Persona failed")
+    val csResponse =
+        gatewayClient.createScenario(
+            createScenarioRequest {
+                this.name = "Navigate Wikipedia"
+                this.initialUrl = "https://www.wikipedia.org/"
+                this.personaId = personaId
+                this.scenarioType = ScenarioType.SCENARIO_TYPE_EXPLORATORY
+                this.description = "Navigate the Wikipedia site"
+                this.objectives.add(
+                    objective {
+                        this.goal = "Find an article on the current president of America"
+                        this.assertion = "An article was displayed for Donald Trump"
+                    }
+                )
+            }
+        )
 
-    println(getResponse)
+    csResponse.status.requireSuccess("Failed to create scenario")
+
+    val rsResult = gatewayClient.runScenario(runScenarioRequest { this.scenarioId = csResponse.id })
+
+    csResponse.status.requireSuccess("Failed to run scenario")
+
+    runBlocking {
+        withTimeout(5.minutes) {
+            withContext(Dispatchers.IO) {
+                val eventIterator =
+                    gatewayClient.streamScenarioRun(
+                        streamScenarioRunRequest { this.runId = rsResult.id }
+                    )
+
+                for (event in eventIterator) {
+                    println(event)
+                }
+            }
+        }
+    }
 }

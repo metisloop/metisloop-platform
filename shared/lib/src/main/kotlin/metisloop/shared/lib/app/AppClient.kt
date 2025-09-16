@@ -17,9 +17,13 @@ abstract class AppClient(private val vertx: Vertx) : AutoCloseable {
     fun createChannel(host: String, port: Int): Channel {
         channel =
             VertxChannelBuilder.forAddress(vertx, host, port)
-                .usePlaintext()
-                .compressorRegistry(CompressorRegistry.getDefaultInstance())
-                .decompressorRegistry(DecompressorRegistry.getDefaultInstance())
+                .apply {
+                    if (port != 443) {
+                        usePlaintext()
+                    }
+                    compressorRegistry(CompressorRegistry.getDefaultInstance())
+                    decompressorRegistry(DecompressorRegistry.getDefaultInstance())
+                }
                 .build()
         return channel
     }

@@ -24,9 +24,9 @@ import metisloop.services.flow.api.listFlowRunsResponse
 import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
+import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.lib.patterns.streamSafely
-import metisloop.shared.proto.ext.internalErrorStatus
 
 class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCoroutineImplBase() {
 

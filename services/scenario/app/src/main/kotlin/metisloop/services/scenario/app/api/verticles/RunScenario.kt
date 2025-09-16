@@ -6,12 +6,12 @@ import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
+import metisloop.shared.lib.StatusErrors
 import metisloop.shared.lib.createUUID
+import metisloop.shared.lib.ext.failStatus
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.failStatus
-import metisloop.shared.proto.ext.successStatus
-import metisloop.shared.proto.status.StatusErrors
 
 @Suppress("unused")
 class RunScenario(context: ScenarioContext) : BaseVerticle() {

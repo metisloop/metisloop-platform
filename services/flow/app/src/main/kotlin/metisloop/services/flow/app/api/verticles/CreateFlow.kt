@@ -7,10 +7,10 @@ import metisloop.services.flow.api.CreateFlowRequest
 import metisloop.services.flow.api.createFlowResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
+import metisloop.shared.lib.ext.notFoundStatus
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.notFoundStatus
-import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
 class CreateFlow(context: FlowContext) : BaseVerticle() {

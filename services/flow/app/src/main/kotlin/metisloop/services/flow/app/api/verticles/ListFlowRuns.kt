@@ -11,11 +11,11 @@ import metisloop.services.flow.app.FlowContext
 import metisloop.services.flow.db.enums.FlowRunStatus as DbFlowRunStatus
 import metisloop.services.flow.db.tables.records.FlowRunsRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
+import metisloop.shared.lib.ext.notFoundStatus
+import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.ext.validationFailedStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.notFoundStatus
-import metisloop.shared.proto.ext.successStatus
-import metisloop.shared.proto.ext.validationFailedStatus
 
 @Suppress("unused")
 class ListFlowRuns(context: FlowContext) : BaseVerticle() {

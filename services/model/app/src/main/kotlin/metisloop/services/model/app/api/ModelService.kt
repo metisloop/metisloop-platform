@@ -8,8 +8,8 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.submitGenerationResponse
 import metisloop.services.model.app.ModelServiceConst
+import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
-import metisloop.shared.proto.ext.internalErrorStatus
 
 class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBase() {
 

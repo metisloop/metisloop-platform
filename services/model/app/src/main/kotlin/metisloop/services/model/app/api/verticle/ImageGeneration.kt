@@ -18,10 +18,10 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.SubmitGenerationResponseKt
 import metisloop.services.model.app.ModelServiceConst
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ModelVendor
-import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
 class ImageGeneration(private val vendor: ModelVendor, private val client: OpenAIClient) :

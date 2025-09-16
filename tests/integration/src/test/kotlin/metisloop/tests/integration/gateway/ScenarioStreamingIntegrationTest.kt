@@ -17,8 +17,8 @@ import metisloop.gateways.metis.api.listScenariosRequest
 import metisloop.gateways.metis.api.runScenarioRequest
 import metisloop.gateways.metis.api.streamScenarioRunRequest
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
+import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonStruct
-import metisloop.shared.proto.ext.requireSuccess
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.prompt.template.Step

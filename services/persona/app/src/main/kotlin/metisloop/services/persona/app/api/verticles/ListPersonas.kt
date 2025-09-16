@@ -7,9 +7,9 @@ import metisloop.services.persona.api.listPersonasResponse
 import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.api.PersonaMapper
 import metisloop.services.persona.db.PersonaDaoFactory
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
 class ListPersonas(daoFactory: PersonaDaoFactory) : BaseVerticle() {

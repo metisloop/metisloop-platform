@@ -1,7 +1,7 @@
 package metisloop.services.scenario.api
 
 import io.grpc.stub.StreamObserver
-import metisloop.shared.proto.ext.requireSuccess
+import metisloop.shared.lib.ext.requireSuccess
 
 class ScenarioService(private val client: ScenarioServiceClient) {
 

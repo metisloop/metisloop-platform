@@ -6,11 +6,11 @@ import metisloop.services.persona.api.DeletePersonaRequest
 import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.db.PersonaDaoFactory
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ext.successStatus
 
 @Suppress("unused")
 class DeletePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {

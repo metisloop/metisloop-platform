@@ -13,7 +13,6 @@ dependencies{
     // core
     api(project(":services:scenario:api"))
     api(project(":services:scenario:db"))
-    api(project(":shared:proto"))
     api(project(":shared:lib"))
 }
 

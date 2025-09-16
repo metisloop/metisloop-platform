@@ -5,7 +5,6 @@ plugins {
 dependencies {
     api(project(":shared:lib"))
     api(project(":shared:tools"))
-    api(project(":shared:proto"))
 
     // gateways
     api(project(":gateways:metis:app"))

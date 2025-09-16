@@ -1,12 +1,23 @@
 # Runtime environment with PostgreSQL and services
-FROM eclipse-temurin:21-jre
+FROM debian:12-slim
 
-# Install PostgreSQL 17, Python 3.11+, and required packages
+# Add Amazon Corretto repository for Java 21 and PostgreSQL repository
 RUN apt-get update && apt-get install -y \
     wget \
     ca-certificates \
     gnupg \
     lsb-release \
+    && wget -O - https://apt.corretto.aws/corretto.key | gpg --dearmor -o /usr/share/keyrings/corretto-keyring.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/corretto-keyring.gpg] https://apt.corretto.aws stable main" | tee /etc/apt/sources.list.d/corretto.list \
+    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/postgresql-keyring.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/postgresql-keyring.gpg] http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update
+
+# Install Java 21, PostgreSQL 17, Python 3.11+, Chromium and required packages
+RUN apt-get install -y \
+    java-21-amazon-corretto-jdk \
+    postgresql-17 \
+    postgresql-contrib-17 \
     sudo \
     procps \
     net-tools \
@@ -16,12 +27,30 @@ RUN apt-get update && apt-get install -y \
     python3-dev \
     build-essential \
     chromium \
-    chromium-driver \
     xvfb \
-    && wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/postgresql-keyring.gpg \
-    && echo "deb [signed-by=/usr/share/keyrings/postgresql-keyring.gpg] http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
-    && apt-get update \
-    && apt-get install -y postgresql-17 postgresql-contrib-17 \
+    xauth \
+    dbus-x11 \
+    curl \
+    unzip \
+    fonts-liberation \
+    libnss3 \
+    libxss1 \
+    libasound2 \
+    libatk1.0-0 \
+    libatk-bridge2.0-0 \
+    libgtk-3-0 \
+    libx11-xcb1 \
+    libxcb1 \
+    libxcomposite1 \
+    libxcursor1 \
+    libxdamage1 \
+    libxfixes3 \
+    libxi6 \
+    libxtst6 \
+    libpangocairo-1.0-0 \
+    libpango-1.0-0 \
+    libgbm1 \
+    libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Set up PostgreSQL
@@ -85,7 +114,14 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '# Start browseruse Python service in background' >> /app/start.sh && \
     echo 'echo "Starting browseruse service..."' >> /app/start.sh && \
     echo 'cd /app/browseruse' >> /app/start.sh && \
-    echo '/app/browseruse-venv/bin/python main.py 2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
+    echo '# Set up virtual display and browser environment' >> /app/start.sh && \
+    echo 'service dbus start' >> /app/start.sh && \
+    echo 'export DISPLAY=:99' >> /app/start.sh && \
+    echo 'export CHROME_BIN=/usr/bin/chromium' >> /app/start.sh && \
+    echo 'export CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu"' >> /app/start.sh && \
+    echo 'Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 &' >> /app/start.sh && \
+    echo 'sleep 2' >> /app/start.sh && \
+    echo '/app/browseruse-venv/bin/python /app/browseruse/main.py 2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
     echo 'BROWSERUSE_PID=$!' >> /app/start.sh && \
     echo 'echo "Browseruse service started with PID: $BROWSERUSE_PID"' >> /app/start.sh && \
     echo 'cd /app' >> /app/start.sh && \

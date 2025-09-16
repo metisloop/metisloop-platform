@@ -8,12 +8,12 @@ import metisloop.services.flow.api.StartFlowRunRequest
 import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
+import metisloop.shared.lib.ext.notFoundStatus
+import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.shared.proto.ProtoEnvelope
-import metisloop.shared.proto.ext.notFoundStatus
-import metisloop.shared.proto.ext.successStatus
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.createControllerAddress
 import metisloop.workflow.controller.ext.buildController

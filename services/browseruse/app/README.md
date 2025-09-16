@@ -93,7 +93,7 @@ Core Python dependencies in `requirements.txt`:
 
 The service uses generated Python stubs from:
 - `../api/src/main/proto/metisloop/services/browseruse/api/` - Service API definitions
-- `../../../shared/proto/src/main/proto/` - Shared type definitions
+- `../../../shared/lib/src/main/proto/` - Shared type definitions
 
 Generated stubs are copied to `src/main/python/` with proper `__init__.py` files for Python package structure.
 
