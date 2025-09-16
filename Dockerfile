@@ -192,6 +192,8 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '  CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu --disable-web-security --disable-features=VizDisplayCompositor --disable-extensions --no-first-run --disable-default-apps --disable-translate --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-field-trial-config --disable-ipc-flooding-protection" \' >> /app/start.sh && \
     echo '  GROQ_API_KEY="$GROQ_API_KEY" \' >> /app/start.sh && \
     echo '  OPENAI_API_KEY="$OPENAI_API_KEY" \' >> /app/start.sh && \
+    echo '  SLACK_WEBHOOK_NOTIFICATIONS="$SLACK_WEBHOOK_NOTIFICATIONS" \' >> /app/start.sh && \
+    echo '  SLACK_WEBHOOK_ALERTS="$SLACK_WEBHOOK_ALERTS" \' >> /app/start.sh && \
     echo '  bash -c "cd /app/browseruse && /app/browseruse-venv/bin/python /app/browseruse/main.py" \' >> /app/start.sh && \
     echo '  2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
     echo 'BROWSERUSE_PID=$!' >> /app/start.sh && \
@@ -207,7 +209,7 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     chmod +x /app/start.sh
 
 # Expose ports for services
-EXPOSE 8080 8110 9222
+EXPOSE 8080
 
 # Add volume for browser data persistence
 VOLUME "$DATA_DIR"
