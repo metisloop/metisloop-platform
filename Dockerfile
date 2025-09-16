@@ -170,13 +170,15 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo 'export CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu"' >> /app/start.sh && \
     echo 'Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 &' >> /app/start.sh && \
     echo 'sleep 2' >> /app/start.sh && \
-    echo '# Run browseruse service as non-root user' >> /app/start.sh && \
-    echo 'sudo -u $BROWSERUSE_USER bash -c "' >> /app/start.sh && \
-    echo '  export DISPLAY=:99' >> /app/start.sh && \
-    echo '  export CHROME_BIN=/usr/bin/chromium' >> /app/start.sh && \
-    echo '  export CHROMIUM_FLAGS=\"--no-sandbox --disable-dev-shm-usage --disable-gpu\"' >> /app/start.sh && \
-    echo '  cd /app/browseruse && /app/browseruse-venv/bin/python /app/browseruse/main.py' >> /app/start.sh && \
-    echo '" 2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
+    echo '# Run browseruse service as non-root user with environment variables' >> /app/start.sh && \
+    echo 'sudo -u $BROWSERUSE_USER env \' >> /app/start.sh && \
+    echo '  DISPLAY=:99 \' >> /app/start.sh && \
+    echo '  CHROME_BIN=/usr/bin/chromium \' >> /app/start.sh && \
+    echo '  CHROMIUM_FLAGS="--no-sandbox --disable-dev-shm-usage --disable-gpu" \' >> /app/start.sh && \
+    echo '  GROQ_API_KEY="$GROQ_API_KEY" \' >> /app/start.sh && \
+    echo '  OPENAI_API_KEY="$OPENAI_API_KEY" \' >> /app/start.sh && \
+    echo '  bash -c "cd /app/browseruse && /app/browseruse-venv/bin/python /app/browseruse/main.py" \' >> /app/start.sh && \
+    echo '  2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
     echo 'BROWSERUSE_PID=$!' >> /app/start.sh && \
     echo 'echo "Browseruse service started with PID: $BROWSERUSE_PID"' >> /app/start.sh && \
     echo 'cd /app' >> /app/start.sh && \
