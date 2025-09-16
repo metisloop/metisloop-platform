@@ -24,13 +24,14 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
         val totalSteps = currentObjectiveStatus.stepsList.size
         val currentStepIndex = currentObjectiveStatus.stepsList.indexOf(currentStep) + 1
 
-        val executedStepsText = if (executedSteps.isEmpty()) {
-            "No steps have been executed yet."
-        } else {
-            executedSteps.mapIndexed { index, step ->
-                "${index + 1}. ${step.stepDescription}"
-            }.joinToString("\n")
-        }
+        val executedStepsText =
+            if (executedSteps.isEmpty()) {
+                "No steps have been executed yet."
+            } else {
+                executedSteps
+                    .mapIndexed { index, step -> "${index + 1}. ${step.stepDescription}" }
+                    .joinToString("\n")
+            }
 
         val prompt =
             """
