@@ -18,6 +18,10 @@ include("services:persona:api")
 include("services:persona:app")
 include("services:persona:db")
 
+include("services:account:api")
+include("services:account:app")
+include("services:account:db")
+
 include("services:flow:api")
 include("services:flow:app")
 include("services:flow:db")

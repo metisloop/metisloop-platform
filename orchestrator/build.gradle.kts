@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":services:flow:app"))
     implementation(project(":services:persona:app"))
     implementation(project(":services:scenario:app"))
+    implementation(project(":services:account:app"))
     implementation(project(":gateways:metis:app"))
 
 }

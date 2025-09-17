@@ -10,6 +10,7 @@ dependencies {
     api(project(":gateways:metis:app"))
 
     // apps
+    api(project(":services:account:app"))
     api(project(":services:persona:app"))
     api(project(":services:flow:app"))
     api(project(":services:model:app"))
