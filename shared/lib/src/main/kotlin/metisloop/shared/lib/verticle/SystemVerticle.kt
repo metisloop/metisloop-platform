@@ -3,9 +3,7 @@ package metisloop.shared.lib.verticle
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.lang.management.ManagementFactory
-import kotlin.time.Duration.Companion.minutes
 import metisloop.shared.lib.ScheduledEvent
-import metisloop.shared.lib.scheduledEvent
 
 class SystemVerticle : BaseVerticle() {
 
@@ -15,7 +13,7 @@ class SystemVerticle : BaseVerticle() {
         super.onStarted(config)
         notifySlack("App started", ":white_check_mark:")
 
-        schedulePeriodic(5.minutes, scheduledEvent {})
+        // schedulePeriodic(5.minutes, scheduledEvent {})
     }
 
     @Suppress("unused")
