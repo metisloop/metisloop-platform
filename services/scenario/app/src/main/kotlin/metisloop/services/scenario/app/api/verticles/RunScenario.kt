@@ -6,10 +6,10 @@ import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
-import metisloop.shared.lib.StatusErrors
 import metisloop.shared.lib.createUUID
-import metisloop.shared.lib.ext.failStatus
 import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.lang.NotFoundException
+import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -33,21 +33,12 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
 
         val validationError = validateRunScenarioRequest(request)
         if (validationError != null) {
-            logError("Validation failed: $validationError")
-            return message.reply(
-                runScenarioResponse {
-                    this.status = failStatus(StatusErrors.VALIDATION_STATUS_ERROR)
-                }
-            )
+            throw ValidationException(validationError)
         }
 
         val scenario =
             scenarioDao.findByScenarioId(request.scenarioId)
-                ?: return message.reply(
-                    runScenarioResponse {
-                        this.status = failStatus(StatusErrors.NOT_FOUND_STATUS_ERROR)
-                    }
-                )
+                ?: throw NotFoundException("Scenario not found")
 
         logInfo(
             "Found scenario ${scenario.name} for id ${scenario.scenarioId} with flowId: ${scenario.flowId}"

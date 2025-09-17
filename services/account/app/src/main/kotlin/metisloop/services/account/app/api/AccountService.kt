@@ -21,8 +21,6 @@ import metisloop.services.account.api.loginUserResponse
 import metisloop.services.account.api.updateOrganizationResponse
 import metisloop.services.account.api.updateUserResponse
 import metisloop.services.account.app.AccountConst
-import metisloop.shared.lib.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
-import metisloop.shared.lib.ext.failStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 
 class AccountService(val eventBus: EventBus) :
@@ -33,9 +31,7 @@ class AccountService(val eventBus: EventBus) :
             eventBus,
             AccountConst.VerticleAddress.LOGIN_USER_ADDRESS,
             request,
-            onError = { error ->
-                loginUserResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> loginUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun getUser(request: GetUserRequest): GetUserResponse =
@@ -43,9 +39,7 @@ class AccountService(val eventBus: EventBus) :
             eventBus,
             AccountConst.VerticleAddress.GET_USER_ADDRESS,
             request,
-            onError = { error ->
-                getUserResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> getUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun updateUser(request: UpdateUserRequest): UpdateUserResponse =
@@ -53,9 +47,7 @@ class AccountService(val eventBus: EventBus) :
             eventBus,
             AccountConst.VerticleAddress.UPDATE_USER_ADDRESS,
             request,
-            onError = { error ->
-                updateUserResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> updateUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse =
@@ -63,9 +55,7 @@ class AccountService(val eventBus: EventBus) :
             eventBus,
             AccountConst.VerticleAddress.GET_ORGANIZATION_ADDRESS,
             request,
-            onError = { error ->
-                getOrganizationResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> getOrganizationResponse { this.status = errorStatus } },
         )
 
     override suspend fun updateOrganization(
@@ -75,9 +65,7 @@ class AccountService(val eventBus: EventBus) :
             eventBus,
             AccountConst.VerticleAddress.UPDATE_ORGANIZATION_ADDRESS,
             request,
-            onError = { error ->
-                updateOrganizationResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> updateOrganizationResponse { this.status = errorStatus } },
         )
 
     override suspend fun listOrganizationUsers(
@@ -87,10 +75,6 @@ class AccountService(val eventBus: EventBus) :
             eventBus,
             AccountConst.VerticleAddress.LIST_ORGANIZATION_USERS_ADDRESS,
             request,
-            onError = { error ->
-                listOrganizationUsersResponse {
-                    this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR)
-                }
-            },
+            onError = { errorStatus -> listOrganizationUsersResponse { this.status = errorStatus } },
         )
 }

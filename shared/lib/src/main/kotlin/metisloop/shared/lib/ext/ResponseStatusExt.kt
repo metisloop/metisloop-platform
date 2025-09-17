@@ -2,19 +2,21 @@ package metisloop.shared.lib.ext
 
 import metisloop.shared.api.ResponseStatus
 import metisloop.shared.api.responseStatus
-import metisloop.shared.lib.StatusError
-import metisloop.shared.lib.StatusErrors.NOT_FOUND_STATUS_ERROR
 
-fun failStatus(message: StatusError) = responseStatus {
-    code = message.code
-    errorMessage = message.message
+fun notFoundStatus(message: String = "Entity not found") = responseStatus {
+    code = ResponseStatus.StatusCode.STATUS_CODE_NOT_FOUND
+    errorMessage = message
 }
 
-fun notFoundStatus() = failStatus(NOT_FOUND_STATUS_ERROR)
+fun validationFailedStatus(message: String = "Validation Error") = responseStatus {
+    code = ResponseStatus.StatusCode.STATUS_CODE_VALIDATION_ERROR
+    errorMessage = message
+}
 
-fun validationFailedStatus() = failStatus(NOT_FOUND_STATUS_ERROR)
-
-fun internalErrorStatus() = failStatus(NOT_FOUND_STATUS_ERROR)
+fun internalErrorStatus(message: String = "Internal Error") = responseStatus {
+    code = ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR
+    errorMessage = message
+}
 
 fun successStatus() = responseStatus { code = ResponseStatus.StatusCode.STATUS_CODE_SUCCESS }
 
