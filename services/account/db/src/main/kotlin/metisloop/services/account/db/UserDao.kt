@@ -17,7 +17,7 @@ class UserDao(dslContext: DSLContext) : Dao(dslContext) {
     ) = withTransactionReturning {
         it.insertInto(USERS)
             .set(USERS.USER_ID, userId)
-            .set(USERS.SUB_ID, subId)
+            .set(USERS.SUBJECT_ID, subId)
             .set(USERS.ROLE, role)
             .set(USERS.STATUS, status)
             .set(USERS.ORGANIZATION_ID, organizationId)
@@ -35,7 +35,7 @@ class UserDao(dslContext: DSLContext) : Dao(dslContext) {
     }
 
     fun findBySubId(subId: String): UsersRecord? {
-        return dslContext.selectFrom(USERS).where(USERS.SUB_ID.eq(subId)).fetchOne()
+        return dslContext.selectFrom(USERS).where(USERS.SUBJECT_ID.eq(subId)).fetchOne()
     }
 
     fun findByOrganizationId(organizationId: String): List<UsersRecord> {

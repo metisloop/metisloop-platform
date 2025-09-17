@@ -47,7 +47,8 @@ class ListOrganizationUsers(daoFactory: AccountDaoFactory) : BaseAccountVerticle
             this.users.addAll(
                 users.map {
                     val authUser =
-                        fetchAuthUser(it.subId!!) ?: throw NotFoundException("Auth user not found")
+                        fetchAuthUser(it.subjectId!!)
+                            ?: throw NotFoundException("Auth user not found")
                     toProtoUser(it, authUser)
                 }
             )

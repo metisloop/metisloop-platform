@@ -37,7 +37,8 @@ class UpdateUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
             userDao.findByUserId(request.userId) ?: throw NotFoundException("User not found")
 
         val authUser =
-            fetchAuthUser(existingUser.subId!!) ?: throw NotFoundException("Auth user not found")
+            fetchAuthUser(existingUser.subjectId!!)
+                ?: throw NotFoundException("Auth user not found")
 
         // Update user with the provided role
         val updates = request.updates

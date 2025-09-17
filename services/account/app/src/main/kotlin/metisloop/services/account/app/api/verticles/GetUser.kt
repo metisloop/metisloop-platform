@@ -33,7 +33,8 @@ class GetUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
 
         val user = userDao.findByUserId(request.id) ?: throw NotFoundException("User not found")
 
-        val authUser = fetchAuthUser(user.subId!!) ?: throw NotFoundException("Auth User not found")
+        val authUser =
+            fetchAuthUser(user.subjectId!!) ?: throw NotFoundException("Auth User not found")
 
         message.reply(
             getUserResponse {

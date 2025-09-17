@@ -14,7 +14,7 @@ object AccountMapper {
 
     fun toProtoUser(userRecord: UsersRecord, authUser: AuthUser): User = user {
         id = userRecord.userId!!
-        subId = userRecord.subId!!
+        subId = userRecord.subjectId!!
         email = authUser.emailAddress
         firstName = authUser.firstName
         lastName = authUser.lastName
