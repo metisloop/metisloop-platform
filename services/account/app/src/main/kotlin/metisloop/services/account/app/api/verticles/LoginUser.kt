@@ -1,5 +1,6 @@
 package metisloop.services.account.app.api.verticles
 
+import com.clerk.backend_api.Clerk
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.account.api.LoginUserRequest
@@ -15,7 +16,7 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class LoginUser(daoFactory: AccountDaoFactory) : BaseVerticle() {
+class LoginUser(daoFactory: AccountDaoFactory, private val clerk: Clerk) : BaseVerticle() {
 
     private val userDao = daoFactory.createUserDao()
     private val organizationDao = daoFactory.createOrganizationDao()
@@ -31,6 +32,27 @@ class LoginUser(daoFactory: AccountDaoFactory) : BaseVerticle() {
         logInfo("Received login request for sub_id: ${request.subId}")
 
         try {
+            // Fetch user details from Clerk using the subId (which is the Clerk user ID)
+            val clerkUser =
+                try {
+                    val response = clerk.users().get(request.subId)
+                    response.user().orElse(null)
+                } catch (e: Exception) {
+                    logError("Failed to fetch user from Clerk for sub_id: ${request.subId}", e)
+                    null
+                }
+
+            if (clerkUser == null) {
+                logError("User not found in Clerk for sub_id: ${request.subId}")
+                message.reply(loginUserResponse { status = internalErrorStatus() })
+                return
+            }
+
+            // Extract user details from Clerk
+            val clerkEmail = clerkUser.emailAddresses().firstOrNull()?.emailAddress()
+            val clerkFirstName = clerkUser.firstName().orElse(null)
+            val clerkLastName = clerkUser.lastName().orElse(null)
+
             // First, try to find an existing user by subject ID
             val existingUser = userDao.findBySubId(request.subId)
 
@@ -52,33 +74,37 @@ class LoginUser(daoFactory: AccountDaoFactory) : BaseVerticle() {
                     message.reply(loginUserResponse { status = internalErrorStatus() })
                 }
             } else {
-                // User doesn't exist, create new user and organization
+                // User doesn't exist, create new user and organization using Clerk data
                 logInfo("Creating new user and organization for sub_id: ${request.subId}")
 
                 val userId = createUUID()
                 val organizationId = createUUID()
 
-                // Extract basic info from sub_id if possible (this could be enhanced)
-                val defaultName = "New Organization"
-                val defaultDomain: String? = null
+                // Use Clerk data for organization name, fallback to default
+                val organizationName =
+                    clerkEmail?.let { email ->
+                        email.substringAfter("@").substringBefore(".").replaceFirstChar {
+                            it.uppercase()
+                        } + " Organization"
+                    } ?: "New Organization"
 
                 transactionManager.withDaos(userDao, organizationDao) {
                     // Create organization first
                     organizationDao.insert(
                         organizationId = organizationId,
-                        name = defaultName,
-                        domain = defaultDomain,
+                        name = organizationName,
+                        domain = null,
                         organizationStatus = "ORGANIZATION_STATUS_ACTIVATED",
                         onboardingStatus = "ONBOARDING_STATUS_NOT_STARTED",
                     )
 
-                    // Create user
+                    // Create user with Clerk data
                     userDao.insert(
                         userId = userId,
                         subId = request.subId,
-                        email = null, // Could be extracted from sub_id if available
-                        firstName = null,
-                        lastName = null,
+                        email = clerkEmail,
+                        firstName = clerkFirstName,
+                        lastName = clerkLastName,
                         role = "USER_ROLE_ADMIN", // First user is admin
                         status = "USER_STATUS_ADMIN",
                         organizationId = organizationId,

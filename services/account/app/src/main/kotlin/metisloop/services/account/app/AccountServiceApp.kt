@@ -1,5 +1,6 @@
 package metisloop.services.account.app
 
+import com.clerk.backend_api.Clerk
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
@@ -23,6 +24,13 @@ import metisloop.shared.tools.db.DbMigrator
 
 class AccountServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
+    var clerkFactory: () -> Clerk = {
+        val clerkApiKey =
+            System.getenv("CLERK_API_KEY")
+                ?: throw IllegalStateException("CLERK_API_KEY environment variable is required")
+        Clerk.builder().bearerAuth(clerkApiKey).build()
+    }
+
     override fun beforeApp(cfg: JsonObject) {
         val dbSchema = AccountDbConst.SCHEMA
         logger.info("Starting migration for schema $dbSchema")
@@ -37,9 +45,10 @@ class AccountServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
     override fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject) {
         val dslContext = createDslContext(cfg, 10)
         val daoFactory = AccountDaoFactory(dslContext)
+        val clerk = clerkFactory()
 
         builder.apply {
-            addWorker { LoginUser(daoFactory) }
+            addWorker { LoginUser(daoFactory, clerk) }
             addWorker { GetUser(daoFactory) }
             addWorker { UpdateUser(daoFactory) }
             addWorker { GetOrganization(daoFactory) }

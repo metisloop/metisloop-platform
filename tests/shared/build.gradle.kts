@@ -19,6 +19,10 @@ dependencies {
 
     // flows
     api(project(":workflow:flows:scenario-runner-v1"))
+
+    // test dependencies
+    api(libs.mockk)
+    api(libs.clerk)
 }
 
 

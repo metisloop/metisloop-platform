@@ -1,5 +1,6 @@
 package metisloop.test.shared
 
+import com.clerk.backend_api.Clerk
 import io.vertx.config.ConfigRetriever
 import io.vertx.config.ConfigRetrieverOptions
 import io.vertx.config.ConfigStoreOptions
@@ -110,17 +111,24 @@ class TestHarness : Closeable {
 
     fun startAccountService(
         port: Int = ACCOUNT_SERVICE_PORT,
+        mockClerk: Clerk? = null,
         vararg additionalStores: ConfigStoreOptions,
-    ) =
-        AccountServiceApp()
-            .also { startedApps.add(it) }
-            .start(
-                createDotEnvConfigStore(),
-                createFileConfigStore(AccountConst.Config.APP_CONFIG),
-                createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
-                serviceConfigStore(),
-                *additionalStores,
-            )
+    ): AccountServiceApp {
+        val app = AccountServiceApp()
+        if (mockClerk != null) {
+            app.clerkFactory = { mockClerk }
+        }
+        return app.also { startedApps.add(it) }
+            .also {
+                it.start(
+                    createDotEnvConfigStore(),
+                    createFileConfigStore(AccountConst.Config.APP_CONFIG),
+                    createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
+                    serviceConfigStore(),
+                    *additionalStores,
+                )
+            }
+    }
 
     fun startPersonaService(
         port: Int = PERSONA_SERVICE_PORT,

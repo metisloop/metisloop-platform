@@ -1,5 +1,12 @@
 package metisloop.tests.integration.gateway
 
+import com.clerk.backend_api.Clerk
+import com.clerk.backend_api.models.components.EmailAddress
+import com.clerk.backend_api.models.components.User
+import com.clerk.backend_api.models.operations.GetUserResponse
+import io.mockk.every
+import io.mockk.mockk
+import java.util.Optional
 import metisloop.gateways.metis.api.User.UserStatus
 import metisloop.gateways.metis.api.UserRole
 import metisloop.gateways.metis.api.getOrganizationRequest
@@ -20,14 +27,64 @@ import org.junit.jupiter.api.Test
 
 class AccountGatewayIntegrationTest {
 
+    private fun createMockClerk(): Clerk {
+        val mockClerk = mockk<Clerk>()
+        val mockUsers = mockk<com.clerk.backend_api.Users>()
+
+        every { mockClerk.users() } returns mockUsers
+
+        // Mock response for first user
+        val mockUser1 = mockk<User>()
+        every { mockUser1.id() } returns "user_12345"
+        every { mockUser1.firstName() } returns Optional.of("John")
+        every { mockUser1.lastName() } returns Optional.of("Doe")
+
+        val mockEmail1 = mockk<EmailAddress>()
+        every { mockEmail1.emailAddress() } returns "john.doe@example.com"
+        every { mockUser1.emailAddresses() } returns listOf(mockEmail1)
+
+        val mockResponse1 = mockk<GetUserResponse>()
+        every { mockResponse1.user() } returns Optional.of(mockUser1)
+        every { mockUsers.get("auth0|new_user_12345") } returns mockResponse1
+
+        // Mock response for second user
+        val mockUser2 = mockk<User>()
+        every { mockUser2.id() } returns "user_67890"
+        every { mockUser2.firstName() } returns Optional.of("Jane")
+        every { mockUser2.lastName() } returns Optional.of("Smith")
+
+        val mockEmail2 = mockk<EmailAddress>()
+        every { mockEmail2.emailAddress() } returns "jane.smith@company.com"
+        every { mockUser2.emailAddresses() } returns listOf(mockEmail2)
+
+        val mockResponse2 = mockk<GetUserResponse>()
+        every { mockResponse2.user() } returns Optional.of(mockUser2)
+        every { mockUsers.get("auth0|second_user_67890") } returns mockResponse2
+
+        // Mock response for empty subId test
+        val mockUserEmpty = mockk<User>()
+        every { mockUserEmpty.id() } returns "user_empty"
+        every { mockUserEmpty.firstName() } returns Optional.empty()
+        every { mockUserEmpty.lastName() } returns Optional.empty()
+        every { mockUserEmpty.emailAddresses() } returns emptyList()
+
+        val mockResponseEmpty = mockk<GetUserResponse>()
+        every { mockResponseEmpty.user() } returns Optional.of(mockUserEmpty)
+        every { mockUsers.get("") } returns mockResponseEmpty
+
+        return mockClerk
+    }
+
     @Test
     fun `should successfully handle LoginUser flow for new and existing users`() =
         testSafely { testHarness ->
             // Setup: Start database and services
             val dbCredentials = testHarness.startDatabase()
+            val mockClerk = createMockClerk()
 
             testHarness.startAccountService(
                 ACCOUNT_SERVICE_PORT,
+                mockClerk,
                 createDbConfigStore(dbCredentials),
             )
 
@@ -170,8 +227,13 @@ class AccountGatewayIntegrationTest {
     fun `should handle error cases properly`() = testSafely { testHarness ->
         // Setup: Start database and services
         val dbCredentials = testHarness.startDatabase()
+        val mockClerk = createMockClerk()
 
-        testHarness.startAccountService(ACCOUNT_SERVICE_PORT, createDbConfigStore(dbCredentials))
+        testHarness.startAccountService(
+            ACCOUNT_SERVICE_PORT,
+            mockClerk,
+            createDbConfigStore(dbCredentials),
+        )
 
         testHarness.startMetisGateway()
 
@@ -233,8 +295,13 @@ class AccountGatewayIntegrationTest {
     fun `should handle LoginUser with empty subId`() = testSafely { testHarness ->
         // Setup: Start database and services
         val dbCredentials = testHarness.startDatabase()
+        val mockClerk = createMockClerk()
 
-        testHarness.startAccountService(ACCOUNT_SERVICE_PORT, createDbConfigStore(dbCredentials))
+        testHarness.startAccountService(
+            ACCOUNT_SERVICE_PORT,
+            mockClerk,
+            createDbConfigStore(dbCredentials),
+        )
 
         testHarness.startMetisGateway()
 
