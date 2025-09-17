@@ -182,6 +182,57 @@ grpcurl -plaintext -d '{
 }' localhost:8080 metisloop.gateways.metis.api.ScenarioGateway/StreamScenarioRun
 ```
 
+
+## AccountGateway Commands
+
+```bash
+grpcurl -plaintext -d '{
+  "sub_id": "auth0|abc123"
+}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/LoginUser
+
+```
+
+```bash
+grpcurl -plaintext -d '{
+  "id": "user-123"
+}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/GetUser
+```
+
+```bash
+grpcurl -plaintext -d '{
+  "user_id": "user-123",
+  "updates": {
+    "role": "USER_ROLE_ADMIN"
+  }
+}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/UpdateUser
+```
+
+```shell
+grpcurl -plaintext -d '{
+  "id": "org-456"
+}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/GetOrganization
+
+```
+
+```shell
+grpcurl -plaintext -d '{
+  "organization_id": "org-456",
+  "updates": {
+    "name": "New Org Name",
+    "domain": "example.com"
+  }
+}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/UpdateOrganization
+
+```
+grpcurl -plaintext -d '{
+"organization_id": "org-456"
+}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/ListOrganizationUsers
+
+```shell
+
+```
+
+
 ## Service Discovery
 
 To explore available services and methods:

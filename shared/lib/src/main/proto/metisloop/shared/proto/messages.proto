@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package metisloop.shared.lib;
 
+import "metisloop/shared/api/types.proto";
+
 option java_multiple_files = true;
 
 message ScheduledEvent {
@@ -21,4 +23,8 @@ message AlertSlackEvent {
 
 message UnsubscribeStream {
   string streamAddress = 1;
+}
+
+message ResponseStatusError {
+  metisloop.shared.api.ResponseStatus status = 1;
 }
