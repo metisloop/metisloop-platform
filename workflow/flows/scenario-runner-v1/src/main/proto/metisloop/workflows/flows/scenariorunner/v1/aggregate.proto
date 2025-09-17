@@ -4,8 +4,6 @@ package metisloop.workflows.flows.scenariorunner.v1;
 
 option java_multiple_files = true;
 
-
-
 message ScenarioRunnerAggregate {
   ScenarioInputs inputs = 1;
   ProgressState progress_state = 2;
@@ -107,5 +105,4 @@ message ScenarioRunnerAggregate {
       optional string screenshot_url = 5;
     }
   }
-
 }
