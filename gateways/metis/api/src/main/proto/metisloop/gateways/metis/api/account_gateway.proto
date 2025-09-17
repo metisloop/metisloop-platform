@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package metisloop.gateways.metis.api.v1;
+
+import "google/protobuf/timestamp.proto";
+import "metisloop/shared/api/types.proto";
+import "metisloop/shared/proto/types.proto";
+
+option java_multiple_files = true;
+
+service AccountGateway {
+  rpc LoginUser(LoginUserRequest) returns (LoginUserResponse);
+
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+
+  rpc GetOrganisation(GetOrganisationRequest) returns (GetOrganisationResponse);
+
+  rpc UpdateOrganisation(UpdateOrganisationRequest) returns (UpdateOrganisationResponse);
+
+  rpc ListOrganisationUsers(ListOrganisationUsersRequest) returns (ListOrganisationUsersResponse);
+}
+
+// User Messages
+
+message LoginUserRequest {
+  string sub_id = 1; // auth provider subject identifier
+}
+
+message LoginUserResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional User user = 2; // current logged in user
+  optional Organisation organisation = 3; // the organisation the logged in user belongs to
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message GetUserResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional User user = 2;
+}
+
+message UpdateUserRequest {
+  string user_id = 1;
+  UserUpdates updates = 2;
+
+  message UserUpdates {
+    optional UserRole role = 1;
+  }
+}
+
+message UpdateUserResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional User user = 2;
+}
+
+message UpdateOrganisationRequest {
+  string organisation_id = 1;
+  OrganisationUpdates updates = 2;
+
+  message OrganisationUpdates {
+    optional string name = 1;
+    optional string domain = 2;
+  }
+}
+
+// organisation messages
+
+message GetOrganisationRequest {
+  string id = 1;
+}
+
+message GetOrganisationResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional Organisation organisation = 2;
+}
+
+message ListOrganisationUsersRequest {
+  string organisation_id = 1;
+}
+
+message ListOrganisationUsersResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated User users = 2;
+}
+
+message UpdateOrganisationResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional Organisation organisation = 2;
+}
+
+message Organisation {
+  string id = 1;
+  string name = 2;
+  string domain = 3;
+  OnboardingStatus onboarding_status = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+
+  enum OnboardingStatus {
+    ONBOARDING_STATUS_UNSPECIFIED = 0;
+    ONBOARDING_STATUS_NOT_STARTED = 1;
+    ONBOARDING_STATUS_IN_PROGRESS = 2;
+    ONBOARDING_STATUS_COMPLETED = 3;
+  }
+}
+
+message User {
+  string id = 1; // internal id
+  string sub_id = 2; // subject id
+  string email = 4;
+  string first_name = 5;
+  string last_name = 6;
+  UserRole role = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+enum UserRole {
+  USER_ROLE_UNSPECIFIED = 0;
+  USER_ROLE_ADMIN = 1;
+  USER_ROLE_MEMBER = 2;
+}
