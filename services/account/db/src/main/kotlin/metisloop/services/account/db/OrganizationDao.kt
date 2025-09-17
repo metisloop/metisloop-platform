@@ -11,7 +11,7 @@ class OrganizationDao(dslContext: DSLContext) : Dao(dslContext) {
     fun insert(
         organizationId: String,
         name: String,
-        domain: String?,
+        domain: String,
         organizationStatus: String,
         onboardingStatus: String,
     ) = withTransactionReturning {
@@ -56,21 +56,13 @@ class OrganizationDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext.selectFrom(ORGANIZATIONS).orderBy(ORGANIZATIONS.CREATED_AT.desc()).fetch()
     }
 
-    fun update(
-        organizationId: String,
-        name: String? = null,
-        domain: String? = null,
-        organizationStatus: String? = null,
-        onboardingStatus: String? = null,
-    ) = withTransaction {
-        val query = it.update(ORGANIZATIONS).set(ORGANIZATIONS.UPDATED_AT, OffsetDateTime.now())
-
-        name?.let { n -> query.set(ORGANIZATIONS.NAME, n) }
-        domain?.let { d -> query.set(ORGANIZATIONS.DOMAIN, d) }
-        organizationStatus?.let { os -> query.set(ORGANIZATIONS.ORGANIZATION_STATUS, os) }
-        onboardingStatus?.let { ons -> query.set(ORGANIZATIONS.ONBOARDING_STATUS, ons) }
-
-        query.where(ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId)).execute()
+    fun update(organizationId: String, name: String, domain: String) = withTransaction {
+        it.update(ORGANIZATIONS)
+            .set(ORGANIZATIONS.UPDATED_AT, OffsetDateTime.now())
+            .set(ORGANIZATIONS.NAME, name)
+            .set(ORGANIZATIONS.DOMAIN, domain)
+            .where(ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
+            .execute()
     }
 
     fun delete(organizationId: String) = withTransaction {

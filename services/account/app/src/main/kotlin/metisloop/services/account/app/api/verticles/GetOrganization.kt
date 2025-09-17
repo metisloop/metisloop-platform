@@ -7,9 +7,8 @@ import metisloop.services.account.api.getOrganizationResponse
 import metisloop.services.account.app.AccountConst
 import metisloop.services.account.app.api.AccountMapper.toProtoOrganization
 import metisloop.services.account.db.AccountDaoFactory
-import metisloop.shared.lib.ext.internalErrorStatus
-import metisloop.shared.lib.ext.notFoundStatus
 import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -33,24 +32,15 @@ class GetOrganization(daoFactory: AccountDaoFactory) : BaseVerticle() {
             throw ValidationException(validationError)
         }
 
-        try {
-            val organization = organizationDao.findByOrganizationId(request.id)
+        val organization =
+            organizationDao.findByOrganizationId(request.id)
+                ?: throw NotFoundException("Organization not found")
 
-            if (organization != null) {
-                val response = getOrganizationResponse {
-                    status = successStatus()
-                    this.organization = toProtoOrganization(organization)
-                }
-                message.reply(response)
-            } else {
-                logInfo("Organization not found with ID: ${request.id}")
-                val response = getOrganizationResponse { status = notFoundStatus() }
-                message.reply(response)
-            }
-        } catch (e: Exception) {
-            logError("Error retrieving organization with ID: ${request.id}", e)
-            message.reply(getOrganizationResponse { status = internalErrorStatus() })
+        val response = getOrganizationResponse {
+            status = successStatus()
+            this.organization = toProtoOrganization(organization)
         }
+        message.reply(response)
     }
 
     private fun validateGetOrganizationRequest(request: GetOrganizationRequest): String? {

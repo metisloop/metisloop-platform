@@ -5,18 +5,19 @@ import metisloop.services.account.api.User
 import metisloop.services.account.api.UserRole
 import metisloop.services.account.api.organization
 import metisloop.services.account.api.user
+import metisloop.services.account.app.AuthUser
 import metisloop.services.account.db.tables.records.OrganizationsRecord
 import metisloop.services.account.db.tables.records.UsersRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
 
 object AccountMapper {
 
-    fun toProtoUser(userRecord: UsersRecord): User = user {
+    fun toProtoUser(userRecord: UsersRecord, authUser: AuthUser): User = user {
         id = userRecord.userId!!
         subId = userRecord.subId!!
-        email = userRecord.email ?: ""
-        firstName = userRecord.firstName ?: ""
-        lastName = userRecord.lastName ?: ""
+        email = authUser.emailAddress
+        firstName = authUser.firstName
+        lastName = authUser.lastName
         role = fromDbUserRole(userRecord.role!!)
         status = fromDbUserStatus(userRecord.status!!)
         createdAt = userRecord.createdAt!!.asProtoTimestamp()

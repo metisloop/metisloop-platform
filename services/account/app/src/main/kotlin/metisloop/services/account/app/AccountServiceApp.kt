@@ -6,6 +6,7 @@ import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.services.account.app.AccountConst.Config.APP_CONFIG
 import metisloop.services.account.app.api.AccountService
+import metisloop.services.account.app.api.verticles.AuthUserCache
 import metisloop.services.account.app.api.verticles.GetOrganization
 import metisloop.services.account.app.api.verticles.GetUser
 import metisloop.services.account.app.api.verticles.ListOrganizationUsers
@@ -48,7 +49,8 @@ class AccountServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
         val clerk = clerkFactory()
 
         builder.apply {
-            addWorker { LoginUser(daoFactory, clerk) }
+            addWorker { AuthUserCache(clerk) }
+            addWorker { LoginUser(daoFactory) }
             addWorker { GetUser(daoFactory) }
             addWorker { UpdateUser(daoFactory) }
             addWorker { GetOrganization(daoFactory) }

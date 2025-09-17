@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package metisloop.services.account.app;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+
+message AuthUserRequest {
+  string subject_id = 1;
+}
+
+message AuthUserResponse {
+  bool success = 1;
+  optional AuthUser user = 2;
+}
+
+message AuthUser {
+  string email_address = 1;
+  string first_name = 2;
+  string last_name = 3;
+}

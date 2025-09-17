@@ -188,7 +188,7 @@ grpcurl -plaintext -d '{
 ```bash
 grpcurl -plaintext -d '{
   "sub_id": "user_32pgVpiyBULfpjGHc0RnGauTzaw"
-}' localhost:8080 metisloop.gateways.metis.api.AccountGateway/LoginUser
+}' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.AccountGateway/LoginUser
 
 ```
 

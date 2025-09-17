@@ -7,6 +7,7 @@ object AccountConst {
     }
 
     object VerticleAddress {
+        const val USER_CACHE_ADDRESS = "account.user_cache.address"
         const val LOGIN_USER_ADDRESS = "account.login.address"
         const val GET_USER_ADDRESS = "account.getUser.address"
         const val UPDATE_USER_ADDRESS = "account.updateUser.address"

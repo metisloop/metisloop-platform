@@ -50,8 +50,8 @@ class UpdateOrganization(daoFactory: AccountDaoFactory) : BaseVerticle() {
 
             organizationDao.update(
                 organizationId = request.organizationId,
-                name = newName,
-                domain = newDomain,
+                name = newName ?: existingOrganization.name!!,
+                domain = newDomain ?: existingOrganization.domain!!,
             )
 
             // Fetch updated organization
