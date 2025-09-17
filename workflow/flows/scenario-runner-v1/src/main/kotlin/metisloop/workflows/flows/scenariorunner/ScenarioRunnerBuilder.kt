@@ -8,7 +8,6 @@ import metisloop.workflows.flows.scenariorunner.commands.ScenarioRunnerCommands
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioType
 
 class ScenarioRunnerBuilder(nodeContext: NodeContext) :
     FlowBuilder<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
@@ -44,35 +43,103 @@ class ScenarioRunnerBuilder(nodeContext: NodeContext) :
             .build()
 }
 
-internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean =
-    currentObjectiveIndex < totalObjectives
+internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean {
+    val totalObjectives =
+        when {
+            inputs.hasExplorativeObjectives() -> inputs.explorativeObjectives.objectivesCount
+            inputs.hasRegressionObjectives() -> inputs.regressionObjectives.objectivesCount
+            else -> 0
+        }
+    return progressState.currentObjectiveIndex < totalObjectives
+}
 
 internal fun ScenarioRunnerAggregate.hasMoreStepsInCurrentObjective(): Boolean {
-    getCurrentObjective() ?: return false
-    val currentObjectiveStatus = getCurrentObjectiveStatus() ?: return false
+    val currentStepIndex = progressState.currentStepIndex
 
     return if (isRegression()) {
-        // For regression, steps come from the objective itself
-        currentObjectiveStatus.stepsList.any { !it.executed }
+        // For regression, check if there are more steps in the current objective
+        val currentObjective = getCurrentRegressionObjective() ?: return false
+        currentStepIndex < currentObjective.stepsCount
     } else {
-        // For exploratory, steps are generated and stored in status
-        currentObjectiveStatus.stepsList.any { !it.executed }
+        // For exploratory, check if there are more prepared steps to execute
+        if (!hasPreparedSteps()) return false
+        currentStepIndex < preparedSteps.stepsCount
     }
 }
 
-internal fun ScenarioRunnerAggregate.getCurrentObjective():
-    ScenarioRunnerAggregate.ScenarioObjective? =
-    if (currentObjectiveIndex < objectivesCount) objectivesList[currentObjectiveIndex] else null
+internal fun ScenarioRunnerAggregate.getCurrentObjective(): Any? {
+    return getCurrentRegressionObjective() ?: getCurrentExplorativeObjective()
+}
+
+internal fun ScenarioRunnerAggregate.getCurrentObjectiveId(): String? {
+    return when {
+        isRegression() -> getCurrentRegressionObjective()?.id
+        isExploratory() -> getCurrentExplorativeObjective()?.id
+        else -> null
+    }
+}
 
 internal fun ScenarioRunnerAggregate.getCurrentObjectiveStatus():
-    ScenarioRunnerAggregate.ObjectiveStatus? =
-    if (currentObjectiveIndex < objectiveStatusesCount) objectiveStatusesList[currentObjectiveIndex]
-    else null
+    ScenarioRunnerAggregate.ObjectiveResult? {
+    // Return the last objective result if it matches the current objective
+    val currentObjectiveId = getCurrentObjectiveId() ?: return null
+
+    return if (hasLastObjectiveResult() && lastObjectiveResult.objectiveId == currentObjectiveId) {
+        lastObjectiveResult
+    } else {
+        null
+    }
+}
 
 internal fun ScenarioRunnerAggregate.isExploratory(): Boolean {
-    return scenarioType == ScenarioType.EXPLORATORY
+    return inputs.hasExplorativeObjectives()
 }
 
 internal fun ScenarioRunnerAggregate.isRegression(): Boolean {
-    return scenarioType == ScenarioType.REGRESSION
+    return inputs.hasRegressionObjectives()
+}
+
+internal fun ScenarioRunnerAggregate.getCurrentRegressionObjective():
+    ScenarioRunnerAggregate.ScenarioInputs.RegressionObjectives.RegressionObjective? {
+    if (!isRegression()) return null
+    val currentIndex = progressState.currentObjectiveIndex
+    val objectives = inputs.regressionObjectives.objectivesList
+    return if (currentIndex < objectives.size) objectives[currentIndex] else null
+}
+
+internal fun ScenarioRunnerAggregate.getCurrentExplorativeObjective():
+    ScenarioRunnerAggregate.ScenarioInputs.ExplorativeObjectives.ExplorativeObjective? {
+    if (!isExploratory()) return null
+    val currentIndex = progressState.currentObjectiveIndex
+    val objectives = inputs.explorativeObjectives.objectivesList
+    return if (currentIndex < objectives.size) objectives[currentIndex] else null
+}
+
+// Data class to unify step access
+data class StepData(val id: String, val name: String, val description: String, val stepNumber: Int)
+
+// Helper function to get current step as unified data
+internal fun ScenarioRunnerAggregate.getCurrentStepData(): StepData? {
+    val currentStepIndex = progressState.currentStepIndex
+
+    return when {
+        isRegression() -> {
+            val obj = getCurrentRegressionObjective() ?: return null
+            if (currentStepIndex < obj.stepsCount) {
+                val step = obj.stepsList[currentStepIndex]
+                // Use currentStepIndex + 1 for 1-based step numbering to match events
+                StepData(step.id, step.name, step.description, currentStepIndex + 1)
+            } else null
+        }
+        isExploratory() -> {
+            if (!hasPreparedSteps()) return null
+            val preparedSteps = preparedSteps.stepsList
+            if (currentStepIndex < preparedSteps.size) {
+                val step = preparedSteps[currentStepIndex]
+                // Use currentStepIndex + 1 for 1-based step numbering to match events
+                StepData(step.id, step.name, step.description, currentStepIndex + 1)
+            } else null
+        }
+        else -> null
+    }
 }

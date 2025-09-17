@@ -10,10 +10,11 @@ class StopBrowserSession(private val nodeContext: NodeContext) :
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
         // Stop the browser session if it exists
-        if (aggregate.browserSessionId.isNotEmpty()) {
+        val sessionId = aggregate.progressState.browserSessionId
+        if (sessionId.isNotEmpty()) {
             val browserService = nodeContext.browserUseServiceClient.service()
-            browserService.stopAgent(aggregate.browserSessionId)
-            logInfo("Browser session stopped: ${aggregate.browserSessionId}")
+            browserService.stopAgent(sessionId)
+            logInfo("Browser session stopped: $sessionId")
         }
 
         return listOf(scenarioRunnerEvent { this.browserAgentStopped = browserAgentStopped {} })

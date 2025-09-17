@@ -5,7 +5,7 @@ import metisloop.shared.lib.createUUID
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.prompt.TemplateEngine
-import metisloop.workflows.flows.scenariorunner.getCurrentObjective
+import metisloop.workflows.flows.scenariorunner.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt
@@ -18,19 +18,23 @@ class GenerateExploratorySteps(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
-        val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
+        // Only generate steps for exploratory scenarios
+        if (!aggregate.isExploratory()) return emptyList()
+
+        val currentObjective = aggregate.getCurrentExplorativeObjective() ?: return emptyList()
         val objectiveId = currentObjective.id
 
-        // Only generate steps if current objective has no steps (exploratory mode)
-        if (currentObjective.stepsCount > 0) return emptyList()
+        // Only generate steps if we haven't already prepared steps for this objective
+        if (aggregate.hasPreparedSteps()) return emptyList()
 
         val prompt =
             TemplateEngine.render(PROMPT_TEMPLATE) {
                 listOf(
                     "objectiveGoal" to currentObjective.goal,
                     "objectiveAssertion" to currentObjective.assertion,
-                    "personaDescription" to aggregate.persona.description,
-                    "personaTraits" to aggregate.persona.traitsList.joinToString { it.toString() },
+                    "personaDescription" to aggregate.inputs.persona.description,
+                    "personaTraits" to
+                        aggregate.inputs.persona.traitsList.joinToString { it.toString() },
                 )
             }
 
