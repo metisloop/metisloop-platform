@@ -15,11 +15,11 @@ service AccountGateway {
 
   rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
 
-  rpc GetOrganisation(GetOrganisationRequest) returns (GetOrganisationResponse);
+  rpc GetOrganization(GetOrganizationRequest) returns (GetOrganizationResponse);
 
-  rpc UpdateOrganisation(UpdateOrganisationRequest) returns (UpdateOrganisationResponse);
+  rpc UpdateOrganization(UpdateOrganizationRequest) returns (UpdateOrganizationResponse);
 
-  rpc ListOrganisationUsers(ListOrganisationUsersRequest) returns (ListOrganisationUsersResponse);
+  rpc ListOrganizationUsers(ListOrganizationUsersRequest) returns (ListOrganizationUsersResponse);
 }
 
 // User Messages
@@ -31,7 +31,7 @@ message LoginUserRequest {
 message LoginUserResponse {
   metisloop.shared.api.ResponseStatus status = 1;
   optional User user = 2; // current logged in user
-  optional Organisation organisation = 3; // the organisation the logged in user belongs to
+  optional Organization organization = 3; // the organization the logged in user belongs to
 }
 
 message GetUserRequest {
@@ -57,42 +57,42 @@ message UpdateUserResponse {
   optional User user = 2;
 }
 
-message UpdateOrganisationRequest {
-  string organisation_id = 1;
-  OrganisationUpdates updates = 2;
+message UpdateOrganizationRequest {
+  string organization_id = 1;
+  OrganizationUpdates updates = 2;
 
-  message OrganisationUpdates {
+  message OrganizationUpdates {
     optional string name = 1;
     optional string domain = 2;
   }
 }
 
-// organisation messages
+// organization messages
 
-message GetOrganisationRequest {
+message GetOrganizationRequest {
   string id = 1;
 }
 
-message GetOrganisationResponse {
+message GetOrganizationResponse {
   metisloop.shared.api.ResponseStatus status = 1;
-  optional Organisation organisation = 2;
+  optional Organization organization = 2;
 }
 
-message ListOrganisationUsersRequest {
-  string organisation_id = 1;
+message ListOrganizationUsersRequest {
+  string organization_id = 1;
 }
 
-message ListOrganisationUsersResponse {
+message ListOrganizationUsersResponse {
   metisloop.shared.api.ResponseStatus status = 1;
   repeated User users = 2;
 }
 
-message UpdateOrganisationResponse {
+message UpdateOrganizationResponse {
   metisloop.shared.api.ResponseStatus status = 1;
-  optional Organisation organisation = 2;
+  optional Organization organization = 2;
 }
 
-message Organisation {
+message Organization {
   string id = 1;
   string name = 2;
   string domain = 3;
@@ -115,8 +115,15 @@ message User {
   string first_name = 5;
   string last_name = 6;
   UserRole role = 7;
-  google.protobuf.Timestamp created_at = 8;
-  google.protobuf.Timestamp updated_at = 9;
+  UserStatus status = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+
+  enum UserStatus {
+    USER_STATUS_UNSPECIFIED = 0;
+    USER_STATUS_ADMIN = 1;
+    USER_STATUS_MEMBER = 2;
+  }
 }
 
 enum UserRole {
