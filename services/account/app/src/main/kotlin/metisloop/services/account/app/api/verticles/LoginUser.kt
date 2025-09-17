@@ -64,6 +64,8 @@ class LoginUser(daoFactory: AccountDaoFactory, private val clerk: Clerk) : BaseV
             val clerkFirstName = clerkUser.firstName().orElse(null)
             val clerkLastName = clerkUser.lastName().orElse(null)
 
+            logInfo("Found clerk user with id ${request.subId}")
+
             val userId = createUUID()
             val organizationId = createUUID()
 
