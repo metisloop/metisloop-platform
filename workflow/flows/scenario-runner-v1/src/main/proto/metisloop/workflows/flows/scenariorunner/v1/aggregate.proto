@@ -4,50 +4,76 @@ package metisloop.workflows.flows.scenariorunner.v1;
 
 option java_multiple_files = true;
 
-enum ScenarioType {
-  REGRESSION = 0;
-  EXPLORATORY = 1;
-}
+
 
 message ScenarioRunnerAggregate {
-  repeated ScenarioObjective objectives = 1;
-  RunnerPersona persona = 2;
-  repeated ObjectiveStatus objective_statuses = 3;
-  int32 current_objective_index = 4;
-  bool runner_complete = 5;
-  int32 total_objectives = 6;
-  int32 passed_objectives = 7;
-  int32 total_steps = 8;
-  int32 passed_steps = 9;
-  ScenarioType scenario_type = 10;
-  repeated RegressionObjectiveWithSteps original_regression_objectives = 11;
-  string initial_url = 12;
-  string browser_session_id = 13;
-  string last_browser_run_id = 14;
-  bool last_task_completed = 15;
-  repeated BrowserStep browser_step_history = 16;
-  optional string last_gif_url = 17;
+  ScenarioInputs inputs = 1;
+  ProgressState progress_state = 2;
+  optional PreparedSteps prepared_Steps = 3;
+  optional ObjectiveResult last_objective_result = 4;
+  optional BrowserAgentResult last_browser_agent_result = 5;
 
-  message ScenarioObjective {
-    string id = 1;
-    string goal = 2;
-    string assertion = 3;
-    repeated Step steps = 4;
+  message ScenarioInputs {
+    oneof objectives {
+      ExplorativeObjectives explorative_objectives = 1;
+      RegressionObjectives regression_objectives = 2;
+    }
+    RunnerPersona persona = 4;
+    string initial_url = 5;
+
+    message ExplorativeObjectives {
+      repeated ExplorativeObjective objectives = 1;
+      message ExplorativeObjective {
+        string id = 1;
+        string goal = 2;
+        string assertion = 3;
+      }
+    }
+
+    message RegressionObjectives {
+      repeated RegressionObjective objectives = 4;
+      message RegressionObjective {
+        string id = 1;
+        string goal = 2;
+        string assertion = 3;
+        repeated Step steps = 4;
+
+        message Step {
+          string id = 1;
+          string name = 2;
+          string description = 3;
+          int32 step_number = 4;
+        }
+      }
+    }
+
+    message RunnerPersona {
+      string description = 1;
+      repeated string traits = 2;
+    }
   }
 
-  message Step {
-    string id = 1;
-    string name = 2;
-    string description = 3;
-    int32 step_number = 4;
+  message ProgressState {
+    int32 current_objective_index = 1;
+    string browser_session_id = 2;
+    string last_browser_run_id = 3;
+    bool runner_complete = 4;
+    bool last_task_completed = 5;
+    int32 current_step_index = 6;
   }
 
-  message RunnerPersona {
-    string description = 1;
-    repeated string traits = 2;
+  message PreparedSteps {
+    repeated PreparedStep steps = 1;
+
+    message PreparedStep {
+      string id = 1;
+      string name = 2;
+      string description = 3;
+      int32 step_number = 4;
+    }
   }
 
-  message ObjectiveStatus {
+  message ObjectiveResult {
     string objective_id = 1;
     string objective_goal = 2;
     string objective_assertion = 3;
@@ -55,30 +81,31 @@ message ScenarioRunnerAggregate {
     bool passed = 5;
     repeated StepResult steps = 6;
     int32 total_steps_for_objective = 7;
+
+    message StepResult {
+      string step_id = 1;
+      string step_name = 2;
+      string step_description = 3;
+      bool executed = 4;
+      bool passed = 5;
+      string result_message = 6;
+      int32 step_number = 7;
+      repeated string screenshot_urls = 8;
+      optional string gif_url = 9;
+    }
   }
 
-  message StepResult {
-    string step_id = 1;
-    string step_name = 2;
-    string step_description = 3;
-    bool executed = 4;
-    bool passed = 5;
-    string result_message = 6;
-    int32 step_number = 7;
-    repeated string screenshot_urls = 8;
-    optional string gif_url = 9;
+  message BrowserAgentResult {
+    repeated BrowserAgentStep browser_step_history = 1;
+    optional string last_gif_url = 2;
+
+    message BrowserAgentStep {
+      string url_visited = 1;
+      string thought = 2;
+      string memory = 3;
+      string action = 4;
+      optional string screenshot_url = 5;
+    }
   }
 
-  message RegressionObjectiveWithSteps {
-    string objective_id = 1;
-    repeated Step original_steps = 2;
-  }
-
-  message BrowserStep {
-    string url_visited = 1;
-    string thought = 2;
-    string memory = 3;
-    string action = 4;
-    optional string screenshot_url = 5;
-  }
 }

@@ -20,7 +20,7 @@ class GenerateSteps(private val nodeContext: NodeContext) :
                 TemplateEngine.render(PROMPT_TEMPLATE) {
                     listOf(
                         "objectiveGoal" to aggregate.objectiveGoal,
-                        "objectiveAssertion" to aggregate.validationTarget,
+                        "objectiveAssertion" to aggregate.objectiveAssertion,
                         "personaDescription" to aggregate.persona.description,
                         "personaTraits" to
                             aggregate.persona.traitsList.joinToString { it.toString() },

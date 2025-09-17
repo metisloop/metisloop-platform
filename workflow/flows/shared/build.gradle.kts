@@ -7,10 +7,9 @@ dependencies {
     api(project(":shared:lib"))
     api(project(":workflow:domain"))
     api(project(":workflow:graph"))
+    api(libs.pebble)
 
-    implementation("io.pebbletemplates:pebble:3.2.4")
-
-    // flow services
+    // services
     api(project(":services:model:api"))
     api(project(":services:browseruse:api"))
 }

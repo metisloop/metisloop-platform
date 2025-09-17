@@ -16,15 +16,15 @@ class StartBrowserAgent(private val nodeContext: NodeContext) :
             browserService.createAgent(
                 agentOptions =
                     BrowserUseService.AgentOptions(
-                        initialUrl = aggregate.initialUrl,
+                        initialUrl = aggregate.inputs.initialUrl,
                         extendSystemPrompt =
                             """
                     You are a scenario testing agent that will perform a series of steps to test website functionality.
                     Be extremely focused and direct in your actions.
                     Complete each step thoroughly before moving on.
 
-                    Your persona: ${aggregate.persona.description}
-                    Traits: ${aggregate.persona.traitsList.joinToString(", ")}
+                    Your persona: ${aggregate.inputs.persona.description}
+                    Traits: ${aggregate.inputs.persona.traitsList.joinToString(", ")}
                 """
                                 .trimIndent(),
                     ),

@@ -11,7 +11,7 @@ class StartRegressionSteps : StartNodeVerticle<RegressionStepsInput, RegressionS
                 this.flowStarted =
                     RegressionStepsEventKt.flowStarted {
                         this.objectiveGoal = input.objective.goal
-                        this.validationTarget = input.objective.expectation
+                        this.objectiveAssertion = input.objective.expectation
                         this.persona =
                             RegressionStepsEventKt.persona {
                                 this.description = input.persona.description

@@ -6,7 +6,7 @@ option java_multiple_files = true;
 
 message RegressionStepsAggregate {
   string objective_goal = 1;
-  string validation_target = 2;
+  string objective_assertion = 2;
   Persona persona = 3;
   repeated Step generated_steps = 4;
   bool completed = 5;
