@@ -39,7 +39,7 @@ class RegressionStepsDomain :
         event: RegressionStepsEvent.FlowStarted,
     ): RegressionStepsAggregate = regressionStepsAggregate {
         this.objectiveGoal = event.objectiveGoal
-        this.validationTarget = event.validationTarget
+        this.objectiveAssertion = event.objectiveAssertion
         this.persona =
             RegressionStepsAggregateKt.persona {
                 this.description = event.persona.description
