@@ -76,11 +76,12 @@ abstract class App(val vertxOptions: VertxOptions) : AutoCloseable {
     }
 
     override fun close() {
-        logger.info("Stopping App clients")
+        val appClass = this::class.java.simpleName
+        logger.info("Stopping App clients for $appClass")
         appClients.forEach { it.close() }
-        logger.info("Stopping Data sources")
+        logger.info("Stopping Data sources for $appClass")
         dataSources.forEach { it.close() }
-        logger.info("Stopping App")
+        logger.info("Stopping App for $appClass")
         vertx.close().get()
     }
 

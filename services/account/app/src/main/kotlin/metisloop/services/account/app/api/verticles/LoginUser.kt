@@ -47,7 +47,7 @@ class LoginUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
                 organizationDao.findByOrganizationId(existingUser.organizationId!!)
                     ?: throw NotFoundException("Organization not found for user")
 
-            notifySlack("Existing user $subjectId logged in", ":male-technologist: ")
+            notifySlack("Existing user ${authUser.emailAddress} logged in", ":male-technologist: ")
 
             return message.reply(
                 loginUserResponse {
@@ -92,7 +92,7 @@ class LoginUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
             organizationDao.findByOrganizationId(organizationId)
                 ?: throw NotFoundException("Organization not found")
 
-        notifySlack("New user $subjectId logged in", ":male-technologist:")
+        notifySlack("New user ${authUser.emailAddress} logged in", ":confetti_ball:")
         logInfo("Successfully created new user and organization for sub_id: $subjectId")
         message.reply(
             loginUserResponse {
