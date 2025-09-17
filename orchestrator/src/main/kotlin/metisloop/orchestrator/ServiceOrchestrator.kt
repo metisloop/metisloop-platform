@@ -6,6 +6,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisGatewayApp
+import metisloop.services.account.app.AccountConst
+import metisloop.services.account.app.AccountServiceApp
 import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowServiceApp
 import metisloop.services.model.app.ModelServiceApp
@@ -34,6 +36,15 @@ object ServiceOrchestrator {
                         createEnvConfigStore(),
                         createFileConfigStore(ModelServiceConst.Config.APP_CONFIG),
                         createAppName("services/model/app"),
+                    )
+            }
+
+            startService("Account") {
+                AccountServiceApp()
+                    .start(
+                        createEnvConfigStore(),
+                        createFileConfigStore(AccountConst.Config.APP_CONFIG),
+                        createAppName("services/account/app"),
                     )
             }
 
