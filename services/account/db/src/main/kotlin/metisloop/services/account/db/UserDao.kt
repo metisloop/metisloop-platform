@@ -1,6 +1,8 @@
 package metisloop.services.account.db
 
 import java.time.OffsetDateTime
+import metisloop.services.account.db.enums.UserRole
+import metisloop.services.account.db.enums.UserStatus
 import metisloop.services.account.db.tables.records.UsersRecord
 import metisloop.services.account.db.tables.references.USERS
 import metisloop.shared.lib.db.Dao
@@ -11,8 +13,8 @@ class UserDao(dslContext: DSLContext) : Dao(dslContext) {
     fun insert(
         userId: String,
         subId: String,
-        role: String,
-        status: String,
+        role: UserRole,
+        status: UserStatus,
         organizationId: String,
     ) = withTransactionReturning {
         it.insertInto(USERS)
@@ -50,7 +52,7 @@ class UserDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext.selectFrom(USERS).orderBy(USERS.CREATED_AT.desc()).fetch()
     }
 
-    fun update(userId: String, role: String) = withTransaction {
+    fun update(userId: String, role: UserRole) = withTransaction {
         it.update(USERS)
             .set(USERS.UPDATED_AT, OffsetDateTime.now())
             .set(USERS.ROLE, role)

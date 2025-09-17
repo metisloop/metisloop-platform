@@ -108,7 +108,7 @@ class AccountGatewayIntegrationTest {
             assertTrue(newUser.id.isNotEmpty())
             assertEquals(newUserSubId, newUser.subId)
             assertEquals(UserRole.USER_ROLE_ADMIN, newUser.role)
-            assertEquals(UserStatus.USER_STATUS_ADMIN, newUser.status)
+            assertEquals(UserStatus.USER_STATUS_ACTIVATED, newUser.status)
             assertTrue(newUser.hasCreatedAt())
             assertTrue(newUser.hasUpdatedAt())
 

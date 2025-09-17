@@ -1,6 +1,8 @@
 package metisloop.services.account.db
 
 import java.time.OffsetDateTime
+import metisloop.services.account.db.enums.OnboardingStatus
+import metisloop.services.account.db.enums.OrganizationStatus
 import metisloop.services.account.db.tables.records.OrganizationsRecord
 import metisloop.services.account.db.tables.references.ORGANIZATIONS
 import metisloop.shared.lib.db.Dao
@@ -12,8 +14,8 @@ class OrganizationDao(dslContext: DSLContext) : Dao(dslContext) {
         organizationId: String,
         name: String,
         domain: String,
-        organizationStatus: String,
-        onboardingStatus: String,
+        organizationStatus: OrganizationStatus,
+        onboardingStatus: OnboardingStatus,
     ) = withTransactionReturning {
         it.insertInto(ORGANIZATIONS)
             .set(ORGANIZATIONS.ORGANIZATION_ID, organizationId)

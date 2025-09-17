@@ -50,8 +50,9 @@ fun asServiceUserRole(role: UserRole) =
 fun asGatewayUserStatus(status: ServiceUser.UserStatus) =
     when (status) {
         ServiceUser.UserStatus.USER_STATUS_UNSPECIFIED -> User.UserStatus.USER_STATUS_UNSPECIFIED
-        ServiceUser.UserStatus.USER_STATUS_ADMIN -> User.UserStatus.USER_STATUS_ADMIN
-        ServiceUser.UserStatus.USER_STATUS_MEMBER -> User.UserStatus.USER_STATUS_MEMBER
+        ServiceUser.UserStatus.USER_STATUS_INVITED -> User.UserStatus.USER_STATUS_INVITED
+        ServiceUser.UserStatus.USER_STATUS_ACTIVATED -> User.UserStatus.USER_STATUS_ACTIVATED
+        ServiceUser.UserStatus.USER_STATUS_DEACTIVATED -> User.UserStatus.USER_STATUS_DEACTIVATED
         ServiceUser.UserStatus.UNRECOGNIZED -> User.UserStatus.UNRECOGNIZED
     }
 

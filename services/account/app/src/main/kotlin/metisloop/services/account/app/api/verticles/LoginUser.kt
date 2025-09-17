@@ -9,6 +9,10 @@ import metisloop.services.account.app.AccountConst.VerticleAddress
 import metisloop.services.account.app.api.AccountMapper.toProtoOrganization
 import metisloop.services.account.app.api.AccountMapper.toProtoUser
 import metisloop.services.account.db.AccountDaoFactory
+import metisloop.services.account.db.enums.OnboardingStatus
+import metisloop.services.account.db.enums.OrganizationStatus
+import metisloop.services.account.db.enums.UserRole
+import metisloop.services.account.db.enums.UserStatus
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.ext.successStatus
@@ -66,16 +70,16 @@ class LoginUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
                     organizationId = organizationId,
                     name = organizationName,
                     domain = authUser.emailAddress.substringAfter("@"),
-                    organizationStatus = "ORGANIZATION_STATUS_ACTIVATED",
-                    onboardingStatus = "ONBOARDING_STATUS_NOT_STARTED",
+                    organizationStatus = OrganizationStatus.activated,
+                    onboardingStatus = OnboardingStatus.not_started,
                 )
 
                 // Create user with Clerk data
                 userDao.insert(
                     userId = userId,
                     subId = subjectId,
-                    role = "USER_ROLE_ADMIN", // First user is admin
-                    status = "USER_STATUS_ADMIN",
+                    role = UserRole.admin, // First user is admin
+                    status = UserStatus.activated,
                     organizationId = organizationId,
                 )
             }

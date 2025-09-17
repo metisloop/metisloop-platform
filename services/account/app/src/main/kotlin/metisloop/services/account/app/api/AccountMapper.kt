@@ -6,6 +6,10 @@ import metisloop.services.account.api.UserRole
 import metisloop.services.account.api.organization
 import metisloop.services.account.api.user
 import metisloop.services.account.app.AuthUser
+import metisloop.services.account.db.enums.OnboardingStatus as DbOnboardingStatus
+import metisloop.services.account.db.enums.OrganizationStatus as DbOrganizationStatus
+import metisloop.services.account.db.enums.UserRole as DbUserRole
+import metisloop.services.account.db.enums.UserStatus as DbUserStatus
 import metisloop.services.account.db.tables.records.OrganizationsRecord
 import metisloop.services.account.db.tables.records.UsersRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
@@ -34,50 +38,60 @@ object AccountMapper {
         updatedAt = orgRecord.updatedAt!!.asProtoTimestamp()
     }
 
-    fun fromProtoUserRole(role: UserRole): String {
+    fun fromProtoUserRole(role: UserRole): DbUserRole {
         return when (role) {
-            UserRole.USER_ROLE_ADMIN -> "USER_ROLE_ADMIN"
-            UserRole.USER_ROLE_MEMBER -> "USER_ROLE_MEMBER"
-            UserRole.USER_ROLE_UNSPECIFIED -> "USER_ROLE_MEMBER"
-            UserRole.UNRECOGNIZED -> "USER_ROLE_MEMBER"
+            UserRole.USER_ROLE_ADMIN -> DbUserRole.admin
+            UserRole.USER_ROLE_MEMBER -> DbUserRole.member
+            UserRole.USER_ROLE_UNSPECIFIED -> DbUserRole.member
+            UserRole.UNRECOGNIZED -> DbUserRole.member
         }
     }
 
-    fun fromDbUserRole(role: String): UserRole {
+    fun fromDbUserRole(role: DbUserRole?): UserRole {
         return when (role) {
-            "USER_ROLE_ADMIN" -> UserRole.USER_ROLE_ADMIN
-            "USER_ROLE_MEMBER" -> UserRole.USER_ROLE_MEMBER
-            else -> UserRole.USER_ROLE_MEMBER
+            DbUserRole.admin -> UserRole.USER_ROLE_ADMIN
+            DbUserRole.member -> UserRole.USER_ROLE_MEMBER
+            null -> UserRole.USER_ROLE_MEMBER
         }
     }
 
-    fun fromDbUserStatus(status: String): User.UserStatus {
+    fun fromDbUserStatus(status: DbUserStatus?): User.UserStatus {
         return when (status) {
-            "USER_STATUS_ADMIN" -> User.UserStatus.USER_STATUS_ADMIN
-            "USER_STATUS_MEMBER" -> User.UserStatus.USER_STATUS_MEMBER
-            else -> User.UserStatus.USER_STATUS_MEMBER
+            DbUserStatus.invited -> User.UserStatus.USER_STATUS_INVITED
+            DbUserStatus.activated -> User.UserStatus.USER_STATUS_ACTIVATED
+            DbUserStatus.deactivated -> User.UserStatus.USER_STATUS_DEACTIVATED
+            null -> User.UserStatus.USER_STATUS_ACTIVATED
         }
     }
 
-    fun fromDbOrganizationStatus(status: String): Organization.OrganizationStatus {
+    fun fromProtoUserStatus(status: User.UserStatus): DbUserStatus {
         return when (status) {
-            "ORGANIZATION_STATUS_ACTIVATED" ->
+            User.UserStatus.USER_STATUS_INVITED -> DbUserStatus.invited
+            User.UserStatus.USER_STATUS_ACTIVATED -> DbUserStatus.activated
+            User.UserStatus.USER_STATUS_DEACTIVATED -> DbUserStatus.deactivated
+            else -> DbUserStatus.activated
+        }
+    }
+
+    fun fromDbOrganizationStatus(status: DbOrganizationStatus?): Organization.OrganizationStatus {
+        return when (status) {
+            DbOrganizationStatus.activated ->
                 Organization.OrganizationStatus.ORGANIZATION_STATUS_ACTIVATED
-            "ORGANIZATION_STATUS_DEACTIVATED" ->
+            DbOrganizationStatus.deactivated ->
                 Organization.OrganizationStatus.ORGANIZATION_STATUS_DEACTIVATED
-            else -> Organization.OrganizationStatus.ORGANIZATION_STATUS_ACTIVATED
+            null -> Organization.OrganizationStatus.ORGANIZATION_STATUS_ACTIVATED
         }
     }
 
-    fun fromDbOnboardingStatus(status: String): Organization.OnboardingStatus {
+    fun fromDbOnboardingStatus(status: DbOnboardingStatus?): Organization.OnboardingStatus {
         return when (status) {
-            "ONBOARDING_STATUS_NOT_STARTED" ->
+            DbOnboardingStatus.not_started ->
                 Organization.OnboardingStatus.ONBOARDING_STATUS_NOT_STARTED
-            "ONBOARDING_STATUS_IN_PROGRESS" ->
+            DbOnboardingStatus.in_progress ->
                 Organization.OnboardingStatus.ONBOARDING_STATUS_IN_PROGRESS
-            "ONBOARDING_STATUS_COMPLETED" ->
+            DbOnboardingStatus.completed ->
                 Organization.OnboardingStatus.ONBOARDING_STATUS_COMPLETED
-            else -> Organization.OnboardingStatus.ONBOARDING_STATUS_NOT_STARTED
+            null -> Organization.OnboardingStatus.ONBOARDING_STATUS_NOT_STARTED
         }
     }
 }
