@@ -4,7 +4,8 @@
     "flow": { "host": "localhost", "port": 8090 },
     "model": { "host": "localhost", "port": 8095 },
     "scenario": { "host": "localhost", "port": 9000 },
-    "browser_use": { "host": "localhost", "port": 8110 }
+    "browser_use": { "host": "localhost", "port": 8110 },
+    "account": { "host": "localhost", "port": 8087 }
   },
   "gateways": {
     "metis": { "host": "localhost", "port": 8080 }
