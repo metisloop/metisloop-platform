@@ -60,7 +60,7 @@ jobs:
       # Python environment setup is now handled by updated Gradle plugin configuration
 
       - name: Build shadowJar
-        run: ./gradlew build shadowJar
+        run: ./gradlew build orchestrator:shadowJar
 
       - name: Build Docker image
         run: |
@@ -91,6 +91,7 @@ jobs:
             --set-secrets=OPENAI_API_KEY=OPENAI_API_KEY:latest \
             --set-secrets=ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest \
             --set-secrets=GROQ_API_KEY=GROQ_API_KEY:latest \
+            --set-secrets=CLERK_API_KEY=CLERK_API_KEY:latest \
             --set-secrets=SLACK_WEBHOOK_NOTIFICATIONS=SLACK_WEBHOOK_NOTIFICATIONS:latest \
             --set-secrets=SLACK_WEBHOOK_ALERTS=SLACK_WEBHOOK_ALERTS:latest \
             --port 8080 \

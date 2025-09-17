@@ -187,15 +187,15 @@ grpcurl -plaintext -d '{
 
 ```bash
 grpcurl -plaintext -d '{
-  "sub_id": "auth0|abc123"
-}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/LoginUser
+  "sub_id": "user_32pgVpiyBULfpjGHc0RnGauTzaw"
+}' localhost:8080 metisloop.gateways.metis.api.AccountGateway/LoginUser
 
 ```
 
 ```bash
 grpcurl -plaintext -d '{
   "id": "user-123"
-}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/GetUser
+}' localhost:8080 metisloop.gateways.metis.api.AccountGateway/GetUser
 ```
 
 ```bash
@@ -204,13 +204,13 @@ grpcurl -plaintext -d '{
   "updates": {
     "role": "USER_ROLE_ADMIN"
   }
-}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/UpdateUser
+}' localhost:8080 metisloop.gateways.metis.api.AccountGateway/UpdateUser
 ```
 
 ```shell
 grpcurl -plaintext -d '{
   "id": "org-456"
-}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/GetOrganization
+}' localhost:8080 metisloop.gateways.metis.api.AccountGateway/GetOrganization
 
 ```
 
@@ -221,12 +221,12 @@ grpcurl -plaintext -d '{
     "name": "New Org Name",
     "domain": "example.com"
   }
-}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/UpdateOrganization
+}' localhost:8080 metisloop.gateways.metis.api.AccountGateway/UpdateOrganization
 
 ```
 grpcurl -plaintext -d '{
 "organization_id": "org-456"
-}' localhost:50051 metisloop.gateways.metis.api.AccountGateway/ListOrganizationUsers
+}' localhost:8080 metisloop.gateways.metis.api.AccountGateway/ListOrganizationUsers
 
 ```shell
 

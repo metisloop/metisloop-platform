@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":tests:shared"))
-    implementation(project(":tests:shared"))
+    implementation(libs.clerk)
 }
 
 
