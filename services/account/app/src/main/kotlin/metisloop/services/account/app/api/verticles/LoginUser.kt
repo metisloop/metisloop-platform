@@ -14,7 +14,6 @@ import metisloop.services.account.db.enums.OrganizationStatus
 import metisloop.services.account.db.enums.UserRole
 import metisloop.services.account.db.enums.UserStatus
 import metisloop.shared.lib.createUUID
-import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -48,58 +47,59 @@ class LoginUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
                 organizationDao.findByOrganizationId(existingUser.organizationId!!)
                     ?: throw NotFoundException("Organization not found for user")
 
-            val response = loginUserResponse {
-                status = successStatus()
-                user = toProtoUser(existingUser, authUser)
-                this.organization = toProtoOrganization(organization)
-            }
-            message.reply(response)
-        } else {
-            // User doesn't exist, create new user and organization using Clerk data
-            logInfo("Creating new user and organization for sub_id: $subjectId")
+            notifySlack("Existing user $subjectId logged in", ":male-technologist: ")
 
-            val userId = createUUID()
-            val organizationId = createUUID()
-
-            // Default Org Name
-            val organizationName = "New Organization"
-
-            transactionManager.withDaos(userDao, organizationDao) {
-                // Create organization first
-                organizationDao.insert(
-                    organizationId = organizationId,
-                    name = organizationName,
-                    domain = authUser.emailAddress.substringAfter("@"),
-                    organizationStatus = OrganizationStatus.activated,
-                    onboardingStatus = OnboardingStatus.not_started,
-                )
-
-                // Create user with Clerk data
-                userDao.insert(
-                    userId = userId,
-                    subId = subjectId,
-                    role = UserRole.admin, // First user is admin
-                    status = UserStatus.activated,
-                    organizationId = organizationId,
-                )
-            }
-
-            // Fetch the created records to return
-            val newUser = userDao.findByUserId(userId)
-            val newOrganization = organizationDao.findByOrganizationId(organizationId)
-
-            if (newUser != null && newOrganization != null) {
-                logInfo("Successfully created new user and organization for sub_id: $subjectId")
-                val response = loginUserResponse {
+            return message.reply(
+                loginUserResponse {
                     status = successStatus()
-                    user = toProtoUser(newUser, authUser)
-                    organization = toProtoOrganization(newOrganization)
+                    user = toProtoUser(existingUser, authUser)
+                    this.organization = toProtoOrganization(organization)
                 }
-                message.reply(response)
-            } else {
-                logError("Failed to retrieve newly created user or organization")
-                message.reply(loginUserResponse { status = internalErrorStatus() })
-            }
+            )
         }
+        // User doesn't exist, create new user and organization using Clerk data
+        logInfo("Creating new user and organization for sub_id: $subjectId")
+
+        val userId = createUUID()
+        val organizationId = createUUID()
+
+        // Default Org Name
+        val organizationName = "New Organization"
+
+        transactionManager.withDaos(userDao, organizationDao) {
+            // Create organization first
+            organizationDao.insert(
+                organizationId = organizationId,
+                name = organizationName,
+                domain = authUser.emailAddress.substringAfter("@"),
+                organizationStatus = OrganizationStatus.activated,
+                onboardingStatus = OnboardingStatus.not_started,
+            )
+
+            // Create user with Clerk data
+            userDao.insert(
+                userId = userId,
+                subId = subjectId,
+                role = UserRole.admin, // First user is admin
+                status = UserStatus.activated,
+                organizationId = organizationId,
+            )
+        }
+
+        // Fetch the created records to return
+        val newUser = userDao.findByUserId(userId) ?: throw NotFoundException("User not found")
+        val newOrganization =
+            organizationDao.findByOrganizationId(organizationId)
+                ?: throw NotFoundException("Organization not found")
+
+        notifySlack("New user $subjectId logged in", ":male-technologist:")
+        logInfo("Successfully created new user and organization for sub_id: $subjectId")
+        message.reply(
+            loginUserResponse {
+                status = successStatus()
+                user = toProtoUser(newUser, authUser)
+                organization = toProtoOrganization(newOrganization)
+            }
+        )
     }
 }

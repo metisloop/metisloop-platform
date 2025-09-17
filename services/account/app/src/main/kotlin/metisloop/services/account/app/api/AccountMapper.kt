@@ -1,7 +1,10 @@
 package metisloop.services.account.app.api
 
 import metisloop.services.account.api.Organization
+import metisloop.services.account.api.Organization.OnboardingStatus
+import metisloop.services.account.api.Organization.OrganizationStatus
 import metisloop.services.account.api.User
+import metisloop.services.account.api.User.UserStatus
 import metisloop.services.account.api.UserRole
 import metisloop.services.account.api.organization
 import metisloop.services.account.api.user
@@ -55,43 +58,38 @@ object AccountMapper {
         }
     }
 
-    fun fromDbUserStatus(status: DbUserStatus?): User.UserStatus {
+    fun fromDbUserStatus(status: DbUserStatus?): UserStatus {
         return when (status) {
-            DbUserStatus.invited -> User.UserStatus.USER_STATUS_INVITED
-            DbUserStatus.activated -> User.UserStatus.USER_STATUS_ACTIVATED
-            DbUserStatus.deactivated -> User.UserStatus.USER_STATUS_DEACTIVATED
-            null -> User.UserStatus.USER_STATUS_ACTIVATED
+            DbUserStatus.invited -> UserStatus.USER_STATUS_INVITED
+            DbUserStatus.activated -> UserStatus.USER_STATUS_ACTIVATED
+            DbUserStatus.deactivated -> UserStatus.USER_STATUS_DEACTIVATED
+            null -> UserStatus.USER_STATUS_ACTIVATED
         }
     }
 
-    fun fromProtoUserStatus(status: User.UserStatus): DbUserStatus {
+    fun fromProtoUserStatus(status: UserStatus): DbUserStatus {
         return when (status) {
-            User.UserStatus.USER_STATUS_INVITED -> DbUserStatus.invited
-            User.UserStatus.USER_STATUS_ACTIVATED -> DbUserStatus.activated
-            User.UserStatus.USER_STATUS_DEACTIVATED -> DbUserStatus.deactivated
+            UserStatus.USER_STATUS_INVITED -> DbUserStatus.invited
+            UserStatus.USER_STATUS_ACTIVATED -> DbUserStatus.activated
+            UserStatus.USER_STATUS_DEACTIVATED -> DbUserStatus.deactivated
             else -> DbUserStatus.activated
         }
     }
 
-    fun fromDbOrganizationStatus(status: DbOrganizationStatus?): Organization.OrganizationStatus {
+    fun fromDbOrganizationStatus(status: DbOrganizationStatus?): OrganizationStatus {
         return when (status) {
-            DbOrganizationStatus.activated ->
-                Organization.OrganizationStatus.ORGANIZATION_STATUS_ACTIVATED
-            DbOrganizationStatus.deactivated ->
-                Organization.OrganizationStatus.ORGANIZATION_STATUS_DEACTIVATED
-            null -> Organization.OrganizationStatus.ORGANIZATION_STATUS_ACTIVATED
+            DbOrganizationStatus.activated -> OrganizationStatus.ORGANIZATION_STATUS_ACTIVATED
+            DbOrganizationStatus.deactivated -> OrganizationStatus.ORGANIZATION_STATUS_DEACTIVATED
+            null -> OrganizationStatus.ORGANIZATION_STATUS_ACTIVATED
         }
     }
 
-    fun fromDbOnboardingStatus(status: DbOnboardingStatus?): Organization.OnboardingStatus {
+    fun fromDbOnboardingStatus(status: DbOnboardingStatus?): OnboardingStatus {
         return when (status) {
-            DbOnboardingStatus.not_started ->
-                Organization.OnboardingStatus.ONBOARDING_STATUS_NOT_STARTED
-            DbOnboardingStatus.in_progress ->
-                Organization.OnboardingStatus.ONBOARDING_STATUS_IN_PROGRESS
-            DbOnboardingStatus.completed ->
-                Organization.OnboardingStatus.ONBOARDING_STATUS_COMPLETED
-            null -> Organization.OnboardingStatus.ONBOARDING_STATUS_NOT_STARTED
+            DbOnboardingStatus.not_started -> OnboardingStatus.ONBOARDING_STATUS_NOT_STARTED
+            DbOnboardingStatus.in_progress -> OnboardingStatus.ONBOARDING_STATUS_IN_PROGRESS
+            DbOnboardingStatus.completed -> OnboardingStatus.ONBOARDING_STATUS_COMPLETED
+            null -> OnboardingStatus.ONBOARDING_STATUS_NOT_STARTED
         }
     }
 }

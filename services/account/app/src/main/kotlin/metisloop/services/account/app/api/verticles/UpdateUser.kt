@@ -54,6 +54,7 @@ class UpdateUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
             userDao.findByUserId(request.userId) ?: throw NotFoundException("User not found")
 
         logInfo("Successfully updated user: ${request.userId}")
+        notifySlack("User ${request.userId} updated", ":male-technologist:")
         val response = updateUserResponse {
             status = successStatus()
             user = toProtoUser(updatedUser, authUser)
