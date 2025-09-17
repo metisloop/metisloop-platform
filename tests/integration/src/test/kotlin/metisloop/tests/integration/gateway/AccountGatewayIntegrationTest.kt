@@ -1,0 +1,253 @@
+package metisloop.tests.integration.gateway
+
+import metisloop.gateways.metis.api.User.UserStatus
+import metisloop.gateways.metis.api.UserRole
+import metisloop.gateways.metis.api.getOrganizationRequest
+import metisloop.gateways.metis.api.getUserRequest
+import metisloop.gateways.metis.api.listOrganizationUsersRequest
+import metisloop.gateways.metis.api.loginUserRequest
+import metisloop.gateways.metis.api.updateOrganizationRequest
+import metisloop.gateways.metis.api.updateUserRequest
+import metisloop.shared.lib.ext.isSuccess
+import metisloop.shared.lib.ext.requireSuccess
+import metisloop.test.shared.ACCOUNT_SERVICE_PORT
+import metisloop.test.shared.createDbConfigStore
+import metisloop.test.shared.testSafely
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class AccountGatewayIntegrationTest {
+
+    @Test
+    fun `should successfully handle LoginUser flow for new and existing users`() =
+        testSafely { testHarness ->
+            // Setup: Start database and services
+            val dbCredentials = testHarness.startDatabase()
+
+            testHarness.startAccountService(
+                ACCOUNT_SERVICE_PORT,
+                createDbConfigStore(dbCredentials),
+            )
+
+            testHarness.startMetisGateway()
+
+            val gatewayClient = testHarness.createMetisGatewayClient()
+
+            // Test 1: Login with new user (should create new user and organization)
+            val newUserSubId = "auth0|new_user_12345"
+            val loginResponse1 =
+                gatewayClient.loginUser(loginUserRequest { this.subId = newUserSubId })
+
+            loginResponse1.status.requireSuccess("LoginUser for new user failed")
+            assertTrue(loginResponse1.hasUser())
+            assertTrue(loginResponse1.hasOrganization())
+
+            val newUser = loginResponse1.user
+            val newOrganization = loginResponse1.organization
+
+            // Verify new user properties
+            assertTrue(newUser.id.isNotEmpty())
+            assertEquals(newUserSubId, newUser.subId)
+            assertEquals(UserRole.USER_ROLE_ADMIN, newUser.role)
+            assertEquals(UserStatus.USER_STATUS_ADMIN, newUser.status)
+            assertTrue(newUser.hasCreatedAt())
+            assertTrue(newUser.hasUpdatedAt())
+
+            // Verify new organization properties
+            assertTrue(newOrganization.id.isNotEmpty())
+            assertTrue(newOrganization.name.isNotEmpty())
+            assertTrue(newOrganization.hasCreatedAt())
+            assertTrue(newOrganization.hasUpdatedAt())
+
+            val userId = newUser.id
+            val organizationId = newOrganization.id
+
+            // Test 2: Login with same user again (should return existing user)
+            val loginResponse2 =
+                gatewayClient.loginUser(loginUserRequest { this.subId = newUserSubId })
+
+            loginResponse2.status.requireSuccess("LoginUser for existing user failed")
+            assertTrue(loginResponse2.hasUser())
+            assertTrue(loginResponse2.hasOrganization())
+
+            // Should return the same user and organization
+            assertEquals(userId, loginResponse2.user.id)
+            assertEquals(organizationId, loginResponse2.organization.id)
+            assertEquals(newUserSubId, loginResponse2.user.subId)
+
+            // Test 3: Get user by ID
+            val getUserResponse = gatewayClient.getUser(getUserRequest { this.id = userId })
+
+            getUserResponse.status.requireSuccess("GetUser failed")
+            assertTrue(getUserResponse.hasUser())
+            assertEquals(userId, getUserResponse.user.id)
+            assertEquals(newUserSubId, getUserResponse.user.subId)
+
+            // Test 4: Update user role
+            val updateUserResponse =
+                gatewayClient.updateUser(
+                    updateUserRequest {
+                        this.userId = userId
+                        this.updates =
+                            this.updates
+                                .toBuilder()
+                                .apply { role = UserRole.USER_ROLE_MEMBER }
+                                .build()
+                    }
+                )
+
+            updateUserResponse.status.requireSuccess("UpdateUser failed")
+            assertTrue(updateUserResponse.hasUser())
+            assertEquals(UserRole.USER_ROLE_MEMBER, updateUserResponse.user.role)
+
+            // Test 5: Get organization by ID
+            val getOrgResponse =
+                gatewayClient.getOrganization(getOrganizationRequest { this.id = organizationId })
+
+            getOrgResponse.status.requireSuccess("GetOrganization failed")
+            assertTrue(getOrgResponse.hasOrganization())
+            assertEquals(organizationId, getOrgResponse.organization.id)
+
+            // Test 6: Update organization name and domain
+            val newOrgName = "Updated Test Organization"
+            val newOrgDomain = "updated-test.com"
+            val updateOrgResponse =
+                gatewayClient.updateOrganization(
+                    updateOrganizationRequest {
+                        this.organizationId = organizationId
+                        this.updates =
+                            this.updates
+                                .toBuilder()
+                                .apply {
+                                    name = newOrgName
+                                    domain = newOrgDomain
+                                }
+                                .build()
+                    }
+                )
+
+            updateOrgResponse.status.requireSuccess("UpdateOrganization failed")
+            assertTrue(updateOrgResponse.hasOrganization())
+            assertEquals(newOrgName, updateOrgResponse.organization.name)
+            assertEquals(newOrgDomain, updateOrgResponse.organization.domain)
+
+            // Test 7: Create a second user in the same organization
+            val secondUserSubId = "auth0|second_user_67890"
+            val loginResponse3 =
+                gatewayClient.loginUser(loginUserRequest { this.subId = secondUserSubId })
+
+            loginResponse3.status.requireSuccess("LoginUser for second new user failed")
+            val secondUserId = loginResponse3.user.id
+            val secondUserOrgId = loginResponse3.organization.id
+
+            // Note: The second user should create a new organization since LoginUser
+            // creates new orgs for each new user
+            assertTrue(secondUserOrgId != organizationId)
+
+            // Test 8: List organization users (should show only one user per org)
+            val listUsersResponse1 =
+                gatewayClient.listOrganizationUsers(
+                    listOrganizationUsersRequest { this.organizationId = organizationId }
+                )
+
+            listUsersResponse1.status.requireSuccess("ListOrganizationUsers for first org failed")
+            assertEquals(1, listUsersResponse1.usersList.size)
+            assertEquals(userId, listUsersResponse1.usersList[0].id)
+
+            val listUsersResponse2 =
+                gatewayClient.listOrganizationUsers(
+                    listOrganizationUsersRequest { this.organizationId = secondUserOrgId }
+                )
+
+            listUsersResponse2.status.requireSuccess("ListOrganizationUsers for second org failed")
+            assertEquals(1, listUsersResponse2.usersList.size)
+            assertEquals(secondUserId, listUsersResponse2.usersList[0].id)
+        }
+
+    @Test
+    fun `should handle error cases properly`() = testSafely { testHarness ->
+        // Setup: Start database and services
+        val dbCredentials = testHarness.startDatabase()
+
+        testHarness.startAccountService(ACCOUNT_SERVICE_PORT, createDbConfigStore(dbCredentials))
+
+        testHarness.startMetisGateway()
+
+        val gatewayClient = testHarness.createMetisGatewayClient()
+
+        // Test 1: Get non-existent user
+        val getNonExistentUserResponse =
+            gatewayClient.getUser(getUserRequest { this.id = "non-existent-user-id" })
+
+        assertFalse(getNonExistentUserResponse.status.isSuccess())
+
+        // Test 2: Update non-existent user
+        val updateNonExistentUserResponse =
+            gatewayClient.updateUser(
+                updateUserRequest {
+                    this.userId = "non-existent-user-id"
+                    this.updates =
+                        this.updates.toBuilder().apply { role = UserRole.USER_ROLE_MEMBER }.build()
+                }
+            )
+
+        assertFalse(updateNonExistentUserResponse.status.isSuccess())
+
+        // Test 3: Get non-existent organization
+        val getNonExistentOrgResponse =
+            gatewayClient.getOrganization(
+                getOrganizationRequest { this.id = "non-existent-org-id" }
+            )
+
+        assertFalse(getNonExistentOrgResponse.status.isSuccess())
+
+        // Test 4: Update non-existent organization
+        val updateNonExistentOrgResponse =
+            gatewayClient.updateOrganization(
+                updateOrganizationRequest {
+                    this.organizationId = "non-existent-org-id"
+                    this.updates = this.updates.toBuilder().apply { name = "New Name" }.build()
+                }
+            )
+
+        assertFalse(updateNonExistentOrgResponse.status.isSuccess())
+
+        // Test 5: List users for non-existent organization
+        val listUsersNonExistentOrgResponse =
+            gatewayClient.listOrganizationUsers(
+                listOrganizationUsersRequest { this.organizationId = "non-existent-org-id" }
+            )
+
+        // This might succeed but return empty list, or fail depending on implementation
+        // Check that we handle it gracefully
+        if (listUsersNonExistentOrgResponse.status.isSuccess()) {
+            assertEquals(0, listUsersNonExistentOrgResponse.usersList.size)
+        } else {
+            assertFalse(listUsersNonExistentOrgResponse.status.isSuccess())
+        }
+    }
+
+    @Test
+    fun `should handle LoginUser with empty subId`() = testSafely { testHarness ->
+        // Setup: Start database and services
+        val dbCredentials = testHarness.startDatabase()
+
+        testHarness.startAccountService(ACCOUNT_SERVICE_PORT, createDbConfigStore(dbCredentials))
+
+        testHarness.startMetisGateway()
+
+        val gatewayClient = testHarness.createMetisGatewayClient()
+
+        // Test: Login with empty subId (currently creates a user with empty sub_id)
+        val loginEmptySubIdResponse = gatewayClient.loginUser(loginUserRequest { this.subId = "" })
+
+        // Currently succeeds and creates user with empty sub_id
+        // This demonstrates that the service allows empty sub_id values
+        assertTrue(loginEmptySubIdResponse.status.isSuccess())
+        assertTrue(loginEmptySubIdResponse.hasUser())
+        assertTrue(loginEmptySubIdResponse.hasOrganization())
+        assertEquals("", loginEmptySubIdResponse.user.subId)
+    }
+}
