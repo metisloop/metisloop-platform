@@ -21,8 +21,6 @@ import metisloop.gateways.metis.api.loginUserResponse
 import metisloop.gateways.metis.api.updateOrganizationResponse
 import metisloop.gateways.metis.api.updateUserResponse
 import metisloop.gateways.metis.app.MetisConst
-import metisloop.shared.lib.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
-import metisloop.shared.lib.ext.failStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 
 class AccountGateway(val eventBus: EventBus) :
@@ -41,9 +39,7 @@ class AccountGateway(val eventBus: EventBus) :
             eventBus,
             loginUserAddress,
             request,
-            onError = { error ->
-                loginUserResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> loginUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun getUser(request: GetUserRequest): GetUserResponse =
@@ -51,9 +47,7 @@ class AccountGateway(val eventBus: EventBus) :
             eventBus,
             getUserAddress,
             request,
-            onError = { error ->
-                getUserResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> getUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun updateUser(request: UpdateUserRequest): UpdateUserResponse =
@@ -61,9 +55,7 @@ class AccountGateway(val eventBus: EventBus) :
             eventBus,
             updateUserAddress,
             request,
-            onError = { error ->
-                updateUserResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> updateUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse =
@@ -71,9 +63,7 @@ class AccountGateway(val eventBus: EventBus) :
             eventBus,
             getOrganizationAddress,
             request,
-            onError = { error ->
-                getOrganizationResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> getOrganizationResponse { this.status = errorStatus } },
         )
 
     override suspend fun updateOrganization(
@@ -83,9 +73,7 @@ class AccountGateway(val eventBus: EventBus) :
             eventBus,
             updateOrganizationAddress,
             request,
-            onError = { error ->
-                updateOrganizationResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> updateOrganizationResponse { this.status = errorStatus } },
         )
 
     override suspend fun listOrganizationUsers(
@@ -95,10 +83,6 @@ class AccountGateway(val eventBus: EventBus) :
             eventBus,
             listOrganizationUsersAddress,
             request,
-            onError = { error ->
-                listOrganizationUsersResponse {
-                    this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR)
-                }
-            },
+            onError = { errorStatus -> listOrganizationUsersResponse { this.status = errorStatus } },
         )
 }

@@ -8,7 +8,6 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.submitGenerationResponse
 import metisloop.services.model.app.ModelServiceConst
-import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 
 class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBase() {
@@ -35,7 +34,7 @@ class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBa
             address,
             request,
             timeout = 10.minutes,
-            onError = { error -> submitGenerationResponse { status = internalErrorStatus() } },
+            onError = { errorStatus -> submitGenerationResponse { status = errorStatus } },
         )
     }
 
@@ -48,7 +47,7 @@ class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBa
             address,
             request,
             timeout = 10.minutes,
-            onError = { error -> submitGenerationResponse { status = internalErrorStatus() } },
+            onError = { errorStatus -> submitGenerationResponse { status = errorStatus } },
         )
     }
 }

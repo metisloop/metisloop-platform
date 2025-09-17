@@ -21,12 +21,14 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toKotlinDuration
 import kotlinx.coroutines.launch
-import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.AppManifest
-import metisloop.shared.lib.ext.fail
+import metisloop.shared.lib.ext.internalErrorStatus
+import metisloop.shared.lib.ext.notFoundStatus
+import metisloop.shared.lib.ext.validationFailedStatus
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
+import metisloop.shared.lib.responseStatusError
 import org.slf4j.LoggerFactory
 
 abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleContext.DEFAULT) :
@@ -73,32 +75,29 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
                     logError(
                         "[${this::class.simpleName}] No handler for message ${msgClass.simpleName}"
                     )
-                    msg.replyAddress()?.run { msg.fail(ErrorResponses.REQUEST_ERROR_RESPONSE) }
+                    msg.replyAddress()?.run { msg.fail(500, "Handler not found") }
                 }
         } catch (e: InvocationTargetException) {
-            when (val te = e.targetException) {
-                is ValidationException -> {
-                    msg.replyAddress()?.run {
-                        msg.fail(
-                            ErrorResponses.VALIDATION_ERROR_RESPONSE.copy(message = te.message!!)
-                        )
-                    }
-                }
-                is NotFoundException -> {
-                    msg.replyAddress()?.run {
-                        msg.fail(
-                            ErrorResponses.NOT_FOUND_ERROR_RESPONSE.copy(message = te.message!!)
-                        )
-                    }
-                }
-                else -> {
-                    logError("Unexpected exception received", e)
-                    msg.replyAddress()?.run { msg.fail(ErrorResponses.INTERNAL_ERROR_RESPONSE) }
-                }
+            if (msg.replyAddress() == null) {
+                return
             }
+            val responseStatusError =
+                when (val te = e.targetException) {
+                    is ValidationException -> {
+                        responseStatusError { this.status = validationFailedStatus(te.message!!) }
+                    }
+                    is NotFoundException -> {
+                        responseStatusError { this.status = notFoundStatus(te.message!!) }
+                    }
+                    else -> {
+                        logError("Unexpected exception received", e)
+                        responseStatusError { this.status = internalErrorStatus() }
+                    }
+                }
+            msg.reply(responseStatusError)
         } catch (e: Exception) {
             logError("Error processing message ${msgClass.simpleName}", e)
-            msg.replyAddress()?.run { msg.fail(ErrorResponses.INTERNAL_ERROR_RESPONSE) }
+            msg.replyAddress()?.run { msg.fail(500, e.message) }
         } finally {
             logInfo(
                 "Message ${msgClass.simpleName} processing took: ${sw.elapsed(TimeUnit.MILLISECONDS)} ms"

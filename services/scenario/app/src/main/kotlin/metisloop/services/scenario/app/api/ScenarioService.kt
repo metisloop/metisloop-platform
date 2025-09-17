@@ -18,8 +18,6 @@ import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
-import metisloop.shared.lib.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
-import metisloop.shared.lib.ext.failStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 import metisloop.shared.lib.patterns.streamSafely
 
@@ -37,9 +35,7 @@ class ScenarioService(val eventBus: EventBus) :
             eventBus,
             createScenarioAddress,
             request,
-            onError = { error ->
-                createScenarioResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> createScenarioResponse { this.status = errorStatus } },
         )
 
     override suspend fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
@@ -47,9 +43,7 @@ class ScenarioService(val eventBus: EventBus) :
             eventBus,
             listScenariosAddress,
             request,
-            onError = { error ->
-                listScenariosResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> listScenariosResponse { this.status = errorStatus } },
         )
 
     override suspend fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
@@ -57,9 +51,7 @@ class ScenarioService(val eventBus: EventBus) :
             eventBus,
             runScenarioAddress,
             request,
-            onError = { error ->
-                runScenarioResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> runScenarioResponse { this.status = errorStatus } },
         )
 
     override suspend fun listScenarioRuns(
@@ -69,9 +61,7 @@ class ScenarioService(val eventBus: EventBus) :
             eventBus,
             listScenarioRunsAddress,
             request,
-            onError = { error ->
-                listScenarioRunsResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> listScenarioRunsResponse { this.status = errorStatus } },
         )
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =

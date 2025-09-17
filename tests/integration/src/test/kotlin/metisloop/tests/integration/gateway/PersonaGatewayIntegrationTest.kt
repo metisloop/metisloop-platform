@@ -45,7 +45,7 @@ class PersonaGatewayIntegrationTest {
             // Should fail validation
             assertEquals(
                 createWithoutTraitsResponse.status.code,
-                StatusCode.STATUS_CODE_INTERNAL_ERROR,
+                StatusCode.STATUS_CODE_VALIDATION_ERROR,
             )
 
             // Test 1: Create a persona

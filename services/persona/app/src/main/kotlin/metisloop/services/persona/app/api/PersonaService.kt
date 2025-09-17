@@ -15,8 +15,6 @@ import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
 import metisloop.services.persona.app.PersonaConst
-import metisloop.shared.lib.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
-import metisloop.shared.lib.ext.failStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 
 class PersonaService(val eventBus: EventBus) :
@@ -27,9 +25,7 @@ class PersonaService(val eventBus: EventBus) :
             eventBus,
             PersonaConst.VerticleAddress.CREATE_PERSONA_ADDRESS,
             request,
-            onError = { error ->
-                createPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> createPersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
@@ -37,9 +33,7 @@ class PersonaService(val eventBus: EventBus) :
             eventBus,
             PersonaConst.VerticleAddress.DELETE_PERSONA_ADDRESS,
             request,
-            onError = { error ->
-                deletePersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> deletePersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
@@ -47,9 +41,7 @@ class PersonaService(val eventBus: EventBus) :
             eventBus,
             PersonaConst.VerticleAddress.GET_PERSONA_ADDRESS,
             request,
-            onError = { error ->
-                getPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> getPersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
@@ -57,8 +49,6 @@ class PersonaService(val eventBus: EventBus) :
             eventBus,
             PersonaConst.VerticleAddress.LIST_PERSONAS_ADDRESS,
             request,
-            onError = { error ->
-                listPersonasResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> listPersonasResponse { this.status = errorStatus } },
         )
 }

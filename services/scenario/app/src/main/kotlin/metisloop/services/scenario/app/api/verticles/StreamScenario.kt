@@ -10,10 +10,9 @@ import metisloop.services.scenario.api.scenarioRunEvent
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
-import metisloop.shared.lib.ErrorResponses
 import metisloop.shared.lib.UnsubscribeStream
-import metisloop.shared.lib.ext.fail
 import metisloop.shared.lib.ext.unpack
+import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.patterns.CancellableObserver
 import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.patterns.observeSafely
@@ -47,7 +46,7 @@ class StreamScenario(context: ScenarioContext) : BaseVerticle() {
 
         val scenarioRun =
             scenarioRunDao.findByScenarioRunId(request.runId)
-                ?: return message.fail(ErrorResponses.NOT_FOUND_ERROR_RESPONSE)
+                ?: throw NotFoundException("Scenario run not found")
 
         val observer =
             observeSafely<FlowRunEvent>(

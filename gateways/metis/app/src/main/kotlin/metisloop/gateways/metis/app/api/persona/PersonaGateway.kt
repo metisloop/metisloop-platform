@@ -15,8 +15,6 @@ import metisloop.gateways.metis.api.deletePersonaResponse
 import metisloop.gateways.metis.api.getPersonaResponse
 import metisloop.gateways.metis.api.listPersonasResponse
 import metisloop.gateways.metis.app.MetisConst
-import metisloop.shared.lib.StatusErrors.INTERNAL_ERROR_STATUS_ERROR
-import metisloop.shared.lib.ext.failStatus
 import metisloop.shared.lib.patterns.sendAndReceiveSafely
 
 class PersonaGateway(val eventBus: EventBus) :
@@ -32,9 +30,7 @@ class PersonaGateway(val eventBus: EventBus) :
             eventBus,
             createPersonaAddress,
             request,
-            onError = { error ->
-                createPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> createPersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
@@ -42,9 +38,7 @@ class PersonaGateway(val eventBus: EventBus) :
             eventBus,
             deletePersonaAddress,
             request,
-            onError = { error ->
-                deletePersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> deletePersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
@@ -52,9 +46,7 @@ class PersonaGateway(val eventBus: EventBus) :
             eventBus,
             getPersonaAddress,
             request,
-            onError = { error ->
-                getPersonaResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> getPersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
@@ -62,8 +54,6 @@ class PersonaGateway(val eventBus: EventBus) :
             eventBus,
             listPersonasAddress,
             request,
-            onError = { error ->
-                listPersonasResponse { this.status = failStatus(INTERNAL_ERROR_STATUS_ERROR) }
-            },
+            onError = { errorStatus -> listPersonasResponse { this.status = errorStatus } },
         )
 }
