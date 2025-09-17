@@ -11,6 +11,9 @@ import java.lang.AutoCloseable
 import kotlinx.coroutines.runBlocking
 import metisloop.gateways.metis.api.MetisGatewayClient
 import metisloop.gateways.metis.app.MetisGatewayApp
+import metisloop.services.account.api.AccountServiceClient
+import metisloop.services.account.app.AccountConst
+import metisloop.services.account.app.AccountServiceApp
 import metisloop.services.browseruse.api.RunAgentResponseKt.runResult
 import metisloop.services.browseruse.api.client.BrowserUseServiceClient
 import metisloop.services.flow.api.client.FlowServiceClient
@@ -38,6 +41,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 const val METIS_GATEWAY_PORT = 8085
+const val ACCOUNT_SERVICE_PORT = 8087
 const val PERSONA_SERVICE_PORT = 8080
 const val FLOW_SERVICE_PORT = 8090
 const val MODEL_SERVICE_PORT = 8095
@@ -104,6 +108,20 @@ class TestHarness : Closeable {
                 *additionalStores,
             )
 
+    fun startAccountService(
+        port: Int = ACCOUNT_SERVICE_PORT,
+        vararg additionalStores: ConfigStoreOptions,
+    ) =
+        AccountServiceApp()
+            .also { startedApps.add(it) }
+            .start(
+                createDotEnvConfigStore(),
+                createFileConfigStore(AccountConst.Config.APP_CONFIG),
+                createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
+                serviceConfigStore(),
+                *additionalStores,
+            )
+
     fun startPersonaService(
         port: Int = PERSONA_SERVICE_PORT,
         vararg additionalStores: ConfigStoreOptions,
@@ -141,6 +159,11 @@ class TestHarness : Closeable {
                 createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
                 serviceConfigStore(),
             )
+
+    fun createAccountServiceClient(port: Int = ACCOUNT_SERVICE_PORT): AccountServiceClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "account", port))
+        return AccountServiceClient(vertx, config).also { createdClients.add(it) }
+    }
 
     fun createBrowserUseServiceClient(
         port: Int = BROWSER_USE_SERVICE_PORT
@@ -182,6 +205,7 @@ class TestHarness : Closeable {
             """
             {
                "services": {
+                      "account": { "host": "localhost", "port": $ACCOUNT_SERVICE_PORT },
                       "persona": { "host": "localhost", "port": $PERSONA_SERVICE_PORT },
                       "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT },
                       "model": { "host": "localhost", "port": $MODEL_SERVICE_PORT },

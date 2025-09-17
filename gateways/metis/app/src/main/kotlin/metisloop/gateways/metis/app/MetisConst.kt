@@ -20,4 +20,13 @@ object MetisConst {
         const val CREATE_SCENARIO_ADDRESS = "scenario.create.address"
         const val RUN_SCENARIO_ADDRESS = "scenario.run.address"
     }
+
+    object AccountAddress {
+        const val LOGIN_USER_ADDRESS = "account.login.address"
+        const val GET_USER_ADDRESS = "account.getUser.address"
+        const val UPDATE_USER_ADDRESS = "account.updateUser.address"
+        const val GET_ORGANIZATION_ADDRESS = "account.getOrganization.address"
+        const val UPDATE_ORGANIZATION_ADDRESS = "account.updateOrganization.address"
+        const val LIST_ORGANIZATION_USERS_ADDRESS = "account.listOrganizationUsers.address"
+    }
 }
