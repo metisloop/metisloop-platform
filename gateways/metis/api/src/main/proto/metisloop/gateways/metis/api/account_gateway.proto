@@ -128,8 +128,9 @@ message User {
 
   enum UserStatus {
     USER_STATUS_UNSPECIFIED = 0;
-    USER_STATUS_ADMIN = 1;
-    USER_STATUS_MEMBER = 2;
+    USER_STATUS_INVITED = 1;
+    USER_STATUS_ACTIVATED = 2;
+    USER_STATUS_DEACTIVATED = 3;
   }
 }
 

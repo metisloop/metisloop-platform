@@ -1,123 +1,105 @@
 package metisloop.services.account.app.api.verticles
 
-import com.clerk.backend_api.Clerk
 import com.github.dockerjava.api.exception.NotFoundException
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.account.api.LoginUserRequest
 import metisloop.services.account.api.loginUserResponse
-import metisloop.services.account.app.AccountConst
+import metisloop.services.account.app.AccountConst.VerticleAddress
 import metisloop.services.account.app.api.AccountMapper.toProtoOrganization
 import metisloop.services.account.app.api.AccountMapper.toProtoUser
 import metisloop.services.account.db.AccountDaoFactory
+import metisloop.services.account.db.enums.OnboardingStatus
+import metisloop.services.account.db.enums.OrganizationStatus
+import metisloop.services.account.db.enums.UserRole
+import metisloop.services.account.db.enums.UserStatus
 import metisloop.shared.lib.createUUID
-import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.ext.successStatus
-import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class LoginUser(daoFactory: AccountDaoFactory, private val clerk: Clerk) : BaseVerticle() {
+class LoginUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
 
     private val userDao = daoFactory.createUserDao()
     private val organizationDao = daoFactory.createOrganizationDao()
     private val transactionManager = daoFactory.createTransactionManager()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
-        add(AccountConst.VerticleAddress.LOGIN_USER_ADDRESS)
+        add(VerticleAddress.LOGIN_USER_ADDRESS)
     }
 
     @MessageHandler
-    fun onLoginUserRequest(message: Message<LoginUserRequest>) {
+    suspend fun onLoginUserRequest(message: Message<LoginUserRequest>) {
         val request = message.body()
-        logInfo("Received login request for sub_id: ${request.subId}")
+        val subjectId = request.subId
+
+        logInfo("Received login request for sub_id: $subjectId")
+
+        val authUser = fetchAuthUser(subjectId) ?: throw NotFoundException("Auth user not found")
 
         // First, try to find an existing user by subject ID
-        val existingUser = userDao.findBySubId(request.subId)
+        val existingUser = userDao.findBySubId(subjectId)
 
         if (existingUser != null) {
             // User exists, fetch their organization
-            logInfo("Found existing user with sub_id: ${request.subId}")
+            logInfo("Found existing user with sub_id: $subjectId")
             val organization =
                 organizationDao.findByOrganizationId(existingUser.organizationId!!)
                     ?: throw NotFoundException("Organization not found for user")
 
-            val response = loginUserResponse {
-                status = successStatus()
-                user = toProtoUser(existingUser)
-                this.organization = toProtoOrganization(organization)
-            }
-            message.reply(response)
-        } else {
-            // User doesn't exist, create new user and organization using Clerk data
-            logInfo("Creating new user and organization for sub_id: ${request.subId}")
+            notifySlack("Existing user $subjectId logged in", ":male-technologist: ")
 
-            logInfo("Fetching clerk user with id ${request.subId}")
-
-            // Fetch user details from Clerk using the subId (which is the Clerk user ID)
-            val clerkUser =
-                clerk.users().get(request.subId).user().orElse(null)
-                    ?: throw NotFoundException("Provider user not found")
-
-            // Extract user details from Clerk
-            val clerkEmail = clerkUser.emailAddresses().firstOrNull()?.emailAddress()
-            val clerkFirstName = clerkUser.firstName().orElse(null)
-            val clerkLastName = clerkUser.lastName().orElse(null)
-
-            logInfo("Found clerk user with id ${request.subId}")
-
-            val userId = createUUID()
-            val organizationId = createUUID()
-
-            // Use Clerk data for organization name, fallback to default
-            val organizationName =
-                clerkEmail?.let { email ->
-                    email.substringAfter("@").substringBefore(".").replaceFirstChar {
-                        it.uppercase()
-                    } + " Organization"
-                } ?: "New Organization"
-
-            transactionManager.withDaos(userDao, organizationDao) {
-                // Create organization first
-                organizationDao.insert(
-                    organizationId = organizationId,
-                    name = organizationName,
-                    domain = null,
-                    organizationStatus = "ORGANIZATION_STATUS_ACTIVATED",
-                    onboardingStatus = "ONBOARDING_STATUS_NOT_STARTED",
-                )
-
-                // Create user with Clerk data
-                userDao.insert(
-                    userId = userId,
-                    subId = request.subId,
-                    email = clerkEmail,
-                    firstName = clerkFirstName,
-                    lastName = clerkLastName,
-                    role = "USER_ROLE_ADMIN", // First user is admin
-                    status = "USER_STATUS_ADMIN",
-                    organizationId = organizationId,
-                )
-            }
-
-            // Fetch the created records to return
-            val newUser = userDao.findByUserId(userId)
-            val newOrganization = organizationDao.findByOrganizationId(organizationId)
-
-            if (newUser != null && newOrganization != null) {
-                logInfo(
-                    "Successfully created new user and organization for sub_id: ${request.subId}"
-                )
-                val response = loginUserResponse {
+            return message.reply(
+                loginUserResponse {
                     status = successStatus()
-                    user = toProtoUser(newUser)
-                    organization = toProtoOrganization(newOrganization)
+                    user = toProtoUser(existingUser, authUser)
+                    this.organization = toProtoOrganization(organization)
                 }
-                message.reply(response)
-            } else {
-                logError("Failed to retrieve newly created user or organization")
-                message.reply(loginUserResponse { status = internalErrorStatus() })
-            }
+            )
         }
+        // User doesn't exist, create new user and organization using Clerk data
+        logInfo("Creating new user and organization for sub_id: $subjectId")
+
+        val userId = createUUID()
+        val organizationId = createUUID()
+
+        // Default Org Name
+        val organizationName = "New Organization"
+
+        transactionManager.withDaos(userDao, organizationDao) {
+            // Create organization first
+            organizationDao.insert(
+                organizationId = organizationId,
+                name = organizationName,
+                domain = authUser.emailAddress.substringAfter("@"),
+                organizationStatus = OrganizationStatus.activated,
+                onboardingStatus = OnboardingStatus.not_started,
+            )
+
+            // Create user with Clerk data
+            userDao.insert(
+                userId = userId,
+                subId = subjectId,
+                role = UserRole.admin, // First user is admin
+                status = UserStatus.activated,
+                organizationId = organizationId,
+            )
+        }
+
+        // Fetch the created records to return
+        val newUser = userDao.findByUserId(userId) ?: throw NotFoundException("User not found")
+        val newOrganization =
+            organizationDao.findByOrganizationId(organizationId)
+                ?: throw NotFoundException("Organization not found")
+
+        notifySlack("New user $subjectId logged in", ":male-technologist:")
+        logInfo("Successfully created new user and organization for sub_id: $subjectId")
+        message.reply(
+            loginUserResponse {
+                status = successStatus()
+                user = toProtoUser(newUser, authUser)
+                organization = toProtoOrganization(newOrganization)
+            }
+        )
     }
 }

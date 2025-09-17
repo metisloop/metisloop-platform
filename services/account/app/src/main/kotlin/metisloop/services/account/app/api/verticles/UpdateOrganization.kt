@@ -7,9 +7,8 @@ import metisloop.services.account.api.updateOrganizationResponse
 import metisloop.services.account.app.AccountConst
 import metisloop.services.account.app.api.AccountMapper.toProtoOrganization
 import metisloop.services.account.db.AccountDaoFactory
-import metisloop.shared.lib.ext.internalErrorStatus
-import metisloop.shared.lib.ext.notFoundStatus
 import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -33,44 +32,33 @@ class UpdateOrganization(daoFactory: AccountDaoFactory) : BaseVerticle() {
             throw ValidationException(validationError)
         }
 
-        try {
-            // Check if organization exists first
-            val existingOrganization = organizationDao.findByOrganizationId(request.organizationId)
-            if (existingOrganization == null) {
-                logInfo("Organization not found with ID: ${request.organizationId}")
-                val response = updateOrganizationResponse { status = notFoundStatus() }
-                message.reply(response)
-                return
-            }
+        // Check if organization exists first
+        val existingOrganization =
+            organizationDao.findByOrganizationId(request.organizationId)
+                ?: throw NotFoundException("Organization not found")
 
-            // Update organization with the provided values
-            val updates = request.updates
-            val newName = if (updates.hasName()) updates.name else null
-            val newDomain = if (updates.hasDomain()) updates.domain else null
+        // Update organization with the provided values
+        val updates = request.updates
+        val newName = if (updates.hasName()) updates.name else null
+        val newDomain = if (updates.hasDomain()) updates.domain else null
 
-            organizationDao.update(
-                organizationId = request.organizationId,
-                name = newName,
-                domain = newDomain,
-            )
+        organizationDao.update(
+            organizationId = request.organizationId,
+            name = newName ?: existingOrganization.name!!,
+            domain = newDomain ?: existingOrganization.domain!!,
+        )
 
-            // Fetch updated organization
-            val updatedOrganization = organizationDao.findByOrganizationId(request.organizationId)
-            if (updatedOrganization != null) {
-                logInfo("Successfully updated organization: ${request.organizationId}")
-                val response = updateOrganizationResponse {
-                    status = successStatus()
-                    organization = toProtoOrganization(updatedOrganization)
-                }
-                message.reply(response)
-            } else {
-                logError("Failed to retrieve updated organization: ${request.organizationId}")
-                message.reply(updateOrganizationResponse { status = internalErrorStatus() })
-            }
-        } catch (e: Exception) {
-            logError("Error updating organization: ${request.organizationId}", e)
-            message.reply(updateOrganizationResponse { status = internalErrorStatus() })
+        // Fetch updated organization
+        val updatedOrganization =
+            organizationDao.findByOrganizationId(request.organizationId)
+                ?: throw NotFoundException("Organization not found")
+        logInfo("Successfully updated organization: ${request.organizationId}")
+        notifySlack("Organization $newName updated", ":office:")
+        val response = updateOrganizationResponse {
+            status = successStatus()
+            organization = toProtoOrganization(updatedOrganization)
         }
+        message.reply(response)
     }
 
     private fun validateUpdateOrganizationRequest(request: UpdateOrganizationRequest): String? {

@@ -8,15 +8,13 @@ import metisloop.services.account.app.AccountConst
 import metisloop.services.account.app.api.AccountMapper.fromProtoUserRole
 import metisloop.services.account.app.api.AccountMapper.toProtoUser
 import metisloop.services.account.db.AccountDaoFactory
-import metisloop.shared.lib.ext.internalErrorStatus
-import metisloop.shared.lib.ext.notFoundStatus
 import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
-import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class UpdateUser(daoFactory: AccountDaoFactory) : BaseVerticle() {
+class UpdateUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
 
     private val userDao = daoFactory.createUserDao()
 
@@ -25,7 +23,7 @@ class UpdateUser(daoFactory: AccountDaoFactory) : BaseVerticle() {
     }
 
     @MessageHandler
-    fun onUpdateUserRequest(message: Message<UpdateUserRequest>) {
+    suspend fun onUpdateUserRequest(message: Message<UpdateUserRequest>) {
         val request = message.body()
         logInfo("Received request to update user: ${request.userId}")
 
@@ -34,42 +32,34 @@ class UpdateUser(daoFactory: AccountDaoFactory) : BaseVerticle() {
             throw ValidationException(validationError)
         }
 
-        try {
-            // Check if user exists first
-            val existingUser = userDao.findByUserId(request.userId)
-            if (existingUser == null) {
-                logInfo("User not found with ID: ${request.userId}")
-                val response = updateUserResponse { status = notFoundStatus() }
-                message.reply(response)
-                return
-            }
+        // Check if user exists first
+        val existingUser =
+            userDao.findByUserId(request.userId) ?: throw NotFoundException("User not found")
 
-            // Update user with the provided role
-            val updates = request.updates
-            val newRole =
-                if (updates.hasRole()) {
-                    fromProtoUserRole(updates.role)
-                } else null
+        val authUser =
+            fetchAuthUser(existingUser.subjectId!!)
+                ?: throw NotFoundException("Auth user not found")
 
-            userDao.update(userId = request.userId, role = newRole)
+        // Update user with the provided role
+        val updates = request.updates
+        val newRole =
+            if (updates.hasRole()) {
+                fromProtoUserRole(updates.role)
+            } else existingUser.role!!
 
-            // Fetch updated user
-            val updatedUser = userDao.findByUserId(request.userId)
-            if (updatedUser != null) {
-                logInfo("Successfully updated user: ${request.userId}")
-                val response = updateUserResponse {
-                    status = successStatus()
-                    user = toProtoUser(updatedUser)
-                }
-                message.reply(response)
-            } else {
-                logError("Failed to retrieve updated user: ${request.userId}")
-                message.reply(updateUserResponse { status = internalErrorStatus() })
-            }
-        } catch (e: Exception) {
-            logError("Error updating user: ${request.userId}", e)
-            message.reply(updateUserResponse { status = internalErrorStatus() })
+        userDao.update(userId = request.userId, role = newRole)
+
+        // Fetch updated user
+        val updatedUser =
+            userDao.findByUserId(request.userId) ?: throw NotFoundException("User not found")
+
+        logInfo("Successfully updated user: ${request.userId}")
+        notifySlack("User ${request.userId} updated", ":male-technologist:")
+        val response = updateUserResponse {
+            status = successStatus()
+            user = toProtoUser(updatedUser, authUser)
         }
+        message.reply(response)
     }
 
     private fun validateUpdateUserRequest(request: UpdateUserRequest): String? {
