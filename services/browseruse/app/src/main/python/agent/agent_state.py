@@ -1,7 +1,7 @@
 import logging
 from typing import Optional
 from browser_use import Browser
-from llm_factory import LLMFactory
+from .llm_factory import LLMFactory
 
 logger = logging.getLogger(__name__)
 

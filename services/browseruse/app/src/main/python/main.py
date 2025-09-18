@@ -7,11 +7,11 @@ import grpc
 from dotenv import load_dotenv
 from grpc_reflection.v1alpha import reflection
 
-from agent_state import AgentState
-from create_agent import create_agent
-from run_agent import run_agent
-from stop_agent import stop_agent
-from slack_client import SlackClient
+from agent.agent_state import AgentState
+from agent.create_agent import create_agent
+from agent.run_agent import run_agent
+from agent.stop_agent import stop_agent
+from util.slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.services.browseruse.api import agent_service_pb2_grpc as pb2_grpc
 
