@@ -97,7 +97,7 @@ jobs:
             --set-secrets=SLACK_WEBHOOK_ALERTS=SLACK_WEBHOOK_ALERTS:latest \
             --port 8080 \
             --timeout=900 \
-            --memory 2G \
+            --memory 4G \
             --cpu 2
 
       - name: Notify Slack on Success

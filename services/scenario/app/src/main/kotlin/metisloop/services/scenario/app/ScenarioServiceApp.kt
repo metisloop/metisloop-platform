@@ -1,5 +1,7 @@
 package metisloop.services.scenario.app
 
+import com.google.cloud.storage.Storage
+import com.google.cloud.storage.StorageOptions
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
@@ -12,6 +14,7 @@ import metisloop.services.scenario.app.api.verticles.ListScenarioRuns
 import metisloop.services.scenario.app.api.verticles.ListScenarios
 import metisloop.services.scenario.app.api.verticles.RunScenario
 import metisloop.services.scenario.app.api.verticles.StreamScenario
+import metisloop.services.scenario.app.gcs.GcsUrlSigner
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.ScenarioDbConst
 import metisloop.shared.lib.app.App
@@ -23,6 +26,8 @@ import metisloop.shared.tools.db.DbMigrator
 
 class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
+    var gcsClientFactory: () -> Storage = { StorageOptions.getDefaultInstance().service }
+
     override fun beforeApp(cfg: JsonObject) {
         DbMigrator.of(cfg, ScenarioDbConst.SCHEMA).migrate()
     }
@@ -33,7 +38,12 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
 
         val flowServiceClient = registerClient { FlowServiceClient(vertx, cfg) }
         val personaServiceClient = registerClient { PersonaServiceClient(vertx, cfg) }
-        val scenarioContext = ScenarioContext(flowServiceClient, personaServiceClient, daoFactory)
+
+        // Initialize GCS URL signer
+        val gcsUrlSigner = GcsUrlSigner(gcsClientFactory())
+
+        val scenarioContext =
+            ScenarioContext(flowServiceClient, personaServiceClient, daoFactory, gcsUrlSigner)
 
         builder.apply {
             addWorker { RunScenario(scenarioContext) }
@@ -55,4 +65,5 @@ data class ScenarioContext(
     val flowServiceClient: FlowServiceClient,
     val personaServiceClient: PersonaServiceClient,
     val daoFactory: ScenarioDaoFactory,
+    val gcsUrlSigner: GcsUrlSigner,
 )

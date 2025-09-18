@@ -22,7 +22,7 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent.EventCase
 
 @Suppress("unused")
-class StreamScenario(context: ScenarioContext) : BaseVerticle() {
+class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
 
     private val scenarioRunDao = context.daoFactory.createScenarioRunsDao()
 
@@ -224,9 +224,10 @@ class StreamScenario(context: ScenarioContext) : BaseVerticle() {
                     executedAt = metadata.createdAt
                     if (event.hasAssets()) {
                         val eventAssets = event.assets
+                        val signer = context.gcsUrlSigner
                         assets = assets {
-                            recordingUrl = eventAssets.gifUrl
-                            screenshotUrls.addAll(eventAssets.screenshotUrlsList)
+                            recordingUrl = signer.signUrl(eventAssets.gifUrl)
+                            screenshotUrls.addAll(signer.signUrls(eventAssets.screenshotUrlsList))
                             htmlSnapshotUrl = "TODO"
                         }
                     }

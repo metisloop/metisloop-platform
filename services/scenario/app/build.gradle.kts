@@ -14,6 +14,9 @@ dependencies{
     api(project(":services:scenario:api"))
     api(project(":services:scenario:db"))
     api(project(":shared:lib"))
+
+    // GCS for URL signing
+    implementation(libs.google.cloud.storage)
 }
 
 shadowJarConfig {
