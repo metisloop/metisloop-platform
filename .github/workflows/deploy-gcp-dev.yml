@@ -72,7 +72,7 @@ jobs:
 
       - name: Create env file
         run: |
-          echo "PLACE_HOLDER: \"true\"" >> env.yaml
+          echo "BROWSER_AGENT_GCS_BUCKET: \"${{ vars.BROWSER_AGENT_GCS_BUCKET }}\"" >> env.yaml
 
       - name: Deploy to Cloud Run
         run: |
@@ -88,6 +88,7 @@ jobs:
             --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
             --ingress internal-and-cloud-load-balancing \
             --allow-unauthenticated \
+            --env-vars-file=env.yaml \
             --set-secrets=OPENAI_API_KEY=OPENAI_API_KEY:latest \
             --set-secrets=ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest \
             --set-secrets=GROQ_API_KEY=GROQ_API_KEY:latest \

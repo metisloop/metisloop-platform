@@ -194,6 +194,7 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '  OPENAI_API_KEY="$OPENAI_API_KEY" \' >> /app/start.sh && \
     echo '  SLACK_WEBHOOK_NOTIFICATIONS="$SLACK_WEBHOOK_NOTIFICATIONS" \' >> /app/start.sh && \
     echo '  SLACK_WEBHOOK_ALERTS="$SLACK_WEBHOOK_ALERTS" \' >> /app/start.sh && \
+    echo '  BROWSER_AGENT_GCS_BUCKET="$BROWSER_AGENT_GCS_BUCKET" \' >> /app/start.sh && \
     echo '  bash -c "cd /app/browseruse && /app/browseruse-venv/bin/python /app/browseruse/main.py" \' >> /app/start.sh && \
     echo '  2>&1 | tee /var/log/browseruse.log &' >> /app/start.sh && \
     echo 'BROWSERUSE_PID=$!' >> /app/start.sh && \

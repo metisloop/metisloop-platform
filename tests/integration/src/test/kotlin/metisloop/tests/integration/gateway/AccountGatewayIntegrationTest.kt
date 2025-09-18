@@ -7,6 +7,7 @@ import com.clerk.backend_api.models.operations.GetUserResponse
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Optional
+import metisloop.gateways.metis.api.Organization
 import metisloop.gateways.metis.api.User.UserStatus
 import metisloop.gateways.metis.api.UserRole
 import metisloop.gateways.metis.api.getOrganizationRequest
@@ -189,6 +190,10 @@ class AccountGatewayIntegrationTest {
             assertTrue(updateOrgResponse.hasOrganization())
             assertEquals(newOrgName, updateOrgResponse.organization.name)
             assertEquals(newOrgDomain, updateOrgResponse.organization.domain)
+            assertEquals(
+                Organization.OnboardingStatus.ONBOARDING_STATUS_COMPLETED,
+                updateOrgResponse.organization.onboardingStatus,
+            )
 
             // Test 7: Create a second user in the same organization
             val secondUserSubId = "auth0|second_user_67890"
