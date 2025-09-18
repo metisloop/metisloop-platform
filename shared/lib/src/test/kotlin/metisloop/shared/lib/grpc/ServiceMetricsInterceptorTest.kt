@@ -14,23 +14,24 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import metisloop.shared.lib.MockFactory
+import metisloop.shared.lib.server.ServerMetricsInterceptor
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class ServiceMetricsInterceptorTest {
 
-    private lateinit var interceptor: ServiceMetricsInterceptor
+    private lateinit var interceptor: ServerMetricsInterceptor
 
     @BeforeEach
     fun setUp() {
-        interceptor = ServiceMetricsInterceptor()
+        interceptor = ServerMetricsInterceptor()
     }
 
     @Test
     fun `should create interceptor successfully`() {
         assertNotNull(interceptor)
         assertNotNull(interceptor.logger)
-        assertEquals("metisloop.shared.lib.grpc.ServiceMetricsInterceptor", interceptor.logger.name)
+        assertEquals(ServerMetricsInterceptor::class.java.canonicalName, interceptor.logger.name)
     }
 
     @Test

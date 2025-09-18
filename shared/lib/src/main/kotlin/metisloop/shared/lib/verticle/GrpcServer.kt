@@ -13,10 +13,8 @@ import kotlin.collections.forEach
 import kotlin.jvm.java
 import org.slf4j.LoggerFactory
 
-class GrpcServerVerticle(
-    val services: List<BindableService>,
-    val interceptors: List<ServerInterceptor>,
-) : CoroutineVerticle() {
+class GrpcServer(val services: List<BindableService>, val interceptors: List<ServerInterceptor>) :
+    CoroutineVerticle() {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
     private var server: VertxServer? = null

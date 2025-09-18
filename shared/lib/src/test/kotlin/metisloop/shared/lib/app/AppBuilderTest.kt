@@ -9,6 +9,7 @@ import io.vertx.junit5.VertxExtension
 import io.vertx.junit5.VertxTestContext
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import metisloop.shared.lib.verticle.GrpcServer
 import metisloop.shared.lib.verticle.TestVerticle
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -67,7 +68,7 @@ class ApplicationBuilderTest {
         // Verify that a GrpcServerVerticle was added to the event loop verticles
         val grpcVerticles =
             builder.verticleDeployer.eventLoopVerticles.filter {
-                it.type.simpleName == "GrpcServerVerticle"
+                it.type.simpleName == GrpcServer::class.simpleName
             }
         assertEquals(1, grpcVerticles.size)
     }
@@ -85,7 +86,7 @@ class ApplicationBuilderTest {
         // Verify that a GrpcServerVerticle was created (which means interceptors were processed)
         val grpcVerticles =
             builder.verticleDeployer.eventLoopVerticles.filter {
-                it.type.simpleName == "GrpcServerVerticle"
+                it.type.simpleName == GrpcServer::class.simpleName
             }
         assertEquals(1, grpcVerticles.size)
     }

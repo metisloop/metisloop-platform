@@ -1,4 +1,4 @@
-package metisloop.shared.lib.grpc
+package metisloop.shared.lib.server
 
 import com.google.common.base.Stopwatch
 import io.grpc.ForwardingServerCall
@@ -13,8 +13,8 @@ import metisloop.shared.lib.ext.getValue
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-class ServiceMetricsInterceptor : ServerInterceptor {
-    val logger: Logger = LoggerFactory.getLogger(ServiceMetricsInterceptor::class.java)
+class ServerMetricsInterceptor : ServerInterceptor {
+    val logger: Logger = LoggerFactory.getLogger(ServerMetricsInterceptor::class.java)
 
     override fun <ReqT : Any, RespT : Any> interceptCall(
         call: ServerCall<ReqT, RespT>,

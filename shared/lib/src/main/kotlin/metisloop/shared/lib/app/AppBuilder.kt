@@ -1,13 +1,15 @@
 package metisloop.shared.lib.app
 
+import com.google.protobuf.GeneratedMessage
 import io.grpc.BindableService
 import io.grpc.ServerInterceptor
 import io.vertx.core.Verticle
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import kotlinx.coroutines.runBlocking
-import metisloop.shared.lib.grpc.ServiceMetricsInterceptor
-import metisloop.shared.lib.verticle.GrpcServerVerticle
+import metisloop.shared.lib.codec.PassThroughCodec
+import metisloop.shared.lib.server.ServerMetricsInterceptor
+import metisloop.shared.lib.verticle.GrpcServer
 import metisloop.shared.lib.verticle.VerticleDeployer
 import org.slf4j.LoggerFactory
 
@@ -40,10 +42,29 @@ class AppBuilder private constructor(private val vertx: Vertx, val defaultConfig
     }
 
     fun start() = runBlocking {
+        logger.info("Registering Event Bus Codec")
+        registerCodec()
+
         if (grpcServices.isNotEmpty()) {
-            grpcInterceptors += ServiceMetricsInterceptor()
-            verticleDeployer.addEventLoop { GrpcServerVerticle(grpcServices, grpcInterceptors) }
+            logger.info("Starting Grpc Server with ${grpcServices.size} services")
+            grpcInterceptors += ServerMetricsInterceptor()
+            verticleDeployer.addEventLoop { GrpcServer(grpcServices, grpcInterceptors) }
         }
+
+        logger.info("Deploying all verticles")
         verticleDeployer.deployAll()
+    }
+
+    private fun registerCodec() {
+        val eventBus = vertx.eventBus()
+        val passthroughCodec = PassThroughCodec<GeneratedMessage>()
+        eventBus.registerCodec(passthroughCodec)
+        eventBus.codecSelector { type ->
+            if (GeneratedMessage::class.java.isAssignableFrom(type::class.java)) {
+                passthroughCodec.name()
+            } else {
+                null
+            }
+        }
     }
 }
