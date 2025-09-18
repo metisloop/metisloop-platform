@@ -58,13 +58,14 @@ class AccountGateway(val eventBus: EventBus) :
             onError = { errorStatus -> updateUserResponse { this.status = errorStatus } },
         )
 
-    override suspend fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse =
-        sendAndReceiveSafely(
+    override suspend fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse {
+        return sendAndReceiveSafely(
             eventBus,
             getOrganizationAddress,
             request,
             onError = { errorStatus -> getOrganizationResponse { this.status = errorStatus } },
         )
+    }
 
     override suspend fun updateOrganization(
         request: UpdateOrganizationRequest

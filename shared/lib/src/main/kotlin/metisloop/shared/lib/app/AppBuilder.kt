@@ -8,7 +8,7 @@ import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import kotlinx.coroutines.runBlocking
 import metisloop.shared.lib.codec.PassThroughCodec
-import metisloop.shared.lib.server.ServerMetricsInterceptor
+import metisloop.shared.lib.server.MetricsInterceptor
 import metisloop.shared.lib.verticle.GrpcServer
 import metisloop.shared.lib.verticle.VerticleDeployer
 import org.slf4j.LoggerFactory
@@ -47,7 +47,7 @@ class AppBuilder private constructor(private val vertx: Vertx, val defaultConfig
 
         if (grpcServices.isNotEmpty()) {
             logger.info("Starting Grpc Server with ${grpcServices.size} services")
-            grpcInterceptors += ServerMetricsInterceptor()
+            grpcInterceptors += MetricsInterceptor()
             verticleDeployer.addEventLoop { GrpcServer(grpcServices, grpcInterceptors) }
         }
 

@@ -29,6 +29,7 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
+import metisloop.shared.lib.server.GatewayAuthInterceptor
 
 class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
@@ -56,6 +57,7 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
             addWorker { CreateScenarioGateway(context) }
             addWorker { RunScenarioGateway(context) }
 
+            addGrpcInterceptor(GatewayAuthInterceptor())
             addGrpcService(AccountGateway(vertx.eventBus()))
             addGrpcService(PersonaGateway(vertx.eventBus()))
             addGrpcService(ScenarioGateway(vertx.eventBus()))

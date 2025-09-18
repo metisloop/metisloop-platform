@@ -18,6 +18,11 @@ fun internalErrorStatus(message: String = "Internal Error") = responseStatus {
     errorMessage = message
 }
 
+fun unauthenticatedStatus(message: String = "Authentication required") = responseStatus {
+    code = ResponseStatus.StatusCode.STATUS_CODE_UNAUTHENTICATED
+    errorMessage = message
+}
+
 fun successStatus() = responseStatus { code = ResponseStatus.StatusCode.STATUS_CODE_SUCCESS }
 
 fun ResponseStatus.isSuccess() = code == ResponseStatus.StatusCode.STATUS_CODE_SUCCESS

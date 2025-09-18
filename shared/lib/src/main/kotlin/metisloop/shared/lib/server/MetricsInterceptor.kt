@@ -13,8 +13,8 @@ import metisloop.shared.lib.ext.getValue
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-class ServerMetricsInterceptor : ServerInterceptor {
-    val logger: Logger = LoggerFactory.getLogger(ServerMetricsInterceptor::class.java)
+class MetricsInterceptor : ServerInterceptor {
+    val logger: Logger = LoggerFactory.getLogger(MetricsInterceptor::class.java)
 
     override fun <ReqT : Any, RespT : Any> interceptCall(
         call: ServerCall<ReqT, RespT>,
