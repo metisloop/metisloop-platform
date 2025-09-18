@@ -5,8 +5,8 @@ from typing import Optional
 import grpc
 from browser_use import Agent, Tools
 
-from agent_state import AgentState
-from slack_client import SlackClient
+from .agent_state import AgentState
+from util.slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
 
