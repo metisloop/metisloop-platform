@@ -69,12 +69,10 @@ class GCSClient:
             # Upload file
             blob.upload_from_filename(str(file_path), content_type=content_type)
 
-            # Make blob publicly accessible
-            blob.make_public()
-
-            public_url = blob.public_url
-            logger.info(f"Successfully uploaded {file_path} to GCS: {public_url}")
-            return public_url
+            # Return full GCS URL for signed URL generation downstream
+            gcs_url = f"gs://{self.bucket_name}/{gcs_path}"
+            logger.info(f"Successfully uploaded {file_path} to GCS: {gcs_url}")
+            return gcs_url
 
         except Exception as e:
             logger.error(f"Failed to upload {file_path} to GCS: {e}")
@@ -102,12 +100,10 @@ class GCSClient:
             # Upload bytes data
             blob.upload_from_string(data, content_type=content_type)
 
-            # Make blob publicly accessible
-            blob.make_public()
-
-            public_url = blob.public_url
-            logger.info(f"Successfully uploaded bytes data to GCS: {public_url}")
-            return public_url
+            # Return full GCS URL for signed URL generation downstream
+            gcs_url = f"gs://{self.bucket_name}/{gcs_path}"
+            logger.info(f"Successfully uploaded bytes data to GCS: {gcs_url}")
+            return gcs_url
 
         except Exception as e:
             logger.error(f"Failed to upload bytes data to GCS: {e}")

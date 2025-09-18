@@ -137,7 +137,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
 
                             if use_gcs:
                                 # Upload directly to GCS without saving to disk
-                                gcs_path = f"{session_id}/{run_id}/{screenshot_filename}"
+                                gcs_path = f"assets/{session_id}/{run_id}/{screenshot_filename}"
                                 gcs_url = gcs_client.upload_bytes(screenshot_bytes, gcs_path, "image/png")
                                 if gcs_url:
                                     screenshot_url = gcs_url
@@ -150,7 +150,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
                                 screenshot_path = assets_dir / screenshot_filename
                                 with open(screenshot_path, "wb") as f:
                                     f.write(screenshot_bytes)
-                                screenshot_url = f"{session_id}/{run_id}/{screenshot_filename}"
+                                screenshot_url = f"assets/{session_id}/{run_id}/{screenshot_filename}"
                                 logger.info(f"Saved screenshot to: {screenshot_path}")
 
                             if screenshot_url:  # Only add if we have a valid URL
@@ -198,7 +198,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
             if gif_path.exists():
                 if use_gcs:
                     # Upload GIF to GCS and delete local file
-                    gcs_path = f"{session_id}/{run_id}/agent_run.gif"
+                    gcs_path = f"assets/{session_id}/{run_id}/agent_run.gif"
                     gcs_url = gcs_client.upload_file(gif_path, gcs_path, "image/gif")
                     if gcs_url:
                         gif_url = gcs_url
@@ -212,11 +212,11 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
                     else:
                         # Keep local file as fallback if GCS upload fails
                         logger.error("GCS GIF upload failed, keeping local file")
-                        gif_url = f"{session_id}/{run_id}/agent_run.gif"
+                        gif_url = f"assets/{session_id}/{run_id}/agent_run.gif"
                         logger.info(f"Using local GIF path: {gif_path}")
                 else:
                     # Use local path when GCS not configured
-                    gif_url = f"{session_id}/{run_id}/agent_run.gif"
+                    gif_url = f"assets/{session_id}/{run_id}/agent_run.gif"
                     logger.info(f"GIF generated at: {gif_path}")
 
                 step_history_builder["gif_url"] = gif_url
