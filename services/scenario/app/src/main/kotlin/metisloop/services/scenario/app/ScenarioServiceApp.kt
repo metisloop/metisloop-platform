@@ -65,5 +65,5 @@ data class ScenarioContext(
     val flowServiceClient: FlowServiceClient,
     val personaServiceClient: PersonaServiceClient,
     val daoFactory: ScenarioDaoFactory,
-    val gcsUrlSigner: GcsUrlSigner?,
+    val gcsUrlSigner: GcsUrlSigner,
 )
