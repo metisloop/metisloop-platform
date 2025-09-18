@@ -91,10 +91,11 @@ class AccountGatewayIntegrationTest {
 
             testHarness.startMetisGateway()
 
+            val newUserSubId = "auth0|new_user_12345"
             val gatewayClient = testHarness.createMetisGatewayClient()
 
             // Test 1: Login with new user (should create new user and organization)
-            val newUserSubId = "auth0|new_user_12345"
+
             val loginResponse1 =
                 gatewayClient.loginUser(loginUserRequest { this.subId = newUserSubId })
 
@@ -122,6 +123,9 @@ class AccountGatewayIntegrationTest {
             val userId = newUser.id
             val organizationId = newOrganization.id
 
+            // Set the user ID for subsequent authenticated calls
+            val authenticatedClient = gatewayClient.withUserId(userId)
+
             // Test 2: Login with same user again (should return existing user)
             val loginResponse2 =
                 gatewayClient.loginUser(loginUserRequest { this.subId = newUserSubId })
@@ -136,7 +140,7 @@ class AccountGatewayIntegrationTest {
             assertEquals(newUserSubId, loginResponse2.user.subId)
 
             // Test 3: Get user by ID
-            val getUserResponse = gatewayClient.getUser(getUserRequest { this.id = userId })
+            val getUserResponse = authenticatedClient.getUser(getUserRequest { this.id = userId })
 
             getUserResponse.status.requireSuccess("GetUser failed")
             assertTrue(getUserResponse.hasUser())
@@ -145,7 +149,7 @@ class AccountGatewayIntegrationTest {
 
             // Test 4: Update user role
             val updateUserResponse =
-                gatewayClient.updateUser(
+                authenticatedClient.updateUser(
                     updateUserRequest {
                         this.userId = userId
                         this.updates =
@@ -162,7 +166,9 @@ class AccountGatewayIntegrationTest {
 
             // Test 5: Get organization by ID
             val getOrgResponse =
-                gatewayClient.getOrganization(getOrganizationRequest { this.id = organizationId })
+                authenticatedClient.getOrganization(
+                    getOrganizationRequest { this.id = organizationId }
+                )
 
             getOrgResponse.status.requireSuccess("GetOrganization failed")
             assertTrue(getOrgResponse.hasOrganization())
@@ -172,7 +178,7 @@ class AccountGatewayIntegrationTest {
             val newOrgName = "Updated Test Organization"
             val newOrgDomain = "updated-test.com"
             val updateOrgResponse =
-                gatewayClient.updateOrganization(
+                authenticatedClient.updateOrganization(
                     updateOrganizationRequest {
                         this.organizationId = organizationId
                         this.updates =
@@ -210,7 +216,7 @@ class AccountGatewayIntegrationTest {
 
             // Test 8: List organization users (should show only one user per org)
             val listUsersResponse1 =
-                gatewayClient.listOrganizationUsers(
+                authenticatedClient.listOrganizationUsers(
                     listOrganizationUsersRequest { this.organizationId = organizationId }
                 )
 
@@ -218,8 +224,9 @@ class AccountGatewayIntegrationTest {
             assertEquals(1, listUsersResponse1.usersList.size)
             assertEquals(userId, listUsersResponse1.usersList[0].id)
 
+            val secondUserAuthClient = gatewayClient.withUserId(secondUserId)
             val listUsersResponse2 =
-                gatewayClient.listOrganizationUsers(
+                secondUserAuthClient.listOrganizationUsers(
                     listOrganizationUsersRequest { this.organizationId = secondUserOrgId }
                 )
 
@@ -244,15 +251,21 @@ class AccountGatewayIntegrationTest {
 
         val gatewayClient = testHarness.createMetisGatewayClient()
 
+        // First login to get a user ID for authentication
+        val testUserSubId = "auth0|new_user_12345"
+        val loginResponse = gatewayClient.loginUser(loginUserRequest { this.subId = testUserSubId })
+        loginResponse.status.requireSuccess("LoginUser failed")
+        val authenticatedClient = gatewayClient.withUserId(loginResponse.user.id)
+
         // Test 1: Get non-existent user
         val getNonExistentUserResponse =
-            gatewayClient.getUser(getUserRequest { this.id = "non-existent-user-id" })
+            authenticatedClient.getUser(getUserRequest { this.id = "non-existent-user-id" })
 
         assertFalse(getNonExistentUserResponse.status.isSuccess())
 
         // Test 2: Update non-existent user
         val updateNonExistentUserResponse =
-            gatewayClient.updateUser(
+            authenticatedClient.updateUser(
                 updateUserRequest {
                     this.userId = "non-existent-user-id"
                     this.updates =
@@ -264,7 +277,7 @@ class AccountGatewayIntegrationTest {
 
         // Test 3: Get non-existent organization
         val getNonExistentOrgResponse =
-            gatewayClient.getOrganization(
+            authenticatedClient.getOrganization(
                 getOrganizationRequest { this.id = "non-existent-org-id" }
             )
 
@@ -272,7 +285,7 @@ class AccountGatewayIntegrationTest {
 
         // Test 4: Update non-existent organization
         val updateNonExistentOrgResponse =
-            gatewayClient.updateOrganization(
+            authenticatedClient.updateOrganization(
                 updateOrganizationRequest {
                     this.organizationId = "non-existent-org-id"
                     this.updates = this.updates.toBuilder().apply { name = "New Name" }.build()
@@ -283,7 +296,7 @@ class AccountGatewayIntegrationTest {
 
         // Test 5: List users for non-existent organization
         val listUsersNonExistentOrgResponse =
-            gatewayClient.listOrganizationUsers(
+            authenticatedClient.listOrganizationUsers(
                 listOrganizationUsersRequest { this.organizationId = "non-existent-org-id" }
             )
 

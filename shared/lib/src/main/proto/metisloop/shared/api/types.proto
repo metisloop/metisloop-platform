@@ -14,5 +14,6 @@ message ResponseStatus {
     STATUS_CODE_NOT_FOUND = 2;
     STATUS_CODE_VALIDATION_ERROR = 3;
     STATUS_CODE_INTERNAL_ERROR = 4; // general server error
+    STATUS_CODE_UNAUTHENTICATED = 5; // missing or invalid authentication
   }
 }

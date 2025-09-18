@@ -145,7 +145,10 @@ class ScenarioStreamingIntegrationTest {
 
             testHarness.startMetisGateway()
 
-            val gatewayClient = testHarness.createMetisGatewayClient()
+            val gatewayClient =
+                testHarness
+                    .createMetisGatewayClient()
+                    .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
 
             // Create a persona for the scenario
             val personaResponse =

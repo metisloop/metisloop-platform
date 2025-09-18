@@ -21,16 +21,20 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toKotlinDuration
 import kotlinx.coroutines.launch
+import metisloop.shared.lib.ResponseStatusError
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.AppManifest
 import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.ext.notFoundStatus
 import metisloop.shared.lib.ext.validationFailedStatus
+import metisloop.shared.lib.lang.InternalErrorException
 import metisloop.shared.lib.lang.NotFoundException
+import metisloop.shared.lib.lang.ResponseStatusException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.responseStatusError
 import org.slf4j.LoggerFactory
 
+@Suppress("", "UNCHECKED_CAST")
 abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleContext.DEFAULT) :
     CoroutineVerticle() {
     private val logger = LoggerFactory.getLogger(this::class.java)
@@ -90,6 +94,12 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
                     }
                     is NotFoundException -> {
                         responseStatusError { this.status = notFoundStatus(te.message!!) }
+                    }
+                    is InternalErrorException -> {
+                        responseStatusError { this.status = internalErrorStatus(te.message!!) }
+                    }
+                    is ResponseStatusException -> {
+                        responseStatusError { this.status = te.errorStatus }
                     }
                     else -> {
                         logError("Unexpected exception received", e)
@@ -231,7 +241,13 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
     protected suspend fun <RES : GeneratedMessage> request(
         address: String,
         request: GeneratedMessage,
-    ): RES = vertx.eventBus().request<RES>(address, request).coAwait().body()
+    ): RES {
+        val response = vertx.eventBus().request<GeneratedMessage>(address, request).coAwait().body()
+        if (response is ResponseStatusError) {
+            throw ResponseStatusException(response.status)
+        }
+        return response as RES
+    }
 
     protected fun send(address: String, request: GeneratedMessage) {
         vertx.eventBus().send(address, request)

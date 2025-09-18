@@ -28,6 +28,12 @@ abstract class AppClient(private val vertx: Vertx) : AutoCloseable {
         return channel
     }
 
+    fun createMetadata(key: String, value: String) =
+        io.grpc.Metadata().apply {
+            val key = io.grpc.Metadata.Key.of(key, io.grpc.Metadata.ASCII_STRING_MARSHALLER)
+            put(key, value)
+        }
+
     override fun close() {
         runBlocking {
             channel.shutdown()

@@ -1,7 +1,9 @@
 package metisloop.gateways.metis.api
 
+import io.grpc.stub.MetadataUtils.newAttachHeadersInterceptor
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
+import metisloop.shared.lib.SharedConst.Headers.GATEWAY_USER_ID_HEADER
 import metisloop.shared.lib.app.AppClient
 
 class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
@@ -10,56 +12,73 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channel =
         createChannel(channelConfig.getString("host"), channelConfig.getInteger("port"))
 
-    private val personaGateway: PersonaGatewayGrpc.PersonaGatewayBlockingStub =
+    private var basePersonaGateway: PersonaGatewayGrpc.PersonaGatewayBlockingStub =
         PersonaGatewayGrpc.newBlockingStub(channel)
 
-    private val scenarioGateway: ScenarioGatewayGrpc.ScenarioGatewayBlockingStub =
+    private var baseScenarioGateway: ScenarioGatewayGrpc.ScenarioGatewayBlockingStub =
         ScenarioGatewayGrpc.newBlockingStub(channel)
 
-    private val accountGateway: AccountGatewayGrpc.AccountGatewayBlockingStub =
+    private var baseAccountGateway: AccountGatewayGrpc.AccountGatewayBlockingStub =
         AccountGatewayGrpc.newBlockingStub(channel)
 
+    fun withUserId(userId: String): MetisGatewayClient {
+        this.basePersonaGateway =
+            basePersonaGateway.withInterceptors(
+                newAttachHeadersInterceptor(createMetadata(GATEWAY_USER_ID_HEADER, userId))
+            )
+        this.baseScenarioGateway =
+            baseScenarioGateway.withInterceptors(
+                newAttachHeadersInterceptor(createMetadata(GATEWAY_USER_ID_HEADER, userId))
+            )
+        this.baseAccountGateway =
+            baseAccountGateway.withInterceptors(
+                newAttachHeadersInterceptor(createMetadata(GATEWAY_USER_ID_HEADER, userId))
+            )
+        return this
+    }
+
     fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
-        personaGateway.createPersona(request)
+        basePersonaGateway.createPersona(request)
 
     fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
-        personaGateway.getPersona(request)
+        basePersonaGateway.getPersona(request)
 
     fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
-        personaGateway.deletePersona(request)
+        basePersonaGateway.deletePersona(request)
 
     fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
-        personaGateway.listPersonas(request)
+        basePersonaGateway.listPersonas(request)
 
     fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
-        scenarioGateway.createScenario(request)
+        baseScenarioGateway.createScenario(request)
 
     fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
-        scenarioGateway.listScenarios(request)
+        baseScenarioGateway.listScenarios(request)
 
     fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
-        scenarioGateway.runScenario(request)
+        baseScenarioGateway.runScenario(request)
 
     fun listScenarioRuns(request: ListScenarioRunsRequest): ListScenarioRunsResponse =
-        scenarioGateway.listScenarioRuns(request)
+        baseScenarioGateway.listScenarioRuns(request)
 
     fun streamScenarioRun(request: StreamScenarioRunRequest): Iterator<ScenarioRunEvent> =
-        scenarioGateway.streamScenarioRun(request)
+        baseScenarioGateway.streamScenarioRun(request)
 
-    fun loginUser(request: LoginUserRequest): LoginUserResponse = accountGateway.loginUser(request)
+    fun loginUser(request: LoginUserRequest): LoginUserResponse =
+        baseAccountGateway.loginUser(request)
 
-    fun getUser(request: GetUserRequest): GetUserResponse = accountGateway.getUser(request)
+    fun getUser(request: GetUserRequest): GetUserResponse = baseAccountGateway.getUser(request)
 
     fun updateUser(request: UpdateUserRequest): UpdateUserResponse =
-        accountGateway.updateUser(request)
+        baseAccountGateway.updateUser(request)
 
     fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse =
-        accountGateway.getOrganization(request)
+        baseAccountGateway.getOrganization(request)
 
     fun updateOrganization(request: UpdateOrganizationRequest): UpdateOrganizationResponse =
-        accountGateway.updateOrganization(request)
+        baseAccountGateway.updateOrganization(request)
 
     fun listOrganizationUsers(
         request: ListOrganizationUsersRequest
-    ): ListOrganizationUsersResponse = accountGateway.listOrganizationUsers(request)
+    ): ListOrganizationUsersResponse = baseAccountGateway.listOrganizationUsers(request)
 }

@@ -1,5 +1,12 @@
 package metisloop.tests.integration.gateway
 
+import com.clerk.backend_api.Clerk
+import com.clerk.backend_api.models.components.EmailAddress
+import com.clerk.backend_api.models.components.User
+import com.clerk.backend_api.models.operations.GetUserResponse
+import io.mockk.every
+import io.mockk.mockk
+import java.util.Optional
 import metisloop.gateways.metis.api.Trait
 import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.deletePersonaRequest
@@ -17,6 +24,28 @@ import org.junit.jupiter.api.Test
 
 class PersonaGatewayIntegrationTest {
 
+    private fun createMockClerk(): Clerk {
+        val mockClerk = mockk<Clerk>()
+        val mockUsers = mockk<com.clerk.backend_api.Users>()
+
+        every { mockClerk.users() } returns mockUsers
+
+        val mockUser = mockk<User>()
+        every { mockUser.id() } returns "user_test"
+        every { mockUser.firstName() } returns Optional.of("Test")
+        every { mockUser.lastName() } returns Optional.of("User")
+
+        val mockEmail = mockk<EmailAddress>()
+        every { mockEmail.emailAddress() } returns "test@example.com"
+        every { mockUser.emailAddresses() } returns listOf(mockEmail)
+
+        val mockResponse = mockk<GetUserResponse>()
+        every { mockResponse.user() } returns Optional.of(mockUser)
+        every { mockUsers.get("auth0|test_user_login") } returns mockResponse
+
+        return mockClerk
+    }
+
     @Test
     fun `should successfully create, get, list, and delete persona through gateway`() =
         testSafely { testHarness ->
@@ -30,7 +59,10 @@ class PersonaGatewayIntegrationTest {
 
             testHarness.startMetisGateway()
 
-            val gatewayClient = testHarness.createMetisGatewayClient()
+            val gatewayClient =
+                testHarness
+                    .createMetisGatewayClient()
+                    .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
 
             // Test 0: Try to create a persona without traits (should fail validation)
             val createWithoutTraitsResponse =
@@ -155,4 +187,78 @@ class PersonaGatewayIntegrationTest {
             finalListResponse.status.requireSuccess("Final List Personas failed")
             Assertions.assertTrue(finalListResponse.personasList.isEmpty())
         }
+
+    @Test
+    fun `should reject requests without authentication header`() = testSafely { testHarness ->
+        // Setup: Start database and services
+        val dbCredentials = testHarness.startDatabase()
+
+        testHarness.startPersonaService(PERSONA_SERVICE_PORT, createDbConfigStore(dbCredentials))
+
+        testHarness.startMetisGateway()
+
+        // Create client WITHOUT setting user ID - this should fail authentication
+        val unauthenticatedClient = testHarness.createMetisGatewayClient()
+
+        // Test: Try to list personas without authentication header
+        try {
+            unauthenticatedClient.listPersonas(listPersonasRequest {})
+            Assertions.fail<String>("Expected authentication to fail, but request succeeded")
+        } catch (e: Exception) {
+            // Expected - should get UNAUTHENTICATED status
+            Assertions.assertTrue(
+                e.message?.contains("UNAUTHENTICATED") == true,
+                "Expected UNAUTHENTICATED error, got: ${e.message}",
+            )
+        }
+
+        // Test: Try to create persona without authentication header
+        try {
+            unauthenticatedClient.createPersona(
+                createPersonaRequest {
+                    this.name = "Test User"
+                    this.role = "Software Engineer"
+                    this.traits.add(Trait.TRAIT_TECH_SAVVY)
+                }
+            )
+            Assertions.fail<String>("Expected authentication to fail, but request succeeded")
+        } catch (e: Exception) {
+            // Expected - should get UNAUTHENTICATED status
+            Assertions.assertTrue(
+                e.message?.contains("UNAUTHENTICATED") == true,
+                "Expected UNAUTHENTICATED error, got: ${e.message}",
+            )
+        }
+    }
+
+    @Test
+    fun `should allow LoginUser without authentication header`() = testSafely { testHarness ->
+        // Setup: Start database and services
+        val dbCredentials = testHarness.startDatabase()
+        val mockClerk = createMockClerk()
+
+        testHarness.startAccountService(
+            metisloop.test.shared.ACCOUNT_SERVICE_PORT,
+            mockClerk,
+            createDbConfigStore(dbCredentials),
+        )
+
+        testHarness.startMetisGateway()
+
+        // Create client WITHOUT setting user ID - LoginUser should still work
+        val unauthenticatedClient = testHarness.createMetisGatewayClient()
+
+        // Test: LoginUser should work without authentication header
+        val loginResponse =
+            unauthenticatedClient.loginUser(
+                metisloop.gateways.metis.api.loginUserRequest {
+                    this.subId = "auth0|test_user_login"
+                }
+            )
+
+        // Should succeed
+        loginResponse.status.requireSuccess("LoginUser should work without authentication")
+        Assertions.assertTrue(loginResponse.hasUser())
+        Assertions.assertTrue(loginResponse.hasOrganization())
+    }
 }

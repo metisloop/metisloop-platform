@@ -20,4 +20,9 @@ object SharedConst {
 
         const val APP_NAME = "APP_NAME"
     }
+
+    object Headers {
+        const val GATEWAY_USER_ID_HEADER = "metis-user-id"
+        const val SERVICE_USER_ID_HEADER = "user-id"
+    }
 }
