@@ -13,6 +13,7 @@ import metisloop.shared.api.ResponseStatus
 import metisloop.shared.lib.ResponseStatusError
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.ext.internalErrorStatus
+import metisloop.shared.lib.server.UserAuthInterceptor
 import metisloop.shared.lib.unsubscribeStream
 import metisloop.shared.lib.verticle.alertSlack
 import org.slf4j.Logger
@@ -61,6 +62,8 @@ suspend inline fun <REQ, reified RES> sendAndReceiveSafely(
     timeout: Duration = 30.seconds,
 ): RES {
     return try {
+
+        val userId = UserAuthInterceptor.USER_ID_CTX_KEY.get()
         val options = DeliveryOptions().setSendTimeout(timeout.inWholeMilliseconds)
         when (val response = eventBus.request<Any>(address, request, options).coAwait().body()) {
             is RES -> response
