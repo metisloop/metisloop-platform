@@ -225,9 +225,12 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                     if (event.hasAssets()) {
                         val eventAssets = event.assets
                         assets = assets {
-                            recordingUrl = context.gcsUrlSigner.signUrl(eventAssets.gifUrl)
+                            recordingUrl =
+                                context.gcsUrlSigner?.signUrl(eventAssets.gifUrl)
+                                    ?: eventAssets.gifUrl
                             screenshotUrls.addAll(
-                                context.gcsUrlSigner.signUrls(eventAssets.screenshotUrlsList)
+                                context.gcsUrlSigner?.signUrls(eventAssets.screenshotUrlsList)
+                                    ?: eventAssets.screenshotUrlsList
                             )
                             htmlSnapshotUrl = "TODO"
                         }

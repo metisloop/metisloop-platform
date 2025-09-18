@@ -3,55 +3,42 @@ package metisloop.services.scenario.app.gcs
 import com.google.cloud.storage.Storage
 import java.time.Duration
 import java.util.concurrent.TimeUnit
+import org.slf4j.LoggerFactory
 
-interface GcsUrlSigner {
-    fun signUrl(gcsUrl: String): String
-
-    fun signUrls(gcsUrls: List<String>): List<String>
-}
-
-class DefaultGcsUrlSigner(
+class GcsUrlSigner(
     private val storage: Storage,
-    private val bucketName: String,
-    private val expiration: Duration = Duration.ofDays(1),
-) : GcsUrlSigner {
+    private val defaultExpiration: Duration = Duration.ofDays(1),
+) {
 
-    override fun signUrl(gcsUrl: String): String {
+    private val logger = LoggerFactory.getLogger(this::class.java)
+
+    fun signUrl(gcsUrl: String, expiration: Duration = defaultExpiration): String {
         if (!gcsUrl.startsWith("gs://")) {
             return gcsUrl
         }
-
         return try {
-            val blobName = extractBlobName(gcsUrl)
-            val blob = storage.get(bucketName, blobName) ?: return gcsUrl
-
-            val signedUrl = blob.signUrl(expiration.toMillis(), TimeUnit.MILLISECONDS)
-            signedUrl.toString()
+            val (bucket, blobName) = parseGcsUrl(gcsUrl)
+            val blob = storage.get(bucket, blobName) ?: return gcsUrl
+            blob.signUrl(expiration.toMillis(), TimeUnit.MILLISECONDS).toString()
         } catch (e: Exception) {
-            // Log error and return original URL as fallback
-            e.printStackTrace()
+            logger.error("error signing url :$gcsUrl", e)
             gcsUrl
         }
     }
 
-    override fun signUrls(gcsUrls: List<String>): List<String> {
-        return gcsUrls.map { signUrl(it) }
+    fun signUrls(gcsUrls: List<String>, expiration: Duration = defaultExpiration): List<String> {
+        return gcsUrls.map { signUrl(it, expiration) }
     }
 
-    private fun extractBlobName(gcsUrl: String): String {
-        // Extract blob name from gs://bucket-name/path/to/blob
+    private fun parseGcsUrl(gcsUrl: String): Pair<String, String> {
+        // Format: gs://bucket-name/path/to/blob
         val withoutProtocol = gcsUrl.removePrefix("gs://")
         val firstSlashIndex = withoutProtocol.indexOf('/')
-        return if (firstSlashIndex > 0) {
-            withoutProtocol.substring(firstSlashIndex + 1)
-        } else {
+        if (firstSlashIndex <= 0) {
             throw IllegalArgumentException("Invalid GCS URL format: $gcsUrl")
         }
+        val bucket = withoutProtocol.take(firstSlashIndex)
+        val blob = withoutProtocol.substring(firstSlashIndex + 1)
+        return bucket to blob
     }
-}
-
-class NoOpGcsUrlSigner : GcsUrlSigner {
-    override fun signUrl(gcsUrl: String): String = gcsUrl
-
-    override fun signUrls(gcsUrls: List<String>): List<String> = gcsUrls
 }

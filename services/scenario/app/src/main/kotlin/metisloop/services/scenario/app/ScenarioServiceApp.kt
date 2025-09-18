@@ -14,9 +14,7 @@ import metisloop.services.scenario.app.api.verticles.ListScenarioRuns
 import metisloop.services.scenario.app.api.verticles.ListScenarios
 import metisloop.services.scenario.app.api.verticles.RunScenario
 import metisloop.services.scenario.app.api.verticles.StreamScenario
-import metisloop.services.scenario.app.gcs.DefaultGcsUrlSigner
 import metisloop.services.scenario.app.gcs.GcsUrlSigner
-import metisloop.services.scenario.app.gcs.NoOpGcsUrlSigner
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.ScenarioDbConst
 import metisloop.shared.lib.app.App
@@ -28,14 +26,7 @@ import metisloop.shared.tools.db.DbMigrator
 
 class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
-    var gcsClientFactory: () -> Storage? = {
-        try {
-            StorageOptions.getDefaultInstance().service
-        } catch (e: Exception) {
-            logger.warn("Failed to initialize GCS client: ${e.message}")
-            null
-        }
-    }
+    var gcsClientFactory: () -> Storage = { StorageOptions.getDefaultInstance().service }
 
     override fun beforeApp(cfg: JsonObject) {
         DbMigrator.of(cfg, ScenarioDbConst.SCHEMA).migrate()
@@ -49,7 +40,7 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
         val personaServiceClient = registerClient { PersonaServiceClient(vertx, cfg) }
 
         // Initialize GCS URL signer
-        val gcsUrlSigner = createGcsUrlSigner()
+        val gcsUrlSigner = GcsUrlSigner(gcsClientFactory())
 
         val scenarioContext =
             ScenarioContext(flowServiceClient, personaServiceClient, daoFactory, gcsUrlSigner)
@@ -64,18 +55,6 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
             addGrpcService(ScenarioService(vertx.eventBus()))
         }
     }
-
-    private fun createGcsUrlSigner(): GcsUrlSigner {
-        val bucketName = System.getenv("BROWSER_AGENT_GCS_BUCKET")
-        val storage = gcsClientFactory()
-
-        return if (bucketName != null && storage != null) {
-            DefaultGcsUrlSigner(storage, bucketName)
-        } else {
-            logger.warn("GCS bucket name or client not available, using no-op URL signer")
-            NoOpGcsUrlSigner()
-        }
-    }
 }
 
 fun main() {
@@ -86,5 +65,5 @@ data class ScenarioContext(
     val flowServiceClient: FlowServiceClient,
     val personaServiceClient: PersonaServiceClient,
     val daoFactory: ScenarioDaoFactory,
-    val gcsUrlSigner: GcsUrlSigner,
+    val gcsUrlSigner: GcsUrlSigner?,
 )
