@@ -17,6 +17,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 class UpdateOrganization(daoFactory: AccountDaoFactory) : BaseVerticle() {
 
     private val organizationDao = daoFactory.createOrganizationDao()
+    private val transactionManager = daoFactory.createTransactionManager()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(AccountConst.VerticleAddress.UPDATE_ORGANIZATION_ADDRESS)
@@ -25,7 +26,9 @@ class UpdateOrganization(daoFactory: AccountDaoFactory) : BaseVerticle() {
     @MessageHandler
     fun onUpdateOrganizationRequest(message: Message<UpdateOrganizationRequest>) {
         val request = message.body()
-        logInfo("Received request to update organization: ${request.organizationId}")
+
+        val organizationId = request.organizationId
+        logInfo("Received request to update organization: $organizationId")
 
         val validationError = validateUpdateOrganizationRequest(request)
         if (validationError != null) {
@@ -34,7 +37,7 @@ class UpdateOrganization(daoFactory: AccountDaoFactory) : BaseVerticle() {
 
         // Check if organization exists first
         val existingOrganization =
-            organizationDao.findByOrganizationId(request.organizationId)
+            organizationDao.findByOrganizationId(organizationId)
                 ?: throw NotFoundException("Organization not found")
 
         // Update organization with the provided values
@@ -42,17 +45,22 @@ class UpdateOrganization(daoFactory: AccountDaoFactory) : BaseVerticle() {
         val newName = if (updates.hasName()) updates.name else null
         val newDomain = if (updates.hasDomain()) updates.domain else null
 
-        organizationDao.update(
-            organizationId = request.organizationId,
-            name = newName ?: existingOrganization.name!!,
-            domain = newDomain ?: existingOrganization.domain!!,
-        )
+        transactionManager.withDaos(organizationDao) {
+            organizationDao.update(
+                organizationId = organizationId,
+                name = newName ?: existingOrganization.name!!,
+                domain = newDomain ?: existingOrganization.domain!!,
+            )
+            if (newName != null) {
+                organizationDao.markAsOnboarded(organizationId)
+            }
+        }
 
         // Fetch updated organization
         val updatedOrganization =
-            organizationDao.findByOrganizationId(request.organizationId)
+            organizationDao.findByOrganizationId(organizationId)
                 ?: throw NotFoundException("Organization not found")
-        logInfo("Successfully updated organization: ${request.organizationId}")
+        logInfo("Successfully updated organization: $organizationId")
         notifySlack("Organization $newName updated", ":office:")
         val response = updateOrganizationResponse {
             status = successStatus()

@@ -67,6 +67,14 @@ class OrganizationDao(dslContext: DSLContext) : Dao(dslContext) {
             .execute()
     }
 
+    fun markAsOnboarded(organizationId: String) = withTransaction {
+        it.update(ORGANIZATIONS)
+            .set(ORGANIZATIONS.UPDATED_AT, OffsetDateTime.now())
+            .set(ORGANIZATIONS.ONBOARDING_STATUS, OnboardingStatus.completed)
+            .where(ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
+            .execute()
+    }
+
     fun delete(organizationId: String) = withTransaction {
         it.deleteFrom(ORGANIZATIONS)
             .where(ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
