@@ -8,7 +8,7 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.submitGenerationResponse
 import metisloop.services.model.app.ModelServiceConst
-import metisloop.shared.lib.patterns.sendAndReceiveSafely
+import metisloop.shared.lib.patterns.serviceSendAndReceive
 
 class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBase() {
 
@@ -29,7 +29,7 @@ class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBa
         request: SubmitGenerationRequest
     ): SubmitGenerationResponse {
         val address = ModelServiceConst.VerticleAddress.getChatGenerationAddress(request.vendor)
-        return sendAndReceiveSafely(
+        return serviceSendAndReceive(
             eventBus,
             address,
             request,
@@ -42,7 +42,7 @@ class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBa
         request: SubmitGenerationRequest
     ): SubmitGenerationResponse {
         val address = ModelServiceConst.VerticleAddress.getImageGenerationAddress(request.vendor)
-        return sendAndReceiveSafely(
+        return serviceSendAndReceive(
             eventBus,
             address,
             request,

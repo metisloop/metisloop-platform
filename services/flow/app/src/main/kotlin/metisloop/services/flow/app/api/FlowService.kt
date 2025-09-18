@@ -25,13 +25,13 @@ import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.shared.lib.ext.internalErrorStatus
-import metisloop.shared.lib.patterns.sendAndReceiveSafely
-import metisloop.shared.lib.patterns.streamSafely
+import metisloop.shared.lib.patterns.serviceSendAndReceive
+import metisloop.shared.lib.patterns.serviceStreamSafely
 
 class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCoroutineImplBase() {
 
     override suspend fun createFlow(request: CreateFlowRequest): CreateFlowResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             VerticleAddress.CREATE_FLOW_ADDRESS,
             request,
@@ -39,7 +39,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
         )
 
     override suspend fun getFlow(request: GetFlowRequest): GetFlowResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             VerticleAddress.GET_FLOW_ADDRESS,
             request,
@@ -47,7 +47,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
         )
 
     override suspend fun listFlowRuns(request: ListFlowRunsRequest): ListFlowRunsResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             VerticleAddress.LIST_FLOW_RUNS_ADDRESS,
             request,
@@ -55,7 +55,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
         )
 
     override suspend fun startFlowRun(request: StartFlowRunRequest): StartFlowRunResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             VerticleAddress.START_FLOW_RUN_ADDRESS,
             request,
@@ -63,7 +63,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
         )
 
     override suspend fun cancelFlowRun(request: CancelFlowRunRequest): CancelFlowRunResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             VerticleAddress.CANCEL_FLOW_RUN_ADDRESS,
             request,
@@ -73,7 +73,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
     override suspend fun submitFlowRunInput(
         request: SubmitFlowRunInputRequest
     ): SubmitFlowRunInputResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS,
             request,
@@ -81,7 +81,7 @@ class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCorouti
         )
 
     override fun streamFlowRun(request: StreamFlowRunRequest): Flow<FlowRunEvent> =
-        streamSafely(
+        serviceStreamSafely(
             eventBus,
             targetAddress = VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS,
             request = request,

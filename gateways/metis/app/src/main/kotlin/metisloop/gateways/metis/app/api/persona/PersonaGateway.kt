@@ -15,7 +15,7 @@ import metisloop.gateways.metis.api.deletePersonaResponse
 import metisloop.gateways.metis.api.getPersonaResponse
 import metisloop.gateways.metis.api.listPersonasResponse
 import metisloop.gateways.metis.app.MetisConst
-import metisloop.shared.lib.patterns.sendAndReceiveSafely
+import metisloop.shared.lib.patterns.serviceSendAndReceive
 
 class PersonaGateway(val eventBus: EventBus) :
     PersonaGatewayGrpcKt.PersonaGatewayCoroutineImplBase() {
@@ -26,7 +26,7 @@ class PersonaGateway(val eventBus: EventBus) :
     private val listPersonasAddress = MetisConst.PersonaAddress.LIST_PERSONAS_ADDRESS
 
     override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             createPersonaAddress,
             request,
@@ -34,7 +34,7 @@ class PersonaGateway(val eventBus: EventBus) :
         )
 
     override suspend fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             deletePersonaAddress,
             request,
@@ -42,7 +42,7 @@ class PersonaGateway(val eventBus: EventBus) :
         )
 
     override suspend fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             getPersonaAddress,
             request,
@@ -50,7 +50,7 @@ class PersonaGateway(val eventBus: EventBus) :
         )
 
     override suspend fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             listPersonasAddress,
             request,

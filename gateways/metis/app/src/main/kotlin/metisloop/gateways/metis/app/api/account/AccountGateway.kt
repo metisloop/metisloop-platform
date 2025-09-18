@@ -1,5 +1,6 @@
 package metisloop.gateways.metis.app.api.account
 
+import io.grpc.Context
 import io.vertx.core.eventbus.EventBus
 import metisloop.gateways.metis.api.AccountGatewayGrpcKt
 import metisloop.gateways.metis.api.GetOrganizationRequest
@@ -20,59 +21,54 @@ import metisloop.gateways.metis.api.listOrganizationUsersResponse
 import metisloop.gateways.metis.api.loginUserResponse
 import metisloop.gateways.metis.api.updateOrganizationResponse
 import metisloop.gateways.metis.api.updateUserResponse
-import metisloop.gateways.metis.app.MetisConst
-import metisloop.shared.lib.patterns.sendAndReceiveSafely
+import metisloop.gateways.metis.app.MetisConst.AccountAddress
+import metisloop.shared.lib.patterns.serviceSendAndReceive
 
-class AccountGateway(val eventBus: EventBus) :
-    AccountGatewayGrpcKt.AccountGatewayCoroutineImplBase() {
-
-    private val loginUserAddress = MetisConst.AccountAddress.LOGIN_USER_ADDRESS
-    private val getUserAddress = MetisConst.AccountAddress.GET_USER_ADDRESS
-    private val updateUserAddress = MetisConst.AccountAddress.UPDATE_USER_ADDRESS
-    private val getOrganizationAddress = MetisConst.AccountAddress.GET_ORGANIZATION_ADDRESS
-    private val updateOrganizationAddress = MetisConst.AccountAddress.UPDATE_ORGANIZATION_ADDRESS
-    private val listOrganizationUsersAddress =
-        MetisConst.AccountAddress.LIST_ORGANIZATION_USERS_ADDRESS
+class AccountGateway(
+    private val eventBus: EventBus,
+    private val userContextKey: Context.Key<String>,
+) : AccountGatewayGrpcKt.AccountGatewayCoroutineImplBase() {
 
     override suspend fun loginUser(request: LoginUserRequest): LoginUserResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
-            loginUserAddress,
+            AccountAddress.LOGIN_USER_ADDRESS,
             request,
             onError = { errorStatus -> loginUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun getUser(request: GetUserRequest): GetUserResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
-            getUserAddress,
+            AccountAddress.GET_USER_ADDRESS,
             request,
             onError = { errorStatus -> getUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun updateUser(request: UpdateUserRequest): UpdateUserResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
-            updateUserAddress,
+            AccountAddress.UPDATE_USER_ADDRESS,
             request,
             onError = { errorStatus -> updateUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse {
-        return sendAndReceiveSafely(
-            eventBus,
-            getOrganizationAddress,
-            request,
+        return serviceSendAndReceive(
+            eventBus = eventBus,
+            address = AccountAddress.GET_ORGANIZATION_ADDRESS,
+            request = request,
             onError = { errorStatus -> getOrganizationResponse { this.status = errorStatus } },
+            userContextKey = userContextKey,
         )
     }
 
     override suspend fun updateOrganization(
         request: UpdateOrganizationRequest
     ): UpdateOrganizationResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
-            updateOrganizationAddress,
+            AccountAddress.UPDATE_ORGANIZATION_ADDRESS,
             request,
             onError = { errorStatus -> updateOrganizationResponse { this.status = errorStatus } },
         )
@@ -80,9 +76,9 @@ class AccountGateway(val eventBus: EventBus) :
     override suspend fun listOrganizationUsers(
         request: ListOrganizationUsersRequest
     ): ListOrganizationUsersResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
-            listOrganizationUsersAddress,
+            AccountAddress.LIST_ORGANIZATION_USERS_ADDRESS,
             request,
             onError = { errorStatus -> listOrganizationUsersResponse { this.status = errorStatus } },
         )

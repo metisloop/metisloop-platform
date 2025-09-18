@@ -18,8 +18,8 @@ import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
-import metisloop.shared.lib.patterns.sendAndReceiveSafely
-import metisloop.shared.lib.patterns.streamSafely
+import metisloop.shared.lib.patterns.serviceSendAndReceive
+import metisloop.shared.lib.patterns.serviceStreamSafely
 
 class ScenarioService(val eventBus: EventBus) :
     ScenarioServiceGrpcKt.ScenarioServiceCoroutineImplBase() {
@@ -31,7 +31,7 @@ class ScenarioService(val eventBus: EventBus) :
     private val streamScenarioRunAddress = ScenarioConst.VerticleAddress.STREAM_SCENARIO_RUN_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             createScenarioAddress,
             request,
@@ -39,7 +39,7 @@ class ScenarioService(val eventBus: EventBus) :
         )
 
     override suspend fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             listScenariosAddress,
             request,
@@ -47,7 +47,7 @@ class ScenarioService(val eventBus: EventBus) :
         )
 
     override suspend fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             runScenarioAddress,
             request,
@@ -57,7 +57,7 @@ class ScenarioService(val eventBus: EventBus) :
     override suspend fun listScenarioRuns(
         request: ListScenarioRunsRequest
     ): ListScenarioRunsResponse =
-        sendAndReceiveSafely(
+        serviceSendAndReceive(
             eventBus,
             listScenarioRunsAddress,
             request,
@@ -65,5 +65,5 @@ class ScenarioService(val eventBus: EventBus) :
         )
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =
-        streamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
+        serviceStreamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
 }

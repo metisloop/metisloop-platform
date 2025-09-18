@@ -1,5 +1,6 @@
 package metisloop.shared.lib.patterns
 
+import io.grpc.Context
 import io.vertx.core.eventbus.DeliveryOptions
 import io.vertx.core.eventbus.EventBus
 import io.vertx.core.eventbus.MessageConsumer
@@ -22,7 +23,7 @@ val busLogger: Logger = LoggerFactory.getLogger("BusPatterns")
 
 const val STREAM_REPLY_ADDRESS = "stream-reply-address"
 
-inline fun <REQ, reified RES> streamSafely(
+inline fun <REQ, reified RES> serviceStreamSafely(
     eventBus: EventBus,
     targetAddress: String,
     request: REQ,
@@ -53,14 +54,20 @@ inline fun <REQ, reified RES> streamSafely(
     }
 }
 
-suspend inline fun <REQ, reified RES> sendAndReceiveSafely(
+suspend inline fun <REQ, reified RES> serviceSendAndReceive(
     eventBus: EventBus,
     address: String,
     request: REQ,
     onError: (ResponseStatus) -> RES,
     timeout: Duration = 30.seconds,
+    userContextKey: Context.Key<String>? = null,
 ): RES {
     return try {
+        if (userContextKey != null) {
+            val userId = userContextKey.get()
+            println(userId)
+        }
+
         val options = DeliveryOptions().setSendTimeout(timeout.inWholeMilliseconds)
         when (val response = eventBus.request<Any>(address, request, options).coAwait().body()) {
             is RES -> response
