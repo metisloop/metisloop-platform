@@ -6,7 +6,7 @@
     "scenario": { "host": "localhost", "port": 9000 },
     "browser_use": {
       "host": "metis-browseruse-355377125.europe-west2.run.app",
-      "port": "443"
+      "port": 443
     },
     "account": { "host": "localhost", "port": 8087 }
   },
