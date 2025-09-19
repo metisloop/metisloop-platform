@@ -42,7 +42,12 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
         val personaId = createUUID()
         transactionManager.withDaos(personaDao, traitDao) {
-            personaDao.insert(name = request.name, role = request.role, personaId = personaId)
+            personaDao.insert(
+                orgId = request.orgId,
+                name = request.name,
+                role = request.role,
+                personaId = personaId,
+            )
             traitDao.addTraits(personaId, traits)
         }
 
@@ -63,6 +68,9 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
     }
 
     private fun validateCreatePersonaRequest(request: CreatePersonaRequest): String? {
+        if (request.orgId.isBlank()) {
+            return "Org ID cannot be empty"
+        }
         if (request.name.isBlank()) {
             return "Name cannot be empty"
         }

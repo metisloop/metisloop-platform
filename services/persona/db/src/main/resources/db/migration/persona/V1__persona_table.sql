@@ -13,6 +13,7 @@ END$$;
 -- Main persona table
 CREATE TABLE IF NOT EXISTS personas (
     id          SERIAL PRIMARY KEY,
+    org_id      VARCHAR(40) NOT NULL,
     persona_id  VARCHAR(40) UNIQUE NOT NULL,
     name        VARCHAR(255) NOT NULL,
     role        VARCHAR(255) NOT NULL,
