@@ -8,6 +8,7 @@ import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.api.ScenarioMapper.toProtoScenario
 import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -26,7 +27,11 @@ class ListScenarios(context: ScenarioContext) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to list scenarios: $request")
 
-        val scenarioRecords = scenarioDao.findAll()
+        if (request.orgId.isNullOrBlank()) {
+            throw ValidationException("org id is required")
+        }
+
+        val scenarioRecords = scenarioDao.findAllByOrgId(request.orgId)
         val scenarios =
             scenarioRecords.map { record ->
                 val objectives = objectiveDao.findByScenarioId(record.scenarioId ?: "")

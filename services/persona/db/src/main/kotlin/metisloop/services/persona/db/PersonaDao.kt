@@ -8,15 +8,17 @@ import org.jooq.DSLContext
 
 class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
 
-    fun insert(name: String, role: String, personaId: String) = withTransactionReturning {
-        it.insertInto(PERSONAS)
-            .set(PERSONAS.PERSONA_ID, personaId)
-            .set(PERSONAS.NAME, name)
-            .set(PERSONAS.ROLE, role)
-            .execute()
+    fun insert(orgId: String, name: String, role: String, personaId: String) =
+        withTransactionReturning {
+            it.insertInto(PERSONAS)
+                .set(PERSONAS.ORG_ID, orgId)
+                .set(PERSONAS.PERSONA_ID, personaId)
+                .set(PERSONAS.NAME, name)
+                .set(PERSONAS.ROLE, role)
+                .execute()
 
-        personaId
-    }
+            personaId
+        }
 
     fun findById(id: Int): PersonasRecord? {
         return dslContext.selectFrom(PERSONAS).where(PERSONAS.ID.eq(id)).fetchOne()
@@ -26,8 +28,12 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext.selectFrom(PERSONAS).where(PERSONAS.PERSONA_ID.eq(personaId)).fetchOne()
     }
 
-    fun findAll(): List<PersonasRecord> {
-        return dslContext.selectFrom(PERSONAS).orderBy(PERSONAS.CREATED_AT.desc()).fetch()
+    fun findAllByOrgId(orgId: String): List<PersonasRecord> {
+        return dslContext
+            .selectFrom(PERSONAS)
+            .where(PERSONAS.ORG_ID.eq(orgId))
+            .orderBy(PERSONAS.CREATED_AT.desc())
+            .fetch()
     }
 
     fun findByName(name: String): List<PersonasRecord> {

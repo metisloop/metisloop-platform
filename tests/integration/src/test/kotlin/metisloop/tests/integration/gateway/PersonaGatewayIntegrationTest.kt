@@ -65,9 +65,11 @@ class PersonaGatewayIntegrationTest {
                     .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
 
             // Test 0: Try to create a persona without traits (should fail validation)
+            val orgId = "orgId"
             val createWithoutTraitsResponse =
                 gatewayClient.createPersona(
                     createPersonaRequest {
+                        this.orgId = orgId
                         this.name = "Invalid User"
                         this.role = "Test Role"
                         this.traits.add(Trait.TRAIT_UNSPECIFIED)
@@ -84,6 +86,7 @@ class PersonaGatewayIntegrationTest {
             val createResponse =
                 gatewayClient.createPersona(
                     createPersonaRequest {
+                        this.orgId = orgId
                         this.name = "Test User"
                         this.role = "Software Engineer"
                         this.traits.add(Trait.TRAIT_TECH_SAVVY)
@@ -107,6 +110,7 @@ class PersonaGatewayIntegrationTest {
             val createResponse2 =
                 gatewayClient.createPersona(
                     createPersonaRequest {
+                        this.orgId = orgId
                         this.name = "Test Manager"
                         this.role = "Project Manager"
                         this.traits.add(Trait.TRAIT_NOVICE)
@@ -130,7 +134,8 @@ class PersonaGatewayIntegrationTest {
             Assertions.assertTrue(getResponse.persona.hasUpdatedAt())
 
             // Test 4: List all personas
-            val listResponse = gatewayClient.listPersonas(listPersonasRequest {})
+            val listResponse =
+                gatewayClient.listPersonas(listPersonasRequest { this.orgId = orgId })
 
             listResponse.status.requireSuccess("List Personas failed")
             assertEquals(2, listResponse.personasList.size as Any)
@@ -168,7 +173,8 @@ class PersonaGatewayIntegrationTest {
             Assertions.assertFalse(getDeletedResponse.status.isSuccess())
 
             // Test 7: Verify list now only shows one persona
-            val listAfterDeleteResponse = gatewayClient.listPersonas(listPersonasRequest {})
+            val listAfterDeleteResponse =
+                gatewayClient.listPersonas(listPersonasRequest { this.orgId = orgId })
 
             listAfterDeleteResponse.status.requireSuccess("List Personas after delete failed")
             assertEquals(1, listAfterDeleteResponse.personasList.size as Any)
@@ -182,7 +188,8 @@ class PersonaGatewayIntegrationTest {
             deleteResponse2.status.requireSuccess("Delete second Persona failed")
 
             // Test 9: Verify list is now empty
-            val finalListResponse = gatewayClient.listPersonas(listPersonasRequest {})
+            val finalListResponse =
+                gatewayClient.listPersonas(listPersonasRequest { this.orgId = orgId })
 
             finalListResponse.status.requireSuccess("Final List Personas failed")
             Assertions.assertTrue(finalListResponse.personasList.isEmpty())

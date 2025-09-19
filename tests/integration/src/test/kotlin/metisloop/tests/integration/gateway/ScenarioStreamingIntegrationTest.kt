@@ -153,9 +153,11 @@ class ScenarioStreamingIntegrationTest {
                     .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
 
             // Create a persona for the scenario
+            val orgId = "orgId"
             val personaResponse =
                 gatewayClient.createPersona(
                     metisloop.gateways.metis.api.createPersonaRequest {
+                        this.orgId = orgId
                         this.name = testData.personaName
                         this.role = testData.personaRole
                         this.traits.add(testData.trait)
@@ -169,6 +171,7 @@ class ScenarioStreamingIntegrationTest {
             val createResponse =
                 gatewayClient.createScenario(
                     createScenarioRequest {
+                        this.orgId = orgId
                         this.name = testData.name
                         this.description = testData.description
                         this.personaId = personaId
@@ -224,7 +227,8 @@ class ScenarioStreamingIntegrationTest {
             }
 
             // Test ListScenarios API - verify our scenario appears in the list
-            val listScenariosResponse = gatewayClient.listScenarios(listScenariosRequest {})
+            val listScenariosResponse =
+                gatewayClient.listScenarios(listScenariosRequest { this.orgId = orgId })
             listScenariosResponse.status.requireSuccess("List Scenarios failed")
 
             val createdScenario = listScenariosResponse.scenariosList.find { it.id == scenarioId }

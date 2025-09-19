@@ -54,6 +54,7 @@ fun asGatewayRunStatus(status: ServiceRunStatus) =
 
 fun asGatewayScenario(scenario: Scenario) = scenario {
     this.id = scenario.id
+    this.orgId = scenario.orgId
     this.name = scenario.name
     this.description = scenario.description
     this.personaId = scenario.personaId

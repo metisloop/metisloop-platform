@@ -28,6 +28,7 @@ class CreatePersonaGateway(context: MetisContext) : BaseVerticle() {
             personaClient.createPersona(
                 message.headers(),
                 createPersonaRequest {
+                    this.orgId = request.orgId
                     this.name = request.name
                     this.role = request.role
                     this.traits.addAll(request.traitsList.map { asServiceTrait(it) })

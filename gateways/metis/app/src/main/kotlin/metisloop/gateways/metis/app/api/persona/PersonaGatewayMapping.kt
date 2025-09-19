@@ -7,6 +7,7 @@ import metisloop.services.persona.api.Trait as ServiceTrait
 
 fun asGatewayPersona(persona: ServicePersona) = persona {
     this.id = persona.id
+    this.orgId = persona.orgId
     this.name = persona.name
     this.role = persona.role
     this.traits.addAll(persona.traitsList.map { asGatewayTrait(it) })

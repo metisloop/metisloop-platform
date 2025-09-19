@@ -8,6 +8,7 @@ import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.api.PersonaMapper
 import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -25,8 +26,11 @@ class ListPersonas(daoFactory: PersonaDaoFactory) : BaseVerticle() {
     suspend fun onListPersonasRequest(message: Message<ListPersonasRequest>) {
         val request = message.body()
         logInfo("Received request to list personas: $request")
+        if (request.orgId.isNullOrBlank()) {
+            throw ValidationException("Org id is required")
+        }
 
-        val personaRecords = personaDao.findAll()
+        val personaRecords = personaDao.findAllByOrgId(request.orgId)
         val personas =
             personaRecords.map { record ->
                 val traits = traitDao.findByPersonaId(record.personaId ?: "")
