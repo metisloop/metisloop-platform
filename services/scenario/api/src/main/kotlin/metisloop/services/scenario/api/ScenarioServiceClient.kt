@@ -24,6 +24,9 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
     fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
         scenarioService.listScenarios(request)
 
+    fun getScenario(request: GetScenarioRequest): GetScenarioResponse =
+        scenarioService.getScenario(request)
+
     fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
         scenarioService.runScenario(request)
 

@@ -7,6 +7,7 @@ import metisloop.services.account.api.listOrganizationUsersResponse
 import metisloop.services.account.app.AccountConst
 import metisloop.services.account.app.api.AccountMapper.toProtoUser
 import metisloop.services.account.db.AccountDaoFactory
+import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
@@ -25,7 +26,10 @@ class ListOrganizationUsers(daoFactory: AccountDaoFactory) : BaseAccountVerticle
     @MessageHandler
     suspend fun onListOrganizationUsersRequest(message: Message<ListOrganizationUsersRequest>) {
         val request = message.body()
-        logInfo("Received request to list users for organization: ${request.organizationId}")
+        val userId = message.headers()[SharedConst.BusHeader.USER_ID]!!
+        logInfo(
+            "Received request to list users for organization: ${request.organizationId} with user id $userId"
+        )
 
         val validationError = validateListOrganizationUsersRequest(request)
         if (validationError != null) {

@@ -26,6 +26,7 @@ class UpdateUserGateway(context: MetisContext) : BaseVerticle() {
 
         val response =
             accountClient.updateUser(
+                message.headers(),
                 updateUserRequest {
                     this.userId = request.userId
                     this.updates =
@@ -37,7 +38,7 @@ class UpdateUserGateway(context: MetisContext) : BaseVerticle() {
                                 }
                             }
                             .build()
-                }
+                },
             )
 
         message.reply(

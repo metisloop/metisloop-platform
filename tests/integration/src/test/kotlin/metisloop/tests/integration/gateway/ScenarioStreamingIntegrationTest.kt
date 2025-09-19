@@ -12,11 +12,13 @@ import kotlinx.coroutines.withTimeout
 import metisloop.gateways.metis.api.ScenarioRunEvent
 import metisloop.gateways.metis.api.ScenarioType
 import metisloop.gateways.metis.api.createScenarioRequest
+import metisloop.gateways.metis.api.getScenarioRequest
 import metisloop.gateways.metis.api.listScenarioRunsRequest
 import metisloop.gateways.metis.api.listScenariosRequest
 import metisloop.gateways.metis.api.runScenarioRequest
 import metisloop.gateways.metis.api.streamScenarioRunRequest
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
+import metisloop.shared.api.ResponseStatus.StatusCode
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.test.shared.createDbConfigStore
@@ -186,6 +188,40 @@ class ScenarioStreamingIntegrationTest {
 
             createResponse.status.requireSuccess("Create Scenario failed")
             val scenarioId = createResponse.id
+
+            // Test GetScenario API - verify we can retrieve the created scenario
+            val getScenarioResponse =
+                gatewayClient.getScenario(getScenarioRequest { this.scenarioId = scenarioId })
+            getScenarioResponse.status.requireSuccess("Get Scenario failed")
+            assertTrue(
+                getScenarioResponse.hasScenarios(),
+                "Get Scenario should return scenario data",
+            )
+
+            val retrievedScenario = getScenarioResponse.scenarios
+            assertEquals(scenarioId, retrievedScenario.id)
+            assertEquals(testData.name, retrievedScenario.name)
+            assertEquals(testData.description, retrievedScenario.description)
+            assertEquals(personaId, retrievedScenario.personaId)
+            assertEquals(testData.initialUrl, retrievedScenario.initialUrl)
+            assertEquals(testData.type, retrievedScenario.scenarioType)
+            assertEquals(testData.objectives.size, retrievedScenario.objectivesList.size)
+            assertTrue(
+                retrievedScenario.hasCreatedAt(),
+                "Retrieved scenario should have created timestamp",
+            )
+            assertTrue(
+                retrievedScenario.hasUpdatedAt(),
+                "Retrieved scenario should have updated timestamp",
+            )
+
+            // Verify objectives match
+            testData.objectives.forEachIndexed { index, (expectedGoal, expectedAssertion) ->
+                val objective = retrievedScenario.objectivesList[index]
+                assertEquals(expectedGoal, objective.goal)
+                assertEquals(expectedAssertion, objective.assertion)
+                assertTrue(objective.id.isNotEmpty(), "Objective should have non-empty ID")
+            }
 
             // Test ListScenarios API - verify our scenario appears in the list
             val listScenariosResponse = gatewayClient.listScenarios(listScenariosRequest {})
@@ -472,6 +508,27 @@ class ScenarioStreamingIntegrationTest {
             assertTrue(
                 stepGeneratedCount >= objectiveStartedCount,
                 "Should have at least one step per objective",
+            )
+
+            // Test GetScenario error cases
+            // Test 1: Non-existent scenario ID should return NOT_FOUND
+            val notFoundResponse =
+                gatewayClient.getScenario(
+                    getScenarioRequest { this.scenarioId = "non-existent-id" }
+                )
+            assertEquals(
+                StatusCode.STATUS_CODE_NOT_FOUND,
+                notFoundResponse.status.code,
+                "Should return NOT_FOUND for non-existent scenario",
+            )
+
+            // Test 2: Blank scenario ID should return VALIDATION_ERROR
+            val blankIdResponse =
+                gatewayClient.getScenario(getScenarioRequest { this.scenarioId = "" })
+            assertEquals(
+                StatusCode.STATUS_CODE_VALIDATION_ERROR,
+                blankIdResponse.status.code,
+                "Should return VALIDATION_ERROR for blank scenario ID",
             )
 
             println("Successfully completed test for scenario type: ${testData.type}")

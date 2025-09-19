@@ -24,7 +24,8 @@ class GetUserGateway(context: MetisContext) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to get user: $request")
 
-        val response = accountClient.getUser(getUserRequest { this.id = request.id })
+        val response =
+            accountClient.getUser(message.headers(), getUserRequest { this.id = request.id })
 
         message.reply(
             getUserResponse {

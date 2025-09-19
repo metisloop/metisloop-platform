@@ -17,6 +17,7 @@ import metisloop.gateways.metis.app.api.persona.GetPersonaGateway
 import metisloop.gateways.metis.app.api.persona.ListPersonaGateway
 import metisloop.gateways.metis.app.api.persona.PersonaGateway
 import metisloop.gateways.metis.app.api.scenario.CreateScenarioGateway
+import metisloop.gateways.metis.app.api.scenario.GetScenarioGateway
 import metisloop.gateways.metis.app.api.scenario.ListScenarioRunsGateway
 import metisloop.gateways.metis.app.api.scenario.ListScenariosGateway
 import metisloop.gateways.metis.app.api.scenario.RunScenarioGateway
@@ -29,7 +30,8 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
-import metisloop.shared.lib.server.GatewayAuthInterceptor
+import metisloop.shared.lib.service.GatewayAuthInterceptor
+import metisloop.shared.lib.service.ServiceRouter
 
 class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
@@ -56,11 +58,15 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
             addWorker { StreamScenarioRunGateway(context) }
             addWorker { CreateScenarioGateway(context) }
             addWorker { RunScenarioGateway(context) }
+            addWorker { GetScenarioGateway(context) }
 
-            addGrpcInterceptor(GatewayAuthInterceptor())
-            addGrpcService(AccountGateway(vertx.eventBus()))
-            addGrpcService(PersonaGateway(vertx.eventBus()))
-            addGrpcService(ScenarioGateway(vertx.eventBus()))
+            val ignoreMethod = listOf("metisloop.gateways.metis.api.AccountGateway/LoginUser")
+            addGrpcInterceptor(GatewayAuthInterceptor(ignoreMethod))
+
+            val router = ServiceRouter(vertx)
+            addGrpcService(AccountGateway(router))
+            addGrpcService(PersonaGateway(router))
+            addGrpcService(ScenarioGateway(router))
         }
     }
 }

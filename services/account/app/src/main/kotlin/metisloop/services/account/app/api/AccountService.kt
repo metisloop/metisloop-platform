@@ -1,6 +1,5 @@
 package metisloop.services.account.app.api
 
-import io.vertx.core.eventbus.EventBus
 import metisloop.services.account.api.AccountGatewayGrpcKt
 import metisloop.services.account.api.GetOrganizationRequest
 import metisloop.services.account.api.GetOrganizationResponse
@@ -21,38 +20,34 @@ import metisloop.services.account.api.loginUserResponse
 import metisloop.services.account.api.updateOrganizationResponse
 import metisloop.services.account.api.updateUserResponse
 import metisloop.services.account.app.AccountConst
-import metisloop.shared.lib.patterns.sendAndReceiveSafely
+import metisloop.shared.lib.service.ServiceRouter
 
-class AccountService(val eventBus: EventBus) :
+class AccountService(val router: ServiceRouter) :
     AccountGatewayGrpcKt.AccountGatewayCoroutineImplBase() {
 
     override suspend fun loginUser(request: LoginUserRequest): LoginUserResponse =
-        sendAndReceiveSafely(
-            eventBus,
+        router.request(
             AccountConst.VerticleAddress.LOGIN_USER_ADDRESS,
             request,
             onError = { errorStatus -> loginUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun getUser(request: GetUserRequest): GetUserResponse =
-        sendAndReceiveSafely(
-            eventBus,
+        router.authRequest(
             AccountConst.VerticleAddress.GET_USER_ADDRESS,
             request,
             onError = { errorStatus -> getUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun updateUser(request: UpdateUserRequest): UpdateUserResponse =
-        sendAndReceiveSafely(
-            eventBus,
+        router.authRequest(
             AccountConst.VerticleAddress.UPDATE_USER_ADDRESS,
             request,
             onError = { errorStatus -> updateUserResponse { this.status = errorStatus } },
         )
 
     override suspend fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse =
-        sendAndReceiveSafely(
-            eventBus,
+        router.authRequest(
             AccountConst.VerticleAddress.GET_ORGANIZATION_ADDRESS,
             request,
             onError = { errorStatus -> getOrganizationResponse { this.status = errorStatus } },
@@ -61,8 +56,7 @@ class AccountService(val eventBus: EventBus) :
     override suspend fun updateOrganization(
         request: UpdateOrganizationRequest
     ): UpdateOrganizationResponse =
-        sendAndReceiveSafely(
-            eventBus,
+        router.authRequest(
             AccountConst.VerticleAddress.UPDATE_ORGANIZATION_ADDRESS,
             request,
             onError = { errorStatus -> updateOrganizationResponse { this.status = errorStatus } },
@@ -71,8 +65,7 @@ class AccountService(val eventBus: EventBus) :
     override suspend fun listOrganizationUsers(
         request: ListOrganizationUsersRequest
     ): ListOrganizationUsersResponse =
-        sendAndReceiveSafely(
-            eventBus,
+        router.authRequest(
             AccountConst.VerticleAddress.LIST_ORGANIZATION_USERS_ADDRESS,
             request,
             onError = { errorStatus -> listOrganizationUsersResponse { this.status = errorStatus } },

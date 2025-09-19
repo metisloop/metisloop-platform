@@ -1,4 +1,4 @@
-package metisloop.shared.lib.server
+package metisloop.shared.lib.service
 
 import io.grpc.Context
 import io.grpc.Contexts
@@ -7,18 +7,21 @@ import io.grpc.ServerCall
 import io.grpc.ServerCallHandler
 import io.grpc.ServerInterceptor
 import io.grpc.Status
-import metisloop.shared.lib.SharedConst.Headers.GATEWAY_USER_ID_HEADER
-import metisloop.shared.lib.SharedConst.Headers.SERVICE_USER_ID_HEADER
+import metisloop.shared.lib.SharedConst.AuthHeader
 import metisloop.shared.lib.ext.getValue
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-abstract class BaseAuthInterceptor() : ServerInterceptor {
+abstract class AuthInterceptor(
+    private val userHeaderKey: String,
+    private val ignoreMethod: List<String> = emptyList(),
+) : ServerInterceptor {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-    companion object {
-        // Context key for user ID
-        val USER_ID_CTX_KEY: Context.Key<String> = Context.key(SERVICE_USER_ID_HEADER)
+    object GrpcContext {
+        val USER_ID_CONTEXT_KEY: Context.Key<String> = Context.key("user-id")
+
+        fun userId(): String? = USER_ID_CONTEXT_KEY.get()
     }
 
     override fun <ReqT : Any, RespT : Any> interceptCall(
@@ -29,12 +32,10 @@ abstract class BaseAuthInterceptor() : ServerInterceptor {
         val methodName = call.methodDescriptor.fullMethodName
 
         // Skip authentication for LoginUser endpoint
-        if (methodName in excludeMethods()) {
+        if (methodName in ignoreMethod) {
             logger.debug("Skipping authentication for LoginUser endpoint: $methodName")
             return next.startCall(call, headers)
         }
-
-        val userHeaderKey = userHeaderKey()
 
         // Extract user ID from headers
         val userId = headers.getValue(userHeaderKey)
@@ -51,25 +52,13 @@ abstract class BaseAuthInterceptor() : ServerInterceptor {
         logger.debug("Authenticated request for user $userId calling method $methodName")
 
         // Put user ID into gRPC Context so downstream handlers can access it
-        val ctx = Context.current().withValue(USER_ID_CTX_KEY, userId)
+        val ctx = Context.current().withValue(GrpcContext.USER_ID_CONTEXT_KEY, userId)
         return Contexts.interceptCall(ctx, call, headers, next)
     }
-
-    abstract fun userHeaderKey(): String
-
-    abstract fun excludeMethods(): List<String>
 }
 
-class GatewayAuthInterceptor : BaseAuthInterceptor() {
+class GatewayAuthInterceptor(ignoreMethods: List<String>) :
+    AuthInterceptor(AuthHeader.GATEWAY_USER_HEADER, ignoreMethods)
 
-    override fun userHeaderKey() = GATEWAY_USER_ID_HEADER
-
-    override fun excludeMethods() = listOf("metisloop.gateways.metis.api.AccountGateway/LoginUser")
-}
-
-class ServiceAuthInterceptor : BaseAuthInterceptor() {
-
-    override fun userHeaderKey() = SERVICE_USER_ID_HEADER
-
-    override fun excludeMethods() = listOf("")
-}
+class ServiceAuthInterceptor(ignoreMethods: List<String>) :
+    AuthInterceptor(AuthHeader.SERVICE_USER_ID, ignoreMethods)

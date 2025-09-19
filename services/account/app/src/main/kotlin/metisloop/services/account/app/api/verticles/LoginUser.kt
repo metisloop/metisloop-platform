@@ -15,6 +15,7 @@ import metisloop.services.account.db.enums.UserRole
 import metisloop.services.account.db.enums.UserStatus
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.ext.successStatus
+import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
@@ -32,6 +33,10 @@ class LoginUser(daoFactory: AccountDaoFactory) : BaseAccountVerticle() {
     suspend fun onLoginUserRequest(message: Message<LoginUserRequest>) {
         val request = message.body()
         val subjectId = request.subId
+
+        if (subjectId.isNullOrBlank()) {
+            throw ValidationException("Subject is blank")
+        }
 
         logInfo("Received login request for sub_id: $subjectId")
 

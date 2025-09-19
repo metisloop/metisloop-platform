@@ -1,4 +1,4 @@
-package metisloop.shared.lib.server
+package metisloop.shared.lib.service
 
 import com.google.common.base.Stopwatch
 import io.grpc.ForwardingServerCall

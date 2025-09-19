@@ -8,7 +8,7 @@ import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import kotlinx.coroutines.runBlocking
 import metisloop.shared.lib.codec.PassThroughCodec
-import metisloop.shared.lib.server.MetricsInterceptor
+import metisloop.shared.lib.service.MetricsInterceptor
 import metisloop.shared.lib.verticle.GrpcServer
 import metisloop.shared.lib.verticle.VerticleDeployer
 import org.slf4j.LoggerFactory

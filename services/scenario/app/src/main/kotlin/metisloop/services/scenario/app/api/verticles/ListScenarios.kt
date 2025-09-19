@@ -2,17 +2,11 @@ package metisloop.services.scenario.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import kotlin.collections.forEach
 import metisloop.services.scenario.api.ListScenariosRequest
-import metisloop.services.scenario.api.ScenarioKt.objective
 import metisloop.services.scenario.api.listScenariosResponse
-import metisloop.services.scenario.api.scenario
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
-import metisloop.services.scenario.app.api.ScenarioMapper.mapScenarioType
-import metisloop.services.scenario.db.tables.records.ObjectivesRecord
-import metisloop.services.scenario.db.tables.records.ScenariosRecord
-import metisloop.shared.lib.ext.asProtoTimestamp
+import metisloop.services.scenario.app.api.ScenarioMapper.toProtoScenario
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -45,27 +39,5 @@ class ListScenarios(context: ScenarioContext) : BaseVerticle() {
                 this.scenarios.addAll(scenarios)
             }
         )
-    }
-
-    fun toProtoScenario(record: ScenariosRecord, objectives: List<ObjectivesRecord>) = scenario {
-        this.id = record.scenarioId ?: ""
-        this.name = record.name ?: ""
-        this.description = record.description ?: ""
-        this.personaId = record.personaId ?: ""
-        this.scenarioType = mapScenarioType(record.scenarioType)
-        this.initialUrl = record.initialUrl ?: ""
-        record.createdAt?.let { timestamp -> this.createdAt = timestamp.asProtoTimestamp() }
-        record.updatedAt?.let { timestamp -> this.updatedAt = timestamp.asProtoTimestamp() }
-
-        // Add objectives using Kotlin DSL
-        objectives.forEach { objective ->
-            this.objectives.add(
-                objective {
-                    id = objective.objectiveId ?: ""
-                    goal = objective.objectiveGoal ?: ""
-                    objective.objectiveAssertion?.let { assertion = it }
-                }
-            )
-        }
     }
 }

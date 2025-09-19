@@ -15,13 +15,13 @@ import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
 import metisloop.services.persona.app.PersonaConst
-import metisloop.shared.lib.patterns.sendAndReceiveSafely
+import metisloop.shared.lib.patterns.sendAndReceive
 
 class PersonaService(val eventBus: EventBus) :
     PersonaServiceGrpcKt.PersonaServiceCoroutineImplBase() {
 
     override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
-        sendAndReceiveSafely(
+        sendAndReceive(
             eventBus,
             PersonaConst.VerticleAddress.CREATE_PERSONA_ADDRESS,
             request,
@@ -29,7 +29,7 @@ class PersonaService(val eventBus: EventBus) :
         )
 
     override suspend fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
-        sendAndReceiveSafely(
+        sendAndReceive(
             eventBus,
             PersonaConst.VerticleAddress.DELETE_PERSONA_ADDRESS,
             request,
@@ -37,7 +37,7 @@ class PersonaService(val eventBus: EventBus) :
         )
 
     override suspend fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
-        sendAndReceiveSafely(
+        sendAndReceive(
             eventBus,
             PersonaConst.VerticleAddress.GET_PERSONA_ADDRESS,
             request,
@@ -45,7 +45,7 @@ class PersonaService(val eventBus: EventBus) :
         )
 
     override suspend fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
-        sendAndReceiveSafely(
+        sendAndReceive(
             eventBus,
             PersonaConst.VerticleAddress.LIST_PERSONAS_ADDRESS,
             request,

@@ -16,6 +16,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 class AuthUserCache(private val clerk: Clerk) : BaseVerticle() {
 
     private val userCache = mutableMapOf<String, User>()
+    private val sinBin = mutableSetOf<String>()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(AccountConst.VerticleAddress.USER_CACHE_ADDRESS)
@@ -25,12 +26,21 @@ class AuthUserCache(private val clerk: Clerk) : BaseVerticle() {
     fun onAuthUserRequest(message: Message<AuthUserRequest>) {
         val request = message.body()
         val subjectId = request.subjectId
+
+        if (sinBin.contains(subjectId)) {
+            logInfo("Subject ID $subjectId is in sin bin - returning false immediately")
+            return message.reply(authUserResponse { this.success = false })
+        }
+
         var cachedUser = userCache[subjectId]
         if (cachedUser == null) {
             logInfo("Cache miss on $subjectId - fetching user")
-            cachedUser =
-                fetchAuthUser(subjectId)
-                    ?: return message.reply(authUserResponse { this.success = false })
+            cachedUser = fetchAuthUser(subjectId)
+            if (cachedUser == null) {
+                logInfo("Failed to fetch user for $subjectId - adding to sin bin")
+                sinBin.add(subjectId)
+                return message.reply(authUserResponse { this.success = false })
+            }
             userCache[subjectId] = cachedUser
         }
 
