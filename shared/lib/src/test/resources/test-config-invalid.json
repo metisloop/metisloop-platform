@@ -1,0 +1,8 @@
+{
+  "invalid": "json",
+  "missing": "closing brace",
+  "array": [1, 2, 3,
+  "unclosed_string": "this string is not closed
+  "nested": {
+    "object": "missing closing brace"
+}

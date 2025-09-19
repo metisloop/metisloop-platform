@@ -1,4 +1,4 @@
-package metisloop.test.sandbox.services.thirdparty
+package metisloop.test.sandbox.services.misc
 
 import com.clerk.backend_api.Clerk
 import com.clerk.backend_api.models.components.User

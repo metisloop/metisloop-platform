@@ -35,7 +35,7 @@ abstract class App(val vertxOptions: VertxOptions) : AutoCloseable {
         )
         vertx = Vertx.vertx(this.vertxOptions)
         val retrieverOption = ConfigRetrieverOptions().setScanPeriod(-1)
-        retrieverOption.addStore(createFileConfigStore(SharedConst.Config.SERVICE_CONFIG))
+        retrieverOption.addStore(createEnvFileStore(SharedConst.Config.SERVICE_CONFIG))
         options.forEach { option -> retrieverOption.addStore(option) }
         options.forEach { option -> logger.info("Config store loaded: ${option.type}") }
         val configRetriever = ConfigRetriever.create(vertx, retrieverOption)
