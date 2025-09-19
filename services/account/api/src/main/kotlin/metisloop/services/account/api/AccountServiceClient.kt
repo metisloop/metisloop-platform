@@ -17,16 +17,22 @@ class AccountServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
 
     fun loginUser(request: LoginUserRequest): LoginUserResponse = accountService.loginUser(request)
 
-    fun getUser(request: GetUserRequest): GetUserResponse = accountService.getUser(request)
+    fun getUser(busHeaders: MultiMap, request: GetUserRequest): GetUserResponse =
+        withHeaders(accountService, busHeaders).getUser(request)
 
-    fun updateUser(request: UpdateUserRequest): UpdateUserResponse =
-        accountService.updateUser(request)
+    fun updateUser(busHeaders: MultiMap, request: UpdateUserRequest): UpdateUserResponse =
+        withHeaders(accountService, busHeaders).updateUser(request)
 
-    fun getOrganization(request: GetOrganizationRequest): GetOrganizationResponse =
-        accountService.getOrganization(request)
+    fun getOrganization(
+        busHeaders: MultiMap,
+        request: GetOrganizationRequest,
+    ): GetOrganizationResponse = withHeaders(accountService, busHeaders).getOrganization(request)
 
-    fun updateOrganization(request: UpdateOrganizationRequest): UpdateOrganizationResponse =
-        accountService.updateOrganization(request)
+    fun updateOrganization(
+        busHeaders: MultiMap,
+        request: UpdateOrganizationRequest,
+    ): UpdateOrganizationResponse =
+        withHeaders(accountService, busHeaders).updateOrganization(request)
 
     fun listOrganizationUsers(
         busHeaders: MultiMap,

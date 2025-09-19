@@ -26,6 +26,7 @@ class UpdateOrganizationGateway(context: MetisContext) : BaseVerticle() {
 
         val response =
             accountClient.updateOrganization(
+                message.headers(),
                 updateOrganizationRequest {
                     this.organizationId = request.organizationId
                     this.updates =
@@ -40,7 +41,7 @@ class UpdateOrganizationGateway(context: MetisContext) : BaseVerticle() {
                                 }
                             }
                             .build()
-                }
+                },
             )
 
         message.reply(

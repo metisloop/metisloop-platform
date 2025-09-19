@@ -25,7 +25,10 @@ class GetOrganizationGateway(context: MetisContext) : BaseVerticle() {
         logInfo("Received request to get organization: $request")
 
         val response =
-            accountClient.getOrganization(getOrganizationRequest { this.id = request.id })
+            accountClient.getOrganization(
+                message.headers(),
+                getOrganizationRequest { this.id = request.id },
+            )
 
         message.reply(
             getOrganizationResponse {
