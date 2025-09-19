@@ -67,7 +67,7 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
     private fun validateRequest(request: CreatePersonaRequest) {
         val error =
             when {
-                request.orgId.isBlank() -> "Name cannot be empty"
+                request.orgId.isBlank() -> "Org ID cannot be empty"
                 request.name.isBlank() -> "Name cannot be empty"
                 request.role.isBlank() -> "Role cannot be empty"
                 asDbTrait(request.traitsList).isEmpty() ->
