@@ -9,3 +9,15 @@ updates:
     open-pull-requests-limit: 10
     allow:
       - dependency-type: "direct"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"                    # To keep your GitHub Actions up to date
+    schedule:
+      interval: "daily"
+
+  - package-ecosystem: "pip"
+    directory: "/services/browseruse/app"
+    schedule:
+      interval: "daily"
+    commit-message:
+      prefix: "deps"
