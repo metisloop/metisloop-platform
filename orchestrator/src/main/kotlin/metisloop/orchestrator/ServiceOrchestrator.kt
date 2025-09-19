@@ -102,6 +102,6 @@ object ServiceOrchestrator {
     private suspend fun startService(name: String, block: suspend () -> Unit) {
         logger.info("Starting $name service...")
         block()
-        delay(5_000) // give it breathing room
+        delay(2_000) // give it breathing room
     }
 }

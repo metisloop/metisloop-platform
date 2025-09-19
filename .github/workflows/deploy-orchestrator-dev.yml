@@ -76,13 +76,8 @@ jobs:
       - name: Create env file for orchestrator
         run: |
           echo "BROWSER_AGENT_GCS_BUCKET: \"${{ vars.BROWSER_AGENT_GCS_BUCKET }}\"" >> orchestrator-env.yaml
-          # Get the browseruse service URL after it's deployed
-          BROWSERUSE_URL=$(gcloud run services describe metis-browseruse --region=${{ vars.GCP_REGION }} --format="value(status.url)" 2>/dev/null || echo "")
-          if [ -z "$BROWSERUSE_URL" ]; then
-            echo "Warning: metis-browseruse service not found, using placeholder URL"
-            BROWSERUSE_URL="https://metis-browseruse-placeholder.a.run.app"
-          fi
-          echo "BROWSERUSE_SERVICE_HOST: \"${BROWSERUSE_URL#https://}\"" >> orchestrator-env.yaml
+          # Derive the service URL using pattern: [service-name]-[project-id].[region].run.app
+          echo "BROWSERUSE_SERVICE_HOST: \"metis-browseruse-${{ vars.GCP_PROJECT_ID }}.${{ vars.GCP_REGION }}.run.app\"" >> orchestrator-env.yaml
           echo "BROWSERUSE_SERVICE_PORT: \"443\"" >> orchestrator-env.yaml
 
       - name: Deploy Orchestrator to Cloud Run
