@@ -22,7 +22,9 @@ service ScenarioGateway {
   rpc StreamScenarioRun(StreamScenarioRunRequest) returns (stream ScenarioRunEvent); // stream historical * real-time events of a scenario run by its run ID
 }
 
-message ListScenariosRequest {}
+message ListScenariosRequest {
+  string org_id = 1;
+}
 
 message ListScenariosResponse {
   metisloop.shared.api.ResponseStatus status = 1;
@@ -137,12 +139,13 @@ message RunScenarioResponse {
 }
 
 message CreateScenarioRequest {
-  string name = 1; // e.g., "Test login flow"
-  string description = 2; // e.g., "A user tries to log in with valid credentials"
-  string persona_id = 3; // UUID of the persona to use
-  ScenarioType scenario_type = 6; // Type of the scenario (e.g., exploratory, regression)
-  string initial_url = 4; // initial URL to start the scenario
-  repeated Objective objectives = 5; // List of objectives for the scenario
+  string org_id = 1;
+  string name = 2; // e.g., "Test login flow"
+  string description = 3; // e.g., "A user tries to log in with valid credentials"
+  string persona_id = 4; // UUID of the persona to use
+  ScenarioType scenario_type = 5; // Type of the scenario (e.g., exploratory, regression)
+  string initial_url = 6; // initial URL to start the scenario
+  repeated Objective objectives = 7; // List of objectives for the scenario
 
   message Objective {
     string goal = 1; // e.g., "A user tries to log in with valid credentials"

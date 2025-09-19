@@ -27,9 +27,10 @@ message DeletePersonaResponse {
 }
 
 message CreatePersonaRequest {
-  string name = 1;
-  string role = 2;
-  repeated Trait traits = 3;
+  string org_id = 1; // organization id
+  string name = 2;
+  string role = 3;
+  repeated Trait traits = 4;
 }
 
 message CreatePersonaResponse {
@@ -37,7 +38,9 @@ message CreatePersonaResponse {
   Persona persona = 2;
 }
 
-message ListPersonasRequest {}
+message ListPersonasRequest {
+  string org_id = 1;
+}
 
 message ListPersonasResponse {
   metisloop.shared.api.ResponseStatus status = 1;
