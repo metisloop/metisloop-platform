@@ -1,5 +1,6 @@
 package metisloop.services.account.api
 
+import io.vertx.core.MultiMap
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import metisloop.shared.lib.app.AppClient
@@ -28,6 +29,8 @@ class AccountServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
         accountService.updateOrganization(request)
 
     fun listOrganizationUsers(
-        request: ListOrganizationUsersRequest
-    ): ListOrganizationUsersResponse = accountService.listOrganizationUsers(request)
+        busHeaders: MultiMap,
+        request: ListOrganizationUsersRequest,
+    ): ListOrganizationUsersResponse =
+        withHeaders(accountService, busHeaders).listOrganizationUsers(request)
 }

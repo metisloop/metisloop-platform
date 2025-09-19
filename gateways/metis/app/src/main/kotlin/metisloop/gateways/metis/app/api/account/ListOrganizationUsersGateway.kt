@@ -26,7 +26,8 @@ class ListOrganizationUsersGateway(context: MetisContext) : BaseVerticle() {
 
         val response =
             accountClient.listOrganizationUsers(
-                listOrganizationUsersRequest { this.organizationId = request.organizationId }
+                message.headers(),
+                listOrganizationUsersRequest { this.organizationId = request.organizationId },
             )
 
         message.reply(

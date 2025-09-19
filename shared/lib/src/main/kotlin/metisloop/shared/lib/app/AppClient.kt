@@ -4,15 +4,28 @@ import io.grpc.Channel
 import io.grpc.CompressorRegistry
 import io.grpc.DecompressorRegistry
 import io.grpc.ManagedChannel
+import io.grpc.stub.AbstractStub
+import io.grpc.stub.MetadataUtils.newAttachHeadersInterceptor
+import io.vertx.core.MultiMap
 import io.vertx.core.Vertx
 import io.vertx.grpc.VertxChannelBuilder
 import io.vertx.kotlin.coroutines.coAwait
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
+import metisloop.shared.lib.SharedConst.AuthHeader
+import metisloop.shared.lib.SharedConst.BusHeader
 
 abstract class AppClient(private val vertx: Vertx) : AutoCloseable {
 
     private lateinit var channel: ManagedChannel
+
+    fun <T : AbstractStub<*>> withHeaders(stub: T, busHeaders: MultiMap): T {
+        val userId = busHeaders[BusHeader.USER_ID]!!
+        @Suppress("UNCHECKED_CAST")
+        return stub.withInterceptors(
+            newAttachHeadersInterceptor(createMetadata(AuthHeader.SERVICE_USER_ID, userId))
+        ) as T
+    }
 
     fun createChannel(host: String, port: Int): Channel {
         channel =
