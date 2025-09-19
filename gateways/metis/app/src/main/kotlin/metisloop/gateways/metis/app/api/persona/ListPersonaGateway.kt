@@ -23,9 +23,11 @@ class ListPersonaGateway(context: MetisContext) : BaseVerticle() {
     suspend fun onListPersonasRequest(message: Message<ListPersonasRequest>) {
         val request = message.body()
         logInfo("Received request to list persona: $request")
-        val response = personaClient.listPersona(message.headers(), listPersonasRequest {
-            this.orgId = request.orgId
-        })
+        val response =
+            personaClient.listPersona(
+                message.headers(),
+                listPersonasRequest { this.orgId = request.orgId },
+            )
         message.reply(
             listPersonasResponse {
                 this.status = response.status

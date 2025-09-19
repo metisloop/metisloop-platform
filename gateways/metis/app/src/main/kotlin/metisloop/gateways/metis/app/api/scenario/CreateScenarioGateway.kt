@@ -29,6 +29,7 @@ class CreateScenarioGateway(context: MetisContext) : BaseVerticle() {
             scenarioClient.createScenario(
                 message.headers(),
                 createScenarioRequest {
+                    orgId = request.orgId
                     name = request.name
                     description = request.description
                     personaId = request.personaId
