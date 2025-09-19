@@ -1,0 +1,35 @@
+{
+  "application": {
+    "name": "${APP_NAME:test-app}",
+    "version": "1.0.0",
+    "environment": "${ENVIRONMENT:development}"
+  },
+  "services": {
+    "auth": {
+      "provider": "oauth2",
+      "config": {
+        "client_id": "${OAUTH_CLIENT_ID:default-client}",
+        "client_secret": "${OAUTH_CLIENT_SECRET:default-secret}",
+        "redirect_uri": "${OAUTH_REDIRECT_URI:http://localhost:3000/callback}"
+      }
+    },
+    "storage": {
+      "type": "s3",
+      "config": {
+        "bucket": "${S3_BUCKET:test-bucket}",
+        "region": "${AWS_REGION:us-east-1}",
+        "credentials": {
+          "access_key": "${AWS_ACCESS_KEY:}",
+          "secret_key": "${AWS_SECRET_KEY:}"
+        }
+      }
+    }
+  },
+  "monitoring": {
+    "enabled": "${MONITORING_ENABLED:true}",
+    "endpoints": {
+      "metrics": "${METRICS_ENDPOINT:http://localhost:9090/metrics}",
+      "health": "${HEALTH_ENDPOINT:http://localhost:8080/health}"
+    }
+  }
+}
