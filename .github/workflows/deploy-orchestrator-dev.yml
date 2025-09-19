@@ -67,11 +67,11 @@ jobs:
 
       - name: Build Orchestrator Docker image
         run: |
-          docker build -f orchestrator/Dockerfile -t $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-orchestrator:$GITHUB_SHA .
+          docker build -f orchestrator/Dockerfile -t $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA .
 
       - name: Push Orchestrator Docker image to GCR
         run: |
-          docker push $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-orchestrator:$GITHUB_SHA
+          docker push $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA
 
       - name: Create env file for orchestrator
         run: |
@@ -87,8 +87,8 @@ jobs:
 
       - name: Deploy Orchestrator to Cloud Run
         run: |
-          gcloud run deploy metis-orchestrator \
-            --image $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-orchestrator:$GITHUB_SHA \
+          gcloud run deploy metis-platform \
+            --image $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA \
             --region ${{ vars.GCP_REGION }} \
             --max-instances 1 \
             --min-instances 1 \
@@ -119,7 +119,7 @@ jobs:
           text: |
             ✅ DEV Orchestrator deployment completed successfully!
 
-            🚀 **Service:** metis-orchestrator
+            🚀 **Service:** metis-platform
             🌍 **Environment:** development
             🔗 **Region:** ${{ vars.GCP_REGION }}
             📦 **Image:** ${{ github.sha }}
