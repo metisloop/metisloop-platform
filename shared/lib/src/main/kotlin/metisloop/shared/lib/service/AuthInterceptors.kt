@@ -58,4 +58,4 @@ abstract class AuthInterceptor(
 }
 
 class GatewayAuthInterceptor(ignoreMethods: List<String>) :
-    AuthInterceptor(SharedConst.Header.GATEWAY_USER_HEADER, ignoreMethods)
+    AuthInterceptor(SharedConst.AuthHeader.GATEWAY_USER_HEADER, ignoreMethods)

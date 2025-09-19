@@ -3,7 +3,7 @@ package metisloop.gateways.metis.api
 import io.grpc.stub.MetadataUtils.newAttachHeadersInterceptor
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
-import metisloop.shared.lib.SharedConst.Header
+import metisloop.shared.lib.SharedConst.AuthHeader
 import metisloop.shared.lib.app.AppClient
 
 class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
@@ -24,15 +24,15 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     fun withUserId(userId: String): MetisGatewayClient {
         this.basePersonaGateway =
             basePersonaGateway.withInterceptors(
-                newAttachHeadersInterceptor(createMetadata(Header.GATEWAY_USER_HEADER, userId))
+                newAttachHeadersInterceptor(createMetadata(AuthHeader.GATEWAY_USER_HEADER, userId))
             )
         this.baseScenarioGateway =
             baseScenarioGateway.withInterceptors(
-                newAttachHeadersInterceptor(createMetadata(Header.GATEWAY_USER_HEADER, userId))
+                newAttachHeadersInterceptor(createMetadata(AuthHeader.GATEWAY_USER_HEADER, userId))
             )
         this.baseAccountGateway =
             baseAccountGateway.withInterceptors(
-                newAttachHeadersInterceptor(createMetadata(Header.GATEWAY_USER_HEADER, userId))
+                newAttachHeadersInterceptor(createMetadata(AuthHeader.GATEWAY_USER_HEADER, userId))
             )
         return this
     }

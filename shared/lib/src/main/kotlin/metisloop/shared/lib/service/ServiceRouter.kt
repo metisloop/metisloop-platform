@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flow
 import metisloop.shared.api.ResponseStatus
 import metisloop.shared.lib.ResponseStatusError
-import metisloop.shared.lib.SharedConst.Header
+import metisloop.shared.lib.SharedConst.AuthHeader
+import metisloop.shared.lib.SharedConst.BusHeader
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.ext.unauthenticatedStatus
@@ -43,8 +44,8 @@ class ServiceRouter(vertx: Vertx) {
             // Send the request to trigger event streaming for this session
             val deliveryOption =
                 DeliveryOptions()
-                    .addHeader(Header.STREAM_REPLY_ADDRESS, streamAddress)
-                    .addHeader(Header.USER_ID, authUserId)
+                    .addHeader(BusHeader.STREAM_REPLY_ADDRESS, streamAddress)
+                    .addHeader(BusHeader.USER_ID, authUserId)
             eventBus.send(targetAddress, request, deliveryOption)
 
             awaitClose {
@@ -109,7 +110,7 @@ class ServiceRouter(vertx: Vertx) {
             AuthInterceptor.GrpcContext.userId()
                 ?: return onError(unauthenticatedStatus("missing user id in header"))
 
-        val header = mutableMapOf(Header.USER_ID to authUserId)
+        val header = mutableMapOf(AuthHeader.SERVICE_USER_ID to authUserId)
 
         return request(
             address = address,

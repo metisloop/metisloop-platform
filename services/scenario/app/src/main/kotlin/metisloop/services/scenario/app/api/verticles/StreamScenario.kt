@@ -10,7 +10,7 @@ import metisloop.services.scenario.api.scenarioRunEvent
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
-import metisloop.shared.lib.SharedConst.Header
+import metisloop.shared.lib.SharedConst.BusHeader
 import metisloop.shared.lib.UnsubscribeStream
 import metisloop.shared.lib.ext.unpack
 import metisloop.shared.lib.lang.NotFoundException
@@ -38,7 +38,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
     fun onStreamScenarioRunRequest(message: Message<StreamScenarioRunRequest>) {
         val request = message.body()
 
-        val streamAddress = message.headers()[Header.STREAM_REPLY_ADDRESS]
+        val streamAddress = message.headers()[BusHeader.STREAM_REPLY_ADDRESS]
 
         logInfo(
             "Received request to stream scenario run: $request with reply address $streamAddress"
