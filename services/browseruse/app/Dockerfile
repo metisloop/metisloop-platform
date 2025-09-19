@@ -1,5 +1,5 @@
 # Browseruse Service Container - Chrome + Python gRPC Server
-FROM debian:12-slim
+FROM debian:13-slim
 
 # Essential environment variables for Docker browser automation
 ENV TZ=UTC \
