@@ -1,9 +1,12 @@
-name: DEV GCP Deploy
+name: DEV Browseruse Deploy
 
 on:
   push:
     branches:
       - main
+    paths:
+      - 'services/browseruse/**'
+      - '.github/workflows/deploy-browseruse-dev.yml'
 
 env:
   ARTIFACTS_LOCATION: ${{ vars.GCP_REGION }}-docker.pkg.dev
@@ -15,9 +18,9 @@ permissions:
 
 jobs:
   build_and_deploy:
-    name: Build, Push Docker Image, and Deploy to Cloud Run
+    name: Build, Push Browseruse Image, and Deploy to Cloud Run
     runs-on: ubuntu-latest
-    concurrency: deploy-gcp-dev
+    concurrency: deploy-browseruse-dev
     environment:
       name: development
 
@@ -57,46 +60,43 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> $GITHUB_ENV
           echo "$JAVA_HOME_21_X64/bin" >> $GITHUB_PATH
 
-      # Python environment setup is now handled by updated Gradle plugin configuration
+      # Build browseruse service (sets up venv, generates Python gRPC stubs, copies them)
+      - name: Build browseruse service
+        run: ./gradlew services:browseruse:app:build
 
-      - name: Build shadowJar
-        run: ./gradlew build orchestrator:shadowJar
-
-      - name: Build Docker image
+      - name: Build Browseruse Docker image
         run: |
-          docker build -t $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA -f Dockerfile .
+          cd services/browseruse/app
+          docker build -t $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-browseruse:$GITHUB_SHA .
 
-      - name: Push Docker image to GCR
+      - name: Push Browseruse Docker image to GCR
         run: |
-          docker push $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA
+          docker push $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-browseruse:$GITHUB_SHA
 
-      - name: Create env file
+      - name: Create env file for browseruse
         run: |
-          echo "BROWSER_AGENT_GCS_BUCKET: \"${{ vars.BROWSER_AGENT_GCS_BUCKET }}\"" >> env.yaml
+          echo "BROWSER_AGENT_GCS_BUCKET: \"${{ vars.BROWSER_AGENT_GCS_BUCKET }}\"" >> browseruse-env.yaml
 
-      - name: Deploy to Cloud Run
+      - name: Deploy Browseruse to Cloud Run
         run: |
-          gcloud run deploy metis-platform \
-            --image $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-platform:$GITHUB_SHA \
+          gcloud run deploy metis-browseruse \
+            --image $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-browseruse:$GITHUB_SHA \
             --region ${{ vars.GCP_REGION }} \
             --max-instances 1 \
-            --min-instances 1 \
+            --min-instances 0 \
             --platform managed \
             --vpc-connector dev-vpc-connector \
             --vpc-egress private-ranges-only \
-            --add-cloudsql-instances ${{ vars.GCP_PROJECT_ID }}:${{ vars.GCP_REGION }}:dev-db \
             --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
-            --ingress internal-and-cloud-load-balancing \
-            --allow-unauthenticated \
-            --env-vars-file=env.yaml \
+            --ingress internal \
+            --no-allow-unauthenticated \
+            --env-vars-file=browseruse-env.yaml \
             --set-secrets=OPENAI_API_KEY=OPENAI_API_KEY:latest \
-            --set-secrets=ANTHROPIC_API_KEY=ANTHROPIC_API_KEY:latest \
             --set-secrets=GROQ_API_KEY=GROQ_API_KEY:latest \
-            --set-secrets=CLERK_API_KEY=CLERK_API_KEY:latest \
             --set-secrets=SLACK_WEBHOOK_NOTIFICATIONS=SLACK_WEBHOOK_NOTIFICATIONS:latest \
             --set-secrets=SLACK_WEBHOOK_ALERTS=SLACK_WEBHOOK_ALERTS:latest \
-            --port 8080 \
-            --timeout=900 \
+            --port 8110 \
+            --timeout=600 \
             --memory 4G \
             --cpu 2
 
@@ -106,9 +106,9 @@ jobs:
         with:
           status: success
           text: |
-            ✅ DEV deployment completed successfully!
-            
-            🚀 **Service:** metis-platform
+            ✅ DEV Browseruse deployment completed successfully!
+
+            🚀 **Service:** metis-browseruse
             🌍 **Environment:** development
             🔗 **Region:** ${{ vars.GCP_REGION }}
             📦 **Image:** ${{ github.sha }}
@@ -122,8 +122,8 @@ jobs:
         with:
           status: failure
           text: |
-            ❌ DEV deployment failed!
-            
+            ❌ DEV Browseruse deployment failed!
+
             📝 **Workflow:** ${{ github.workflow }}
             🌿 **Branch:** ${{ github.ref_name }}
             🔗 **Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
