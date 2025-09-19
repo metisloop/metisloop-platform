@@ -11,13 +11,30 @@ updates:
       - dependency-type: "direct"
 
   - package-ecosystem: "github-actions"
-    directory: "/"                    # To keep your GitHub Actions up to date
+    directory: "/"
     schedule:
       interval: "daily"
+    commit-message:
+      prefix: "deps"
+    open-pull-requests-limit: 5
 
   - package-ecosystem: "pip"
     directory: "/services/browseruse/app"
     schedule:
       interval: "daily"
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: "docker"
+    directory: "/orchestrator"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: "docker"
+    directory: "/services/browseruse/app"
+    schedule:
+      interval: "weekly"
     commit-message:
       prefix: "deps"
