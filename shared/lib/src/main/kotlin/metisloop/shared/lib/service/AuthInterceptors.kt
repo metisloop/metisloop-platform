@@ -7,7 +7,7 @@ import io.grpc.ServerCall
 import io.grpc.ServerCallHandler
 import io.grpc.ServerInterceptor
 import io.grpc.Status
-import metisloop.shared.lib.SharedConst
+import metisloop.shared.lib.SharedConst.AuthHeader
 import metisloop.shared.lib.ext.getValue
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -58,4 +58,7 @@ abstract class AuthInterceptor(
 }
 
 class GatewayAuthInterceptor(ignoreMethods: List<String>) :
-    AuthInterceptor(SharedConst.AuthHeader.GATEWAY_USER_HEADER, ignoreMethods)
+    AuthInterceptor(AuthHeader.GATEWAY_USER_HEADER, ignoreMethods)
+
+class ServiceAuthInterceptor(ignoreMethods: List<String>) :
+    AuthInterceptor(AuthHeader.SERVICE_USER_ID, ignoreMethods)

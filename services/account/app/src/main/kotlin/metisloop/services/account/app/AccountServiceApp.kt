@@ -21,6 +21,8 @@ import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.db.createDslContext
+import metisloop.shared.lib.service.ServiceAuthInterceptor
+import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator
 
 class AccountServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
@@ -56,7 +58,12 @@ class AccountServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
             addWorker { GetOrganization(daoFactory) }
             addWorker { UpdateOrganization(daoFactory) }
             addWorker { ListOrganizationUsers(daoFactory) }
-            addGrpcService(AccountService(vertx.eventBus()))
+
+            val ignoreMethod = listOf("metisloop.services.account.api.AccountGateway/LoginUser")
+            addGrpcInterceptor(ServiceAuthInterceptor(ignoreMethod))
+
+            val router = ServiceRouter(vertx)
+            addGrpcService(AccountService(router))
         }
     }
 }
