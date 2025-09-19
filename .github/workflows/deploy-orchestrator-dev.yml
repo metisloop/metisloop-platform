@@ -83,7 +83,7 @@ jobs:
             BROWSERUSE_URL="https://metis-browseruse-placeholder.a.run.app"
           fi
           echo "BROWSERUSE_SERVICE_HOST: \"${BROWSERUSE_URL#https://}\"" >> orchestrator-env.yaml
-          echo "BROWSERUSE_SERVICE_PORT: 443" >> orchestrator-env.yaml
+          echo "BROWSERUSE_SERVICE_PORT: \"443\"" >> orchestrator-env.yaml
 
       - name: Deploy Orchestrator to Cloud Run
         run: |
