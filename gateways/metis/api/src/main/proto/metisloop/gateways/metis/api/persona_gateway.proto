@@ -27,7 +27,7 @@ message DeletePersonaResponse {
 }
 
 message CreatePersonaRequest {
-  string org_id = 1; // organization id
+  string org_id = 1;
   string name = 2;
   string role = 3;
   repeated Trait traits = 4;
