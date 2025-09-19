@@ -14,8 +14,11 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import metisloop.shared.lib.SharedConst.AuthHeader
 import metisloop.shared.lib.SharedConst.BusHeader
+import org.slf4j.LoggerFactory
 
 abstract class AppClient(private val vertx: Vertx) : AutoCloseable {
+
+    private val logger = LoggerFactory.getLogger(this::class.java)
 
     private lateinit var channel: ManagedChannel
 
@@ -28,16 +31,21 @@ abstract class AppClient(private val vertx: Vertx) : AutoCloseable {
     }
 
     fun createChannel(host: String, port: Int): Channel {
+
+        var usePlainText = false
         channel =
             VertxChannelBuilder.forAddress(vertx, host, port)
                 .apply {
                     if (port != 443) {
+                        usePlainText = true
                         usePlaintext()
                     }
                     compressorRegistry(CompressorRegistry.getDefaultInstance())
                     decompressorRegistry(DecompressorRegistry.getDefaultInstance())
                 }
                 .build()
+
+        logger.info("Connecting to $host with port $port with usePlainText=$usePlainText")
         return channel
     }
 
