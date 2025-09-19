@@ -1,8 +1,11 @@
 package metisloop.gateways.metis.app.api.scenario
 
+import metisloop.gateways.metis.api.ScenarioKt.objective
 import metisloop.gateways.metis.api.ScenarioRun.RunStatus as GatewayRunStatus
 import metisloop.gateways.metis.api.ScenarioType as GatewayScenarioType
+import metisloop.gateways.metis.api.scenario
 import metisloop.gateways.metis.api.scenarioRun
+import metisloop.services.scenario.api.Scenario
 import metisloop.services.scenario.api.ScenarioRun as ServiceScenarioRun
 import metisloop.services.scenario.api.ScenarioRun.RunStatus as ServiceRunStatus
 import metisloop.services.scenario.api.ScenarioType as ServiceScenarioType
@@ -48,3 +51,26 @@ fun asGatewayRunStatus(status: ServiceRunStatus) =
         ServiceRunStatus.RUN_STATUS_FAILED -> GatewayRunStatus.RUN_STATUS_FAILED
         ServiceRunStatus.UNRECOGNIZED -> GatewayRunStatus.UNRECOGNIZED
     }
+
+fun asGatewayScenario(scenario: Scenario) = scenario {
+    this.id = scenario.id
+    this.name = scenario.name
+    this.description = scenario.description
+    this.personaId = scenario.personaId
+    this.scenarioType = asGatewayScenarioType(scenario.scenarioType)
+    this.initialUrl = scenario.initialUrl
+    this.objectives.addAll(scenario.objectivesList.map { asGatewayObjective(it) })
+    this.createdAt = scenario.createdAt
+    this.updatedAt = scenario.updatedAt
+    if (scenario.hasLastRun()) {
+        this.lastRun = asGatewayScenarioRun(scenario.lastRun)
+    }
+}
+
+fun asGatewayObjective(objective: Scenario.Objective) = objective {
+    id = objective.id
+    goal = objective.goal
+    if (objective.hasAssertion()) {
+        assertion = objective.assertion
+    }
+}
