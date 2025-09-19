@@ -19,6 +19,7 @@ object MetisConst {
         const val STREAM_SCENARIO_RUN_ADDRESS = "scenario.runs.stream.address"
         const val CREATE_SCENARIO_ADDRESS = "scenario.create.address"
         const val RUN_SCENARIO_ADDRESS = "scenario.run.address"
+        const val GET_SCENARIO_ADDRESS = "scenario.get.address"
     }
 
     object AccountAddress {

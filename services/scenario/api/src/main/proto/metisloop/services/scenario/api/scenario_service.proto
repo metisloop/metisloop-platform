@@ -13,6 +13,8 @@ service ScenarioService {
 
   rpc ListScenarios(ListScenariosRequest) returns (ListScenariosResponse); // returns all the created scenarios
 
+  rpc GetScenario(GetScenarioRequest) returns (GetScenarioResponse); // returns a scenario
+
   rpc RunScenario(RunScenarioRequest) returns (RunScenarioResponse); // run a scenario by its ID, returns the run ID
 
   rpc ListScenarioRuns(ListScenarioRunsRequest) returns (ListScenarioRunsResponse); // list past scenario runs with optional filtering
@@ -38,6 +40,15 @@ message ListScenarioRunsRequest {
 message ListScenarioRunsResponse {
   metisloop.shared.api.ResponseStatus status = 1;
   repeated ScenarioRun scenario_runs = 2;
+}
+
+message GetScenarioRequest {
+  string scenario_id = 1;
+}
+
+message GetScenarioResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional Scenario scenarios = 2;
 }
 
 message StreamScenarioRunRequest {

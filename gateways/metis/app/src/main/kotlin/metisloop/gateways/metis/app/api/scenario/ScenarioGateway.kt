@@ -3,6 +3,8 @@ package metisloop.gateways.metis.app.api.scenario
 import kotlinx.coroutines.flow.Flow
 import metisloop.gateways.metis.api.CreateScenarioRequest
 import metisloop.gateways.metis.api.CreateScenarioResponse
+import metisloop.gateways.metis.api.GetScenarioRequest
+import metisloop.gateways.metis.api.GetScenarioResponse
 import metisloop.gateways.metis.api.ListScenarioRunsRequest
 import metisloop.gateways.metis.api.ListScenarioRunsResponse
 import metisloop.gateways.metis.api.ListScenariosRequest
@@ -13,6 +15,7 @@ import metisloop.gateways.metis.api.ScenarioGatewayGrpcKt
 import metisloop.gateways.metis.api.ScenarioRunEvent
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.createScenarioResponse
+import metisloop.gateways.metis.api.getScenarioResponse
 import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
 import metisloop.gateways.metis.api.runScenarioResponse
@@ -27,6 +30,7 @@ class ScenarioGateway(private val router: ServiceRouter) :
     private val listScenariosAddress = MetisConst.ScenarioAddress.LIST_SCENARIOS_ADDRESS
     private val listScenarioRunsAddress = MetisConst.ScenarioAddress.LIST_SCENARIO_RUNS_ADDRESS
     private val streamScenarioRunAddress = MetisConst.ScenarioAddress.STREAM_SCENARIO_RUN_ADDRESS
+    private val getScenarioAddress = MetisConst.ScenarioAddress.GET_SCENARIO_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
         router.authRequest(
@@ -47,6 +51,13 @@ class ScenarioGateway(private val router: ServiceRouter) :
             listScenariosAddress,
             request,
             onError = { errorStatus -> listScenariosResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun getScenario(request: GetScenarioRequest): GetScenarioResponse =
+        router.authRequest(
+            getScenarioAddress,
+            request,
+            onError = { errorStatus -> getScenarioResponse { this.status = errorStatus } },
         )
 
     override suspend fun listScenarioRuns(

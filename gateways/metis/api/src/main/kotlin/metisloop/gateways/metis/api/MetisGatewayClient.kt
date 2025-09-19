@@ -55,6 +55,9 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
         baseScenarioGateway.listScenarios(request)
 
+    fun getScenario(request: GetScenarioRequest): GetScenarioResponse =
+        baseScenarioGateway.getScenario(request)
+
     fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
         baseScenarioGateway.runScenario(request)
 
