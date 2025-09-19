@@ -89,7 +89,7 @@ jobs:
             --vpc-egress private-ranges-only \
             --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
             --ingress internal \
-            --no-allow-unauthenticated \
+            --allow-unauthenticated \
             --env-vars-file=browseruse-env.yaml \
             --set-secrets=OPENAI_API_KEY=OPENAI_API_KEY:latest \
             --set-secrets=GROQ_API_KEY=GROQ_API_KEY:latest \

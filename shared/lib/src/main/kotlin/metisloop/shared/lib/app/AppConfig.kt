@@ -82,19 +82,39 @@ class FileEnvConfigStoreFactory : ConfigStoreFactory {
             json.forEach { (key, value) ->
                 when (value) {
                     is JsonObject -> result.put(key, interpolateEnv(value, resolverConfig))
-                    is String -> result.put(key, interpolateString(value, resolverConfig))
+                    is String -> {
+                        val interpolated = interpolateString(value, resolverConfig)
+                        result.put(key, interpolated)
+                    }
                     else -> result.put(key, value)
                 }
             }
             return result
         }
 
-        private fun interpolateString(value: String, resolverConfig: JsonObject): String {
+        private fun interpolateString(value: String, resolverConfig: JsonObject): Any {
             val regex = "\\$\\{([^:}]+)(?::([^}]*))?\\}".toRegex()
-            return regex.replace(value) { match ->
-                val envKey = match.groupValues[1]
-                val defaultValue = match.groupValues.getOrNull(2) ?: ""
-                System.getenv(envKey) ?: System.getProperty(envKey) ?: defaultValue
+
+            // Check if the entire string is a single interpolation expression
+            val fullMatch = regex.matchEntire(value)
+            if (fullMatch != null) {
+                // Single interpolation - check if default value is numeric
+                val envKey = fullMatch.groupValues[1]
+                val defaultValue = fullMatch.groupValues.getOrNull(2) ?: ""
+                val resolvedValue = System.getenv(envKey) ?: System.getProperty(envKey) ?: defaultValue
+
+                // If default value is numeric, try to convert resolved value to integer
+                if (defaultValue.toIntOrNull() != null) {
+                    return resolvedValue.toIntOrNull() ?: resolvedValue
+                }
+                return resolvedValue
+            } else {
+                // Multiple interpolations or partial interpolation - return as string
+                return regex.replace(value) { match ->
+                    val envKey = match.groupValues[1]
+                    val defaultValue = match.groupValues.getOrNull(2) ?: ""
+                    System.getenv(envKey) ?: System.getProperty(envKey) ?: defaultValue
+                }
             }
         }
     }
