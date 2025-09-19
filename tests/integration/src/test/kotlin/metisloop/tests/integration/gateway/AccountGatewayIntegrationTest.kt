@@ -73,6 +73,11 @@ class AccountGatewayIntegrationTest {
         every { mockResponseEmpty.user() } returns Optional.of(mockUserEmpty)
         every { mockUsers.get("") } returns mockResponseEmpty
 
+        // Mock response for invalid subject ID (returns empty Optional)
+        val invalidResponse = mockk<GetUserResponse>()
+        every { invalidResponse.user() } returns Optional.empty()
+        every { mockUsers.get("invalid_subject_id") } returns invalidResponse
+
         return mockClerk
     }
 
@@ -307,6 +312,25 @@ class AccountGatewayIntegrationTest {
         } else {
             assertFalse(listUsersNonExistentOrgResponse.status.isSuccess())
         }
+
+        // Test 6: Login with invalid subject ID (sin bin test)
+        val invalidSubjectId = "invalid_subject_id"
+
+        // First call with invalid subject ID should fail and add to sin bin
+        val invalidLoginResponse1 =
+            gatewayClient.loginUser(loginUserRequest { this.subId = invalidSubjectId })
+        assertFalse(
+            invalidLoginResponse1.status.isSuccess(),
+            "Login with invalid subject ID should fail",
+        )
+
+        // Second call with same invalid subject ID should fail immediately (sin bin)
+        val invalidLoginResponse2 =
+            gatewayClient.loginUser(loginUserRequest { this.subId = invalidSubjectId })
+        assertFalse(
+            invalidLoginResponse2.status.isSuccess(),
+            "Second login with invalid subject ID should fail immediately due to sin bin",
+        )
     }
 
     @Test
@@ -325,14 +349,10 @@ class AccountGatewayIntegrationTest {
 
         val gatewayClient = testHarness.createMetisGatewayClient()
 
-        // Test: Login with empty subId (currently creates a user with empty sub_id)
+        // Test: Login with empty subId should fail (empty IDs are invalid)
         val loginEmptySubIdResponse = gatewayClient.loginUser(loginUserRequest { this.subId = "" })
 
-        // Currently succeeds and creates user with empty sub_id
-        // This demonstrates that the service allows empty sub_id values
-        assertTrue(loginEmptySubIdResponse.status.isSuccess())
-        assertTrue(loginEmptySubIdResponse.hasUser())
-        assertTrue(loginEmptySubIdResponse.hasOrganization())
-        assertEquals("", loginEmptySubIdResponse.user.subId)
+        // Should fail because empty sub_id is invalid
+        assertFalse(loginEmptySubIdResponse.status.isSuccess())
     }
 }
