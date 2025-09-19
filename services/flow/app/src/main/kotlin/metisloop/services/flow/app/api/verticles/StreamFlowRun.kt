@@ -8,8 +8,8 @@ import metisloop.services.flow.api.StreamFlowRunRequest
 import metisloop.services.flow.api.flowRunEvent
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
+import metisloop.shared.lib.SharedConst.Header
 import metisloop.shared.lib.UnsubscribeStream
-import metisloop.shared.lib.patterns.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.ControllerEvent
@@ -50,7 +50,7 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
     @MessageHandler
     fun onStreamEventsRequest(message: Message<StreamFlowRunRequest>) {
         val request = message.body()
-        val streamAddress = message.headers()[STREAM_REPLY_ADDRESS]
+        val streamAddress = message.headers()[Header.STREAM_REPLY_ADDRESS]
         val runId = request.runId
 
         logInfo("Received request to stream run $runId → $streamAddress")

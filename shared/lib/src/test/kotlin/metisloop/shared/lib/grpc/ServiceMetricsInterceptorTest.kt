@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import metisloop.shared.lib.MockFactory
-import metisloop.shared.lib.server.MetricsInterceptor
+import metisloop.shared.lib.service.MetricsInterceptor
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 

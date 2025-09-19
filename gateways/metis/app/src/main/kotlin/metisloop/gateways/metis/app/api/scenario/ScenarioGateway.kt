@@ -1,6 +1,5 @@
 package metisloop.gateways.metis.app.api.scenario
 
-import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
 import metisloop.gateways.metis.api.CreateScenarioRequest
 import metisloop.gateways.metis.api.CreateScenarioResponse
@@ -18,10 +17,9 @@ import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
 import metisloop.gateways.metis.api.runScenarioResponse
 import metisloop.gateways.metis.app.MetisConst
-import metisloop.shared.lib.patterns.serviceSendAndReceive
-import metisloop.shared.lib.patterns.serviceStreamSafely
+import metisloop.shared.lib.service.ServiceRouter
 
-class ScenarioGateway(val eventBus: EventBus) :
+class ScenarioGateway(private val router: ServiceRouter) :
     ScenarioGatewayGrpcKt.ScenarioGatewayCoroutineImplBase() {
 
     private val createScenarioAddress = MetisConst.ScenarioAddress.CREATE_SCENARIO_ADDRESS
@@ -31,24 +29,21 @@ class ScenarioGateway(val eventBus: EventBus) :
     private val streamScenarioRunAddress = MetisConst.ScenarioAddress.STREAM_SCENARIO_RUN_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
-        serviceSendAndReceive(
-            eventBus,
+        router.authRequest(
             createScenarioAddress,
             request,
             onError = { errorStatus -> createScenarioResponse { this.status = errorStatus } },
         )
 
     override suspend fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
-        serviceSendAndReceive(
-            eventBus,
+        router.authRequest(
             runScenarioAddress,
             request,
             onError = { errorStatus -> runScenarioResponse { this.status = errorStatus } },
         )
 
     override suspend fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
-        serviceSendAndReceive(
-            eventBus,
+        router.authRequest(
             listScenariosAddress,
             request,
             onError = { errorStatus -> listScenariosResponse { this.status = errorStatus } },
@@ -57,13 +52,12 @@ class ScenarioGateway(val eventBus: EventBus) :
     override suspend fun listScenarioRuns(
         request: ListScenarioRunsRequest
     ): ListScenarioRunsResponse =
-        serviceSendAndReceive(
-            eventBus,
+        router.authRequest(
             listScenarioRunsAddress,
             request,
             onError = { errorStatus -> listScenarioRunsResponse { this.status = errorStatus } },
         )
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =
-        serviceStreamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
+        router.authStream(targetAddress = streamScenarioRunAddress, request = request)
 }

@@ -1,6 +1,5 @@
 package metisloop.gateways.metis.app.api.persona
 
-import io.vertx.core.eventbus.EventBus
 import metisloop.gateways.metis.api.CreatePersonaRequest
 import metisloop.gateways.metis.api.CreatePersonaResponse
 import metisloop.gateways.metis.api.DeletePersonaRequest
@@ -15,9 +14,9 @@ import metisloop.gateways.metis.api.deletePersonaResponse
 import metisloop.gateways.metis.api.getPersonaResponse
 import metisloop.gateways.metis.api.listPersonasResponse
 import metisloop.gateways.metis.app.MetisConst
-import metisloop.shared.lib.patterns.serviceSendAndReceive
+import metisloop.shared.lib.service.ServiceRouter
 
-class PersonaGateway(val eventBus: EventBus) :
+class PersonaGateway(private val router: ServiceRouter) :
     PersonaGatewayGrpcKt.PersonaGatewayCoroutineImplBase() {
 
     private val createPersonaAddress = MetisConst.PersonaAddress.CREATE_PERSONA_ADDRESS
@@ -26,32 +25,28 @@ class PersonaGateway(val eventBus: EventBus) :
     private val listPersonasAddress = MetisConst.PersonaAddress.LIST_PERSONAS_ADDRESS
 
     override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
-        serviceSendAndReceive(
-            eventBus,
+        router.authRequest(
             createPersonaAddress,
             request,
             onError = { errorStatus -> createPersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
-        serviceSendAndReceive(
-            eventBus,
+        router.authRequest(
             deletePersonaAddress,
             request,
             onError = { errorStatus -> deletePersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
-        serviceSendAndReceive(
-            eventBus,
+        router.authRequest(
             getPersonaAddress,
             request,
             onError = { errorStatus -> getPersonaResponse { this.status = errorStatus } },
         )
 
     override suspend fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
-        serviceSendAndReceive(
-            eventBus,
+        router.authRequest(
             listPersonasAddress,
             request,
             onError = { errorStatus -> listPersonasResponse { this.status = errorStatus } },

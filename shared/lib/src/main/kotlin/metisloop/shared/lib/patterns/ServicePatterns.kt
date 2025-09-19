@@ -1,6 +1,5 @@
 package metisloop.shared.lib.patterns
 
-import io.grpc.Context
 import io.vertx.core.eventbus.DeliveryOptions
 import io.vertx.core.eventbus.EventBus
 import io.vertx.core.eventbus.MessageConsumer
@@ -12,16 +11,18 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import metisloop.shared.api.ResponseStatus
 import metisloop.shared.lib.ResponseStatusError
+import metisloop.shared.lib.SharedConst
+import metisloop.shared.lib.SharedConst.Header.STREAM_REPLY_ADDRESS
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.ext.internalErrorStatus
+import metisloop.shared.lib.ext.unauthenticatedStatus
+import metisloop.shared.lib.service.AuthInterceptor
 import metisloop.shared.lib.unsubscribeStream
 import metisloop.shared.lib.verticle.alertSlack
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 val busLogger: Logger = LoggerFactory.getLogger("BusPatterns")
-
-const val STREAM_REPLY_ADDRESS = "stream-reply-address"
 
 inline fun <REQ, reified RES> serviceStreamSafely(
     eventBus: EventBus,
@@ -54,21 +55,20 @@ inline fun <REQ, reified RES> serviceStreamSafely(
     }
 }
 
-suspend inline fun <REQ, reified RES> serviceSendAndReceive(
+suspend inline fun <REQ, reified RES> sendAndReceive(
     eventBus: EventBus,
     address: String,
     request: REQ,
     onError: (ResponseStatus) -> RES,
     timeout: Duration = 30.seconds,
-    userContextKey: Context.Key<String>? = null,
+    headers: Map<String, String> = emptyMap(),
 ): RES {
     return try {
-        if (userContextKey != null) {
-            val userId = userContextKey.get()
-            println(userId)
-        }
-
-        val options = DeliveryOptions().setSendTimeout(timeout.inWholeMilliseconds)
+        val options =
+            DeliveryOptions().apply {
+                setSendTimeout(timeout.inWholeMilliseconds)
+                headers.forEach { addHeader(it.key, it.value) }
+            }
         when (val response = eventBus.request<Any>(address, request, options).coAwait().body()) {
             is RES -> response
             is ResponseStatusError -> {
@@ -88,4 +88,26 @@ suspend inline fun <REQ, reified RES> serviceSendAndReceive(
         alertSlack(eventBus, errorMsg)
         onError(internalErrorStatus())
     }
+}
+
+suspend inline fun <REQ, reified RES> authSendAndReceive(
+    eventBus: EventBus,
+    address: String,
+    request: REQ,
+    onError: (ResponseStatus) -> RES,
+    timeout: Duration = 30.seconds,
+): RES {
+    val authUserId =
+        AuthInterceptor.GrpcContext.userId()
+            ?: return onError(unauthenticatedStatus("missing user id in header"))
+    val header = mutableMapOf(SharedConst.Header.USER_ID to authUserId)
+
+    return sendAndReceive(
+        eventBus = eventBus,
+        address = address,
+        request = request,
+        onError = onError,
+        timeout = timeout,
+        headers = header,
+    )
 }

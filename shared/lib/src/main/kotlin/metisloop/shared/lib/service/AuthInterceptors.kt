@@ -1,4 +1,4 @@
-package metisloop.shared.lib.server
+package metisloop.shared.lib.service
 
 import io.grpc.Context
 import io.grpc.Contexts
@@ -7,16 +7,22 @@ import io.grpc.ServerCall
 import io.grpc.ServerCallHandler
 import io.grpc.ServerInterceptor
 import io.grpc.Status
+import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.ext.getValue
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-class AuthInterceptor(
+abstract class AuthInterceptor(
     private val userHeaderKey: String,
-    private val targetContext: Context.Key<String>,
     private val ignoreMethod: List<String> = emptyList(),
 ) : ServerInterceptor {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    object GrpcContext {
+        val USER_ID_CONTEXT_KEY: Context.Key<String> = Context.key("user-id")
+
+        fun userId(): String? = USER_ID_CONTEXT_KEY.get()
+    }
 
     override fun <ReqT : Any, RespT : Any> interceptCall(
         call: ServerCall<ReqT, RespT>,
@@ -46,7 +52,10 @@ class AuthInterceptor(
         logger.debug("Authenticated request for user $userId calling method $methodName")
 
         // Put user ID into gRPC Context so downstream handlers can access it
-        val ctx = Context.current().withValue(targetContext, userId)
+        val ctx = Context.current().withValue(GrpcContext.USER_ID_CONTEXT_KEY, userId)
         return Contexts.interceptCall(ctx, call, headers, next)
     }
 }
+
+class GatewayAuthInterceptor(ignoreMethods: List<String>) :
+    AuthInterceptor(SharedConst.Header.GATEWAY_USER_HEADER, ignoreMethods)
