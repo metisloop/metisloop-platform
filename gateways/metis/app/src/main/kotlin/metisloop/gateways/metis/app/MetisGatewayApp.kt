@@ -17,6 +17,7 @@ import metisloop.gateways.metis.app.api.persona.GetPersonaGateway
 import metisloop.gateways.metis.app.api.persona.ListPersonaGateway
 import metisloop.gateways.metis.app.api.persona.PersonaGateway
 import metisloop.gateways.metis.app.api.scenario.CreateScenarioGateway
+import metisloop.gateways.metis.app.api.scenario.GetScenarioGateway
 import metisloop.gateways.metis.app.api.scenario.ListScenarioRunsGateway
 import metisloop.gateways.metis.app.api.scenario.ListScenariosGateway
 import metisloop.gateways.metis.app.api.scenario.RunScenarioGateway
@@ -57,6 +58,7 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
             addWorker { StreamScenarioRunGateway(context) }
             addWorker { CreateScenarioGateway(context) }
             addWorker { RunScenarioGateway(context) }
+            addWorker { GetScenarioGateway(context) }
 
             val ignoreMethod = listOf("metisloop.gateways.metis.api.AccountGateway/LoginUser")
             addGrpcInterceptor(GatewayAuthInterceptor(ignoreMethod))
