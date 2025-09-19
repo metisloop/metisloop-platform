@@ -33,10 +33,7 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to create persona: $request")
 
-        val validationError = validateCreatePersonaRequest(request)
-        if (validationError != null) {
-            throw ValidationException(validationError)
-        }
+        validateRequest(request)
 
         val traits = asDbTrait(request.traitsList)
 
@@ -67,21 +64,18 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         }
     }
 
-    private fun validateCreatePersonaRequest(request: CreatePersonaRequest): String? {
-        if (request.orgId.isBlank()) {
-            return "Org ID cannot be empty"
-        }
-        if (request.name.isBlank()) {
-            return "Name cannot be empty"
-        }
-        if (request.role.isBlank()) {
-            return "Role cannot be empty"
-        }
-        val traits = asDbTrait(request.traitsList)
-        if (traits.isEmpty()) {
-            return "At least one valid trait must be specified"
-        }
-        return null
+    private fun validateRequest(request: CreatePersonaRequest) {
+        val error =
+            when {
+                request.orgId.isBlank() -> "Name cannot be empty"
+                request.name.isBlank() -> "Name cannot be empty"
+                request.role.isBlank() -> "Role cannot be empty"
+                asDbTrait(request.traitsList).isEmpty() ->
+                    "At least one valid trait must be specified"
+
+                else -> null
+            }
+        if (error != null) throw ValidationException(error)
     }
 
     fun asDbTrait(protoTraits: List<Trait>): List<DbTrait> {

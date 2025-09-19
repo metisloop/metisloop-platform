@@ -9,8 +9,12 @@ import org.jooq.DSLContext
 
 class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
 
-    fun findAll(): List<ScenariosRecord> {
-        return dslContext.selectFrom(SCENARIOS).orderBy(SCENARIOS.CREATED_AT.desc()).fetch()
+    fun findAllByOrgId(orgId: String): List<ScenariosRecord> {
+        return dslContext
+            .selectFrom(SCENARIOS)
+            .where(SCENARIOS.ORG_ID.eq(orgId))
+            .orderBy(SCENARIOS.CREATED_AT.desc())
+            .fetch()
     }
 
     fun findByScenarioId(scenarioId: String): ScenariosRecord? {
@@ -21,6 +25,7 @@ class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
     }
 
     fun insert(
+        orgId: String,
         scenarioId: String,
         flowId: String,
         personaId: String,
@@ -30,6 +35,7 @@ class ScenarioDao(dslContext: DSLContext) : Dao(dslContext) {
         initialUrl: String,
     ) = withTransaction {
         it.insertInto(SCENARIOS)
+            .set(SCENARIOS.ORG_ID, orgId)
             .set(SCENARIOS.SCENARIO_ID, scenarioId)
             .set(SCENARIOS.FLOW_ID, flowId)
             .set(SCENARIOS.PERSONA_ID, personaId)

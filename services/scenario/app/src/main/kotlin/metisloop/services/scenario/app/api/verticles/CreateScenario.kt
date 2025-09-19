@@ -76,6 +76,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     private fun validateRequest(request: CreateScenarioRequest) {
         val error =
             when {
+                request.orgId.isBlank() -> "Name cannot be empty"
                 request.name.isBlank() -> "Name cannot be empty"
                 request.description.isBlank() -> "Description cannot be empty"
                 request.personaId.isBlank() -> "Persona ID cannot be empty"
@@ -169,6 +170,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
         transactionManager.withDaos(scenarioDao, objectiveDao, regressionStepsDao) {
             scenarioDao.insert(
+                orgId = request.orgId,
                 scenarioId = scenarioId,
                 flowId = flowId,
                 personaId = request.personaId,
