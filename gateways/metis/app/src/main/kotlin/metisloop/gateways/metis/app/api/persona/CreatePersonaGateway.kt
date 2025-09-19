@@ -26,11 +26,12 @@ class CreatePersonaGateway(context: MetisContext) : BaseVerticle() {
 
         val response =
             personaClient.createPersona(
+                message.headers(),
                 createPersonaRequest {
                     this.name = request.name
                     this.role = request.role
                     this.traits.addAll(request.traitsList.map { asServiceTrait(it) })
-                }
+                },
             )
 
         message.reply(

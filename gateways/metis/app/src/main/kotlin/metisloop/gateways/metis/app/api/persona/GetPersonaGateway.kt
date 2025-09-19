@@ -23,7 +23,8 @@ class GetPersonaGateway(context: MetisContext) : BaseVerticle() {
     suspend fun onGetPersonaRequest(message: Message<GetPersonaRequest>) {
         val request = message.body()
         logInfo("Received request to get persona: $request")
-        val response = personaClient.getPersona(getPersonaRequest { this.id = request.id })
+        val response =
+            personaClient.getPersona(message.headers(), getPersonaRequest { this.id = request.id })
         message.reply(
             getPersonaResponse {
                 this.status = response.status

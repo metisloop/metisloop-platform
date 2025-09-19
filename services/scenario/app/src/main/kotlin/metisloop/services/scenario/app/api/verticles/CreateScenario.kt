@@ -4,6 +4,7 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.persona.api.Persona
+import metisloop.services.persona.api.getPersonaRequest
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
@@ -14,6 +15,8 @@ import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.api.ScenarioMapper
 import metisloop.shared.lib.createUUID
+import metisloop.shared.lib.ext.isNotFound
+import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
@@ -35,7 +38,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     private val transactionManager = context.daoFactory.createTransactionManager()
 
     private val flowService = context.flowServiceClient.service()
-    private val personaService = context.personaServiceClient.service()
+    private val personaServiceClient = context.personaServiceClient
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS)
@@ -48,7 +51,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
         validateRequest(request)
 
-        val persona = fetchPersona(request.personaId)
+        val persona = fetchPersona(message.headers(), request.personaId)
 
         val objectives = assignIdsToObjectives(request.objectivesList)
 
@@ -86,8 +89,14 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         if (error != null) throw ValidationException(error)
     }
 
-    private fun fetchPersona(personaId: String): Persona {
-        return personaService.fetchPersona(personaId) ?: throw NotFoundException()
+    private fun fetchPersona(busHeaders: io.vertx.core.MultiMap, personaId: String): Persona {
+        val response =
+            personaServiceClient.getPersona(busHeaders, getPersonaRequest { this.id = personaId })
+        if (response.status.isNotFound()) {
+            throw NotFoundException()
+        }
+        response.status.requireSuccess("Get Persona failed for $personaId")
+        return response.persona
     }
 
     private fun assignIdsToObjectives(

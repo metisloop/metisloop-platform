@@ -36,7 +36,7 @@ class ListScenarioRunsGateway(context: MetisContext) : BaseVerticle() {
             }
         }
 
-        val response = scenarioClient.listScenarioRuns(serviceRequest)
+        val response = scenarioClient.listScenarioRuns(message.headers(), serviceRequest)
 
         message.reply(
             listScenarioRunsResponse {

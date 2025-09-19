@@ -1,6 +1,8 @@
 package metisloop.test.sandbox.services
 
+import io.vertx.core.MultiMap
 import metisloop.services.scenario.api.CreateScenarioRequest
+import metisloop.shared.lib.SharedConst
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 
@@ -13,6 +15,9 @@ fun main() = testSafely {
     )
 
     val service = it.createScenarioServiceClient().service()
+
+    val busHeaders = MultiMap.caseInsensitiveMultiMap()
+    busHeaders.set(SharedConst.BusHeader.USER_ID, "test-user-id")
 
     // Create objectives for the scenario
     val objectives =
@@ -30,6 +35,7 @@ fun main() = testSafely {
     // Create a test scenario
     val scenarioId =
         service.createScenario(
+            busHeaders,
             name = "Test Login Flow",
             description = "A user tries to log in with valid credentials",
             personaId = "test-persona-id",
@@ -39,16 +45,16 @@ fun main() = testSafely {
     println("Created scenario with ID: $scenarioId")
 
     // List all scenarios
-    val scenarios = service.listScenarios()
+    val scenarios = service.listScenarios(busHeaders)
     println("Total scenarios: ${scenarios.size}")
     scenarios.forEach { scenario -> println("Scenario: ${scenario.name} (ID: ${scenario.id})") }
 
     // Run the scenario
-    val runId = service.runScenario(scenarioId)
+    val runId = service.runScenario(busHeaders, scenarioId)
     println("Started scenario run with ID: $runId")
 
     // List scenario runs
-    val runs = service.listScenarioRuns()
+    val runs = service.listScenarioRuns(busHeaders)
     println("Total scenario runs: ${runs.size}")
     runs.forEach { run -> println("Run: ${run.id} (Status: ${run.status})") }
 }
