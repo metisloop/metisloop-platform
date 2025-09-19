@@ -83,7 +83,7 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
                 onComplete = { logInfo("Scenario run stream completed") },
             )
 
-        scenarioClient.streamScenarioRun(serviceRequest, observer)
+        scenarioClient.streamScenarioRun(message.headers(), serviceRequest, observer)
 
         observers[streamAddress] = observer
     }

@@ -27,6 +27,7 @@ class CreateScenarioGateway(context: MetisContext) : BaseVerticle() {
 
         val response =
             scenarioClient.createScenario(
+                message.headers(),
                 createScenarioRequest {
                     name = request.name
                     description = request.description
@@ -34,7 +35,7 @@ class CreateScenarioGateway(context: MetisContext) : BaseVerticle() {
                     scenarioType = asServiceScenarioType(request.scenarioType)
                     initialUrl = request.initialUrl
                     objectives.addAll(request.objectivesList.map { asServiceObjective(it) })
-                }
+                },
             )
 
         message.reply(

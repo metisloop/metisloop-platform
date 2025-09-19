@@ -24,7 +24,7 @@ class ListScenariosGateway(context: MetisContext) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to list scenarios: $request")
 
-        val response = scenarioClient.listScenarios(listScenariosRequest {})
+        val response = scenarioClient.listScenarios(message.headers(), listScenariosRequest {})
 
         message.reply(
             listScenariosResponse {

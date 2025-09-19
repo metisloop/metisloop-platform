@@ -1,6 +1,5 @@
 package metisloop.services.scenario.app.api
 
-import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.CreateScenarioResponse
@@ -21,47 +20,35 @@ import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
-import metisloop.shared.lib.patterns.sendAndReceive
-import metisloop.shared.lib.patterns.serviceStreamSafely
+import metisloop.shared.lib.service.ServiceRouter
 
-class ScenarioService(val eventBus: EventBus) :
+class ScenarioService(val router: ServiceRouter) :
     ScenarioServiceGrpcKt.ScenarioServiceCoroutineImplBase() {
 
-    private val runScenarioAddress = ScenarioConst.VerticleAddress.RUN_SCENARIO_ADDRESS
-    private val createScenarioAddress = ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS
-    private val listScenariosAddress = ScenarioConst.VerticleAddress.LIST_SCENARIOS_ADDRESS
-    private val listScenarioRunsAddress = ScenarioConst.VerticleAddress.LIST_SCENARIO_RUNS_ADDRESS
-    private val streamScenarioRunAddress = ScenarioConst.VerticleAddress.STREAM_SCENARIO_RUN_ADDRESS
-    private val getScenarioAddress = ScenarioConst.VerticleAddress.GET_SCENARIO_ADDRESS
-
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
-        sendAndReceive(
-            eventBus,
-            createScenarioAddress,
+        router.authRequest(
+            ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS,
             request,
             onError = { errorStatus -> createScenarioResponse { this.status = errorStatus } },
         )
 
     override suspend fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
-        sendAndReceive(
-            eventBus,
-            listScenariosAddress,
+        router.authRequest(
+            ScenarioConst.VerticleAddress.LIST_SCENARIOS_ADDRESS,
             request,
             onError = { errorStatus -> listScenariosResponse { this.status = errorStatus } },
         )
 
     override suspend fun getScenario(request: GetScenarioRequest): GetScenarioResponse =
-        sendAndReceive(
-            eventBus,
-            getScenarioAddress,
+        router.authRequest(
+            ScenarioConst.VerticleAddress.GET_SCENARIO_ADDRESS,
             request,
             onError = { errorStatus -> getScenarioResponse { this.status = errorStatus } },
         )
 
     override suspend fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
-        sendAndReceive(
-            eventBus,
-            runScenarioAddress,
+        router.authRequest(
+            ScenarioConst.VerticleAddress.RUN_SCENARIO_ADDRESS,
             request,
             onError = { errorStatus -> runScenarioResponse { this.status = errorStatus } },
         )
@@ -69,13 +56,12 @@ class ScenarioService(val eventBus: EventBus) :
     override suspend fun listScenarioRuns(
         request: ListScenarioRunsRequest
     ): ListScenarioRunsResponse =
-        sendAndReceive(
-            eventBus,
-            listScenarioRunsAddress,
+        router.authRequest(
+            ScenarioConst.VerticleAddress.LIST_SCENARIO_RUNS_ADDRESS,
             request,
             onError = { errorStatus -> listScenarioRunsResponse { this.status = errorStatus } },
         )
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =
-        serviceStreamSafely(eventBus, targetAddress = streamScenarioRunAddress, request = request)
+        router.authStream(ScenarioConst.VerticleAddress.STREAM_SCENARIO_RUN_ADDRESS, request)
 }

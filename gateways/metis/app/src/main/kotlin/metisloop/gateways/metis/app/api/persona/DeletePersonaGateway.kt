@@ -24,7 +24,11 @@ class DeletePersonaGateway(context: MetisContext) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to delete persona: $request")
 
-        val response = personaClient.deletePersona(deletePersonaRequest { this.id = request.id })
+        val response =
+            personaClient.deletePersona(
+                message.headers(),
+                deletePersonaRequest { this.id = request.id },
+            )
 
         message.reply(deletePersonaResponse { this.status = response.status })
     }

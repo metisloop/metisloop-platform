@@ -1,6 +1,7 @@
 package metisloop.services.scenario.api
 
 import io.grpc.stub.StreamObserver
+import io.vertx.core.MultiMap
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import metisloop.shared.lib.app.AppClient
@@ -18,25 +19,30 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
     private val scenarioStreamService: ScenarioServiceGrpc.ScenarioServiceStub =
         ScenarioServiceGrpc.newStub(channel)
 
-    fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
-        scenarioService.createScenario(request)
+    fun createScenario(
+        busHeaders: MultiMap,
+        request: CreateScenarioRequest,
+    ): CreateScenarioResponse = withHeaders(scenarioService, busHeaders).createScenario(request)
 
-    fun listScenarios(request: ListScenariosRequest): ListScenariosResponse =
-        scenarioService.listScenarios(request)
+    fun listScenarios(busHeaders: MultiMap, request: ListScenariosRequest): ListScenariosResponse =
+        withHeaders(scenarioService, busHeaders).listScenarios(request)
 
-    fun getScenario(request: GetScenarioRequest): GetScenarioResponse =
-        scenarioService.getScenario(request)
+    fun getScenario(busHeaders: MultiMap, request: GetScenarioRequest): GetScenarioResponse =
+        withHeaders(scenarioService, busHeaders).getScenario(request)
 
-    fun runScenario(request: RunScenarioRequest): RunScenarioResponse =
-        scenarioService.runScenario(request)
+    fun runScenario(busHeaders: MultiMap, request: RunScenarioRequest): RunScenarioResponse =
+        withHeaders(scenarioService, busHeaders).runScenario(request)
 
-    fun listScenarioRuns(request: ListScenarioRunsRequest): ListScenarioRunsResponse =
-        scenarioService.listScenarioRuns(request)
+    fun listScenarioRuns(
+        busHeaders: MultiMap,
+        request: ListScenarioRunsRequest,
+    ): ListScenarioRunsResponse = withHeaders(scenarioService, busHeaders).listScenarioRuns(request)
 
     fun streamScenarioRun(
+        busHeaders: MultiMap,
         request: StreamScenarioRunRequest,
         observer: StreamObserver<ScenarioRunEvent>,
-    ) = scenarioStreamService.streamScenarioRun(request, observer)
+    ) = withHeaders(scenarioStreamService, busHeaders).streamScenarioRun(request, observer)
 
     fun service() = ScenarioService(this)
 }

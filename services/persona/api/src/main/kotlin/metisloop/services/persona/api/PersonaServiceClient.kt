@@ -1,5 +1,6 @@
 package metisloop.services.persona.api
 
+import io.vertx.core.MultiMap
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import metisloop.shared.lib.app.AppClient
@@ -14,17 +15,17 @@ class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
     private val personaService: PersonaServiceGrpc.PersonaServiceBlockingStub =
         PersonaServiceGrpc.newBlockingStub(channel)
 
-    fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
-        personaService.createPersona(request)
+    fun createPersona(busHeaders: MultiMap, request: CreatePersonaRequest): CreatePersonaResponse =
+        withHeaders(personaService, busHeaders).createPersona(request)
 
-    fun getPersona(request: GetPersonaRequest): GetPersonaResponse =
-        personaService.getPersona(request)
+    fun getPersona(busHeaders: MultiMap, request: GetPersonaRequest): GetPersonaResponse =
+        withHeaders(personaService, busHeaders).getPersona(request)
 
-    fun deletePersona(request: DeletePersonaRequest): DeletePersonaResponse =
-        personaService.deletePersona(request)
+    fun deletePersona(busHeaders: MultiMap, request: DeletePersonaRequest): DeletePersonaResponse =
+        withHeaders(personaService, busHeaders).deletePersona(request)
 
-    fun listPersona(request: ListPersonasRequest): ListPersonasResponse =
-        personaService.listPersonas(request)
+    fun listPersona(busHeaders: MultiMap, request: ListPersonasRequest): ListPersonasResponse =
+        withHeaders(personaService, busHeaders).listPersonas(request)
 
     fun service() = PersonaService(this)
 }

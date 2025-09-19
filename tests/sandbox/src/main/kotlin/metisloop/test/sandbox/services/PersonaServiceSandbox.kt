@@ -1,6 +1,8 @@
 package metisloop.test.sandbox.services
 
+import io.vertx.core.MultiMap
 import metisloop.services.persona.api.Trait
+import metisloop.shared.lib.SharedConst
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 
@@ -14,5 +16,8 @@ fun main() = testSafely {
 
     val service = it.createPersonaServiceClient().service()
 
-    service.createPersona("TEST", "test", listOf(Trait.TRAIT_NOVICE))
+    val busHeaders = MultiMap.caseInsensitiveMultiMap()
+    busHeaders.set(SharedConst.BusHeader.USER_ID, "test-user-id")
+
+    service.createPersona(busHeaders, "TEST", "test", listOf(Trait.TRAIT_NOVICE))
 }

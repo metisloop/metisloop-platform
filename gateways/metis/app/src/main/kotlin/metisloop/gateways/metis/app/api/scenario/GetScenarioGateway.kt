@@ -25,7 +25,10 @@ class GetScenarioGateway(context: MetisContext) : BaseVerticle() {
         logInfo("Received request to get scenario: ${request.scenarioId}")
 
         val response =
-            scenarioClient.getScenario(getScenarioRequest { this.scenarioId = request.scenarioId })
+            scenarioClient.getScenario(
+                message.headers(),
+                getScenarioRequest { this.scenarioId = request.scenarioId },
+            )
 
         message.reply(
             getScenarioResponse {

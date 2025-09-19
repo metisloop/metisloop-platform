@@ -23,6 +23,8 @@ import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.db.createDslContext
+import metisloop.shared.lib.service.ServiceAuthInterceptor
+import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator
 
 class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
@@ -54,7 +56,11 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
             addWorker { ListScenarioRuns(scenarioContext) }
             addWorker { ListScenarios(scenarioContext) }
             addWorker { GetScenario(scenarioContext) }
-            addGrpcService(ScenarioService(vertx.eventBus()))
+
+            addGrpcInterceptor(ServiceAuthInterceptor(emptyList()))
+
+            val router = ServiceRouter(vertx)
+            addGrpcService(ScenarioService(router))
         }
     }
 }
