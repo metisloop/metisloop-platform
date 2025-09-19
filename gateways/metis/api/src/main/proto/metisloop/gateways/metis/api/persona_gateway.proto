@@ -58,11 +58,12 @@ message GetPersonaResponse {
 
 message Persona {
   string id = 1;
-  string name = 2;
-  string role = 3;
-  repeated Trait traits = 4;
-  google.protobuf.Timestamp created_at = 5;
-  google.protobuf.Timestamp updated_at = 6;
+  string org_id = 2;
+  string name = 3;
+  string role = 4;
+  repeated Trait traits = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
 }
 
 enum Trait {

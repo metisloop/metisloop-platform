@@ -27,9 +27,10 @@ message DeletePersonaResponse {
 }
 
 message CreatePersonaRequest {
-  string name = 1;
-  string role = 2;
-  repeated Trait traits = 3;
+  string org_id = 1;
+  string name = 2;
+  string role = 3;
+  repeated Trait traits = 4;
 }
 
 message CreatePersonaResponse {
@@ -37,7 +38,9 @@ message CreatePersonaResponse {
   Persona persona = 2;
 }
 
-message ListPersonasRequest {}
+message ListPersonasRequest {
+  string org_id = 1;
+}
 
 message ListPersonasResponse {
   metisloop.shared.api.ResponseStatus status = 1;
@@ -55,11 +58,12 @@ message GetPersonaResponse {
 
 message Persona {
   string id = 1;
-  string name = 2;
-  string role = 3;
-  repeated Trait traits = 4;
-  google.protobuf.Timestamp created_at = 5;
-  google.protobuf.Timestamp updated_at = 6;
+  string org_id = 2;
+  string name = 3;
+  string role = 4;
+  repeated Trait traits = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
 }
 
 enum Trait {
