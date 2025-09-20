@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import Optional
 from browser_use import Browser
@@ -41,12 +42,43 @@ class AgentBrowser:
         logger.info(f"Successfully navigated to: {url} for session_id={self.session_id}")
 
     async def stop_browser(self) -> None:
-        """Stop the browser session and cleanup resources"""
-        if self.browser:
-            logger.info(f"Stopping browser session: session_id={self.session_id}")
-            await self.browser.kill()  # Use kill() to force close when keep_alive=True
+        """Stop the browser session and cleanup resources with robust error handling"""
+        if not self.browser:
+            logger.info(f"Browser already stopped or not initialized: session_id={self.session_id}")
+            return
+
+        logger.info(f"Stopping browser session: session_id={self.session_id}")
+
+        try:
+            # Try graceful stop first (with timeout)
+            try:
+                await asyncio.wait_for(self.browser.stop(), timeout=10.0)
+                logger.info(f"Browser stopped gracefully: session_id={self.session_id}")
+            except asyncio.TimeoutError:
+                logger.warning(f"Graceful stop timed out, trying kill: session_id={self.session_id}")
+                # Fall through to kill method
+            except Exception as e:
+                logger.warning(f"Graceful stop failed, trying kill: session_id={self.session_id}, error: {e}")
+                # Fall through to kill method
+
+            # Use kill() for forceful termination (needed for keep_alive=True, with timeout)
+            try:
+                await asyncio.wait_for(self.browser.kill(), timeout=15.0)
+                logger.info(f"Browser killed successfully: session_id={self.session_id}")
+            except asyncio.TimeoutError:
+                logger.error(f"Browser kill timed out: session_id={self.session_id}")
+                # Continue with cleanup even if kill times out
+            except Exception as e:
+                logger.error(f"Browser kill failed: session_id={self.session_id}, error: {e}")
+                # Continue with cleanup even if kill fails
+
+        except Exception as e:
+            logger.error(f"Unexpected error during browser cleanup: session_id={self.session_id}, error: {e}")
+
+        finally:
+            # Always clear the browser reference to prevent memory leaks
             self.browser = None
-            logger.info(f"Browser session stopped: session_id={self.session_id}")
+            logger.info(f"Browser reference cleared: session_id={self.session_id}")
 
     def get_browser(self) -> Optional[Browser]:
         """Get the browser instance if available"""
