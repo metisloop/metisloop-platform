@@ -23,6 +23,7 @@ fun main() = testSafely { harness ->
                 BrowserUseService.AgentOptions(
                     initialUrl = "https://stg.ekorn.com/auth/ifa",
                     extendSystemPrompt = extendSystemPrompt,
+                    headlessMode = false
                 ),
             sensitiveCredentials =
                 singleCredentials(
@@ -59,6 +60,8 @@ fun main() = testSafely { harness ->
 
     println("Agent completed successfully")
     service.stopAgent(sessionId)
+
+    Thread.sleep(5_000)
 }
 
 data class ResultSummary(val description: String)

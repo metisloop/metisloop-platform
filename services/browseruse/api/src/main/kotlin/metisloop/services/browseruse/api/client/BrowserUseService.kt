@@ -28,6 +28,7 @@ class BrowserUseService(
             this.modelVendor = agentOptions.modelVendor
             this.modelName = agentOptions.modelName
             this.includeAssets = agentOptions.includeAssets
+            this.headlessMode = agentOptions.headlessMode
             agentOptions.extendSystemPrompt?.let { this.extendSystemPrompt = it }
             agentOptions.initialUrl?.let { this.initialUrl = it }
             sensitiveCredentials?.forEach { credentialsForDomain ->
@@ -101,6 +102,7 @@ class BrowserUseService(
         val initialUrl: String? = null,
         val extendSystemPrompt: String? = null,
         val includeAssets: Boolean = true,
+        val headlessMode: Boolean = true,
     )
 
     data class AgentRunResult<T>(
