@@ -1,0 +1,17 @@
+OBJECTIVE: {{objectiveGoal}}
+
+PROGRESS: This is step {{currentStepNumber}} out of {{totalSteps}}
+
+COMPLETED STEPS:
+{{executedStepsText}}
+
+CURRENT TASK:
+Execute ONLY this step: {{currentStepDescription}}
+
+IMPORTANT INSTRUCTIONS:
+- Do not execute any additional steps beyond the current task
+- Focus solely on completing the specified step
+- Use browser automation to interact with web pages as needed
+{% if isFinalStep %}- This is the FINAL step. The task is complete only if: {{objectiveAssertion}}{% endif %}
+
+Please execute the current step and provide details about what actions you took.

@@ -2,11 +2,14 @@ package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
+import metisloop.workflow.flows.shared.prompt.TemplateEngine
 import metisloop.workflows.flows.scenariorunner.*
 import metisloop.workflows.flows.scenariorunner.model.*
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.BrowserAgentRunCompletedKt.browserHistory
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentRunCompleted
+
+private const val PROMPT_TEMPLATE = "RunBrowserAgent"
 
 class RunBrowserAgent(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
@@ -33,28 +36,20 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
         // For simplicity, we'll assume no previous steps executed in this refactored version
         // In a full implementation, you might track execution history differently
         val executedStepsText = "No steps have been executed yet."
+        val isFinalStep = currentStepIndex + 1 == totalSteps
 
         val prompt =
-            """
-                OBJECTIVE: $objectiveGoal
-
-                PROGRESS: This is step ${currentStepIndex + 1} out of $totalSteps
-
-                COMPLETED STEPS:
-                $executedStepsText
-
-                CURRENT TASK:
-                Execute ONLY this step: ${currentStep.description}
-
-                IMPORTANT INSTRUCTIONS:
-                - Do not execute any additional steps beyond the current task
-                - Focus solely on completing the specified step
-                - Use browser automation to interact with web pages as needed
-                ${if (currentStepIndex + 1 == totalSteps) "- This is the FINAL step. The task is complete only if: $objectiveAssertion" else ""}
-
-                Please execute the current step and provide details about what actions you took.
-            """
-                .trimIndent()
+            TemplateEngine.render(PROMPT_TEMPLATE) {
+                listOf(
+                    "objectiveGoal" to objectiveGoal,
+                    "currentStepNumber" to (currentStepIndex + 1).toString(),
+                    "totalSteps" to totalSteps.toString(),
+                    "executedStepsText" to executedStepsText,
+                    "currentStepDescription" to currentStep.description,
+                    "objectiveAssertion" to objectiveAssertion,
+                    "isFinalStep" to isFinalStep.toString(),
+                )
+            }
 
         logInfo("Executing browser step: ${currentStep.description}")
 
