@@ -98,7 +98,7 @@ jobs:
             --port 8110 \
             --timeout=600 \
             --memory 4G \
-            --cpu 2
+            --cpu 4
 
       - name: Notify Slack on Success
         if: success()
