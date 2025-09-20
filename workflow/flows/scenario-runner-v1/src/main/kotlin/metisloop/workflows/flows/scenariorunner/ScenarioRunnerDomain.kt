@@ -50,34 +50,30 @@ class ScenarioRunnerDomain :
     ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
         this.inputs =
             ScenarioRunnerAggregateKt.scenarioInputs {
-                this.regressionObjectives =
-                    ScenarioRunnerAggregateKt.ScenarioInputsKt.regressionObjectives {
-                        event.objectivesList.forEach { eventObj ->
-                            this.objectives.add(
-                                ScenarioRunnerAggregateKt.ScenarioInputsKt.RegressionObjectivesKt
-                                    .regressionObjective {
-                                        this.id = eventObj.id
-                                        this.goal = eventObj.goal
-                                        this.assertion = eventObj.assertion
-                                        eventObj.stepsList.forEach { step ->
-                                            this.steps.add(
-                                                ScenarioRunnerAggregateKt.ScenarioInputsKt
-                                                    .RegressionObjectivesKt
-                                                    .RegressionObjectiveKt
-                                                    .step {
-                                                        this.id = step.id
-                                                        this.name = step.name
-                                                        this.description = step.description
-                                                        this.stepNumber = step.stepNumber
-                                                    }
-                                            )
+                this.type =
+                    ScenarioRunnerAggregate.ScenarioInputs.ScenarioType.SCENARIO_TYPE_REGRESSION
+                event.objectivesList.forEach { eventObj ->
+                    this.objectives.add(
+                        ScenarioRunnerAggregateKt.ScenarioInputsKt.objective {
+                            this.id = eventObj.id
+                            this.goal = eventObj.goal
+                            this.assertion = eventObj.assertion
+                            eventObj.stepsList.forEach { step ->
+                                this.steps.add(
+                                    ScenarioRunnerAggregateKt.ScenarioInputsKt.ObjectiveKt
+                                        .inputStep {
+                                            this.id = step.id
+                                            this.name = step.name
+                                            this.description = step.description
+                                            this.stepNumber = step.stepNumber
                                         }
-                                    }
-                            )
+                                )
+                            }
                         }
-                    }
+                    )
+                }
                 this.persona =
-                    ScenarioRunnerAggregateKt.ScenarioInputsKt.runnerPersona {
+                    ScenarioRunnerAggregateKt.ScenarioInputsKt.persona {
                         this.description = event.persona.description
                         this.traits.addAll(event.persona.traitsList)
                     }
@@ -97,21 +93,20 @@ class ScenarioRunnerDomain :
     ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
         this.inputs =
             ScenarioRunnerAggregateKt.scenarioInputs {
-                this.explorativeObjectives =
-                    ScenarioRunnerAggregateKt.ScenarioInputsKt.explorativeObjectives {
-                        event.objectivesList.forEach { eventObj ->
-                            this.objectives.add(
-                                ScenarioRunnerAggregateKt.ScenarioInputsKt.ExplorativeObjectivesKt
-                                    .explorativeObjective {
-                                        this.id = eventObj.id
-                                        this.goal = eventObj.goal
-                                        this.assertion = eventObj.assertion
-                                    }
-                            )
+                this.type =
+                    ScenarioRunnerAggregate.ScenarioInputs.ScenarioType.SCENARIO_TYPE_EXPLORATORY
+                event.objectivesList.forEach { eventObj ->
+                    this.objectives.add(
+                        ScenarioRunnerAggregateKt.ScenarioInputsKt.objective {
+                            this.id = eventObj.id
+                            this.goal = eventObj.goal
+                            this.assertion = eventObj.assertion
+                            // No steps for exploratory - they will be prepared later
                         }
-                    }
+                    )
+                }
                 this.persona =
-                    ScenarioRunnerAggregateKt.ScenarioInputsKt.runnerPersona {
+                    ScenarioRunnerAggregateKt.ScenarioInputsKt.persona {
                         this.description = event.persona.description
                         this.traits.addAll(event.persona.traitsList)
                     }

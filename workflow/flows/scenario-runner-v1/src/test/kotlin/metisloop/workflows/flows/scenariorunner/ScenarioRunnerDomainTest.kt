@@ -203,13 +203,14 @@ class ScenarioRunnerDomainTest {
         val result = domain.applyEvent(emptyAggregate, event)
 
         assertTrue(result.hasInputs())
-        assertTrue(result.inputs.hasRegressionObjectives())
-        assertFalse(result.inputs.hasExplorativeObjectives())
+        assertEquals(
+            ScenarioRunnerAggregate.ScenarioInputs.ScenarioType.SCENARIO_TYPE_REGRESSION,
+            result.inputs.type,
+        )
 
-        val regressionObjectives = result.inputs.regressionObjectives
-        assertEquals(1, regressionObjectives.objectivesCount)
+        assertEquals(1, result.inputs.objectivesCount)
 
-        val objective = regressionObjectives.getObjectives(0)
+        val objective = result.inputs.getObjectives(0)
         assertEquals("obj1", objective.id)
         assertEquals("Test login functionality", objective.goal)
         assertEquals("User should be logged in successfully", objective.assertion)
@@ -243,13 +244,14 @@ class ScenarioRunnerDomainTest {
         val result = domain.applyEvent(emptyAggregate, event)
 
         assertTrue(result.hasInputs())
-        assertTrue(result.inputs.hasExplorativeObjectives())
-        assertFalse(result.inputs.hasRegressionObjectives())
+        assertEquals(
+            ScenarioRunnerAggregate.ScenarioInputs.ScenarioType.SCENARIO_TYPE_EXPLORATORY,
+            result.inputs.type,
+        )
 
-        val explorativeObjectives = result.inputs.explorativeObjectives
-        assertEquals(1, explorativeObjectives.objectivesCount)
+        assertEquals(1, result.inputs.objectivesCount)
 
-        val objective = explorativeObjectives.getObjectives(0)
+        val objective = result.inputs.getObjectives(0)
         assertEquals("exp_obj1", objective.id)
         assertEquals("Explore user profile features", objective.goal)
         assertEquals("All profile features should be accessible", objective.assertion)
@@ -504,7 +506,10 @@ class ScenarioRunnerDomainTest {
         // Start with regression scenario
         aggregate = domain.applyEvent(aggregate, createRegressionScenarioStartedEvent())
         assertTrue(aggregate.hasInputs())
-        assertTrue(aggregate.inputs.hasRegressionObjectives())
+        assertEquals(
+            ScenarioRunnerAggregate.ScenarioInputs.ScenarioType.SCENARIO_TYPE_REGRESSION,
+            aggregate.inputs.type,
+        )
 
         // Start objective
         aggregate = domain.applyEvent(aggregate, createObjectiveStartedEvent())

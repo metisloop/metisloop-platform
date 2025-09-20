@@ -21,7 +21,7 @@ class GenerateExploratorySteps(private val nodeContext: NodeContext) :
         // Only generate steps for exploratory scenarios
         if (!aggregate.isExploratory()) return emptyList()
 
-        val currentObjective = aggregate.getCurrentExplorativeObjective() ?: return emptyList()
+        val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
         val objectiveId = currentObjective.id
 
         // Only generate steps if we haven't already prepared steps for this objective

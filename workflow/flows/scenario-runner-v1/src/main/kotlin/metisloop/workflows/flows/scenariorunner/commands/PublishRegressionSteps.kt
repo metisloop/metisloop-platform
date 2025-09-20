@@ -11,7 +11,7 @@ class PublishRegressionSteps : StepNodeVerticle<ScenarioRunnerAggregate, Scenari
         // Only publish steps for regression scenarios
         if (!aggregate.isRegression()) return emptyList()
 
-        val currentObjective = aggregate.getCurrentRegressionObjective() ?: return emptyList()
+        val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
         val objectiveId = currentObjective.id
 
         currentObjective.stepsList.forEachIndexed { index, step ->

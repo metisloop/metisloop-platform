@@ -16,25 +16,15 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
         val currentStepIndex = aggregate.progressState.currentStepIndex
 
         // Get current objective and step details
-        val (objectiveGoal, objectiveAssertion) =
-            when {
-                aggregate.isRegression() -> {
-                    val obj = aggregate.getCurrentRegressionObjective() ?: return emptyList()
-                    obj.goal to obj.assertion
-                }
-                aggregate.isExploratory() -> {
-                    val obj = aggregate.getCurrentExplorativeObjective() ?: return emptyList()
-                    obj.goal to obj.assertion
-                }
-                else -> return emptyList()
-            }
+        val currentObj = aggregate.getCurrentObjective() ?: return emptyList()
+        val objectiveGoal = currentObj.goal
+        val objectiveAssertion = currentObj.assertion
 
         val currentStep = aggregate.getCurrentStepData() ?: return emptyList()
 
         val totalSteps =
             when {
-                aggregate.isRegression() ->
-                    aggregate.getCurrentRegressionObjective()?.stepsCount ?: 0
+                aggregate.isRegression() -> currentObj.stepsCount
                 aggregate.isExploratory() -> aggregate.preparedSteps?.stepsCount ?: 0
                 else -> 0
             }
