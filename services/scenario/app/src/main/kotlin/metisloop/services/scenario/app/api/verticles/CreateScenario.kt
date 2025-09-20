@@ -25,8 +25,8 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.regressionsteps.RegressionStepsInputBuilder
 import metisloop.workflows.flows.regressionsteps.v1.RegressionStepsEvent
-import metisloop.workflows.flows.scenariorunner.ExploratoryInputBuilder
-import metisloop.workflows.flows.scenariorunner.RegressionInputBuilder
+import metisloop.workflows.flows.scenariorunner.builder.ExploratoryInputBuilder
+import metisloop.workflows.flows.scenariorunner.builder.RegressionInputBuilder
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
 
 @Suppress("unused")

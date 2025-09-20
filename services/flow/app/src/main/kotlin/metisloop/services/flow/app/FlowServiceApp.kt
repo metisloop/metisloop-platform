@@ -27,8 +27,8 @@ import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.regressionsteps.RegressionStepsBuilder
 import metisloop.workflows.flows.regressionsteps.RegressionStepsDomain
-import metisloop.workflows.flows.scenariorunner.ScenarioRunnerBuilder
-import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
+import metisloop.workflows.flows.scenariorunner.flow.ScenarioRunnerBuilder
+import metisloop.workflows.flows.scenariorunner.flow.ScenarioRunnerDomain
 
 class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 

@@ -1,5 +1,6 @@
 package metisloop.workflows.flows.scenariorunner
 
+import metisloop.workflows.flows.scenariorunner.flow.ScenarioRunnerDomain
 import metisloop.workflows.flows.scenariorunner.v1.*
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test

@@ -3,6 +3,7 @@ package metisloop.workflows.flows.scenariorunner.commands
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.*
+import metisloop.workflows.flows.scenariorunner.ext.*
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.BrowserAgentRunCompletedKt.browserHistory
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentRunCompleted

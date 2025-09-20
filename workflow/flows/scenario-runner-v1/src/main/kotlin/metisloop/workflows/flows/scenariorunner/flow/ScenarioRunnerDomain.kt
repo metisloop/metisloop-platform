@@ -1,4 +1,4 @@
-package metisloop.workflows.flows.scenariorunner
+package metisloop.workflows.flows.scenariorunner.flow
 
 import metisloop.shared.lib.ext.unpack
 import metisloop.shared.proto.ProtoEnvelope

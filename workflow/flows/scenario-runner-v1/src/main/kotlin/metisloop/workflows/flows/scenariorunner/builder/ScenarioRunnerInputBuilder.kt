@@ -1,4 +1,4 @@
-package metisloop.workflows.flows.scenariorunner
+package metisloop.workflows.flows.scenariorunner.builder
 
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput.RegressionInput.RegressionInputObjective
