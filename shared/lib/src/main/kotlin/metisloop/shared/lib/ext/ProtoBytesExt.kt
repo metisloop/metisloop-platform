@@ -2,8 +2,8 @@ package metisloop.shared.lib.ext
 
 import com.google.protobuf.Message
 import com.google.protobuf.Parser
-import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.proto.ProtoBytes
 
-fun <T : Message> ProtoEnvelope.unpack(parser: Parser<T>): T {
+fun <T : Message> ProtoBytes.unpack(parser: Parser<T>): T {
     return parser.parseFrom(payload)
 }

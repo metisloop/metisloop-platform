@@ -24,7 +24,7 @@ service FlowService {
 message SubmitFlowRunInputRequest {
   string run_id = 1;
   string input_id = 2;
-  metisloop.shared.proto.ProtoEnvelope input = 3;
+  metisloop.shared.proto.ProtoBytes input = 3;
 }
 
 message SubmitFlowRunInputResponse {
@@ -58,7 +58,7 @@ message ListFlowRunsResponse {
 
 message CreateFlowRequest {
   string flow_name = 1;
-  metisloop.shared.proto.ProtoEnvelope input = 2;
+  metisloop.shared.proto.ProtoBytes input = 2;
 }
 
 message CreateFlowResponse {
@@ -116,7 +116,7 @@ message FlowRunEvent {
 
   oneof event {
     metisloop.workflow.domain.LifecycleEvent lifecycle_event = 4;
-    metisloop.shared.proto.ProtoEnvelope flow_event = 5;
+    metisloop.shared.proto.ProtoBytes flow_event = 5;
   }
 
   message Metadata {

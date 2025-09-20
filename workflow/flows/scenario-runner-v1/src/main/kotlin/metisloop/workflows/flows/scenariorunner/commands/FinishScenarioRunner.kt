@@ -8,14 +8,7 @@ class FinishScenarioRunner : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioR
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
         // Calculate final statistics from aggregate state
-        val totalObjectives =
-            when {
-                aggregate.inputs.hasExplorativeObjectives() ->
-                    aggregate.inputs.explorativeObjectives.objectivesCount
-                aggregate.inputs.hasRegressionObjectives() ->
-                    aggregate.inputs.regressionObjectives.objectivesCount
-                else -> 0
-            }
+        val totalObjectives = aggregate.inputs.objectivesCount
 
         // For now, we'll use simplified calculation
         // In a full implementation, you might want to track these through events or compute from

@@ -1,4 +1,4 @@
-package metisloop.workflows.flows.regressionsteps
+package metisloop.workflows.flows.regressionsteps.domain
 
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName

@@ -3,8 +3,11 @@ package metisloop.workflows.flows.scenariorunner.commands
 import metisloop.services.browseruse.api.client.BrowserUseService
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
+import metisloop.workflow.flows.shared.prompt.TemplateEngine
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentStarted
+
+private const val PROMPT_TEMPLATE = "StartBrowserAgent"
 
 class StartBrowserAgent(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
@@ -12,21 +15,20 @@ class StartBrowserAgent(private val nodeContext: NodeContext) :
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
         val browserService = nodeContext.browserUseServiceClient.service()
 
+        val extendSystemPrompt =
+            TemplateEngine.render(PROMPT_TEMPLATE) {
+                listOf(
+                    "personaDescription" to aggregate.inputs.persona.description,
+                    "personaTraits" to aggregate.inputs.persona.traitsList.joinToString(", "),
+                )
+            }
+
         val sessionId =
             browserService.createAgent(
                 agentOptions =
                     BrowserUseService.AgentOptions(
                         initialUrl = aggregate.inputs.initialUrl,
-                        extendSystemPrompt =
-                            """
-                    You are a scenario testing agent that will perform a series of steps to test website functionality.
-                    Be extremely focused and direct in your actions.
-                    Complete each step thoroughly before moving on.
-
-                    Your persona: ${aggregate.inputs.persona.description}
-                    Traits: ${aggregate.inputs.persona.traitsList.joinToString(", ")}
-                """
-                                .trimIndent(),
+                        extendSystemPrompt = extendSystemPrompt,
                     ),
                 sensitiveCredentials = emptyList(),
             )

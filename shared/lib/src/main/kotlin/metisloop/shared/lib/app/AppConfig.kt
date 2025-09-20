@@ -8,6 +8,7 @@ import io.vertx.core.Future
 import io.vertx.core.Vertx
 import io.vertx.core.buffer.Buffer
 import io.vertx.core.json.JsonObject
+import java.io.FileNotFoundException
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -52,38 +53,23 @@ class FileEnvConfigStoreFactory : ConfigStoreFactory {
             return try {
                 val path = config.getString("path", "config.json")
 
-                // Try to read from classpath first, then filesystem
-                val content =
-                    try {
-                        // Try classpath resource
-                        val resource =
-                            this::class.java.classLoader.getResourceAsStream(path)
-                                ?: throw java.io.FileNotFoundException("Resource not found: $path")
-                        resource.use { it.readBytes().toString(Charsets.UTF_8) }
-                    } catch (e: Exception) {
-                        // Fallback to filesystem
-                        Files.readString(Paths.get(path))
-                    }
+                val content = loadContent(path)
 
                 val json = JsonObject(content)
-                val interpolated = interpolateEnv(json, config)
+                val interpolated = interpolateEnv(json)
                 Future.succeededFuture(interpolated.toBuffer())
             } catch (t: Throwable) {
                 Future.failedFuture(t)
             }
         }
 
-        override fun close(): Future<Void?>? {
-            return Future.succeededFuture(null)
-        }
-
-        private fun interpolateEnv(json: JsonObject, resolverConfig: JsonObject): JsonObject {
+        private fun interpolateEnv(json: JsonObject): JsonObject {
             val result = JsonObject()
             json.forEach { (key, value) ->
                 when (value) {
-                    is JsonObject -> result.put(key, interpolateEnv(value, resolverConfig))
+                    is JsonObject -> result.put(key, interpolateEnv(value))
                     is String -> {
-                        val interpolated = interpolateString(value, resolverConfig)
+                        val interpolated = interpolateString(value)
                         result.put(key, interpolated)
                     }
                     else -> result.put(key, value)
@@ -92,7 +78,7 @@ class FileEnvConfigStoreFactory : ConfigStoreFactory {
             return result
         }
 
-        private fun interpolateString(value: String, resolverConfig: JsonObject): Any {
+        private fun interpolateString(value: String): Any {
             val regex = "\\$\\{([^:}]+)(?::([^}]*))?\\}".toRegex()
 
             // Check if the entire string is a single interpolation expression
@@ -101,7 +87,8 @@ class FileEnvConfigStoreFactory : ConfigStoreFactory {
                 // Single interpolation - check if default value is numeric
                 val envKey = fullMatch.groupValues[1]
                 val defaultValue = fullMatch.groupValues.getOrNull(2) ?: ""
-                val resolvedValue = System.getenv(envKey) ?: System.getProperty(envKey) ?: defaultValue
+                val resolvedValue =
+                    System.getenv(envKey) ?: System.getProperty(envKey) ?: defaultValue
 
                 // If default value is numeric, try to convert resolved value to integer
                 if (defaultValue.toIntOrNull() != null) {
@@ -116,6 +103,21 @@ class FileEnvConfigStoreFactory : ConfigStoreFactory {
                     System.getenv(envKey) ?: System.getProperty(envKey) ?: defaultValue
                 }
             }
+        }
+
+        private fun loadContent(path: String?): String? =
+            try {
+                val resource =
+                    this::class.java.classLoader.getResourceAsStream(path)
+                        ?: throw FileNotFoundException("Resource not found: $path")
+                resource.use { it.readBytes().toString(Charsets.UTF_8) }
+            } catch (_: Exception) {
+                // Fallback to filesystem
+                Files.readString(Paths.get(path))
+            }
+
+        override fun close(): Future<Void?>? {
+            return Future.succeededFuture(null)
         }
     }
 }

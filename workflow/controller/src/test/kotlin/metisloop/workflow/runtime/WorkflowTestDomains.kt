@@ -1,7 +1,7 @@
 package metisloop.workflow.runtime
 
 import metisloop.shared.lib.ext.unpack
-import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.domain.Domain
 import test.metisloop.workflow.flows.TestAggregate
 import test.metisloop.workflow.flows.TestEvent
@@ -11,12 +11,11 @@ import test.metisloop.workflow.flows.testAggregate
 fun createDomain(): Domain<TestInput, TestAggregate, TestEvent> =
     object : Domain<TestInput, TestAggregate, TestEvent> {
 
-        override fun unpackAggregate(envelope: ProtoEnvelope) =
-            envelope.unpack(TestAggregate.parser())
+        override fun unpackAggregate(envelope: ProtoBytes) = envelope.unpack(TestAggregate.parser())
 
-        override fun unpackEvent(envelope: ProtoEnvelope) = envelope.unpack(TestEvent.parser())
+        override fun unpackEvent(envelope: ProtoBytes) = envelope.unpack(TestEvent.parser())
 
-        override fun unpackInput(envelope: ProtoEnvelope) = envelope.unpack(TestInput.parser())
+        override fun unpackInput(envelope: ProtoBytes) = envelope.unpack(TestInput.parser())
 
         override fun applyEvent(aggregate: TestAggregate, event: TestEvent): TestAggregate {
             return when {

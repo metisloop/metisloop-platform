@@ -18,6 +18,6 @@ message ControllerEvent {
   google.protobuf.Timestamp timestamp = 5;
   oneof event {
     metisloop.workflow.domain.LifecycleEvent lifecycle_event = 10;
-    metisloop.shared.proto.ProtoEnvelope flow_event = 11;
+    metisloop.shared.proto.ProtoBytes flow_event = 11;
   }
 }

@@ -1,4 +1,4 @@
-package metisloop.workflows.flows.regressionsteps
+package metisloop.workflows.flows.regressionsteps.model
 
 import metisloop.workflows.flows.regressionsteps.v1.RegressionStepsInput
 import metisloop.workflows.flows.regressionsteps.v1.RegressionStepsInputKt.inputObjective

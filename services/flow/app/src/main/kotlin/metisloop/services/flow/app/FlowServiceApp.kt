@@ -25,10 +25,10 @@ import metisloop.shared.lib.db.createDslContext
 import metisloop.shared.tools.db.DbMigrator
 import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.flows.shared.NodeContext
-import metisloop.workflows.flows.regressionsteps.RegressionStepsBuilder
-import metisloop.workflows.flows.regressionsteps.RegressionStepsDomain
-import metisloop.workflows.flows.scenariorunner.ScenarioRunnerBuilder
-import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
+import metisloop.workflows.flows.regressionsteps.domain.RegressionStepsBuilder
+import metisloop.workflows.flows.regressionsteps.domain.RegressionStepsDomain
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerDomain
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerFlowBuilder
 
 class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
@@ -45,7 +45,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val nodeContext = NodeContext(modelServiceClient, browserUseServiceClient)
         val flowRegistry =
             FlowRegistry().apply {
-                register(ScenarioRunnerBuilder(nodeContext), ScenarioRunnerDomain())
+                register(ScenarioRunnerFlowBuilder(nodeContext), ScenarioRunnerDomain())
                 register(RegressionStepsBuilder(nodeContext), RegressionStepsDomain())
             }
 

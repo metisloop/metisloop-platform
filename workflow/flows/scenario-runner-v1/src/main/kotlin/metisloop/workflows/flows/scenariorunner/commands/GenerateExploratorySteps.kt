@@ -6,6 +6,7 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.prompt.TemplateEngine
 import metisloop.workflows.flows.scenariorunner.*
+import metisloop.workflows.flows.scenariorunner.model.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt
@@ -21,7 +22,7 @@ class GenerateExploratorySteps(private val nodeContext: NodeContext) :
         // Only generate steps for exploratory scenarios
         if (!aggregate.isExploratory()) return emptyList()
 
-        val currentObjective = aggregate.getCurrentExplorativeObjective() ?: return emptyList()
+        val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
         val objectiveId = currentObjective.id
 
         // Only generate steps if we haven't already prepared steps for this objective

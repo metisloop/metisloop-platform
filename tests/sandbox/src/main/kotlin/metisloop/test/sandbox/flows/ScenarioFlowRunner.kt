@@ -2,7 +2,7 @@ package metisloop.test.sandbox.flows
 
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.scenariorunner.ScenarioRunnerDomain
+import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerDomain
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona

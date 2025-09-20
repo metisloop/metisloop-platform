@@ -13,7 +13,7 @@ import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.lib.verticle.VerticleDeployer
-import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.createControllerAddress
 import metisloop.workflow.controller.ext.buildController
@@ -90,9 +90,9 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
             // Recreate the envelope from stored bytes
             val flowInputEnvelope =
                 if (flowRecord.flowInput != null) {
-                    ProtoEnvelope.parseFrom(flowRecord.flowInput)
+                    ProtoBytes.parseFrom(flowRecord.flowInput)
                 } else {
-                    ProtoEnvelope.getDefaultInstance()
+                    ProtoBytes.getDefaultInstance()
                 }
 
             send(startControllerAddress, startControllerRequest { this.input = flowInputEnvelope })

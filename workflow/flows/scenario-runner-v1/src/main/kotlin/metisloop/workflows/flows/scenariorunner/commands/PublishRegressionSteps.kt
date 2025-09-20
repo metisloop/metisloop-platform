@@ -2,6 +2,7 @@ package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.*
+import metisloop.workflows.flows.scenariorunner.model.*
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.stepPrepared
 
@@ -11,7 +12,7 @@ class PublishRegressionSteps : StepNodeVerticle<ScenarioRunnerAggregate, Scenari
         // Only publish steps for regression scenarios
         if (!aggregate.isRegression()) return emptyList()
 
-        val currentObjective = aggregate.getCurrentRegressionObjective() ?: return emptyList()
+        val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
         val objectiveId = currentObjective.id
 
         currentObjective.stepsList.forEachIndexed { index, step ->

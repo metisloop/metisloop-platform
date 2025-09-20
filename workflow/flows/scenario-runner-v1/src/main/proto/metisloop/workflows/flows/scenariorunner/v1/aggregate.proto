@@ -12,42 +12,34 @@ message ScenarioRunnerAggregate {
   optional BrowserAgentResult last_browser_agent_result = 5;
 
   message ScenarioInputs {
-    oneof objectives {
-      ExplorativeObjectives explorative_objectives = 1;
-      RegressionObjectives regression_objectives = 2;
-    }
-    RunnerPersona persona = 4;
-    string initial_url = 5;
+    ScenarioType type = 1;
+    repeated Objective objectives = 2;
+    Persona persona = 3;
+    string initial_url = 4;
 
-    message ExplorativeObjectives {
-      repeated ExplorativeObjective objectives = 1;
-      message ExplorativeObjective {
+    message Objective {
+      string id = 1;
+      string goal = 2;
+      string assertion = 3;
+      repeated InputStep steps = 4;
+
+      message InputStep {
         string id = 1;
-        string goal = 2;
-        string assertion = 3;
+        string name = 2;
+        string description = 3;
+        int32 step_number = 4;
       }
     }
 
-    message RegressionObjectives {
-      repeated RegressionObjective objectives = 4;
-      message RegressionObjective {
-        string id = 1;
-        string goal = 2;
-        string assertion = 3;
-        repeated Step steps = 4;
-
-        message Step {
-          string id = 1;
-          string name = 2;
-          string description = 3;
-          int32 step_number = 4;
-        }
-      }
-    }
-
-    message RunnerPersona {
+    message Persona {
       string description = 1;
       repeated string traits = 2;
+    }
+
+    enum ScenarioType {
+      SCENARIO_TYPE_UNSPECIFIED = 0;
+      SCENARIO_TYPE_EXPLORATORY = 1;
+      SCENARIO_TYPE_REGRESSION = 2;
     }
   }
 

@@ -1,7 +1,7 @@
-package metisloop.workflows.flows.regressionsteps
+package metisloop.workflows.flows.regressionsteps.domain
 
 import metisloop.shared.lib.ext.unpack
-import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.regressionsteps.v1.*
@@ -11,14 +11,12 @@ class RegressionStepsDomain :
 
     override fun workflowName() = FlowName.REGRESSION_STEPS_V1
 
-    override fun unpackInput(envelope: ProtoEnvelope) =
-        envelope.unpack(RegressionStepsInput.parser())
+    override fun unpackInput(envelope: ProtoBytes) = envelope.unpack(RegressionStepsInput.parser())
 
-    override fun unpackAggregate(envelope: ProtoEnvelope) =
+    override fun unpackAggregate(envelope: ProtoBytes) =
         envelope.unpack(RegressionStepsAggregate.parser())
 
-    override fun unpackEvent(envelope: ProtoEnvelope) =
-        envelope.unpack(RegressionStepsEvent.parser())
+    override fun unpackEvent(envelope: ProtoBytes) = envelope.unpack(RegressionStepsEvent.parser())
 
     override fun createEmptyAggregate(): RegressionStepsAggregate = regressionStepsAggregate {}
 
