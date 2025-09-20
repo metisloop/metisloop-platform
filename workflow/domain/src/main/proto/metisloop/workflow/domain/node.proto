@@ -13,7 +13,7 @@ message NodeResult {
   string node_id = 1;
   NodeResultType node_result_type = 2;
   google.protobuf.Timestamp timestamp = 3;
-  repeated metisloop.shared.proto.ProtoEnvelope events = 4;
+  repeated metisloop.shared.proto.ProtoBytes events = 4;
   optional NodeError error = 5;
 
   message NodeError {

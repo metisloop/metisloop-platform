@@ -4,7 +4,7 @@ import com.google.protobuf.GeneratedMessage
 import java.time.OffsetDateTime
 import java.util.concurrent.atomic.AtomicInteger
 import metisloop.shared.lib.ext.asProtoTimestamp
-import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.domain.LifecycleEvent
@@ -33,11 +33,7 @@ class ControllerPublisher(
         it.nodeStarted = nodeStarted { this.nodeId = nodeId }
     }
 
-    fun publishNodeInputRequested(
-        nodeId: String,
-        inputId: String,
-        flowEvents: List<ProtoEnvelope>,
-    ) {
+    fun publishNodeInputRequested(nodeId: String, inputId: String, flowEvents: List<ProtoBytes>) {
         flowEvents.forEach { publishFlowEvent(it) }
         publishLifecycleEvent {
             it.nodeInputRequested = nodeInputRequested {
@@ -47,7 +43,7 @@ class ControllerPublisher(
         }
     }
 
-    fun publishNodeInputReceived(nodeId: String, inputId: String, inputReceived: ProtoEnvelope) =
+    fun publishNodeInputReceived(nodeId: String, inputId: String, inputReceived: ProtoBytes) =
         publishLifecycleEvent {
             it.nodeInputReceived = nodeInputReceived {
                 this.nodeId = nodeId
@@ -56,7 +52,7 @@ class ControllerPublisher(
             }
         }
 
-    fun publishNodeFlowEvents(nodeId: String, flowEvents: List<ProtoEnvelope>) =
+    fun publishNodeFlowEvents(nodeId: String, flowEvents: List<ProtoBytes>) =
         flowEvents.forEach { publishFlowEvent(it) }
 
     fun publishNodeCompletedEvent(nodeId: String) = publishLifecycleEvent {
@@ -100,7 +96,7 @@ class ControllerPublisher(
         }
     }
 
-    private fun publishFlowEvent(flowEvent: ProtoEnvelope) = publishControllerEvent {
+    private fun publishFlowEvent(flowEvent: ProtoBytes) = publishControllerEvent {
         it.flowEvent = flowEvent
     }
 

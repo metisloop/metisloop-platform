@@ -1,7 +1,7 @@
 package metisloop.workflows.flows.scenariorunner.domain
 
 import metisloop.shared.lib.ext.unpack
-import metisloop.shared.proto.ProtoEnvelope
+import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.*
@@ -11,14 +11,12 @@ class ScenarioRunnerDomain :
 
     override fun workflowName() = FlowName.SCENARIO_RUNNER_V1
 
-    override fun unpackInput(envelope: ProtoEnvelope) =
-        envelope.unpack(ScenarioRunnerInput.parser())
+    override fun unpackInput(envelope: ProtoBytes) = envelope.unpack(ScenarioRunnerInput.parser())
 
-    override fun unpackAggregate(envelope: ProtoEnvelope) =
+    override fun unpackAggregate(envelope: ProtoBytes) =
         envelope.unpack(ScenarioRunnerAggregate.parser())
 
-    override fun unpackEvent(envelope: ProtoEnvelope) =
-        envelope.unpack(ScenarioRunnerEvent.parser())
+    override fun unpackEvent(envelope: ProtoBytes) = envelope.unpack(ScenarioRunnerEvent.parser())
 
     override fun createEmptyAggregate(): ScenarioRunnerAggregate = scenarioRunnerAggregate {}
 

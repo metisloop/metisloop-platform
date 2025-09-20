@@ -11,7 +11,7 @@ option java_multiple_files = true;
 
 // start controller protocol
 message StartControllerRequest {
-  metisloop.shared.proto.ProtoEnvelope input = 1;
+  metisloop.shared.proto.ProtoBytes input = 1;
   map<string, string> metadata = 2;
 }
 
@@ -34,7 +34,7 @@ message CancelControllerResponse {
 // submit input controller protocol
 message SubmitInputControllerRequest {
   string input_id = 1;
-  metisloop.shared.proto.ProtoEnvelope input = 2;
+  metisloop.shared.proto.ProtoBytes input = 2;
 }
 
 message SubmitInputControllerResponse {

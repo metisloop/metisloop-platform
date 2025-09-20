@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.google.protobuf.Message
 import com.google.protobuf.util.JsonFormat
-import metisloop.shared.proto.ProtoEnvelope
-import metisloop.shared.proto.protoEnvelope
+import metisloop.shared.proto.ProtoBytes
+import metisloop.shared.proto.protoBytes
 
 private val objectMapper = ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
 
@@ -15,6 +15,6 @@ fun Message.prettyPrint(): String {
     return objectMapper.writeValueAsString(tree)
 }
 
-fun Message.pack(): ProtoEnvelope {
-    return protoEnvelope { this.payload = toByteString() }
+fun Message.pack(): ProtoBytes {
+    return protoBytes { this.payload = toByteString() }
 }
