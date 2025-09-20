@@ -29,6 +29,7 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         initial_url = request.initial_url if request.HasField('initial_url') else None
         include_assets = request.include_assets if request.HasField('include_assets') else True
         headless_mode = request.headless_mode if request.HasField('headless_mode') else True
+        record_session = request.record_session if request.HasField('record_session') else False
 
         model_vendor = request.model_vendor if request.HasField('model_vendor') else None
         model_name = request.model_name if request.HasField('model_name') else None
@@ -54,8 +55,9 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         # Create LLM using factory
         agent_state.llm = LLMFactory.create_llm(model_vendor, model_name)
 
-        # Create and launch browser separately
-        agent_browser = AgentBrowser(session_id)
+        # Create and launch browser separately (with optional video recording)
+        record_video_dir = str(agent_state.recording_dir) if record_session else None
+        agent_browser = AgentBrowser(session_id, record_video_dir=record_video_dir)
         await agent_browser.launch_browser(headless=headless_mode)
 
         # Navigate to initial URL if provided

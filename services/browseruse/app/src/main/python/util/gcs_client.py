@@ -63,6 +63,12 @@ class GCSClient:
                     content_type = 'image/gif'
                 elif file_path.suffix.lower() in ['.jpg', '.jpeg']:
                     content_type = 'image/jpeg'
+                elif file_path.suffix.lower() == '.mp4':
+                    content_type = 'video/mp4'
+                elif file_path.suffix.lower() == '.webm':
+                    content_type = 'video/webm'
+                elif file_path.suffix.lower() == '.avi':
+                    content_type = 'video/avi'
                 else:
                     content_type = 'application/octet-stream'
 
@@ -108,6 +114,71 @@ class GCSClient:
         except Exception as e:
             logger.error(f"Failed to upload bytes data to GCS: {e}")
             return None
+
+    def upload_directory_files(self, local_dir: Path, gcs_base_path: str, file_patterns: list[str] = None, delete_after_upload: bool = True) -> list[str]:
+        """
+        Upload multiple files from a directory to GCS.
+
+        Args:
+            local_dir: Local directory containing files to upload
+            gcs_base_path: Base GCS path (e.g., "assets/session_id/recordings")
+            file_patterns: List of glob patterns to match files (e.g., ["*.mp4", "*.webm"])
+            delete_after_upload: Whether to delete local files after successful upload
+
+        Returns:
+            List of GCS URLs for successfully uploaded files
+        """
+        if not self.is_available():
+            logger.warning("GCS client not available for directory upload")
+            return []
+
+        if not local_dir.exists():
+            logger.warning(f"Local directory does not exist: {local_dir}")
+            return []
+
+        # Default file patterns if none provided
+        if file_patterns is None:
+            file_patterns = ["*"]
+
+        # Find all matching files
+        files_to_upload = []
+        for pattern in file_patterns:
+            files_to_upload.extend(local_dir.glob(pattern))
+
+        if not files_to_upload:
+            logger.info(f"No files found matching patterns {file_patterns} in {local_dir}")
+            return []
+
+        logger.info(f"Found {len(files_to_upload)} files to upload from {local_dir}")
+
+        uploaded_urls = []
+        for file_path in sorted(files_to_upload):
+            try:
+                # Create GCS path: base_path + filename
+                gcs_path = f"{gcs_base_path}/{file_path.name}"
+
+                # Upload file to GCS
+                gcs_url = self.upload_file(file_path, gcs_path)
+
+                if gcs_url:
+                    uploaded_urls.append(gcs_url)
+                    logger.info(f"Successfully uploaded file to GCS: {gcs_url}")
+
+                    # Delete local file after successful upload if requested
+                    if delete_after_upload:
+                        try:
+                            file_path.unlink()
+                            logger.info(f"Deleted local file: {file_path}")
+                        except Exception as delete_error:
+                            logger.warning(f"Failed to delete local file {file_path}: {delete_error}")
+                else:
+                    logger.error(f"Failed to upload file {file_path} to GCS")
+
+            except Exception as e:
+                logger.error(f"Error processing file {file_path}: {e}")
+
+        logger.info(f"Successfully uploaded {len(uploaded_urls)} out of {len(files_to_upload)} files")
+        return uploaded_urls
 
     def get_public_url(self, gcs_path: str) -> str:
         """

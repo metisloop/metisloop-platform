@@ -24,6 +24,7 @@ fun main() = testSafely { harness ->
                     initialUrl = "https://stg.ekorn.com/auth/ifa",
                     extendSystemPrompt = extendSystemPrompt,
                     headlessMode = false,
+                    recordSession = true,
                 ),
             sensitiveCredentials =
                 singleCredentials(

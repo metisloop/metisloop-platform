@@ -24,6 +24,7 @@ message StartAgentRequest {
   optional string initial_url = 5;
   optional bool include_assets = 6;
   optional bool headless_mode = 7; // Default to true if not specified
+  optional bool record_session = 8; // Default to false if not specified
 }
 
 message SensitiveCredentials {
