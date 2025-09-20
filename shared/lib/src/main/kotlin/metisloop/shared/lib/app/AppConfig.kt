@@ -101,7 +101,8 @@ class FileEnvConfigStoreFactory : ConfigStoreFactory {
                 // Single interpolation - check if default value is numeric
                 val envKey = fullMatch.groupValues[1]
                 val defaultValue = fullMatch.groupValues.getOrNull(2) ?: ""
-                val resolvedValue = System.getenv(envKey) ?: System.getProperty(envKey) ?: defaultValue
+                val resolvedValue =
+                    System.getenv(envKey) ?: System.getProperty(envKey) ?: defaultValue
 
                 // If default value is numeric, try to convert resolved value to integer
                 if (defaultValue.toIntOrNull() != null) {

@@ -28,6 +28,7 @@ async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: d
         extend_system_prompt = request.extend_system_prompt if request.HasField('extend_system_prompt') else None
         initial_url = request.initial_url if request.HasField('initial_url') else None
         include_assets = request.include_assets if request.HasField('include_assets') else True
+        headless_mode = request.headless_mode if request.HasField('headless_mode') else True
 
         model_vendor = request.model_vendor if request.HasField('model_vendor') else None
         model_name = request.model_name if request.HasField('model_name') else None
@@ -55,7 +56,7 @@ async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: d
 
         # Create and launch browser separately
         agent_browser = AgentBrowser(session_id)
-        await agent_browser.launch_browser()
+        await agent_browser.launch_browser(headless=headless_mode)
 
         # Navigate to initial URL if provided
         if initial_url:

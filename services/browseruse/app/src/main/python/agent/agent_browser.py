@@ -15,13 +15,13 @@ class AgentBrowser:
 
         logger.info(f"AgentBrowser created: session_id={session_id}")
 
-    async def launch_browser(self) -> Browser:
+    async def launch_browser(self, headless: bool = True) -> Browser:
         """Launch persistent browser session with Cloud Run optimizations"""
-        logger.info(f"Launching browser session: session_id={self.session_id}")
+        logger.info(f"Launching browser session: session_id={self.session_id}, headless={headless}")
 
         # Create persistent browser with keep_alive=True and Cloud Run optimizations
         self.browser = Browser(
-            headless=True,
+            headless=headless,
             keep_alive=True,
             highlight_elements=True,
             user_data_dir=None,
