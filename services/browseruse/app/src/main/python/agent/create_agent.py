@@ -3,9 +3,10 @@ import uuid
 from typing import Optional
 
 import grpc
-from browser_use import Agent, Tools
 
 from .agent_state import AgentState
+from .agent_browser import AgentBrowser
+from .llm_factory import LLMFactory
 from util.slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
@@ -13,7 +14,7 @@ from metisloop.shared.api import types_pb2 as common_pb
 logger = logging.getLogger(__name__)
 
 
-async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: dict[str, AgentState]) -> pb2.CreateAgentResponse:
+async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]) -> pb2.CreateAgentResponse:
     logger.info("CreateAgent method called")
     try:
         context.set_compression(grpc.Compression.Gzip)
@@ -42,33 +43,26 @@ async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: d
                 sensitive_data[sensitive_creds.url] = domain_credentials
             logger.info(f"Received sensitive data for {len(sensitive_data)} domains")
 
-        # Create agent state and initialize persistent browser session
+        # Create agent state (pure data container)
         agent_state = AgentState(session_id)
         agent_state.include_assets = include_assets
-        await agent_state.initialize_persistent_session(
-            extend_system_prompt=extend_system_prompt,
-            model_vendor=model_vendor,
-            model_name=model_name,
-            initial_url=initial_url,
-            sensitive_data=sensitive_data
-        )
+        agent_state.extend_system_prompt = extend_system_prompt
+        agent_state.sensitive_data = sensitive_data
+        agent_state.initial_url = initial_url
 
-        # If initial_url is provided, run a single agent just for navigation
+        # Create LLM using factory
+        agent_state.llm = LLMFactory.create_llm(model_vendor, model_name)
+
+        # Create and launch browser separately
+        agent_browser = AgentBrowser(session_id)
+        await agent_browser.launch_browser()
+
+        # Navigate to initial URL if provided
         if initial_url:
-            logger.info(f"Running initial navigation to: {initial_url}")
-            navigation_agent = Agent(
-                task=f"Navigate to {initial_url}",
-                llm=agent_state.llm,
-                browser=agent_state.browser,
-                tools=Tools(),
-                initial_actions=[
-                    {'go_to_url': {'url': initial_url}}
-                ]
-            )
-            await navigation_agent.run(max_steps=1)
-            logger.info(f"Initial navigation completed to: {initial_url}")
+            await agent_browser.navigate_to_url(initial_url)
 
-        agent_states[session_id] = agent_state
+        # Store both state and browser as tuple
+        agent_states[session_id] = (agent_state, agent_browser)
 
         # Send success notification to Slack
         slack = SlackClient()

@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from grpc_reflection.v1alpha import reflection
 
 from agent.agent_state import AgentState
+from agent.agent_browser import AgentBrowser
 from agent.create_agent import create_agent
 from agent.run_agent import run_agent
 from agent.stop_agent import stop_agent
@@ -24,8 +25,8 @@ load_dotenv()
 
 class AgentService(pb2_grpc.AgentServiceServicer):
     def __init__(self):
-        # Map of session ID to AgentState (manages all state)
-        self._agent_states: dict[str, AgentState] = {}
+        # Map of session ID to (AgentState, AgentBrowser) tuple
+        self._agent_states: dict[str, tuple[AgentState, AgentBrowser]] = {}
         # Directory for storing assets in project root
         # Get the project root by going up from src/main/python to the project root
         project_root = Path(__file__).parent.parent.parent.parent.parent.parent.parent
@@ -130,9 +131,9 @@ async def serve():
     finally:
         # Clean up any remaining agent states on shutdown
         logger.info("Server shutting down, cleaning up agent states...")
-        for session_id, agent_state in agent_service._agent_states.items():
+        for session_id, (agent_state, agent_browser) in agent_service._agent_states.items():
             try:
-                await agent_state.cleanup()
+                await agent_browser.stop_browser()
                 logger.info(f"Cleaned up agent state: {session_id}")
             except Exception as e:
                 logger.error(f"Error cleaning up session {session_id}: {e}")

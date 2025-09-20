@@ -11,6 +11,7 @@ from google.protobuf.struct_pb2 import Struct
 from json_schema_to_pydantic import create_model
 
 from .agent_state import AgentState
+from .agent_browser import AgentBrowser
 from util.slack_client import SlackClient
 from util.gcs_client import GCSClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
@@ -19,16 +20,22 @@ from metisloop.shared.api import types_pb2 as common_pb
 logger = logging.getLogger(__name__)
 
 
-async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[str, AgentState], assets_base_dir: Path) -> pb2.RunAgentResponse:
+async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]], assets_base_dir: Path) -> pb2.RunAgentResponse:
     logger.info(
         f"RunAgent method called for session_id={request.session_id} with run_prompt='{request.run_prompt}'")
     try:
         context.set_compression(grpc.Compression.Gzip)
 
         session_id = request.session_id
-        agent_state = agent_states.get(session_id)
+        agent_tuple = agent_states.get(session_id)
 
-        if not agent_state or not agent_state.browser:
+        if not agent_tuple:
+            raise ValueError("No agent state found for session_id")
+
+        agent_state, agent_browser = agent_tuple
+        browser = agent_browser.get_browser()
+
+        if not browser:
             raise ValueError("No agent state or browser session found for session_id")
 
         # Generate unique run_id for this run
@@ -56,7 +63,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
             "task": request.run_prompt,
             "exclude_actions": ['search_google'],
             "llm": agent_state.llm,
-            "browser": agent_state.browser,
+            "browser": browser,
             # "tools": Tools(),
             "injected_agent_state": None,
             "use_vision": True,

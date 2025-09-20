@@ -3,6 +3,7 @@ import logging
 import grpc
 
 from .agent_state import AgentState
+from .agent_browser import AgentBrowser
 from util.slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
@@ -10,7 +11,7 @@ from metisloop.shared.api import types_pb2 as common_pb
 logger = logging.getLogger(__name__)
 
 
-async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[str, AgentState]) -> pb2.StopAgentResponse:
+async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]) -> pb2.StopAgentResponse:
     logger.info(f"StopAgent method called for session_id={request.session_id}")
     try:
         context.set_compression(grpc.Compression.Gzip)
@@ -18,13 +19,15 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
         session_id = request.session_id
         logger.info(f"Stopping agent state: session_id={session_id}")
 
-        agent_state = agent_states.pop(session_id, None)
+        agent_tuple = agent_states.pop(session_id, None)
 
-        if not agent_state:
+        if not agent_tuple:
             raise ValueError("No agent state found for session_id")
 
-        # Close the agent state (which will close the browser session)
-        await agent_state.cleanup()
+        agent_state, agent_browser = agent_tuple
+
+        # Stop the browser session
+        await agent_browser.stop_browser()
 
         # Send success notification to Slack
         slack = SlackClient()
