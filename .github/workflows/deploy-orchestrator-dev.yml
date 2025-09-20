@@ -89,7 +89,7 @@ jobs:
             --min-instances 1 \
             --platform managed \
             --vpc-connector dev-vpc-connector \
-            --vpc-egress private-ranges-only \
+            --vpc-egress all-traffic \
             --add-cloudsql-instances ${{ vars.GCP_PROJECT_ID }}:${{ vars.GCP_REGION }}:dev-db \
             --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
             --ingress internal-and-cloud-load-balancing \
