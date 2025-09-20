@@ -14,8 +14,8 @@ from metisloop.shared.api import types_pb2 as common_pb
 logger = logging.getLogger(__name__)
 
 
-async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]) -> pb2.CreateAgentResponse:
-    logger.info("CreateAgent method called")
+async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]) -> pb2.StartAgentResponse:
+    logger.info("StartAgent method called")
     try:
         context.set_compression(grpc.Compression.Gzip)
 
@@ -70,18 +70,18 @@ async def create_agent(request: pb2.CreateAgentRequest, context, agent_states: d
         slack.send_notification("Agent Created", ":robot_face:")
 
         logger.info(f"Agent session created successfully: session_id={session_id}")
-        return pb2.CreateAgentResponse(
+        return pb2.StartAgentResponse(
             status=common_pb.ResponseStatus(
                 code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_SUCCESS
             ),
             session_id=session_id,
         )
     except Exception as e:
-        logger.error(f"CreateAgent failed: {e}", exc_info=True)
-        # Send alert for CreateAgent failures
+        logger.error(f"StartAgent failed: {e}", exc_info=True)
+        # Send alert for StartAgent failures
         slack = SlackClient()
-        slack.send_alert(f"CreateAgent failed: {str(e)}", "❌")
-        return pb2.CreateAgentResponse(
+        slack.send_alert(f"StartAgent failed: {str(e)}", "❌")
+        return pb2.StartAgentResponse(
             status=common_pb.ResponseStatus(
                 code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,
                 error_message=str(e),

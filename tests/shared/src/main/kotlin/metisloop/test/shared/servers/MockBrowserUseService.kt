@@ -36,11 +36,11 @@ private class MockAgentService(private val result: RunResultGenerator) :
 
     private val logger = LoggerFactory.getLogger(MockAgentService::class.java)
 
-    override suspend fun createAgent(request: CreateAgentRequest): CreateAgentResponse {
+    override suspend fun startAgent(request: StartAgentRequest): StartAgentResponse {
         val sessionId = UUID.randomUUID().toString()
         logger.info("Created browser agent with session ID: $sessionId")
 
-        return createAgentResponse {
+        return startAgentResponse {
             this.status = successStatus()
             this.sessionId = sessionId
         }

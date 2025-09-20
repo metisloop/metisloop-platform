@@ -18,12 +18,12 @@ fun main() = testSafely { harness ->
     val service = harness.createBrowserUseServiceClient().service()
 
     val sessionId =
-        service.createAgent(
+        service.startAgent(
             agentOptions =
                 BrowserUseService.AgentOptions(
                     initialUrl = "https://stg.ekorn.com/auth/ifa",
                     extendSystemPrompt = extendSystemPrompt,
-                    headlessMode = false
+                    headlessMode = false,
                 ),
             sensitiveCredentials =
                 singleCredentials(

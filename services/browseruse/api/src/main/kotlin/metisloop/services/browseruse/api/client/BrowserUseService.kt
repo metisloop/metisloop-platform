@@ -2,9 +2,9 @@ package metisloop.services.browseruse.api.client
 
 import metisloop.services.browseruse.api.RunAgentResponse.StepHistory
 import metisloop.services.browseruse.api.SensitiveCredentialsKt
-import metisloop.services.browseruse.api.createAgentRequest
 import metisloop.services.browseruse.api.runAgentRequest
 import metisloop.services.browseruse.api.sensitiveCredentials
+import metisloop.services.browseruse.api.startAgentRequest
 import metisloop.services.browseruse.api.stopAgentRequest
 import metisloop.shared.lib.ModelConstants
 import metisloop.shared.lib.ext.isStringType
@@ -20,11 +20,11 @@ class BrowserUseService(
     val defaultAgentOptions: AgentOptions = AgentOptions(),
 ) {
 
-    fun createAgent(
+    fun startAgent(
         agentOptions: AgentOptions = defaultAgentOptions,
         sensitiveCredentials: List<SensitiveDataCredentials>? = null,
     ): String {
-        val request = createAgentRequest {
+        val request = startAgentRequest {
             this.modelVendor = agentOptions.modelVendor
             this.modelName = agentOptions.modelName
             this.includeAssets = agentOptions.includeAssets
@@ -48,7 +48,7 @@ class BrowserUseService(
             }
         }
 
-        val response = client.createAgent(request)
+        val response = client.startAgent(request)
 
         response.status.requireSuccess("Failed to create agent")
 
