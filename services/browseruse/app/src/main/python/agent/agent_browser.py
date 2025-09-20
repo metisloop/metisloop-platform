@@ -38,7 +38,7 @@ class AgentBrowser:
             raise RuntimeError("Browser not launched. Call launch_browser() first.")
 
         logger.info(f"Navigating to initial URL: {url} for session_id={self.session_id}")
-        page = await self.browser.new_page(url)
+        page = await self.browser.navigate_to(url, False)
         logger.info(f"Successfully navigated to: {url} for session_id={self.session_id}")
 
     async def stop_browser(self) -> None:
