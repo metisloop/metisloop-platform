@@ -45,9 +45,8 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         gcs_client = GCSClient()
         use_gcs = gcs_client.is_available()
 
-        # Get run-level assets directory for this run's screenshots and GIF
-        assets_dir = agent_state.file_session_run_dir(run_id)
-        logger.info(f"Using assets directory: {assets_dir}")
+        # Assets will be handled by AssetProcessor using agent_state paths
+        logger.info(f"Processing assets for run_id: {run_id}")
 
         if use_gcs:
             logger.info(f"GCS storage enabled for assets in bucket: {gcs_client.bucket_name}")
@@ -65,9 +64,9 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
             "browser": browser,
             # "tools": Tools(),
             "injected_agent_state": None,
-            "use_vision": False,
+            "use_vision": True,
             "cloud_sync": None,
-            "generate_gif": str(assets_dir / "agent_run.gif") if agent_state.include_assets else False,
+            "generate_gif": str(agent_state.file_gif_path(run_id) / "agent_run.gif") if agent_state.include_assets else False,
             "flash_mode": False
         }
 
@@ -133,7 +132,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
 
         # Process screenshots using asset processor
         asset_processor = AssetProcessor(agent_state, gcs_client)
-        screenshot_urls = asset_processor.process_screenshots(history.screenshots(), run_id, assets_dir)
+        screenshot_urls = asset_processor.process_screenshots(history.screenshots(), run_id)
 
         # Ensure screenshot_urls list matches the length of other history data
         if not screenshot_urls:
@@ -165,7 +164,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         
         # Add GIF URL if assets are enabled and GIF was generated
         if agent_state.include_assets:
-            gif_path = assets_dir / "agent_run.gif"
+            gif_path = agent_state.file_gif_path(run_id) / "agent_run.gif"
             gif_url = asset_processor.process_gif(gif_path, run_id)
             if gif_url:
                 step_history_builder["gif_url"] = gif_url

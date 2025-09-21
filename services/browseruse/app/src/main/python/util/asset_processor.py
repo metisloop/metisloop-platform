@@ -17,14 +17,13 @@ class AssetProcessor:
         self.gcs_client = gcs_client
         self.use_gcs = gcs_client.is_available()
 
-    def process_screenshots(self, history_screenshots: Optional[List[str]], run_id: str, assets_dir: Path) -> List[str]:
+    def process_screenshots(self, history_screenshots: Optional[List[str]], run_id: str) -> List[str]:
         """
         Process screenshots from browser history and return list of screenshot URLs.
 
         Args:
             history_screenshots: List of base64-encoded screenshots from browser history
             run_id: Unique run identifier
-            assets_dir: Directory to save local screenshots
 
         Returns:
             List of screenshot URLs (GCS URLs or local paths)
@@ -32,6 +31,7 @@ class AssetProcessor:
         if not self.agent_state.include_assets or not history_screenshots:
             return self._create_empty_list(history_screenshots)
 
+        assets_dir = self.agent_state.file_screenshot_path(run_id)
         screenshot_urls = []
         for i, screenshot in enumerate(history_screenshots):
             screenshot_url = self._process_single_screenshot(screenshot, i + 1, run_id, assets_dir)
