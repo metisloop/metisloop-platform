@@ -16,16 +16,24 @@ class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
         PersonaServiceGrpc.newBlockingStub(channel)
 
     fun createPersona(busHeaders: MultiMap, request: CreatePersonaRequest): CreatePersonaResponse =
-        withHeaders(personaService, busHeaders).createPersona(request)
+        withBlockingRetry {
+            withHeaders(personaService, busHeaders).createPersona(request)
+        }
 
     fun getPersona(busHeaders: MultiMap, request: GetPersonaRequest): GetPersonaResponse =
-        withHeaders(personaService, busHeaders).getPersona(request)
+        withBlockingRetry {
+            withHeaders(personaService, busHeaders).getPersona(request)
+        }
 
     fun deletePersona(busHeaders: MultiMap, request: DeletePersonaRequest): DeletePersonaResponse =
-        withHeaders(personaService, busHeaders).deletePersona(request)
+        withBlockingRetry {
+            withHeaders(personaService, busHeaders).deletePersona(request)
+        }
 
     fun listPersona(busHeaders: MultiMap, request: ListPersonasRequest): ListPersonasResponse =
-        withHeaders(personaService, busHeaders).listPersonas(request)
+        withBlockingRetry {
+            withHeaders(personaService, busHeaders).listPersonas(request)
+        }
 
     fun service() = PersonaService(this)
 }

@@ -55,6 +55,7 @@ sealed interface WorkflowBuilderActive<
     /** Defines a processing step that operates on the workflow aggregate state. */
     fun step(
         nodeId: String,
+        retries: Int = 0,
         action: () -> StepNodeVerticle<AGGREGATE, EVENT>,
     ): WorkflowBuilderActive<INPUT, AGGREGATE, EVENT>
 

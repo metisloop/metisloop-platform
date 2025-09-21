@@ -10,7 +10,7 @@ import kotlinx.coroutines.delay
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.shared.lib.ext.unpack
 import metisloop.shared.lib.patterns.CancellableObserver
-import metisloop.shared.lib.patterns.observeSafely
+import metisloop.shared.lib.patterns.observe
 import metisloop.workflow.domain.LifecycleEvent
 import org.slf4j.LoggerFactory
 
@@ -23,7 +23,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
     private lateinit var observer: CancellableObserver<Any, FlowRunEvent>
 
     fun observe(onFlowEvent: (E) -> Unit = {}) =
-        observeSafely<FlowRunEvent>(
+        observe<FlowRunEvent>(
                 onNext = { streamEvent ->
                     if (streamEvent.hasLifecycleEvent()) {
                         lifecycleEvents.add(streamEvent.lifecycleEvent)

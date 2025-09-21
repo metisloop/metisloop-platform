@@ -19,7 +19,7 @@ import metisloop.services.scenario.api.streamScenarioRunRequest
 import metisloop.shared.lib.SharedConst.BusHeader
 import metisloop.shared.lib.UnsubscribeStream
 import metisloop.shared.lib.patterns.CancellableObserver
-import metisloop.shared.lib.patterns.observeSafely
+import metisloop.shared.lib.patterns.observe
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -45,7 +45,7 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
         val serviceRequest = streamScenarioRunRequest { runId = request.runId }
 
         val observer =
-            observeSafely<ScenarioRunEvent>(
+            observe<ScenarioRunEvent>(
                 onNext = onNext@{ serviceEvent ->
                         val gatewayEvent =
                             when (serviceEvent.eventCase) {

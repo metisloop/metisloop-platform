@@ -35,11 +35,7 @@ class ServiceRouter(vertx: Vertx) {
 
         val header = mapOf(BusHeader.USER_ID to authUserId)
 
-        return stream(
-            targetAddress = targetAddress,
-            request = request,
-            headers = header,
-        )
+        return stream(targetAddress = targetAddress, request = request, headers = header)
     }
 
     inline fun <REQ, reified RES> stream(

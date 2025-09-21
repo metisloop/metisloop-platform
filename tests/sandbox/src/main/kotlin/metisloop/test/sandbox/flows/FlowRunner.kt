@@ -10,7 +10,7 @@ import kotlinx.coroutines.delay
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.client.FlowService
 import metisloop.shared.lib.patterns.CancellableObserver
-import metisloop.shared.lib.patterns.observeSafely
+import metisloop.shared.lib.patterns.observe
 import metisloop.test.shared.TestHarness
 import metisloop.test.shared.createDbConfigStore
 import metisloop.workflow.domain.LifecycleEvent
@@ -49,7 +49,7 @@ class FlowRunner(
         val flowService = harness.createFlowServiceClient().service()
 
         observer =
-            observeSafely(
+            observe(
                 onNext = { streamEvent ->
                     logEvent(streamEvent)
                     handleInput(streamEvent, flowService)

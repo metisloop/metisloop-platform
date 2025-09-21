@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory
 
 val observerLogger: Logger = LoggerFactory.getLogger("ObserverPatterns")
 
-fun <RES> observeSafely(
+fun <RES> observe(
     onNext: (RES) -> Unit = { println("Received event: $it") },
     onError: (t: Throwable) -> Unit = { println("Stream error: ${it.message}") },
     onComplete: () -> Unit = { println("Stream completed") },

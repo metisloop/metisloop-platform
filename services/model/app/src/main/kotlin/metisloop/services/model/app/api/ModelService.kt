@@ -1,6 +1,5 @@
 package metisloop.services.model.app.api
 
-import io.vertx.core.eventbus.EventBus
 import kotlin.time.Duration.Companion.minutes
 import metisloop.services.model.api.GenerationType
 import metisloop.services.model.api.ModelServiceGrpcKt.ModelServiceCoroutineImplBase
@@ -8,9 +7,9 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.submitGenerationResponse
 import metisloop.services.model.app.ModelServiceConst
-import metisloop.shared.lib.patterns.sendAndReceive
+import metisloop.shared.lib.service.ServiceRouter
 
-class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBase() {
+class ModelService(private val serviceRouter: ServiceRouter) : ModelServiceCoroutineImplBase() {
 
     override suspend fun submitGeneration(
         request: SubmitGenerationRequest
@@ -29,10 +28,9 @@ class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBa
         request: SubmitGenerationRequest
     ): SubmitGenerationResponse {
         val address = ModelServiceConst.VerticleAddress.getChatGenerationAddress(request.vendor)
-        return sendAndReceive(
-            eventBus,
-            address,
-            request,
+        return serviceRouter.request(
+            address = address,
+            request = request,
             timeout = 10.minutes,
             onError = { errorStatus -> submitGenerationResponse { status = errorStatus } },
         )
@@ -42,10 +40,9 @@ class ModelService(private val eventBus: EventBus) : ModelServiceCoroutineImplBa
         request: SubmitGenerationRequest
     ): SubmitGenerationResponse {
         val address = ModelServiceConst.VerticleAddress.getImageGenerationAddress(request.vendor)
-        return sendAndReceive(
-            eventBus,
-            address,
-            request,
+        return serviceRouter.request(
+            address = address,
+            request = request,
             timeout = 10.minutes,
             onError = { errorStatus -> submitGenerationResponse { status = errorStatus } },
         )

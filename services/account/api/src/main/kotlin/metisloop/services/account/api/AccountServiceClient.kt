@@ -15,28 +15,38 @@ class AccountServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
     private val accountService: AccountGatewayGrpc.AccountGatewayBlockingStub =
         AccountGatewayGrpc.newBlockingStub(channel)
 
-    fun loginUser(request: LoginUserRequest): LoginUserResponse = accountService.loginUser(request)
+    fun loginUser(request: LoginUserRequest): LoginUserResponse = withBlockingRetry {
+        accountService.loginUser(request)
+    }
 
     fun getUser(busHeaders: MultiMap, request: GetUserRequest): GetUserResponse =
-        withHeaders(accountService, busHeaders).getUser(request)
+        withBlockingRetry {
+            withHeaders(accountService, busHeaders).getUser(request)
+        }
 
     fun updateUser(busHeaders: MultiMap, request: UpdateUserRequest): UpdateUserResponse =
-        withHeaders(accountService, busHeaders).updateUser(request)
+        withBlockingRetry {
+            withHeaders(accountService, busHeaders).updateUser(request)
+        }
 
     fun getOrganization(
         busHeaders: MultiMap,
         request: GetOrganizationRequest,
-    ): GetOrganizationResponse = withHeaders(accountService, busHeaders).getOrganization(request)
+    ): GetOrganizationResponse = withBlockingRetry {
+        withHeaders(accountService, busHeaders).getOrganization(request)
+    }
 
     fun updateOrganization(
         busHeaders: MultiMap,
         request: UpdateOrganizationRequest,
-    ): UpdateOrganizationResponse =
+    ): UpdateOrganizationResponse = withBlockingRetry {
         withHeaders(accountService, busHeaders).updateOrganization(request)
+    }
 
     fun listOrganizationUsers(
         busHeaders: MultiMap,
         request: ListOrganizationUsersRequest,
-    ): ListOrganizationUsersResponse =
+    ): ListOrganizationUsersResponse = withBlockingRetry {
         withHeaders(accountService, busHeaders).listOrganizationUsers(request)
+    }
 }
