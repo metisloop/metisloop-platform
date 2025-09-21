@@ -82,4 +82,5 @@ message StopAgentRequest {
 
 message StopAgentResponse {
   metisloop.shared.api.ResponseStatus status = 1;
+  optional string recording_url = 2;
 }

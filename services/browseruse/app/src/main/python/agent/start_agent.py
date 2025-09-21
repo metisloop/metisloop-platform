@@ -51,6 +51,7 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         agent_state.extend_system_prompt = extend_system_prompt
         agent_state.sensitive_data = sensitive_data
         agent_state.initial_url = initial_url
+        agent_state.record_session = record_session
 
         # Create LLM using factory
         agent_state.llm = LLMFactory.create_llm(model_vendor, model_name)

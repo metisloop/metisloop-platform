@@ -32,6 +32,7 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
 
         # Use try-finally pattern to ensure all cleanup happens
         cleanup_errors = []
+        recording_url = None
 
         # Initialize GCS client
         gcs_client = GCSClient()
@@ -46,16 +47,30 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
                 logger.error(f"Error stopping browser for session {session_id}: {e}")
                 cleanup_errors.append(f"Browser cleanup failed: {str(e)}")
 
-            # Upload video recordings to GCS after browser is stopped
-            if agent_browser.record_video_dir:
+            # Upload video recordings to GCS after browser is stopped and capture recording URL
+            if agent_state.record_session and agent_browser.record_video_dir:
                 recording_dir = Path(agent_browser.record_video_dir)
                 try:
-                    asset_processor = AssetProcessor(agent_state, gcs_client)
-                    uploaded_urls = asset_processor.process_recordings(recording_dir)
-                    if uploaded_urls:
-                        logger.info(f"Successfully uploaded {len(uploaded_urls)} video files to GCS")
-                    else:
-                        logger.info("No video files were uploaded (GCS not available or no files found)")
+                    if use_gcs:
+                        # Try GCS upload first
+                        asset_processor = AssetProcessor(agent_state, gcs_client)
+                        uploaded_urls = asset_processor.process_recordings(recording_dir)
+                        if uploaded_urls:
+                            recording_url = uploaded_urls[0]  # Use first uploaded URL
+                            logger.info(f"Successfully uploaded {len(uploaded_urls)} video files to GCS, recording URL: {recording_url}")
+                        else:
+                            logger.info("No video files were uploaded to GCS")
+
+                    # Fallback to local path if GCS failed or not available
+                    if not recording_url:
+                        video_files = list(recording_dir.glob("*.mp4"))
+                        if video_files:
+                            # Return the first video file path
+                            recording_url = str(agent_state.file_recording_path(video_files[0].name))
+                            logger.info(f"Recording available locally: {recording_url}")
+                        else:
+                            logger.info("No video files found in recording directory")
+
                 except Exception as e:
                     logger.error(f"Error processing video recordings: {e}")
                     cleanup_errors.append(f"Video upload failed: {str(e)}")
@@ -93,11 +108,17 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
                 logger.error(f"Error sending notification for session {session_id}: {e}")
 
         # Return success even if some cleanup failed (browser is the critical part)
-        return pb2.StopAgentResponse(
-            status=common_pb.ResponseStatus(
+        response_kwargs = {
+            "status": common_pb.ResponseStatus(
                 code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_SUCCESS
             )
-        )
+        }
+
+        # Add recording URL if available
+        if recording_url:
+            response_kwargs["recording_url"] = recording_url
+
+        return pb2.StopAgentResponse(**response_kwargs)
 
     except Exception as e:
         logger.error(f"StopAgent failed for session_id={request.session_id}: {e}", exc_info=True)

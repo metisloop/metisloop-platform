@@ -25,6 +25,7 @@ class AgentState:
         # Tracking state
         self.step_counter: int = 0
         self.include_assets: bool = True  # Default to True (includes screenshots and GIF)
+        self.record_session: bool = False  # Track if recording was enabled
 
         logger.info(f"AgentState created: session_id={session_id}, assets_base_dir={self.assets_base_dir}")
 
@@ -66,15 +67,12 @@ class AgentState:
 
     def file_recording_path(self, filename: str) -> Path:
         """Get file path for recording file"""
-        session_path = self._session_path()
-        return self.assets_base_dir.parent / session_path / filename
+        return self.file_session_dir() / filename
 
     def file_screenshot_path(self, run_id: str, filename: str) -> Path:
         """Get file path for screenshot file"""
-        run_path = self._session_run_path(run_id)
-        return self.assets_base_dir.parent / run_path / filename
+        return self.file_session_run_dir(run_id) / filename
 
     def file_gif_path(self, run_id: str, filename: str) -> Path:
         """Get file path for gif file"""
-        run_path = self._session_run_path(run_id)
-        return self.assets_base_dir.parent / run_path / filename
+        return self.file_session_run_dir(run_id) / filename
