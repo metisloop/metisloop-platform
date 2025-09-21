@@ -1,7 +1,6 @@
 package metisloop.test.sandbox.services
 
 import metisloop.services.browseruse.api.client.BrowserUseService
-import metisloop.services.browseruse.api.client.singleCredentials
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely { harness ->
@@ -18,25 +17,21 @@ fun main() = testSafely { harness ->
     val service = harness.createBrowserUseServiceClient().service()
 
     val sessionId =
-        service.createAgent(
+        service.startAgent(
             agentOptions =
                 BrowserUseService.AgentOptions(
-                    initialUrl = "https://stg.ekorn.com/auth/ifa",
+                    initialUrl = "https://www.wikipedia.org/",
                     extendSystemPrompt = extendSystemPrompt,
-                    headlessMode = false
-                ),
-            sensitiveCredentials =
-                singleCredentials(
-                    "https://stg.ekorn.com",
-                    mapOf("x_password" to "Hello11!", "x_email" to "daniel.cullender@ekorn.com"),
-                ),
+                    headlessMode = false,
+                    recordSession = true,
+                )
         )
     println("Agent created with session id: $sessionId")
 
     val steps =
         listOf(
-            "Log in using the provided credentials using x_email and x_password. The task is complete when you see the 'Client updates' page.",
-            "Select the first client you see by clicking on the clients name. The task is complete when you see the 'Client Details' tab",
+            "Search for Selenium (software) using the search box and click the search button",
+            "Scroll down the page to find the 'java' example",
         )
 
     steps.forEach {

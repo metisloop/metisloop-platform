@@ -3,10 +3,10 @@ package metisloop.services.browseruse.api.client
 import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import metisloop.services.browseruse.api.AgentServiceGrpc
-import metisloop.services.browseruse.api.CreateAgentRequest
-import metisloop.services.browseruse.api.CreateAgentResponse
 import metisloop.services.browseruse.api.RunAgentRequest
 import metisloop.services.browseruse.api.RunAgentResponse
+import metisloop.services.browseruse.api.StartAgentRequest
+import metisloop.services.browseruse.api.StartAgentResponse
 import metisloop.services.browseruse.api.StopAgentRequest
 import metisloop.services.browseruse.api.StopAgentResponse
 import metisloop.shared.lib.app.AppClient
@@ -20,7 +20,7 @@ class BrowserUseServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vert
     private val agent: AgentServiceGrpc.AgentServiceBlockingStub =
         AgentServiceGrpc.newBlockingStub(channel)
 
-    fun createAgent(request: CreateAgentRequest): CreateAgentResponse = agent.createAgent(request)
+    fun startAgent(request: StartAgentRequest): StartAgentResponse = agent.startAgent(request)
 
     fun runAgent(request: RunAgentRequest): RunAgentResponse = agent.runAgent(request)
 

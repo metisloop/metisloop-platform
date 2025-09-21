@@ -9,7 +9,7 @@ from grpc_reflection.v1alpha import reflection
 
 from agent.agent_state import AgentState
 from agent.agent_browser import AgentBrowser
-from agent.create_agent import create_agent
+from agent.start_agent import start_agent
 from agent.run_agent import run_agent
 from agent.stop_agent import stop_agent
 from util.slack_client import SlackClient
@@ -27,18 +27,13 @@ class AgentService(pb2_grpc.AgentServiceServicer):
     def __init__(self):
         # Map of session ID to (AgentState, AgentBrowser) tuple
         self._agent_states: dict[str, tuple[AgentState, AgentBrowser]] = {}
-        # Directory for storing assets in project root
-        # Get the project root by going up from src/main/python to the project root
-        project_root = Path(__file__).parent.parent.parent.parent.parent.parent.parent
-        self._assets_base_dir = project_root / "assets"
-        self._assets_base_dir.mkdir(exist_ok=True)
         logger.info("AgentService initialized")
 
-    async def CreateAgent(self, request: pb2.CreateAgentRequest, context) -> pb2.CreateAgentResponse:
-        return await create_agent(request, context, self._agent_states)
+    async def StartAgent(self, request: pb2.StartAgentRequest, context) -> pb2.StartAgentResponse:
+        return await start_agent(request, context, self._agent_states)
 
     async def RunAgent(self, request: pb2.RunAgentRequest, context) -> pb2.RunAgentResponse:
-        return await run_agent(request, context, self._agent_states, self._assets_base_dir)
+        return await run_agent(request, context, self._agent_states)
 
     async def StopAgent(self, request: pb2.StopAgentRequest, context) -> pb2.StopAgentResponse:
         return await stop_agent(request, context, self._agent_states)

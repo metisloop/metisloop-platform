@@ -9,14 +9,14 @@ import "metisloop/shared/proto/types.proto";
 option java_multiple_files = true;
 
 service AgentService {
-  rpc CreateAgent(CreateAgentRequest) returns (CreateAgentResponse);
+  rpc StartAgent(StartAgentRequest) returns (StartAgentResponse);
 
   rpc RunAgent(RunAgentRequest) returns (RunAgentResponse);
 
   rpc StopAgent(StopAgentRequest) returns (StopAgentResponse);
 }
 
-message CreateAgentRequest {
+message StartAgentRequest {
   optional metisloop.shared.proto.ModelVendor model_vendor = 1;
   optional string model_name = 2;
   repeated SensitiveCredentials sensitive_credentials = 3;
@@ -24,6 +24,7 @@ message CreateAgentRequest {
   optional string initial_url = 5;
   optional bool include_assets = 6;
   optional bool headless_mode = 7; // Default to true if not specified
+  optional bool record_session = 8; // Default to false if not specified
 }
 
 message SensitiveCredentials {
@@ -36,7 +37,7 @@ message SensitiveCredentials {
   }
 }
 
-message CreateAgentResponse {
+message StartAgentResponse {
   metisloop.shared.api.ResponseStatus status = 1;
   optional string session_id = 2;
 }
@@ -81,4 +82,5 @@ message StopAgentRequest {
 
 message StopAgentResponse {
   metisloop.shared.api.ResponseStatus status = 1;
+  optional string recording_url = 2;
 }

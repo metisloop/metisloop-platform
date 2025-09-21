@@ -24,7 +24,7 @@ class StartBrowserAgent(private val nodeContext: NodeContext) :
             }
 
         val sessionId =
-            browserService.createAgent(
+            browserService.startAgent(
                 agentOptions =
                     BrowserUseService.AgentOptions(
                         initialUrl = aggregate.inputs.initialUrl,
