@@ -1,4 +1,3 @@
-import base64
 import json
 import logging
 import uuid
@@ -12,6 +11,7 @@ from json_schema_to_pydantic import create_model
 
 from .agent_state import AgentState
 from .agent_browser import AgentBrowser
+from util.asset_processor import AssetProcessor
 from util.slack_client import SlackClient
 from util.gcs_client import GCSClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
@@ -131,47 +131,12 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
                 else:
                     actions.append("")
 
-        screenshot_urls = []
-        if agent_state.include_assets and history.screenshots():
-            for i, screenshot in enumerate(history.screenshots()):
-                if screenshot:
-                    try:
-                        screenshot_bytes = base64.b64decode(screenshot)
-                        if screenshot_bytes:
-                            screenshot_filename = f"screenshot_{i+1}.png"
-                            screenshot_url = ""
+        # Process screenshots using asset processor
+        asset_processor = AssetProcessor(agent_state, gcs_client)
+        screenshot_urls = asset_processor.process_screenshots(history.screenshots(), run_id, assets_dir)
 
-                            if use_gcs:
-                                # Upload directly to GCS without saving to disk
-                                gcs_path = f"{agent_state.gcs_screenshot_path(run_id)}/{screenshot_filename}"
-                                gcs_url = gcs_client.upload_bytes(screenshot_bytes, gcs_path, "image/png")
-                                if gcs_url:
-                                    screenshot_url = gcs_url
-                                    logger.info(f"Uploaded screenshot to GCS: {gcs_url}")
-                                else:
-                                    logger.error(f"Failed to upload screenshot {i+1} to GCS")
-                                    # No fallback - skip this screenshot
-                            else:
-                                # Save screenshot to local directory only
-                                screenshot_path = assets_dir / screenshot_filename
-                                with open(screenshot_path, "wb") as f:
-                                    f.write(screenshot_bytes)
-                                screenshot_url = f"{agent_state.gcs_screenshot_path(run_id)}/{screenshot_filename}"
-                                logger.info(f"Saved screenshot to: {screenshot_path}")
-
-                            if screenshot_url:  # Only add if we have a valid URL
-                                screenshot_urls.append(screenshot_url)
-                            else:
-                                screenshot_urls.append("")
-                        else:
-                            screenshot_urls.append("")
-                    except Exception as e:
-                        logger.warning(f"Failed to process screenshot {i+1}: {e}")
-                        screenshot_urls.append("")
-                else:
-                    screenshot_urls.append("")
-        else:
-            # Fill with empty strings if assets are disabled or not available
+        # Ensure screenshot_urls list matches the length of other history data
+        if not screenshot_urls:
             screenshot_count = len(history.screenshots()) if history.screenshots() else max(len(urls_visited), len(thoughts), len(memories), len(actions))
             screenshot_urls = [""] * screenshot_count
 
@@ -201,30 +166,8 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         # Add GIF URL if assets are enabled and GIF was generated
         if agent_state.include_assets:
             gif_path = assets_dir / "agent_run.gif"
-            if gif_path.exists():
-                if use_gcs:
-                    # Upload GIF to GCS and delete local file
-                    gcs_path = f"{agent_state.gcs_gif_path(run_id)}/agent_run.gif"
-                    gcs_url = gcs_client.upload_file(gif_path, gcs_path, "image/gif")
-                    if gcs_url:
-                        gif_url = gcs_url
-                        logger.info(f"Uploaded GIF to GCS: {gcs_url}")
-                        # Delete local GIF file after successful upload
-                        try:
-                            gif_path.unlink()
-                            logger.info(f"Deleted local GIF file: {gif_path}")
-                        except Exception as e:
-                            logger.warning(f"Failed to delete local GIF file {gif_path}: {e}")
-                    else:
-                        # Keep local file as fallback if GCS upload fails
-                        logger.error("GCS GIF upload failed, keeping local file")
-                        gif_url = f"{agent_state.gcs_gif_path(run_id)}/agent_run.gif"
-                        logger.info(f"Using local GIF path: {gif_path}")
-                else:
-                    # Use local path when GCS not configured
-                    gif_url = f"{agent_state.gcs_gif_path(run_id)}/agent_run.gif"
-                    logger.info(f"GIF generated at: {gif_path}")
-
+            gif_url = asset_processor.process_gif(gif_path, run_id)
+            if gif_url:
                 step_history_builder["gif_url"] = gif_url
         
         step_history = pb2.RunAgentResponse.StepHistory(**step_history_builder)

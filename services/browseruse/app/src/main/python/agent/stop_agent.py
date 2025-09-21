@@ -7,6 +7,7 @@ from .agent_state import AgentState
 from .agent_browser import AgentBrowser
 from util.slack_client import SlackClient
 from util.gcs_client import GCSClient
+from util.asset_processor import AssetProcessor
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
 
@@ -45,27 +46,19 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
                 logger.error(f"Error stopping browser for session {session_id}: {e}")
                 cleanup_errors.append(f"Browser cleanup failed: {str(e)}")
 
-            # Upload video recordings to GCS after browser is stopped (simple pattern like run_agent.py)
-            if agent_browser.record_video_dir and use_gcs:
+            # Upload video recordings to GCS after browser is stopped
+            if agent_browser.record_video_dir:
                 recording_dir = Path(agent_browser.record_video_dir)
-                if recording_dir.exists():
-                    for video_file in recording_dir.glob("*.mp4"):
-                        try:
-                            gcs_path = f"{agent_state.gcs_recording_path()}/{video_file.name}"
-                            gcs_url = gcs_client.upload_file(video_file, gcs_path, "video/mp4")
-                            if gcs_url:
-                                logger.info(f"Uploaded video to GCS: {gcs_url}")
-                                # Delete local video file after successful upload
-                                try:
-                                    video_file.unlink()
-                                    logger.info(f"Deleted local video file: {video_file}")
-                                except Exception as e:
-                                    logger.warning(f"Failed to delete local video file {video_file}: {e}")
-                            else:
-                                logger.error(f"Failed to upload video file {video_file} to GCS")
-                        except Exception as e:
-                            logger.error(f"Error uploading video file {video_file}: {e}")
-                            cleanup_errors.append(f"Video upload failed: {str(e)}")
+                try:
+                    asset_processor = AssetProcessor(agent_state, gcs_client)
+                    uploaded_urls = asset_processor.process_recordings(recording_dir)
+                    if uploaded_urls:
+                        logger.info(f"Successfully uploaded {len(uploaded_urls)} video files to GCS")
+                    else:
+                        logger.info("No video files were uploaded (GCS not available or no files found)")
+                except Exception as e:
+                    logger.error(f"Error processing video recordings: {e}")
+                    cleanup_errors.append(f"Video upload failed: {str(e)}")
 
             # Clear sensitive data from agent state
             try:
