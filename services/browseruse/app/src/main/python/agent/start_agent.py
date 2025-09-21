@@ -56,7 +56,7 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         agent_state.llm = LLMFactory.create_llm(model_vendor, model_name)
 
         # Create and launch browser separately (with optional video recording)
-        record_video_dir = str(agent_state.recording_dir) if record_session else None
+        record_video_dir = str(agent_state.file_session_dir()) if record_session else None
         agent_browser = AgentBrowser(session_id, record_video_dir=record_video_dir)
         await agent_browser.launch_browser(headless=headless_mode)
 

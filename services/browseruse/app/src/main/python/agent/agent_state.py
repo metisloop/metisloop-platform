@@ -16,27 +16,6 @@ class AgentState:
         # Get the project root by going up from agent_state.py to metisloop-platform/
         project_root = Path(__file__).parent.parent.parent.parent.parent.parent.parent.parent
         self.assets_base_dir = project_root / "assets"
-        self.session_assets_dir = self.assets_base_dir / session_id
-
-        # Specific asset directories
-        self.recording_dir = self.session_assets_dir / "recordings"
-        self.screenshot_dir = self.session_assets_dir / "screenshots"
-        self.gif_dir = self.session_assets_dir / "gifs"
-
-        # Create session assets directory and subdirectories
-        self.session_assets_dir.mkdir(parents=True, exist_ok=True)
-        self.recording_dir.mkdir(parents=True, exist_ok=True)
-        self.screenshot_dir.mkdir(parents=True, exist_ok=True)
-        self.gif_dir.mkdir(parents=True, exist_ok=True)
-
-        # GCS bucket paths for different asset types (pure data, no client creation)
-        self.recording_gcs_path = f"assets/{session_id}/recordings"
-        self.screenshot_gcs_path = f"assets/{session_id}/screenshots"
-        self.gif_gcs_path = f"assets/{session_id}/gifs"
-
-        logger.info(f"Session assets directory created: {self.session_assets_dir}")
-        logger.info(f"Asset subdirectories: recording={self.recording_dir}, screenshot={self.screenshot_dir}, gif={self.gif_dir}")
-        logger.info(f"GCS paths: recording={self.recording_gcs_path}, screenshot={self.screenshot_gcs_path}, gif={self.gif_gcs_path}")
 
         # Configuration for step execution
         self.extend_system_prompt: Optional[str] = None
@@ -47,4 +26,55 @@ class AgentState:
         self.step_counter: int = 0
         self.include_assets: bool = True  # Default to True (includes screenshots and GIF)
 
-        logger.info(f"AgentState created: session_id={session_id}, assets_dir={self.session_assets_dir}")
+        logger.info(f"AgentState created: session_id={session_id}, assets_base_dir={self.assets_base_dir}")
+
+    def _session_path(self) -> str:
+        """Centralized session path structure: assets/[session_id]"""
+        return f"assets/{self.session_id}"
+
+    def _session_run_path(self, run_id: str) -> str:
+        """Centralized session run path structure: assets/[session_id]/[run_id]"""
+        return f"assets/{self.session_id}/{run_id}"
+
+    def file_session_dir(self) -> Path:
+        """Get session-level filesystem directory for recordings: assets/[session_id]"""
+        session_path = self._session_path()
+        # Convert to absolute path using project root (assets_base_dir.parent)
+        absolute_session_dir = self.assets_base_dir.parent / session_path
+        absolute_session_dir.mkdir(parents=True, exist_ok=True)
+        return absolute_session_dir
+
+    def file_session_run_dir(self, run_id: str) -> Path:
+        """Get run-level filesystem directory for screenshots and gifs: assets/[session_id]/[run_id]"""
+        run_path = self._session_run_path(run_id)
+        # Convert to absolute path using project root (assets_base_dir.parent)
+        absolute_run_dir = self.assets_base_dir.parent / run_path
+        absolute_run_dir.mkdir(parents=True, exist_ok=True)
+        return absolute_run_dir
+
+    def gcs_recording_path(self) -> str:
+        """Get GCS path for recordings"""
+        return self._session_path()
+
+    def gcs_screenshot_path(self, run_id: str) -> str:
+        """Get GCS path for screenshots"""
+        return self._session_run_path(run_id)
+
+    def gcs_gif_path(self, run_id: str) -> str:
+        """Get GCS path for gifs"""
+        return self._session_run_path(run_id)
+
+    def file_recording_path(self) -> Path:
+        """Get file path for recordings directory"""
+        session_path = self._session_path()
+        return self.assets_base_dir.parent / session_path
+
+    def file_screenshot_path(self, run_id: str) -> Path:
+        """Get file path for screenshots directory"""
+        run_path = self._session_run_path(run_id)
+        return self.assets_base_dir.parent / run_path
+
+    def file_gif_path(self, run_id: str) -> Path:
+        """Get file path for gifs directory"""
+        run_path = self._session_run_path(run_id)
+        return self.assets_base_dir.parent / run_path

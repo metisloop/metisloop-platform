@@ -51,7 +51,7 @@ async def stop_agent(request: pb2.StopAgentRequest, context, agent_states: dict[
                 if recording_dir.exists():
                     for video_file in recording_dir.glob("*.mp4"):
                         try:
-                            gcs_path = f"{agent_state.recording_gcs_path}/{video_file.name}"
+                            gcs_path = f"{agent_state.gcs_recording_path()}/{video_file.name}"
                             gcs_url = gcs_client.upload_file(video_file, gcs_path, "video/mp4")
                             if gcs_url:
                                 logger.info(f"Uploaded video to GCS: {gcs_url}")
