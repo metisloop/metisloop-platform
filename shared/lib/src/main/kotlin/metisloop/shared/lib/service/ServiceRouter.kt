@@ -29,11 +29,24 @@ class ServiceRouter(vertx: Vertx) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     inline fun <REQ, reified RES> authStream(targetAddress: String, request: REQ): Flow<RES> {
-
         val authUserId =
             AuthInterceptor.GrpcContext.userId()
                 ?: return flow { throw IllegalStateException("Missing user id in header") }
 
+        val header = mapOf(BusHeader.USER_ID to authUserId)
+
+        return stream(
+            targetAddress = targetAddress,
+            request = request,
+            headers = header,
+        )
+    }
+
+    inline fun <REQ, reified RES> stream(
+        targetAddress: String,
+        request: REQ,
+        headers: Map<String, String> = emptyMap(),
+    ): Flow<RES> {
         return callbackFlow {
             val streamAddress = createUUID()
             logger.info("Creating stream consumer for $streamAddress")
@@ -41,11 +54,11 @@ class ServiceRouter(vertx: Vertx) {
             val consumer: MessageConsumer<RES> =
                 eventBus.consumer(streamAddress) { message -> trySend(message.body()) }
 
-            // Send the request to trigger event streaming for this session
             val deliveryOption =
-                DeliveryOptions()
-                    .addHeader(BusHeader.STREAM_REPLY_ADDRESS, streamAddress)
-                    .addHeader(BusHeader.USER_ID, authUserId)
+                DeliveryOptions().apply {
+                    addHeader(BusHeader.STREAM_REPLY_ADDRESS, streamAddress)
+                    headers.forEach { addHeader(it.key, it.value) }
+                }
             eventBus.send(targetAddress, request, deliveryOption)
 
             awaitClose {
