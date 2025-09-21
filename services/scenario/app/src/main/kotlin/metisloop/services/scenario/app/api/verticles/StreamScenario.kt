@@ -15,7 +15,7 @@ import metisloop.shared.lib.UnsubscribeStream
 import metisloop.shared.lib.ext.unpack
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.patterns.CancellableObserver
-import metisloop.shared.lib.patterns.observeSafely
+import metisloop.shared.lib.patterns.observe
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
@@ -49,7 +49,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                 ?: throw NotFoundException("Scenario run not found")
 
         val observer =
-            observeSafely<FlowRunEvent>(
+            observe<FlowRunEvent>(
                 onNext = { flowRunEvent ->
                     if (flowRunEvent.hasFlowEvent()) {
                         val flowEvent = flowRunEvent.flowEvent.unpack(ScenarioRunnerEvent.parser())
