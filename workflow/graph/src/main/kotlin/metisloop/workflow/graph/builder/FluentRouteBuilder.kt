@@ -32,9 +32,13 @@ class FluentRouteBuilder<
      */
     fun step(
         nodeId: String,
+        retries: Int = 0,
         action: () -> StepNodeVerticle<AGGREGATE, EVENT>,
     ): FluentRouteBuilder<INPUT, AGGREGATE, EVENT> {
-        val node = parentBuilder.nodeMap.getOrPut(nodeId) { Node(nodeId, action) }
+        val node =
+            parentBuilder.nodeMap.getOrPut(nodeId) {
+                Node(nodeId = nodeId, verticle = action, retries = retries)
+            }
 
         if (startNode == null) {
             startNode = node

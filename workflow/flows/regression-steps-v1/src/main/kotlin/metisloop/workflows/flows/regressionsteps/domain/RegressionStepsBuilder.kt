@@ -16,8 +16,8 @@ class RegressionStepsBuilder(nodeContext: NodeContext) :
 
     override fun build() =
         buildFlow()
-            .start("start-flow") { commands.startRegressionSteps() }
-            .step("generate-steps") { commands.generateSteps() }
-            .finish("finish-flow") { commands.finishRegressionSteps() }
+            .start(nodeId = "start-flow") { commands.startRegressionSteps() }
+            .step(nodeId = "generate-steps", retries = 3) { commands.generateSteps() }
+            .finish(nodeId = "finish-flow") { commands.finishRegressionSteps() }
             .build()
 }

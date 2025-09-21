@@ -136,13 +136,15 @@ class FluentWorkflowBuilder<
      */
     override fun step(
         nodeId: String,
+        retries: Int,
         action: () -> StepNodeVerticle<AGGREGATE, EVENT>,
     ): WorkflowBuilderActive<INPUT, AGGREGATE, EVENT> {
         require(isInitialized) {
             "Workflow must be started first. Call start() before adding steps."
         }
 
-        val node = nodeMap.getOrPut(nodeId) { Node(nodeId, action) }
+        val node =
+            nodeMap.getOrPut(nodeId) { Node(nodeId = nodeId, verticle = action, retries = retries) }
 
         // Connect all pending loop exit nodes to this step
         if (pendingLoopExitNodes.isNotEmpty()) {

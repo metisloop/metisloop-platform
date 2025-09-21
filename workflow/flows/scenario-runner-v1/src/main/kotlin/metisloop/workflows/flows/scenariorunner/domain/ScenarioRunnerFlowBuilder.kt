@@ -19,27 +19,31 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
 
     override fun build() =
         buildFlow()
-            .start("start-scenario-runner") { commands.startScenarioRunner() }
-            .step("start-browser-agent") { commands.startBrowserAgent() }
+            .start(nodeId = "start-scenario-runner") { commands.startScenarioRunner() }
+            .step(nodeId = "start-browser-agent", retries = 3) { commands.startBrowserAgent() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
-                objLoop.step("start-objective") { commands.startObjective() }
+                objLoop.step(nodeId = "start-objective") { commands.startObjective() }
                 objLoop.route({ it.isExploratory() }) { route ->
-                    route.step("generate-exploratory-steps") { commands.generateExploratorySteps() }
+                    route.step(nodeId = "generate-exploratory-steps", retries = 3) {
+                        commands.generateExploratorySteps()
+                    }
                 }
                 objLoop.route({ it.isRegression() }) { route ->
-                    route.step("publish-regression-steps") { commands.publishRegressionSteps() }
+                    route.step(nodeId = "publish-regression-steps") {
+                        commands.publishRegressionSteps()
+                    }
                 }
 
                 objLoop.whileTrue({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
-                    stepLoop.step("start-step") { commands.startStep() }
-                    stepLoop.step("run-browser-agent") { commands.runBrowserAgent() }
-                    stepLoop.step("complete-step") { commands.completeStep() }
+                    stepLoop.step(nodeId = "start-step") { commands.startStep() }
+                    stepLoop.step(nodeId = "run-browser-agent") { commands.runBrowserAgent() }
+                    stepLoop.step(nodeId = "complete-step") { commands.completeStep() }
                 }
 
-                objLoop.step("complete-objective") { commands.completeObjective() }
+                objLoop.step(nodeId = "complete-objective") { commands.completeObjective() }
             }
-            .step("stop-browser-agent") { commands.stopBrowserAgent() }
-            .onError("handle-error") { commands.handleScenarioError() }
-            .finish("finish-scenario-runner") { commands.finishScenarioRunner() }
+            .step(nodeId = "stop-browser-agent") { commands.stopBrowserAgent() }
+            .onError(nodeId = "handle-error") { commands.handleScenarioError() }
+            .finish(nodeId = "finish-scenario-runner") { commands.finishScenarioRunner() }
             .build()
 }
