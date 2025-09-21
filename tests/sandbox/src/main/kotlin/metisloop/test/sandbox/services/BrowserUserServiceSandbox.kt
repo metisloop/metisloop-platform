@@ -1,7 +1,6 @@
 package metisloop.test.sandbox.services
 
 import metisloop.services.browseruse.api.client.BrowserUseService
-import metisloop.services.browseruse.api.client.singleCredentials
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely { harness ->
@@ -25,7 +24,7 @@ fun main() = testSafely { harness ->
                     extendSystemPrompt = extendSystemPrompt,
                     headlessMode = false,
                     recordSession = true,
-                ),
+                )
         )
     println("Agent created with session id: $sessionId")
 
