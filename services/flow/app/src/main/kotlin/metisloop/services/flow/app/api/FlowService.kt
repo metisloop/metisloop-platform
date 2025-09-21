@@ -1,6 +1,5 @@
 package metisloop.services.flow.app.api
 
-import io.vertx.core.eventbus.EventBus
 import kotlinx.coroutines.flow.Flow
 import metisloop.services.flow.api.CancelFlowRunRequest
 import metisloop.services.flow.api.CancelFlowRunResponse
@@ -25,64 +24,57 @@ import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.shared.lib.ext.internalErrorStatus
-import metisloop.shared.lib.patterns.sendAndReceive
-import metisloop.shared.lib.patterns.serviceStreamSafely
+import metisloop.shared.lib.service.ServiceRouter
 
-class FlowService(val eventBus: EventBus) : FlowServiceGrpcKt.FlowServiceCoroutineImplBase() {
+class FlowService(val serviceRouter: ServiceRouter) :
+    FlowServiceGrpcKt.FlowServiceCoroutineImplBase() {
 
     override suspend fun createFlow(request: CreateFlowRequest): CreateFlowResponse =
-        sendAndReceive(
-            eventBus,
-            VerticleAddress.CREATE_FLOW_ADDRESS,
-            request,
+        serviceRouter.request(
+            address = VerticleAddress.CREATE_FLOW_ADDRESS,
+            request = request,
             onError = { _ -> createFlowResponse { this.status = internalErrorStatus() } },
         )
 
     override suspend fun getFlow(request: GetFlowRequest): GetFlowResponse =
-        sendAndReceive(
-            eventBus,
-            VerticleAddress.GET_FLOW_ADDRESS,
-            request,
+        serviceRouter.request(
+            address = VerticleAddress.GET_FLOW_ADDRESS,
+            request = request,
             onError = { _ -> getFlowResponse { this.status = internalErrorStatus() } },
         )
 
     override suspend fun listFlowRuns(request: ListFlowRunsRequest): ListFlowRunsResponse =
-        sendAndReceive(
-            eventBus,
-            VerticleAddress.LIST_FLOW_RUNS_ADDRESS,
-            request,
+        serviceRouter.request(
+            address = VerticleAddress.LIST_FLOW_RUNS_ADDRESS,
+            request = request,
             onError = { _ -> listFlowRunsResponse { this.status = internalErrorStatus() } },
         )
 
     override suspend fun startFlowRun(request: StartFlowRunRequest): StartFlowRunResponse =
-        sendAndReceive(
-            eventBus,
-            VerticleAddress.START_FLOW_RUN_ADDRESS,
-            request,
+        serviceRouter.request(
+            address = VerticleAddress.START_FLOW_RUN_ADDRESS,
+            request = request,
             onError = { _ -> startFlowRunResponse { this.status = internalErrorStatus() } },
         )
 
     override suspend fun cancelFlowRun(request: CancelFlowRunRequest): CancelFlowRunResponse =
-        sendAndReceive(
-            eventBus,
-            VerticleAddress.CANCEL_FLOW_RUN_ADDRESS,
-            request,
+        serviceRouter.request(
+            address = VerticleAddress.CANCEL_FLOW_RUN_ADDRESS,
+            request = request,
             onError = { _ -> cancelFlowRunResponse { this.status = internalErrorStatus() } },
         )
 
     override suspend fun submitFlowRunInput(
         request: SubmitFlowRunInputRequest
     ): SubmitFlowRunInputResponse =
-        sendAndReceive(
-            eventBus,
-            VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS,
-            request,
+        serviceRouter.request(
+            address = VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS,
+            request = request,
             onError = { _ -> submitFlowRunInputResponse { this.status = internalErrorStatus() } },
         )
 
     override fun streamFlowRun(request: StreamFlowRunRequest): Flow<FlowRunEvent> =
-        serviceStreamSafely(
-            eventBus,
+        serviceRouter.stream(
             targetAddress = VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS,
             request = request,
         )

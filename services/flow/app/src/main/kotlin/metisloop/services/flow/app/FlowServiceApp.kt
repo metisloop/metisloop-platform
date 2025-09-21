@@ -22,6 +22,7 @@ import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.db.createDslContext
+import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator
 import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.flows.shared.NodeContext
@@ -60,7 +61,9 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
             addWorker { SubmitFlowRunInput(flowContext) }
             addWorker { EventHandler(flowContext) }
             addWorker { StreamFlowRun(flowRegistry, flowContext) }
-            addGrpcService(FlowService(vertx.eventBus()))
+
+            val serviceRouter = ServiceRouter(vertx)
+            addGrpcService(FlowService(serviceRouter))
         }
     }
 }
