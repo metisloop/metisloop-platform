@@ -11,6 +11,7 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
+import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.proto.ModelVendor
 
 class ModelServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
@@ -32,7 +33,8 @@ class ModelServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
                 addWorker(2) { ImageGeneration(vendor, client) }
             }
 
-            addGrpcService(ModelService(vertx.eventBus()))
+            val serviceRouter = ServiceRouter(vertx)
+            addGrpcService(ModelService(serviceRouter))
         }
     }
 
