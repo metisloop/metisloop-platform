@@ -31,21 +31,30 @@ class FlowServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
         FlowServiceGrpc.newStub(channel)
 
     fun streamFlowRun(request: StreamFlowRunRequest, streamObserver: StreamObserver<FlowRunEvent>) =
-        flowStreamService.streamFlowRun(request, streamObserver)
+        withBlockingRetry {
+            flowStreamService.streamFlowRun(request, streamObserver)
+        }
 
-    fun createFlow(request: CreateFlowRequest): CreateFlowResponse = flowService.createFlow(request)
+    fun createFlow(request: CreateFlowRequest): CreateFlowResponse = withBlockingRetry {
+        flowService.createFlow(request)
+    }
 
-    fun startFlowRun(request: StartFlowRunRequest): StartFlowRunResponse =
+    fun startFlowRun(request: StartFlowRunRequest): StartFlowRunResponse = withBlockingRetry {
         flowService.startFlowRun(request)
+    }
 
-    fun cancelFlowRun(request: CancelFlowRunRequest): CancelFlowRunResponse =
+    fun cancelFlowRun(request: CancelFlowRunRequest): CancelFlowRunResponse = withBlockingRetry {
         flowService.cancelFlowRun(request)
+    }
 
     fun submitFlowRunInput(request: SubmitFlowRunInputRequest): SubmitFlowRunInputResponse =
-        flowService.submitFlowRunInput(request)
+        withBlockingRetry {
+            flowService.submitFlowRunInput(request)
+        }
 
-    fun listFlowRuns(request: ListFlowRunsRequest): ListFlowRunsResponse =
+    fun listFlowRuns(request: ListFlowRunsRequest): ListFlowRunsResponse = withBlockingRetry {
         flowService.listFlowRuns(request)
+    }
 
     fun service() = FlowService(this)
 }

@@ -22,27 +22,39 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
     fun createScenario(
         busHeaders: MultiMap,
         request: CreateScenarioRequest,
-    ): CreateScenarioResponse = withHeaders(scenarioService, busHeaders).createScenario(request)
+    ): CreateScenarioResponse = withBlockingRetry {
+        withHeaders(scenarioService, busHeaders).createScenario(request)
+    }
 
     fun listScenarios(busHeaders: MultiMap, request: ListScenariosRequest): ListScenariosResponse =
-        withHeaders(scenarioService, busHeaders).listScenarios(request)
+        withBlockingRetry {
+            withHeaders(scenarioService, busHeaders).listScenarios(request)
+        }
 
     fun getScenario(busHeaders: MultiMap, request: GetScenarioRequest): GetScenarioResponse =
-        withHeaders(scenarioService, busHeaders).getScenario(request)
+        withBlockingRetry {
+            withHeaders(scenarioService, busHeaders).getScenario(request)
+        }
 
     fun runScenario(busHeaders: MultiMap, request: RunScenarioRequest): RunScenarioResponse =
-        withHeaders(scenarioService, busHeaders).runScenario(request)
+        withBlockingRetry {
+            withHeaders(scenarioService, busHeaders).runScenario(request)
+        }
 
     fun listScenarioRuns(
         busHeaders: MultiMap,
         request: ListScenarioRunsRequest,
-    ): ListScenarioRunsResponse = withHeaders(scenarioService, busHeaders).listScenarioRuns(request)
+    ): ListScenarioRunsResponse = withBlockingRetry {
+        withHeaders(scenarioService, busHeaders).listScenarioRuns(request)
+    }
 
     fun streamScenarioRun(
         busHeaders: MultiMap,
         request: StreamScenarioRunRequest,
         observer: StreamObserver<ScenarioRunEvent>,
-    ) = withHeaders(scenarioStreamService, busHeaders).streamScenarioRun(request, observer)
+    ) = withBlockingRetry {
+        withHeaders(scenarioStreamService, busHeaders).streamScenarioRun(request, observer)
+    }
 
     fun service() = ScenarioService(this)
 }

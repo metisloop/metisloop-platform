@@ -20,11 +20,17 @@ class BrowserUseServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vert
     private val agent: AgentServiceGrpc.AgentServiceBlockingStub =
         AgentServiceGrpc.newBlockingStub(channel)
 
-    fun startAgent(request: StartAgentRequest): StartAgentResponse = agent.startAgent(request)
+    fun startAgent(request: StartAgentRequest): StartAgentResponse = withBlockingRetry {
+        agent.startAgent(request)
+    }
 
-    fun runAgent(request: RunAgentRequest): RunAgentResponse = agent.runAgent(request)
+    fun runAgent(request: RunAgentRequest): RunAgentResponse = withBlockingRetry {
+        agent.runAgent(request)
+    }
 
-    fun stopAgent(request: StopAgentRequest): StopAgentResponse = agent.stopAgent(request)
+    fun stopAgent(request: StopAgentRequest): StopAgentResponse = withBlockingRetry {
+        agent.stopAgent(request)
+    }
 
     fun service() = BrowserUseService(this)
 }
