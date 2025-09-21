@@ -31,7 +31,8 @@ class AssetProcessor:
         if not self.agent_state.include_assets or not history_screenshots:
             return self._create_empty_list(history_screenshots)
 
-        assets_dir = self.agent_state.file_screenshot_path(run_id)
+        # Get the directory for screenshots (will create individual file paths as needed)
+        assets_dir = self.agent_state.file_session_run_dir(run_id)
         screenshot_urls = []
         for i, screenshot in enumerate(history_screenshots):
             screenshot_url = self._process_single_screenshot(screenshot, i + 1, run_id, assets_dir)
@@ -119,7 +120,7 @@ class AssetProcessor:
                 logger.info("GCS not available, keeping video file locally")
                 return None
 
-            gcs_path = f"{self.agent_state.gcs_recording_path()}/{video_file.name}"
+            gcs_path = self.agent_state.gcs_recording_path(video_file.name)
             gcs_url = self.gcs_client.upload_file(video_file, gcs_path, "video/mp4")
 
             if gcs_url:
@@ -141,7 +142,7 @@ class AssetProcessor:
 
     def _upload_screenshot_to_gcs(self, screenshot_bytes: bytes, filename: str, run_id: str, index: int) -> str:
         """Upload screenshot to GCS and return GCS URL"""
-        gcs_path = f"{self.agent_state.gcs_screenshot_path(run_id)}/{filename}"
+        gcs_path = self.agent_state.gcs_screenshot_path(run_id, filename)
         gcs_url = self.gcs_client.upload_bytes(screenshot_bytes, gcs_path, "image/png")
 
         if gcs_url:
@@ -159,7 +160,7 @@ class AssetProcessor:
             with open(screenshot_path, "wb") as f:
                 f.write(screenshot_bytes)
 
-            screenshot_url = f"{self.agent_state.gcs_screenshot_path(run_id)}/{filename}"
+            screenshot_url = self.agent_state.gcs_screenshot_path(run_id, filename)
             logger.info(f"Saved screenshot to: {screenshot_path}")
             return screenshot_url
 
@@ -169,7 +170,7 @@ class AssetProcessor:
 
     def _upload_gif_to_gcs(self, gif_path: Path, run_id: str) -> str:
         """Upload GIF to GCS and return GCS URL"""
-        gcs_path = f"{self.agent_state.gcs_gif_path(run_id)}/agent_run.gif"
+        gcs_path = self.agent_state.gcs_gif_path(run_id, "agent_run.gif")
         gcs_url = self.gcs_client.upload_file(gif_path, gcs_path, "image/gif")
 
         if gcs_url:
@@ -188,7 +189,7 @@ class AssetProcessor:
 
     def _get_local_gif_url(self, run_id: str) -> str:
         """Get local GIF URL when GCS is not configured or upload fails"""
-        return f"{self.agent_state.gcs_gif_path(run_id)}/agent_run.gif"
+        return self.agent_state.gcs_gif_path(run_id, "agent_run.gif")
 
     def _create_empty_list(self, source_list: Optional[List]) -> List[str]:
         """Create list of empty strings for when assets are disabled or unavailable"""

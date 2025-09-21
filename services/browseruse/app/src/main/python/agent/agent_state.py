@@ -52,29 +52,29 @@ class AgentState:
         absolute_run_dir.mkdir(parents=True, exist_ok=True)
         return absolute_run_dir
 
-    def gcs_recording_path(self) -> str:
-        """Get GCS path for recordings"""
-        return self._session_path()
+    def gcs_recording_path(self, filename: str) -> str:
+        """Get GCS path for recording file"""
+        return f"{self._session_path()}/{filename}"
 
-    def gcs_screenshot_path(self, run_id: str) -> str:
-        """Get GCS path for screenshots"""
-        return self._session_run_path(run_id)
+    def gcs_screenshot_path(self, run_id: str, filename: str) -> str:
+        """Get GCS path for screenshot file"""
+        return f"{self._session_run_path(run_id)}/{filename}"
 
-    def gcs_gif_path(self, run_id: str) -> str:
-        """Get GCS path for gifs"""
-        return self._session_run_path(run_id)
+    def gcs_gif_path(self, run_id: str, filename: str) -> str:
+        """Get GCS path for gif file"""
+        return f"{self._session_run_path(run_id)}/{filename}"
 
-    def file_recording_path(self) -> Path:
-        """Get file path for recordings directory"""
+    def file_recording_path(self, filename: str) -> Path:
+        """Get file path for recording file"""
         session_path = self._session_path()
-        return self.assets_base_dir.parent / session_path
+        return self.assets_base_dir.parent / session_path / filename
 
-    def file_screenshot_path(self, run_id: str) -> Path:
-        """Get file path for screenshots directory"""
+    def file_screenshot_path(self, run_id: str, filename: str) -> Path:
+        """Get file path for screenshot file"""
         run_path = self._session_run_path(run_id)
-        return self.assets_base_dir.parent / run_path
+        return self.assets_base_dir.parent / run_path / filename
 
-    def file_gif_path(self, run_id: str) -> Path:
-        """Get file path for gifs directory"""
+    def file_gif_path(self, run_id: str, filename: str) -> Path:
+        """Get file path for gif file"""
         run_path = self._session_run_path(run_id)
-        return self.assets_base_dir.parent / run_path
+        return self.assets_base_dir.parent / run_path / filename

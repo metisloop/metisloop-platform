@@ -66,7 +66,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
             "injected_agent_state": None,
             "use_vision": True,
             "cloud_sync": None,
-            "generate_gif": str(agent_state.file_gif_path(run_id) / "agent_run.gif") if agent_state.include_assets else False,
+            "generate_gif": str(agent_state.file_gif_path(run_id, "agent_run.gif")) if agent_state.include_assets else False,
             "flash_mode": False
         }
 
@@ -164,7 +164,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         
         # Add GIF URL if assets are enabled and GIF was generated
         if agent_state.include_assets:
-            gif_path = agent_state.file_gif_path(run_id) / "agent_run.gif"
+            gif_path = agent_state.file_gif_path(run_id, "agent_run.gif")
             gif_url = asset_processor.process_gif(gif_path, run_id)
             if gif_url:
                 step_history_builder["gif_url"] = gif_url
