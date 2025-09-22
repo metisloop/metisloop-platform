@@ -23,22 +23,22 @@ fun main() = testSafely { harness ->
         service.startAgent(
             agentOptions =
                 BrowserUseService.AgentOptions(
-                    initialUrl = "https://news.ycombinator.com/",
+                    initialUrl = "https://www.wikipedia.org/",
                     extendSystemPrompt = extendSystemPrompt,
                     headlessMode = true,
                     recordSession = true,
-                    maxRunSteps = 5,
+                    maxRunSteps = 10,
                     modelVendor = ModelVendor.MODEL_VENDOR_GROQ,
                     modelName = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
                 )
         )
     println("Agent created with session id: $sessionId")
 
-    val steps = listOf("On hackernews show hn and give me the first  5 posts")
+    val steps = listOf("search for the name and age of the president of the USA")
 
     steps.forEach {
         println("Starting step: $it")
-        val events = service.streamRunAgent<Posts>(sessionId, it)
+        val events = service.streamRunAgent<PresidentDetails>(sessionId, it)
 
         for (event in events) {
             when {
@@ -51,12 +51,15 @@ fun main() = testSafely { harness ->
                     if (progress.nextGoal.isNotEmpty()) {
                         println("🎯 Next Goal: ${progress.nextGoal}")
                     }
+                    if (progress.urlVisited.isNotEmpty()) {
+                        println("Visited Url: ${progress.urlVisited}")
+                    }
                 }
                 event.hasRunCompleted() -> {
                     val completed = event.runCompleted
                     println("✅ Completed - Task completed: ${completed.taskCompleted}")
 
-                    val result = completed.getTypedResult<Posts>()
+                    val result = completed.getTypedResult<PresidentDetails>()
                     println("📊 Result: $result")
 
                     if (completed.hasGifUrl()) {
@@ -76,11 +79,4 @@ fun main() = testSafely { harness ->
     Thread.sleep(5_000)
 }
 
-data class Post(
-    val postTitle: String,
-    val postUrl: String,
-    val numComments: String,
-    val hoursSincePost: Double,
-)
-
-data class Posts(val posts: List<Post>)
+data class PresidentDetails(val name: String, val age: Int)
