@@ -58,18 +58,10 @@ class BrowserUseService(
     }
 
     inline fun <reified T : Any> runAgent(sessionId: String, runPrompt: String): AgentRunResult<T> {
-        val request = runAgentRequest {
-            this.sessionId = sessionId
-            this.runPrompt = runPrompt
-            if (!isUnit<T>() && !isStringType<T>()) {
-                this.resultJsonSchema = toJsonSchema(T::class).toStruct()
-            }
-        }
-
-        val eventStream = client.streamRunAgent(request)
+        val eventStream = streamRunAgent<T>(sessionId, runPrompt)
         val progressEvents = mutableListOf<AgentEvent.AgentRunProgress>()
         var taskCompleted = false
-        var runId = ""
+        val runId = ""
         var result: T? = null
         var gifUrl: String? = null
 
@@ -85,24 +77,8 @@ class BrowserUseService(
                         gifUrl = event.runCompleted.gifUrl
                     }
 
-                    // Extract result based on type
-                    result =
-                        when {
-                            isUnit<T>() -> Unit as T
-                            isStringType<T>() -> {
-                                if (event.runCompleted.hasResponseText()) {
-                                    event.runCompleted.responseText as T
-                                } else if (event.runCompleted.hasResponseJson()) {
-                                    event.runCompleted.responseJson.toString() as T
-                                } else {
-                                    null
-                                }
-                            }
-                            event.runCompleted.hasResponseJson() -> {
-                                event.runCompleted.responseJson.toType(T::class)
-                            }
-                            else -> null
-                        }
+                    // Use extension function for type-safe result extraction
+                    result = event.runCompleted.getTypedResult<T>()
                     break
                 }
                 event.hasRunFailed() -> {
@@ -113,6 +89,25 @@ class BrowserUseService(
         }
 
         return AgentRunResult(taskCompleted, runId, progressEvents, result, gifUrl)
+    }
+
+    /**
+     * Stream agent execution events in real-time
+     *
+     * @return Iterator over AgentEvent objects (progress, completion, or failure events)
+     */
+    inline fun <reified T : Any> streamRunAgent(
+        sessionId: String,
+        runPrompt: String,
+    ): Iterator<AgentEvent> {
+        val request = runAgentRequest {
+            this.sessionId = sessionId
+            this.runPrompt = runPrompt
+            if (!isUnit<T>() && !isStringType<T>()) {
+                this.resultJsonSchema = toJsonSchema(T::class).toStruct()
+            }
+        }
+        return client.streamRunAgent(request)
     }
 
     fun stopAgent(sessionId: String) {
@@ -144,3 +139,23 @@ class BrowserUseService(
 
 fun singleCredentials(url: String, credentials: Map<String, String>) =
     listOf(BrowserUseService.SensitiveDataCredentials(url = url, credentials = credentials))
+
+/** Extension function to get strongly-typed results from AgentRunCompleted events */
+inline fun <reified T : Any> AgentEvent.AgentRunCompleted.getTypedResult(): T? {
+    return when {
+        isUnit<T>() -> Unit as T
+        isStringType<T>() -> {
+            if (hasResponseText()) {
+                responseText as T
+            } else if (hasResponseJson()) {
+                responseJson.toString() as T
+            } else {
+                null
+            }
+        }
+        hasResponseJson() -> {
+            responseJson.toType(T::class)
+        }
+        else -> null
+    }
+}
