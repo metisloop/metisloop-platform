@@ -22,10 +22,11 @@ fun main() = testSafely { harness ->
         service.startAgent(
             agentOptions =
                 BrowserUseService.AgentOptions(
-                    //initialUrl = "https://news.ycombinator.com/",
+                    initialUrl = "https://news.ycombinator.com/",
                     extendSystemPrompt = extendSystemPrompt,
                     headlessMode = false,
                     recordSession = true,
+                    maxRunSteps = 5,
 //                    modelVendor = ModelVendor.MODEL_VENDOR_OPENAI,
 //                    modelName = ModelNames.OpenAI.Chat.GPT_5_MINI
                     modelVendor = ModelVendor.MODEL_VENDOR_GROQ,
@@ -36,7 +37,7 @@ fun main() = testSafely { harness ->
 
     val steps =
         listOf(
-            "Go to hackernews show hn and give me the first  5 posts",
+            "On hackernews show hn and give me the first  5 posts",
         )
 
     steps.forEach {

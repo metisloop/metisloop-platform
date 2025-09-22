@@ -25,6 +25,7 @@ message StartAgentRequest {
   optional bool include_assets = 6;
   optional bool headless_mode = 7; // Default to true if not specified
   optional bool record_session = 8; // Default to false if not specified
+  optional int32 max_run_steps = 9; // Default to 3 if not specified
 }
 
 message SensitiveCredentials {
