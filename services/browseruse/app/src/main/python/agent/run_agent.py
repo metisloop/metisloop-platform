@@ -20,6 +20,39 @@ from metisloop.shared.api import types_pb2 as common_pb
 logger = logging.getLogger(__name__)
 
 
+def on_step_callback(browser_state, agent_output, step: int) -> None:
+    """Hook function called at each step to print agent thoughts"""
+    print(f"\n🧠 [AGENT STEP {step}] Thoughts:")
+
+    # Print agent thoughts
+    if agent_output.thinking:
+        print(f"   💭 Thinking: {agent_output.thinking}")
+
+    if agent_output.evaluation_previous_goal:
+        print(f"   📊 Evaluation: {agent_output.evaluation_previous_goal}")
+
+    if agent_output.next_goal:
+        print(f"   🎯 Next Goal: {agent_output.next_goal}")
+
+    if agent_output.memory:
+        print(f"   📝 Memory: {agent_output.memory}")
+
+    # Print actions if any
+    if agent_output.action:
+        print(f"   🎬 Actions:")
+        for i, action in enumerate(agent_output.action, 1):
+            action_dict = action.model_dump(exclude_none=True)
+            action_name = list(action_dict.keys())[0] if action_dict else "unknown"
+            action_params = action_dict.get(action_name, {})
+            print(f"      {i}. {action_name}: {action_params}")
+
+    # Print current URL from browser state
+    if browser_state.url:
+        print(f"   🔗 Current URL: {browser_state.url}")
+
+    print("   " + "="*60)
+
+
 async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]) -> pb2.RunAgentResponse:
     logger.info(
         f"RunAgent method called for session_id={request.session_id} with run_prompt='{request.run_prompt}'")
@@ -95,10 +128,27 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         slack = SlackClient()
         slack.send_notification("Agent Running", ":robot_face:")
 
+        # Add step callback hook for real-time thought monitoring
+        agent_kwargs["register_new_step_callback"] = on_step_callback
+
         # Create and run agent for this step
         agent = Agent(**agent_kwargs)
         logger.info(f"Running agent for step {agent_state.step_counter}: '{request.run_prompt}' with max_steps={agent_state.max_run_steps}")
+
+        # Print start of execution marker
+        print(f"\n🚀 [AGENT EXECUTION START] Session: {session_id}")
+        print(f"   Task: {request.run_prompt}")
+        print(f"   Step: {agent_state.step_counter}")
+        print(f"   Max Steps: {agent_state.max_run_steps}")
+        print("   " + "="*60)
+
         history = await agent.run(max_steps=agent_state.max_run_steps)
+
+        # Print end of execution marker
+        print(f"\n🏁 [AGENT EXECUTION COMPLETE] Session: {session_id}")
+        print(f"   Completed: {history.is_done() if history else False}")
+        print(f"   Total Steps: {len(history.model_thoughts()) if history and history.model_thoughts() else 0}")
+        print("   " + "="*60)
 
         # Extract all history data from this step
         is_done = history.is_done()
