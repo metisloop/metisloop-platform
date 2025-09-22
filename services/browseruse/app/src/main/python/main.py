@@ -10,7 +10,7 @@ from grpc_reflection.v1alpha import reflection
 from agent.agent_state import AgentState
 from agent.agent_browser import AgentBrowser
 from agent.start_agent import start_agent
-from agent.run_agent import run_agent
+from agent.run_agent import stream_run_agent
 from agent.stop_agent import stop_agent
 from util.slack_client import SlackClient
 from metisloop.services.browseruse.api import agent_service_pb2 as pb2
@@ -32,8 +32,9 @@ class AgentService(pb2_grpc.AgentServiceServicer):
     async def StartAgent(self, request: pb2.StartAgentRequest, context) -> pb2.StartAgentResponse:
         return await start_agent(request, context, self._agent_states)
 
-    async def RunAgent(self, request: pb2.RunAgentRequest, context) -> pb2.RunAgentResponse:
-        return await run_agent(request, context, self._agent_states)
+    async def StreamRunAgent(self, request: pb2.RunAgentRequest, context):
+        async for event in stream_run_agent(request, context, self._agent_states):
+            yield event
 
     async def StopAgent(self, request: pb2.StopAgentRequest, context) -> pb2.StopAgentResponse:
         return await stop_agent(request, context, self._agent_states)

@@ -1,6 +1,6 @@
 package metisloop.services.browseruse.api.client
 
-import metisloop.services.browseruse.api.RunAgentResponse.StepHistory
+import metisloop.services.browseruse.api.AgentEvent
 import metisloop.services.browseruse.api.SensitiveCredentialsKt
 import metisloop.services.browseruse.api.runAgentRequest
 import metisloop.services.browseruse.api.sensitiveCredentials
@@ -58,6 +58,48 @@ class BrowserUseService(
     }
 
     inline fun <reified T : Any> runAgent(sessionId: String, runPrompt: String): AgentRunResult<T> {
+        val eventStream = streamRunAgent<T>(sessionId, runPrompt)
+        val progressEvents = mutableListOf<AgentEvent.AgentRunProgress>()
+        var taskCompleted = false
+        val runId = ""
+        var result: T? = null
+        var gifUrl: String? = null
+
+        // Collect events from the stream
+        for (event in eventStream) {
+            when {
+                event.hasRunProgress() -> {
+                    progressEvents.add(event.runProgress)
+                }
+                event.hasRunCompleted() -> {
+                    taskCompleted = event.runCompleted.taskCompleted
+                    if (event.runCompleted.hasGifUrl()) {
+                        gifUrl = event.runCompleted.gifUrl
+                    }
+
+                    // Use extension function for type-safe result extraction
+                    result = event.runCompleted.getTypedResult<T>()
+                    break
+                }
+                event.hasRunFailed() -> {
+                    val status = event.runFailed.status
+                    throw RuntimeException("Agent run failed: ${status.errorMessage}")
+                }
+            }
+        }
+
+        return AgentRunResult(taskCompleted, runId, progressEvents, result, gifUrl)
+    }
+
+    /**
+     * Stream agent execution events in real-time
+     *
+     * @return Iterator over AgentEvent objects (progress, completion, or failure events)
+     */
+    inline fun <reified T : Any> streamRunAgent(
+        sessionId: String,
+        runPrompt: String,
+    ): Iterator<AgentEvent> {
         val request = runAgentRequest {
             this.sessionId = sessionId
             this.runPrompt = runPrompt
@@ -65,30 +107,7 @@ class BrowserUseService(
                 this.resultJsonSchema = toJsonSchema(T::class).toStruct()
             }
         }
-        val response = client.runAgent(request)
-
-        response.status.requireSuccess("Failed to run agent")
-
-        val taskCompleted = response.result.taskCompleted
-        val runId = response.runId
-        val stepHistory = response.stepHistory
-        val result =
-            if (isUnit<T>()) {
-                Unit as T
-            } else if (isStringType<T>()) {
-                if (response.result.hasTextResponse()) {
-                    response.result.textResponse as T
-                } else if (response.result.hasJsonResponse()) {
-                    response.result.jsonResponse.toString() as T
-                } else {
-                    null
-                }
-            } else if (response.result.hasJsonResponse()) {
-                response.result.jsonResponse.toType(T::class)
-            } else {
-                null
-            }
-        return AgentRunResult(taskCompleted, runId, stepHistory, result)
+        return client.streamRunAgent(request)
     }
 
     fun stopAgent(sessionId: String) {
@@ -112,10 +131,31 @@ class BrowserUseService(
     data class AgentRunResult<T>(
         val taskCompleted: Boolean,
         val runId: String,
-        val stepHistory: StepHistory,
+        val progressEvents: List<AgentEvent.AgentRunProgress>,
         val result: T?,
+        val gifUrl: String? = null,
     )
 }
 
 fun singleCredentials(url: String, credentials: Map<String, String>) =
     listOf(BrowserUseService.SensitiveDataCredentials(url = url, credentials = credentials))
+
+/** Extension function to get strongly-typed results from AgentRunCompleted events */
+inline fun <reified T : Any> AgentEvent.AgentRunCompleted.getTypedResult(): T? {
+    return when {
+        isUnit<T>() -> Unit as T
+        isStringType<T>() -> {
+            if (hasResponseText()) {
+                responseText as T
+            } else if (hasResponseJson()) {
+                responseJson.toString() as T
+            } else {
+                null
+            }
+        }
+        hasResponseJson() -> {
+            responseJson.toType(T::class)
+        }
+        else -> null
+    }
+}

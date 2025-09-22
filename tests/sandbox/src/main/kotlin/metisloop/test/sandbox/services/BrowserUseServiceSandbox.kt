@@ -1,6 +1,7 @@
 package metisloop.test.sandbox.services
 
 import metisloop.services.browseruse.api.client.BrowserUseService
+import metisloop.services.browseruse.api.client.getTypedResult
 import metisloop.shared.lib.ModelNames
 import metisloop.shared.proto.ModelVendor
 import metisloop.test.shared.testSafely
@@ -24,11 +25,9 @@ fun main() = testSafely { harness ->
                 BrowserUseService.AgentOptions(
                     initialUrl = "https://news.ycombinator.com/",
                     extendSystemPrompt = extendSystemPrompt,
-                    headlessMode = false,
+                    headlessMode = true,
                     recordSession = true,
                     maxRunSteps = 5,
-                    //                    modelVendor = ModelVendor.MODEL_VENDOR_OPENAI,
-                    //                    modelName = ModelNames.OpenAI.Chat.GPT_5_MINI
                     modelVendor = ModelVendor.MODEL_VENDOR_GROQ,
                     modelName = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
                 )
@@ -38,11 +37,37 @@ fun main() = testSafely { harness ->
     val steps = listOf("On hackernews show hn and give me the first  5 posts")
 
     steps.forEach {
-        val runResult = service.runAgent<Posts>(sessionId, it)
+        println("Starting step: $it")
+        val events = service.streamRunAgent<Posts>(sessionId, it)
 
-        println("Step completed - Task completed: ${runResult.taskCompleted}")
-        println("Run ID: ${runResult.runId}")
-        println(runResult)
+        for (event in events) {
+            when {
+                event.hasRunProgress() -> {
+                    val progress = event.runProgress
+                    println("🔄 Progress - URL: ${progress.urlVisited}")
+                    if (progress.thinking.isNotEmpty()) {
+                        println("💭 Thinking: ${progress.thinking}")
+                    }
+                    if (progress.nextGoal.isNotEmpty()) {
+                        println("🎯 Next Goal: ${progress.nextGoal}")
+                    }
+                }
+                event.hasRunCompleted() -> {
+                    val completed = event.runCompleted
+                    println("✅ Completed - Task completed: ${completed.taskCompleted}")
+
+                    val result = completed.getTypedResult<Posts>()
+                    println("📊 Result: $result")
+
+                    if (completed.hasGifUrl()) {
+                        println("🎬 GIF URL: ${completed.gifUrl}")
+                    }
+                }
+                event.hasRunFailed() -> {
+                    println("❌ Failed: ${event.runFailed.status.errorMessage}")
+                }
+            }
+        }
     }
 
     println("Agent completed successfully")
@@ -54,7 +79,7 @@ fun main() = testSafely { harness ->
 data class Post(
     val postTitle: String,
     val postUrl: String,
-    val numComments: Int,
+    val numComments: String,
     val hoursSincePost: Double,
 )
 

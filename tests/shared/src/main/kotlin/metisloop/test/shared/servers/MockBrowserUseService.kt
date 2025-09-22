@@ -4,16 +4,15 @@ import io.grpc.Server
 import io.grpc.ServerBuilder
 import java.lang.AutoCloseable
 import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import metisloop.services.browseruse.api.*
-import metisloop.services.browseruse.api.RunAgentResponseKt.StepHistoryKt.StepKt.outputs
-import metisloop.services.browseruse.api.RunAgentResponseKt.StepHistoryKt.StepKt.thoughts
-import metisloop.services.browseruse.api.RunAgentResponseKt.StepHistoryKt.step
-import metisloop.services.browseruse.api.RunAgentResponseKt.stepHistory
-import metisloop.shared.lib.createUUID
+import metisloop.services.browseruse.api.AgentEventKt.agentRunProgress
+import metisloop.services.browseruse.api.agentEvent
 import metisloop.shared.lib.ext.successStatus
 import org.slf4j.LoggerFactory
 
-typealias RunResultGenerator = () -> RunAgentResponse.RunResult
+typealias RunResultGenerator = () -> AgentEvent.AgentRunCompleted
 
 class MockBrowserUseServer(private val port: Int, private val response: RunResultGenerator) :
     AutoCloseable {
@@ -48,38 +47,26 @@ private class MockAgentService(private val result: RunResultGenerator) :
         }
     }
 
-    override suspend fun runAgent(request: RunAgentRequest): RunAgentResponse {
-        logger.info("Received run agent request for session: ${request.sessionId}")
+    override fun streamRunAgent(request: RunAgentRequest): Flow<AgentEvent> = flow {
+        logger.info("Received stream run agent request for session: ${request.sessionId}")
         logger.info("Prompt: ${request.runPrompt}")
-        val runId = createUUID()
 
-        return runAgentResponse {
-            this.status = successStatus()
-            this.runId = runId
-            this.result = result()
-            this.stepHistory = stepHistory {
-                this.steps.add(
-                    step {
-                        this.urlVisited = "https://example.com"
-                        this.thoughts = thoughts {
-                            this.thinking = "Thinking about the next action"
-                            this.evaluationPreviousGoal = "Previous goal completed successfully"
-                            this.memory = "Context from previous steps"
-                            this.nextGoal = "Executing step: ${request.runPrompt}"
-                        }
-                        this.outputs = outputs {
-                            this.thinking = "Analyzing the current state"
-                            this.evaluationPreviousGoal = "Last action was successful"
-                            this.memory = "my memory"
-                            this.nextGoal = "Continue with the workflow"
-                        }
-                        this.action = "clicked button"
-                        this.screenshotUrl = "https://example.com/screenshot.png"
-                    }
-                )
-                this.gifUrl = "https://example.com/session.gif"
+        // Emit a progress event
+        emit(
+            agentEvent {
+                this.runProgress = agentRunProgress {
+                    this.urlVisited = "https://example.com"
+                    this.screenshotUrl = "https://example.com/screenshot.png"
+                    this.thinking = "Thinking about the next action and analyzing the current state"
+                    this.previousGoalEvaluation = "Previous goal completed successfully"
+                    this.memoryUpdate = "Context from previous steps"
+                    this.nextGoal = "Executing step: ${request.runPrompt}"
+                }
             }
-        }
+        )
+
+        // Emit completion event
+        emit(agentEvent { this.runCompleted = result() })
     }
 
     override suspend fun stopAgent(request: StopAgentRequest): StopAgentResponse {

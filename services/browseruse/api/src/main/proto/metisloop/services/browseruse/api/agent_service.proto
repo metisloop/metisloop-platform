@@ -11,7 +11,7 @@ option java_multiple_files = true;
 service AgentService {
   rpc StartAgent(StartAgentRequest) returns (StartAgentResponse);
 
-  rpc RunAgent(RunAgentRequest) returns (RunAgentResponse);
+  rpc StreamRunAgent(RunAgentRequest) returns (stream AgentEvent);
 
   rpc StopAgent(StopAgentRequest) returns (StopAgentResponse);
 }
@@ -49,53 +49,36 @@ message RunAgentRequest {
   optional google.protobuf.Struct result_json_schema = 3;
 }
 
-message RunAgentResponse {
-  metisloop.shared.api.ResponseStatus status = 1;
-  optional string run_id = 2; // unique identifier for this run
-  optional RunResult result = 3;
-  optional StepHistory step_history = 4;
-
-  message RunResult {
-    bool task_completed = 2;
-    oneof content {
-      google.protobuf.Struct json_response = 10;
-      string text_response = 11;
-    }
+message AgentEvent {
+  oneof run_event {
+    AgentRunProgress run_progress = 1;
+    AgentRunCompleted run_completed = 2;
+    AgentRunFailed run_failed = 3;
   }
 
-  message StepHistory {
-    repeated Step steps = 1;
-    optional string gif_url = 2;
+  message AgentRunProgress {
+    optional string url_visited = 1;
+    optional string screenshot_url = 2;
+    optional string thinking = 3;
+    optional string previous_goal_evaluation = 4;
+    optional string memory_update = 5;
+    optional string next_goal = 6;
+  }
 
-    message Step {
-      string url_visited = 1;
-      optional string screenshot_url = 2;
-      string action = 3;
-      Thoughts thoughts = 4;
-      Outputs outputs = 5;
-
-      message Thoughts {
-        optional string thinking = 1;
-        string evaluation_previous_goal = 2;
-        string memory = 3;
-        string next_goal = 4;
-      }
-
-      message Outputs {
-        optional string thinking = 1;
-        optional string evaluation_previous_goal = 2;
-        optional string memory = 3;
-        optional string next_goal = 4;
-        repeated Action actions = 5;
-      }
-
-      message Action {
-        string name = 1;
-        google.protobuf.Struct parameters = 2;
-      }
+  message AgentRunCompleted {
+    bool task_completed = 1;
+    oneof response_content {
+      google.protobuf.Struct response_json = 10;
+      string response_text = 11;
     }
+    optional string gif_url = 3;
+  }
+
+  message AgentRunFailed {
+    metisloop.shared.api.ResponseStatus status = 1;
   }
 }
+
 
 message StopAgentRequest {
   string session_id = 1;
