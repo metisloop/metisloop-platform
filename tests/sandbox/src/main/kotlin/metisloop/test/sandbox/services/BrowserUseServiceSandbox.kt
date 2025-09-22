@@ -27,18 +27,15 @@ fun main() = testSafely { harness ->
                     headlessMode = false,
                     recordSession = true,
                     maxRunSteps = 5,
-//                    modelVendor = ModelVendor.MODEL_VENDOR_OPENAI,
-//                    modelName = ModelNames.OpenAI.Chat.GPT_5_MINI
+                    //                    modelVendor = ModelVendor.MODEL_VENDOR_OPENAI,
+                    //                    modelName = ModelNames.OpenAI.Chat.GPT_5_MINI
                     modelVendor = ModelVendor.MODEL_VENDOR_GROQ,
-                    modelName = ModelNames.Groq.Chat.LLAMA_4_MAVERICK
+                    modelName = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
                 )
         )
     println("Agent created with session id: $sessionId")
 
-    val steps =
-        listOf(
-            "On hackernews show hn and give me the first  5 posts",
-        )
+    val steps = listOf("On hackernews show hn and give me the first  5 posts")
 
     steps.forEach {
         val runResult = service.runAgent<Posts>(sessionId, it)
@@ -69,10 +66,7 @@ data class Post(
     val postTitle: String,
     val postUrl: String,
     val numComments: Int,
-    val hoursSincePost: Double
+    val hoursSincePost: Double,
 )
 
-data class Posts(
-    val posts: List<Post>
-)
-
+data class Posts(val posts: List<Post>)
