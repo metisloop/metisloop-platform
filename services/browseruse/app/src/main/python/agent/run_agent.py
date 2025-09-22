@@ -106,29 +106,35 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
 
         # Get all history data as individual steps
         urls_visited = history.urls() or []
-        thoughts = []
+
+        # Extract complete thoughts data
+        thoughts_data = []
         if history.model_thoughts():
             for thought in history.model_thoughts():
                 if thought:
-                    thoughts.append(thought.thinking)
+                    thoughts_data.append(thought)
                 else:
-                    thoughts.append("")
+                    # Create empty AgentBrain for missing data
+                    from browser_use.agent.views import AgentBrain
+                    thoughts_data.append(AgentBrain(thinking=None, evaluation_previous_goal="", memory="", next_goal=""))
 
-        memories = []
+        # Extract complete outputs data
+        outputs_data = []
         if history.model_outputs():
             for output in history.model_outputs():
                 if output:
-                    memories.append(output.memory)
+                    outputs_data.append(output)
                 else:
-                    memories.append("")
+                    outputs_data.append(None)
 
-        actions = []
+        # Extract action names for backward compatibility
+        action_names = []
         if history.action_names():
             for action_name in history.action_names():
                 if action_name:
-                    actions.append(action_name)
+                    action_names.append(action_name)
                 else:
-                    actions.append("")
+                    action_names.append("")
 
         # Process screenshots using asset processor
         asset_processor = AssetProcessor(agent_state, gcs_client)
@@ -136,26 +142,78 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
 
         # Ensure screenshot_urls list matches the length of other history data
         if not screenshot_urls:
-            screenshot_count = len(history.screenshots()) if history.screenshots() else max(len(urls_visited), len(thoughts), len(memories), len(actions))
+            screenshot_count = len(history.screenshots()) if history.screenshots() else max(len(urls_visited), len(thoughts_data), len(outputs_data), len(action_names))
             screenshot_urls = [""] * screenshot_count
 
         # Create individual Step objects for each history entry
         steps = []
-        max_length = max(len(urls_visited), len(thoughts), len(memories), len(actions), len(screenshot_urls))
+        max_length = max(len(urls_visited), len(thoughts_data), len(outputs_data), len(action_names), len(screenshot_urls))
 
         for i in range(max_length):
+            # Build basic step data
             step_builder = {
                 "url_visited": urls_visited[i] if i < len(urls_visited) else "",
-                "thought": thoughts[i] if i < len(thoughts) else "",
-                "memory": memories[i] if i < len(memories) else "",
-                "action": actions[i] if i < len(actions) else ""
+                "action": action_names[i] if i < len(action_names) else ""
             }
-            
+
             # Only add screenshot_url if it's not empty
             screenshot_url = screenshot_urls[i] if i < len(screenshot_urls) else ""
             if screenshot_url:
                 step_builder["screenshot_url"] = screenshot_url
-                
+
+            # Build Thoughts message
+            if i < len(thoughts_data) and thoughts_data[i]:
+                thought = thoughts_data[i]
+                thoughts_msg = pb2.RunAgentResponse.StepHistory.Step.Thoughts(
+                    thinking=thought.thinking,
+                    evaluation_previous_goal=thought.evaluation_previous_goal or "",
+                    memory=thought.memory or "",
+                    next_goal=thought.next_goal or ""
+                )
+                step_builder["thoughts"] = thoughts_msg
+            else:
+                # Create empty thoughts
+                step_builder["thoughts"] = pb2.RunAgentResponse.StepHistory.Step.Thoughts(
+                    evaluation_previous_goal="",
+                    memory="",
+                    next_goal=""
+                )
+
+            # Build Outputs message
+            if i < len(outputs_data) and outputs_data[i]:
+                output = outputs_data[i]
+
+                # Convert actions to protobuf Action messages
+                action_messages = []
+                for action in output.action:
+                    action_dict = action.model_dump(exclude_none=True)
+                    action_name = list(action_dict.keys())[0] if action_dict else "unknown"
+                    action_params = action_dict.get(action_name, {})
+
+                    # Convert action parameters to Struct
+                    from google.protobuf.struct_pb2 import Struct
+                    params_struct = Struct()
+                    if action_params:
+                        params_struct.update(action_params)
+
+                    action_msg = pb2.RunAgentResponse.StepHistory.Step.Action(
+                        name=action_name,
+                        parameters=params_struct
+                    )
+                    action_messages.append(action_msg)
+
+                outputs_msg = pb2.RunAgentResponse.StepHistory.Step.Outputs(
+                    thinking=output.thinking,
+                    evaluation_previous_goal=output.evaluation_previous_goal,
+                    memory=output.memory,
+                    next_goal=output.next_goal,
+                    actions=action_messages
+                )
+                step_builder["outputs"] = outputs_msg
+            else:
+                # Create empty outputs
+                step_builder["outputs"] = pb2.RunAgentResponse.StepHistory.Step.Outputs()
+
             step = pb2.RunAgentResponse.StepHistory.Step(**step_builder)
             steps.append(step)
 
@@ -202,7 +260,7 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         logger.info(
             f"Step {agent_state.step_counter} completed - URL: {current_url}, Done: {is_done}, Errors: {len(errors)}")
         logger.info(
-            f"History: {len(urls_visited)} URLs, {len(thoughts)} thoughts, {len(memories)} outputs, {len(actions)} actions, {len(screenshot_urls)} screenshot URLs")
+            f"History: {len(urls_visited)} URLs, {len(thoughts_data)} thoughts, {len(outputs_data)} outputs, {len(action_names)} actions, {len(screenshot_urls)} screenshot URLs")
         if errors:
             logger.warning(f"Step had {len(errors)} errors: {errors}")
 

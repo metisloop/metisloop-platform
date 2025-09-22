@@ -42,18 +42,7 @@ fun main() = testSafely { harness ->
 
         println("Step completed - Task completed: ${runResult.taskCompleted}")
         println("Run ID: ${runResult.runId}")
-        val urls = runResult.stepHistory.stepsList.map { it.urlVisited }
-        val thoughts = runResult.stepHistory.stepsList.map { it.thought }
-        val screenshotUrls =
-            runResult.stepHistory.stepsList.mapNotNull {
-                if (it.hasScreenshotUrl()) it.screenshotUrl else null
-            }
-        println("URLs visited: $urls")
-        println("Number of thoughts: ${thoughts.size}")
-        println("Number of screenshot URLs: ${screenshotUrls.size}")
-        println("Screenshot URLs: $screenshotUrls")
-        println("GIF URL: ${runResult.stepHistory.gifUrl}")
-        println("Result: ${runResult.result}")
+        println(runResult)
     }
 
     println("Agent completed successfully")

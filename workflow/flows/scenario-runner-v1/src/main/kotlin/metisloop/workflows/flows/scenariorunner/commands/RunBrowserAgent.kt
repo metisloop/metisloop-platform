@@ -74,8 +74,18 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
                     this.browserHistory.add(
                         browserHistory {
                             this.urlVisited = step.urlVisited
-                            this.thought = step.thought
-                            this.memory = step.memory
+                            this.thought =
+                                if (step.hasThoughts()) {
+                                    step.outputs.thinking
+                                } else {
+                                    ""
+                                }
+                            this.memory =
+                                if (step.hasOutputs()) {
+                                    step.outputs.memory ?: ""
+                                } else {
+                                    ""
+                                }
                             this.action = step.action
                             if (step.hasScreenshotUrl()) {
                                 this.screenshotUrl = step.screenshotUrl
