@@ -1,6 +1,8 @@
 package metisloop.test.sandbox.services
 
 import metisloop.services.browseruse.api.client.BrowserUseService
+import metisloop.shared.lib.ModelNames
+import metisloop.shared.proto.ModelVendor
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely { harness ->
@@ -20,22 +22,25 @@ fun main() = testSafely { harness ->
         service.startAgent(
             agentOptions =
                 BrowserUseService.AgentOptions(
-                    initialUrl = "https://www.wikipedia.org/",
+                    //initialUrl = "https://news.ycombinator.com/",
                     extendSystemPrompt = extendSystemPrompt,
                     headlessMode = false,
                     recordSession = true,
+//                    modelVendor = ModelVendor.MODEL_VENDOR_OPENAI,
+//                    modelName = ModelNames.OpenAI.Chat.GPT_5_MINI
+                    modelVendor = ModelVendor.MODEL_VENDOR_GROQ,
+                    modelName = ModelNames.Groq.Chat.LLAMA_4_MAVERICK
                 )
         )
     println("Agent created with session id: $sessionId")
 
     val steps =
         listOf(
-            "Search for Selenium (software) using the search box and click the search button",
-            "Scroll down the page to find the 'java' example",
+            "Go to hackernews show hn and give me the first  5 posts",
         )
 
     steps.forEach {
-        val runResult = service.runAgent<String>(sessionId, it)
+        val runResult = service.runAgent<Posts>(sessionId, it)
 
         println("Step completed - Task completed: ${runResult.taskCompleted}")
         println("Run ID: ${runResult.runId}")
@@ -59,4 +64,14 @@ fun main() = testSafely { harness ->
     Thread.sleep(5_000)
 }
 
-data class ResultSummary(val description: String)
+data class Post(
+    val postTitle: String,
+    val postUrl: String,
+    val numComments: Int,
+    val hoursSincePost: Double
+)
+
+data class Posts(
+    val posts: List<Post>
+)
+

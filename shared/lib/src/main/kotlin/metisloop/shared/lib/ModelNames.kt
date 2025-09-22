@@ -1,7 +1,7 @@
 package metisloop.shared.lib
 
 /** Model name constants for different vendors and capabilities */
-object ModelConstants {
+object ModelNames {
 
     object Groq {
         object Chat {

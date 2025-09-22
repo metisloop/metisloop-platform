@@ -77,11 +77,11 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
             logger.info(f"Received JSON schema: {schema_dict}")
             try:
                 output_model = create_model(schema_dict)
-                agent_kwargs["structured_output_schema"] = output_model
+                agent_kwargs["output_model_schema"] = output_model
                 logger.info(f"Created Pydantic model for structured output: {output_model}")
             except Exception as e:
                 logger.warning(f"Failed to create structured output model: {e}, using schema_dict directly")
-                agent_kwargs["structured_output_schema"] = schema_dict
+                agent_kwargs["output_model_schema"] = schema_dict
 
         # Add system prompt customization if available
         if agent_state.extend_system_prompt:

@@ -12,7 +12,7 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.ToolCall
 import metisloop.services.model.api.tools.ToolRegistry
-import metisloop.shared.lib.ModelConstants
+import metisloop.shared.lib.ModelNames
 import metisloop.shared.lib.ext.isStringType
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toByteString
@@ -144,7 +144,7 @@ class ModelChatService(
 
     data class ChatOptions(
         val modelVendor: ModelVendor = ModelVendor.MODEL_VENDOR_GROQ,
-        val modelName: String = ModelConstants.Groq.Chat.LLAMA_4_MAVERICK,
+        val modelName: String = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
         val systemMessage: String? = null,
         val maxTokens: Int? = null,
         val temperature: Double? = null,
