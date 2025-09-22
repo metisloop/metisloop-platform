@@ -6,7 +6,6 @@ import java.lang.AutoCloseable
 import java.util.UUID
 import metisloop.services.browseruse.api.*
 import metisloop.services.browseruse.api.RunAgentResponseKt.StepHistoryKt.StepKt.outputs
-import metisloop.services.browseruse.api.RunAgentResponseKt.StepHistoryKt.StepKt.thoughts
 import metisloop.services.browseruse.api.RunAgentResponseKt.StepHistoryKt.step
 import metisloop.services.browseruse.api.RunAgentResponseKt.stepHistory
 import metisloop.shared.lib.createUUID
@@ -61,17 +60,12 @@ private class MockAgentService(private val result: RunResultGenerator) :
                 this.steps.add(
                     step {
                         this.urlVisited = "https://example.com"
-                        this.thoughts = thoughts {
-                            this.thinking = "Thinking about the next action"
+                        this.outputs = outputs {
+                            this.thinking =
+                                "Thinking about the next action and analyzing the current state"
                             this.evaluationPreviousGoal = "Previous goal completed successfully"
                             this.memory = "Context from previous steps"
                             this.nextGoal = "Executing step: ${request.runPrompt}"
-                        }
-                        this.outputs = outputs {
-                            this.thinking = "Analyzing the current state"
-                            this.evaluationPreviousGoal = "Last action was successful"
-                            this.memory = "my memory"
-                            this.nextGoal = "Continue with the workflow"
                         }
                         this.action = "clicked button"
                         this.screenshotUrl = "https://example.com/screenshot.png"

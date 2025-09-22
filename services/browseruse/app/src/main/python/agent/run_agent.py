@@ -211,58 +211,40 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
             if screenshot_url:
                 step_builder["screenshot_url"] = screenshot_url
 
-            # Build Thoughts message
+            # Build Outputs message from thoughts data
+            # Combine thoughts and outputs data into the Outputs message
+            outputs_thinking = None
+            outputs_evaluation = ""
+            outputs_memory = ""
+            outputs_next_goal = ""
+
+            # Get data from thoughts first
             if i < len(thoughts_data) and thoughts_data[i]:
                 thought = thoughts_data[i]
-                thoughts_msg = pb2.RunAgentResponse.StepHistory.Step.Thoughts(
-                    thinking=thought.thinking,
-                    evaluation_previous_goal=thought.evaluation_previous_goal or "",
-                    memory=thought.memory or "",
-                    next_goal=thought.next_goal or ""
-                )
-                step_builder["thoughts"] = thoughts_msg
-            else:
-                # Create empty thoughts
-                step_builder["thoughts"] = pb2.RunAgentResponse.StepHistory.Step.Thoughts(
-                    evaluation_previous_goal="",
-                    memory="",
-                    next_goal=""
-                )
+                outputs_thinking = thought.thinking
+                outputs_evaluation = thought.evaluation_previous_goal or ""
+                outputs_memory = thought.memory or ""
+                outputs_next_goal = thought.next_goal or ""
 
-            # Build Outputs message
+            # Override with outputs data if available
             if i < len(outputs_data) and outputs_data[i]:
                 output = outputs_data[i]
+                if output.thinking:
+                    outputs_thinking = output.thinking
+                if output.evaluation_previous_goal:
+                    outputs_evaluation = output.evaluation_previous_goal
+                if output.memory:
+                    outputs_memory = output.memory
+                if output.next_goal:
+                    outputs_next_goal = output.next_goal
 
-                # Convert actions to protobuf Action messages
-                action_messages = []
-                for action in output.action:
-                    action_dict = action.model_dump(exclude_none=True)
-                    action_name = list(action_dict.keys())[0] if action_dict else "unknown"
-                    action_params = action_dict.get(action_name, {})
-
-                    # Convert action parameters to Struct
-                    from google.protobuf.struct_pb2 import Struct
-                    params_struct = Struct()
-                    if action_params:
-                        params_struct.update(action_params)
-
-                    action_msg = pb2.RunAgentResponse.StepHistory.Step.Action(
-                        name=action_name,
-                        parameters=params_struct
-                    )
-                    action_messages.append(action_msg)
-
-                outputs_msg = pb2.RunAgentResponse.StepHistory.Step.Outputs(
-                    thinking=output.thinking,
-                    evaluation_previous_goal=output.evaluation_previous_goal,
-                    memory=output.memory,
-                    next_goal=output.next_goal,
-                    actions=action_messages
-                )
-                step_builder["outputs"] = outputs_msg
-            else:
-                # Create empty outputs
-                step_builder["outputs"] = pb2.RunAgentResponse.StepHistory.Step.Outputs()
+            outputs_msg = pb2.RunAgentResponse.StepHistory.Step.Outputs(
+                thinking=outputs_thinking,
+                evaluation_previous_goal=outputs_evaluation,
+                memory=outputs_memory,
+                next_goal=outputs_next_goal
+            )
+            step_builder["outputs"] = outputs_msg
 
             step = pb2.RunAgentResponse.StepHistory.Step(**step_builder)
             steps.append(step)
