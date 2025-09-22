@@ -26,6 +26,7 @@ class AgentState:
         self.step_counter: int = 0
         self.include_assets: bool = True  # Default to True (includes screenshots and GIF)
         self.record_session: bool = False  # Track if recording was enabled
+        self.max_run_steps: int = 3  # Will be set from StartAgentRequest
 
         logger.info(f"AgentState created: session_id={session_id}, assets_base_dir={self.assets_base_dir}")
 

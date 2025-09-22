@@ -6,7 +6,7 @@ import metisloop.services.browseruse.api.runAgentRequest
 import metisloop.services.browseruse.api.sensitiveCredentials
 import metisloop.services.browseruse.api.startAgentRequest
 import metisloop.services.browseruse.api.stopAgentRequest
-import metisloop.shared.lib.ModelConstants
+import metisloop.shared.lib.ModelNames
 import metisloop.shared.lib.ext.isStringType
 import metisloop.shared.lib.ext.isUnit
 import metisloop.shared.lib.ext.requireSuccess
@@ -30,6 +30,7 @@ class BrowserUseService(
             this.includeAssets = agentOptions.includeAssets
             this.headlessMode = agentOptions.headlessMode
             this.recordSession = agentOptions.recordSession
+            this.maxRunSteps = agentOptions.maxRunSteps
             agentOptions.extendSystemPrompt?.let { this.extendSystemPrompt = it }
             agentOptions.initialUrl?.let { this.initialUrl = it }
             sensitiveCredentials?.forEach { credentialsForDomain ->
@@ -99,12 +100,13 @@ class BrowserUseService(
 
     data class AgentOptions(
         val modelVendor: ModelVendor = ModelVendor.MODEL_VENDOR_GROQ,
-        val modelName: String = ModelConstants.Groq.Chat.LLAMA_4_MAVERICK,
+        val modelName: String = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
         val initialUrl: String? = null,
         val extendSystemPrompt: String? = null,
         val includeAssets: Boolean = true,
         val headlessMode: Boolean = true,
         val recordSession: Boolean = false,
+        val maxRunSteps: Int = 3,
     )
 
     data class AgentRunResult<T>(
