@@ -1,6 +1,6 @@
 package metisloop.services.browseruse.api.client
 
-import metisloop.services.browseruse.api.RunAgentResponse.StepHistory
+import metisloop.services.browseruse.api.AgentEvent
 import metisloop.services.browseruse.api.SensitiveCredentialsKt
 import metisloop.services.browseruse.api.runAgentRequest
 import metisloop.services.browseruse.api.sensitiveCredentials
@@ -65,30 +65,54 @@ class BrowserUseService(
                 this.resultJsonSchema = toJsonSchema(T::class).toStruct()
             }
         }
-        val response = client.runAgent(request)
 
-        response.status.requireSuccess("Failed to run agent")
+        val eventStream = client.streamRunAgent(request)
+        val progressEvents = mutableListOf<AgentEvent.AgentRunProgress>()
+        var taskCompleted = false
+        var runId = ""
+        var result: T? = null
+        var gifUrl: String? = null
 
-        val taskCompleted = response.result.taskCompleted
-        val runId = response.runId
-        val stepHistory = response.stepHistory
-        val result =
-            if (isUnit<T>()) {
-                Unit as T
-            } else if (isStringType<T>()) {
-                if (response.result.hasTextResponse()) {
-                    response.result.textResponse as T
-                } else if (response.result.hasJsonResponse()) {
-                    response.result.jsonResponse.toString() as T
-                } else {
-                    null
+        // Collect events from the stream
+        for (event in eventStream) {
+            when {
+                event.hasRunProgress() -> {
+                    progressEvents.add(event.runProgress)
                 }
-            } else if (response.result.hasJsonResponse()) {
-                response.result.jsonResponse.toType(T::class)
-            } else {
-                null
+                event.hasRunCompleted() -> {
+                    taskCompleted = event.runCompleted.taskCompleted
+                    if (event.runCompleted.hasGifUrl()) {
+                        gifUrl = event.runCompleted.gifUrl
+                    }
+
+                    // Extract result based on type
+                    result =
+                        when {
+                            isUnit<T>() -> Unit as T
+                            isStringType<T>() -> {
+                                if (event.runCompleted.hasResponseText()) {
+                                    event.runCompleted.responseText as T
+                                } else if (event.runCompleted.hasResponseJson()) {
+                                    event.runCompleted.responseJson.toString() as T
+                                } else {
+                                    null
+                                }
+                            }
+                            event.runCompleted.hasResponseJson() -> {
+                                event.runCompleted.responseJson.toType(T::class)
+                            }
+                            else -> null
+                        }
+                    break
+                }
+                event.hasRunFailed() -> {
+                    val status = event.runFailed.status
+                    throw RuntimeException("Agent run failed: ${status.errorMessage}")
+                }
             }
-        return AgentRunResult(taskCompleted, runId, stepHistory, result)
+        }
+
+        return AgentRunResult(taskCompleted, runId, progressEvents, result, gifUrl)
     }
 
     fun stopAgent(sessionId: String) {
@@ -112,8 +136,9 @@ class BrowserUseService(
     data class AgentRunResult<T>(
         val taskCompleted: Boolean,
         val runId: String,
-        val stepHistory: StepHistory,
+        val progressEvents: List<AgentEvent.AgentRunProgress>,
         val result: T?,
+        val gifUrl: String? = null,
     )
 }
 

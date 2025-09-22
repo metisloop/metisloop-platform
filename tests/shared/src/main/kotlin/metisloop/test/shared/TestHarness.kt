@@ -15,7 +15,7 @@ import metisloop.gateways.metis.app.MetisGatewayApp
 import metisloop.services.account.api.AccountServiceClient
 import metisloop.services.account.app.AccountConst
 import metisloop.services.account.app.AccountServiceApp
-import metisloop.services.browseruse.api.RunAgentResponseKt.runResult
+import metisloop.services.browseruse.api.AgentEventKt.agentRunCompleted
 import metisloop.services.browseruse.api.client.BrowserUseServiceClient
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowConst
@@ -75,7 +75,7 @@ class TestHarness : Closeable {
 
     fun startMockBrowserUseService(
         port: Int = BROWSER_USE_SERVICE_PORT,
-        runResultGenerator: RunResultGenerator = { runResult { this.taskCompleted = true } },
+        runResultGenerator: RunResultGenerator = { agentRunCompleted { this.taskCompleted = true } },
     ) =
         MockBrowserUseServer(port, runResultGenerator)
             .also { startedApps.add(it) }

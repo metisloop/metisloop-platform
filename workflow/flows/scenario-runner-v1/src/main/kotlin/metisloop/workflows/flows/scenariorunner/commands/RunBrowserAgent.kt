@@ -53,7 +53,7 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
 
         logInfo("Executing browser step: ${currentStep.description}")
 
-        // Execute the current step
+        // Execute the current step with streaming
         val runResult = browserService.runAgent<String>(sessionId, prompt)
 
         logInfo("Browser step completed - Task completed: ${runResult.taskCompleted}")
@@ -69,27 +69,23 @@ class RunBrowserAgent(private val nodeContext: NodeContext) :
                 // Handle response content - runResult.result is the actual response content
                 this.details = runResult.result ?: " No details provided"
 
-                // Add step history
-                runResult.stepHistory.stepsList.forEach { step ->
+                // Add step history from progress events
+                runResult.progressEvents.forEach { progressEvent ->
                     this.browserHistory.add(
                         browserHistory {
-                            this.urlVisited = step.urlVisited
-                            if (step.hasOutputs()) {
-                                this.thought = step.outputs.thinking
-                                this.memory = step.outputs.memory
-                            }
-                            this.action = step.action
-                            if (step.hasScreenshotUrl()) {
-                                this.screenshotUrl = step.screenshotUrl
+                            this.urlVisited = progressEvent.urlVisited
+                            this.thought = progressEvent.thinking
+                            this.memory = progressEvent.memoryUpdate
+                            this.action = "" // Action info not available in progress events
+                            if (progressEvent.hasScreenshotUrl()) {
+                                this.screenshotUrl = progressEvent.screenshotUrl
                             }
                         }
                     )
                 }
 
                 // Add GIF URL if available
-                if (runResult.stepHistory.hasGifUrl()) {
-                    this.gifUrl = runResult.stepHistory.gifUrl
-                }
+                runResult.gifUrl?.let { this.gifUrl = it }
             }
         }
 

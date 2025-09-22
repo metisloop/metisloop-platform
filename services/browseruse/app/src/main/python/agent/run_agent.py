@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import uuid
@@ -53,9 +54,47 @@ def on_step_callback(browser_state, agent_output, step: int) -> None:
     print("   " + "="*60)
 
 
-async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]) -> pb2.RunAgentResponse:
+def create_streaming_step_callback(run_id: str, agent_state, gcs_client, event_queue):
+    """Create a step callback that emits streaming events"""
+    def streaming_step_callback(browser_state, agent_output, step: int) -> None:
+        # Print thoughts as before
+        on_step_callback(browser_state, agent_output, step)
+
+        # Create and queue AgentRunProgress event
+        try:
+            # Process screenshot for this step
+            asset_processor = AssetProcessor(agent_state, gcs_client)
+            screenshot_url = ""
+            if browser_state.screenshot:
+                screenshot_urls = asset_processor.process_screenshots([browser_state.screenshot], run_id)
+                screenshot_url = screenshot_urls[0] if screenshot_urls else ""
+
+            # Create progress event
+            progress_event = pb2.AgentEvent(
+                run_progress=pb2.AgentEvent.AgentRunProgress(
+                    url_visited=browser_state.url or "",
+                    screenshot_url=screenshot_url,
+                    thinking=agent_output.thinking,
+                    previous_goal_evaluation=agent_output.evaluation_previous_goal or "",
+                    memory_update=agent_output.memory or "",
+                    next_goal=agent_output.next_goal or ""
+                )
+            )
+
+            # Queue the event for streaming
+            event_queue.put_nowait(progress_event)
+
+        except Exception as e:
+            logger.warning(f"Failed to create progress event for step {step}: {e}")
+
+    return streaming_step_callback
+
+
+async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]):
+    """Streaming version of run_agent that yields AgentEvent messages"""
     logger.info(
-        f"RunAgent method called for session_id={request.session_id} with run_prompt='{request.run_prompt}'")
+        f"StreamRunAgent method called for session_id={request.session_id} with run_prompt='{request.run_prompt}'")
+
     try:
         context.set_compression(grpc.Compression.Gzip)
 
@@ -63,13 +102,29 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         agent_tuple = agent_states.get(session_id)
 
         if not agent_tuple:
-            raise ValueError("No agent state found for session_id")
+            yield pb2.AgentEvent(
+                run_failed=pb2.AgentEvent.AgentRunFailed(
+                    status=common_pb.ResponseStatus(
+                        code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_NOT_FOUND,
+                        error_message="No agent state found for session_id"
+                    )
+                )
+            )
+            return
 
         agent_state, agent_browser = agent_tuple
         browser = agent_browser.get_browser()
 
         if not browser:
-            raise ValueError("No agent state or browser session found for session_id")
+            yield pb2.AgentEvent(
+                run_failed=pb2.AgentEvent.AgentRunFailed(
+                    status=common_pb.ResponseStatus(
+                        code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_NOT_FOUND,
+                        error_message="No agent state or browser session found for session_id"
+                    )
+                )
+            )
+            return
 
         # Generate unique run_id for this run
         run_id = str(uuid.uuid4())
@@ -89,13 +144,15 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         # Increment step counter
         agent_state.step_counter += 1
 
+        # Create event queue for streaming
+        event_queue = asyncio.Queue()
+
         # Create agent for this specific step
         agent_kwargs = {
             "task": request.run_prompt,
             "exclude_actions": ['search_google'],
             "llm": agent_state.llm,
             "browser": browser,
-            # "tools": Tools(),
             "injected_agent_state": None,
             "use_vision": True,
             "cloud_sync": None,
@@ -128,8 +185,9 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         slack = SlackClient()
         slack.send_notification("Agent Running", ":robot_face:")
 
-        # Add step callback hook for real-time thought monitoring
-        agent_kwargs["register_new_step_callback"] = on_step_callback
+        # Add streaming step callback hook for real-time event emission
+        streaming_callback = create_streaming_step_callback(run_id, agent_state, gcs_client, event_queue)
+        agent_kwargs["register_new_step_callback"] = streaming_callback
 
         # Create and run agent for this step
         agent = Agent(**agent_kwargs)
@@ -142,7 +200,45 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         print(f"   Max Steps: {agent_state.max_run_steps}")
         print("   " + "="*60)
 
-        history = await agent.run(max_steps=agent_state.max_run_steps)
+        # Create task for agent execution
+        async def run_agent_task():
+            return await agent.run(max_steps=agent_state.max_run_steps)
+
+        # Start agent execution
+        agent_task = asyncio.create_task(run_agent_task())
+
+        # Stream progress events while agent is running
+        while not agent_task.done():
+            try:
+                # Wait for events with timeout to allow checking if agent is done
+                event = await asyncio.wait_for(event_queue.get(), timeout=0.5)
+                yield event
+            except asyncio.TimeoutError:
+                # Continue checking if agent is done
+                continue
+
+        # Drain any remaining events from the queue
+        while not event_queue.empty():
+            try:
+                event = event_queue.get_nowait()
+                yield event
+            except asyncio.QueueEmpty:
+                break
+
+        # Wait for agent completion
+        try:
+            history = await agent_task
+        except Exception as e:
+            logger.error(f"Agent execution failed: {e}", exc_info=True)
+            yield pb2.AgentEvent(
+                run_failed=pb2.AgentEvent.AgentRunFailed(
+                    status=common_pb.ResponseStatus(
+                        code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,
+                        error_message=f"Agent execution failed: {str(e)}"
+                    )
+                )
+            )
+            return
 
         # Print end of execution marker
         print(f"\n🏁 [AGENT EXECUTION COMPLETE] Session: {session_id}")
@@ -150,121 +246,16 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
         print(f"   Total Steps: {len(history.model_thoughts()) if history and history.model_thoughts() else 0}")
         print("   " + "="*60)
 
-        # Extract all history data from this step
+        # Process final results and create completion event
         is_done = history.is_done()
         errors = history.errors()
 
-        # Get all history data as individual steps
-        urls_visited = history.urls() or []
-
-        # Extract complete thoughts data
-        thoughts_data = []
-        if history.model_thoughts():
-            for thought in history.model_thoughts():
-                if thought:
-                    thoughts_data.append(thought)
-                else:
-                    # Create empty AgentBrain for missing data
-                    from browser_use.agent.views import AgentBrain
-                    thoughts_data.append(AgentBrain(thinking=None, evaluation_previous_goal="", memory="", next_goal=""))
-
-        # Extract complete outputs data
-        outputs_data = []
-        if history.model_outputs():
-            for output in history.model_outputs():
-                if output:
-                    outputs_data.append(output)
-                else:
-                    outputs_data.append(None)
-
-        # Extract action names for backward compatibility
-        action_names = []
-        if history.action_names():
-            for action_name in history.action_names():
-                if action_name:
-                    action_names.append(action_name)
-                else:
-                    action_names.append("")
-
-        # Process screenshots using asset processor
-        asset_processor = AssetProcessor(agent_state, gcs_client)
-        screenshot_urls = asset_processor.process_screenshots(history.screenshots(), run_id)
-
-        # Ensure screenshot_urls list matches the length of other history data
-        if not screenshot_urls:
-            screenshot_count = len(history.screenshots()) if history.screenshots() else max(len(urls_visited), len(thoughts_data), len(outputs_data), len(action_names))
-            screenshot_urls = [""] * screenshot_count
-
-        # Create individual Step objects for each history entry
-        steps = []
-        max_length = max(len(urls_visited), len(thoughts_data), len(outputs_data), len(action_names), len(screenshot_urls))
-
-        for i in range(max_length):
-            # Build basic step data
-            step_builder = {
-                "url_visited": urls_visited[i] if i < len(urls_visited) else "",
-                "action": action_names[i] if i < len(action_names) else ""
-            }
-
-            # Only add screenshot_url if it's not empty
-            screenshot_url = screenshot_urls[i] if i < len(screenshot_urls) else ""
-            if screenshot_url:
-                step_builder["screenshot_url"] = screenshot_url
-
-            # Build Outputs message from thoughts data
-            # Combine thoughts and outputs data into the Outputs message
-            outputs_thinking = None
-            outputs_evaluation = ""
-            outputs_memory = ""
-            outputs_next_goal = ""
-
-            # Get data from thoughts first
-            if i < len(thoughts_data) and thoughts_data[i]:
-                thought = thoughts_data[i]
-                outputs_thinking = thought.thinking
-                outputs_evaluation = thought.evaluation_previous_goal or ""
-                outputs_memory = thought.memory or ""
-                outputs_next_goal = thought.next_goal or ""
-
-            # Override with outputs data if available
-            if i < len(outputs_data) and outputs_data[i]:
-                output = outputs_data[i]
-                if output.thinking:
-                    outputs_thinking = output.thinking
-                if output.evaluation_previous_goal:
-                    outputs_evaluation = output.evaluation_previous_goal
-                if output.memory:
-                    outputs_memory = output.memory
-                if output.next_goal:
-                    outputs_next_goal = output.next_goal
-
-            outputs_msg = pb2.RunAgentResponse.StepHistory.Step.Outputs(
-                thinking=outputs_thinking,
-                evaluation_previous_goal=outputs_evaluation,
-                memory=outputs_memory,
-                next_goal=outputs_next_goal
-            )
-            step_builder["outputs"] = outputs_msg
-
-            step = pb2.RunAgentResponse.StepHistory.Step(**step_builder)
-            steps.append(step)
-
-        # Create StepHistory with individual steps and GIF URL
-        step_history_builder = {"steps": steps}
-        
-        # Add GIF URL if assets are enabled and GIF was generated
-        if agent_state.include_assets:
-            gif_path = agent_state.file_gif_path(run_id, "agent_run.gif")
-            gif_url = asset_processor.process_gif(gif_path, run_id)
-            if gif_url:
-                step_history_builder["gif_url"] = gif_url
-        
-        step_history = pb2.RunAgentResponse.StepHistory(**step_history_builder)
-
         # Get result if task is completed
         result = history.final_result()
-        run_result_kwargs = {"task_completed": is_done}
-        
+
+        # Create completion event
+        completion_kwargs = {"task_completed": is_done}
+
         if is_done and result:
             # Check if JSON schema was provided to determine response type
             if request.HasField('result_json_schema'):
@@ -273,49 +264,48 @@ async def run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[st
                 try:
                     logger.info(f"Parsing result as JSON: {result}")
                     result_struct.update(json.loads(result))
-                    run_result_kwargs["json_response"] = result_struct
+                    completion_kwargs["response_json"] = result_struct
                     logger.info(f"Successfully parsed JSON response: {dict(result_struct)}")
                 except json.JSONDecodeError as e:
                     logger.warning(f"Failed to parse result as JSON: {e}, wrapping as text in JSON structure")
                     # If not valid JSON, wrap in a simple structure with the expected field name
-                    # For ResultSummary, we expect a "description" field
                     result_struct.update({"description": result})
-                    run_result_kwargs["json_response"] = result_struct
+                    completion_kwargs["response_json"] = result_struct
             else:
                 # Text response - use raw result
-                run_result_kwargs["text_response"] = result
+                completion_kwargs["response_text"] = result
 
-        # Create RunResult
-        run_result = pb2.RunAgentResponse.RunResult(**run_result_kwargs)
+        # Add GIF URL if available
+        if agent_state.include_assets:
+            gif_path = agent_state.file_gif_path(run_id, "agent_run.gif")
+            asset_processor = AssetProcessor(agent_state, gcs_client)
+            gif_url = asset_processor.process_gif(gif_path, run_id)
+            if gif_url:
+                completion_kwargs["gif_url"] = gif_url
 
-        current_url = urls_visited[-1] if urls_visited else "about:blank"
+        completion_event = pb2.AgentEvent(
+            run_completed=pb2.AgentEvent.AgentRunCompleted(**completion_kwargs)
+        )
+
+        # Yield final completion event
+        yield completion_event
+
+        current_url = history.urls()[-1] if history.urls() else "about:blank"
         logger.info(
             f"Step {agent_state.step_counter} completed - URL: {current_url}, Done: {is_done}, Errors: {len(errors)}")
-        logger.info(
-            f"History: {len(urls_visited)} URLs, {len(thoughts_data)} thoughts, {len(outputs_data)} outputs, {len(action_names)} actions, {len(screenshot_urls)} screenshot URLs")
         if errors:
             logger.warning(f"Step had {len(errors)} errors: {errors}")
 
-        response_builder = {
-            "status": common_pb.ResponseStatus(
-                code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_SUCCESS
-            ),
-            "run_id": run_id,
-            "result": run_result,
-            "step_history": step_history
-        }
-        
-        return pb2.RunAgentResponse(**response_builder)
     except Exception as e:
-        logger.error(f"RunAgent failed for session_id={request.session_id}: {e}", exc_info=True)
-        # Send alert for RunAgent failures
+        logger.error(f"StreamRunAgent failed for session_id={request.session_id}: {e}", exc_info=True)
+        # Send alert for StreamRunAgent failures
         slack = SlackClient()
-        slack.send_alert(f"RunAgent failed for session_id={request.session_id}: {str(e)}", "❌")
-        return pb2.RunAgentResponse(
-            status=common_pb.ResponseStatus(
-                code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,
-                error_message=str(e),
-            ),
-            result=pb2.RunAgentResponse.RunResult(task_completed=False),
-            step_history=pb2.RunAgentResponse.StepHistory()  # Empty step history on error
+        slack.send_alert(f"StreamRunAgent failed for session_id={request.session_id}: {str(e)}", "❌")
+        yield pb2.AgentEvent(
+            run_failed=pb2.AgentEvent.AgentRunFailed(
+                status=common_pb.ResponseStatus(
+                    code=common_pb.ResponseStatus.StatusCode.STATUS_CODE_INTERNAL_ERROR,
+                    error_message=str(e)
+                )
+            )
         )
