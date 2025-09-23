@@ -130,7 +130,6 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
         this.objectiveStepStarted = objectiveStepStarted {
             objectiveId = event.objectiveId
             stepNumber = event.stepNumber
-            taskDescription = event.taskDescription
             startedAt = event.startedAt
         }
     }

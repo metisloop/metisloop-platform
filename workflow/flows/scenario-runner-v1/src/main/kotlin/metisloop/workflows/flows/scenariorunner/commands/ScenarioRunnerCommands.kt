@@ -19,5 +19,5 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
 
     fun initiateBrowserAgentRun() = InitiateBrowserAgentRun()
 
-    fun processBrowserAgentRunStep() = ProcessBrowserAgentRunStep(nodeContext)
+    fun nextBrowserAgentRunEvent() = NextBrowserAgentRunStep(nodeContext)
 }

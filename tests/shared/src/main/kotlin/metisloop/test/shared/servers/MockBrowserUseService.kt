@@ -53,13 +53,7 @@ private class MockAgentService(private val result: RunResultGenerator) :
         logger.info("Prompt: ${request.runPrompt}")
 
         // Emit first step started event
-        emit(
-            agentEvent {
-                this.runStepStarted = agentRunStepStarted {
-                    this.taskDescription = "Step 1: Initial navigation and analysis"
-                }
-            }
-        )
+        emit(agentEvent { this.runStepStarted = agentRunStepStarted {} })
 
         kotlinx.coroutines.delay(100) // Small delay to simulate realistic timing
 
@@ -81,13 +75,7 @@ private class MockAgentService(private val result: RunResultGenerator) :
         kotlinx.coroutines.delay(100) // Small delay to simulate realistic timing
 
         // Emit second step started event
-        emit(
-            agentEvent {
-                this.runStepStarted = agentRunStepStarted {
-                    this.taskDescription = "Step 2: Interacting with form elements"
-                }
-            }
-        )
+        emit(agentEvent { this.runStepStarted = agentRunStepStarted {} })
 
         kotlinx.coroutines.delay(100) // Small delay to simulate realistic timing
 

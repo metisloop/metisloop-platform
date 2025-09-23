@@ -12,7 +12,7 @@ from json_schema_to_pydantic import create_model
 
 from .agent_state import AgentState
 from .agent_browser import AgentBrowser
-from .agent_hooks import create_streaming_step_callback, create_step_started_hook
+from .agent_hooks import create_step_ended_hook, create_step_started_hook
 from util.asset_processor import AssetProcessor
 from util.slack_client import SlackClient
 from util.gcs_client import GCSClient
@@ -83,8 +83,8 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
         slack = SlackClient()
         slack.send_notification("Agent Running", ":robot_face:")
 
-        # Add streaming step callback hook for real-time event emission
-        streaming_callback = create_streaming_step_callback(run_id, agent_state, gcs_client, event_queue)
+        # Add step ended hook for real-time event emission
+        step_ended_hook = create_step_ended_hook(run_id, agent_state, gcs_client, event_queue)
 
         # Create step started hook for lifecycle events
         step_started_hook = create_step_started_hook(event_queue)
@@ -95,8 +95,7 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
             agent = existing_agent
             agent.add_new_task(request.run_prompt)
 
-            # Update callback for this run
-            agent.register_new_step_callback = streaming_callback
+            # Note: The step ended hook will be passed to agent.run() below
 
             logger.info(f"Reusing existing agent for session {session_id}, added new task: '{request.run_prompt}'")
         else:
@@ -134,8 +133,7 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
             if agent_state.sensitive_data:
                 agent_kwargs["sensitive_data"] = agent_state.sensitive_data
 
-            # Add streaming step callback hook for real-time event emission
-            agent_kwargs["register_new_step_callback"] = streaming_callback
+            # Note: The step ended hook will be passed to agent.run() below
 
             # Create and run agent for this step
             agent = Agent(**agent_kwargs)
@@ -153,7 +151,7 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
 
         # Create task for agent execution
         async def run_agent_task():
-            return await agent.run(max_steps=agent_state.max_run_steps, on_step_start=step_started_hook)
+            return await agent.run(max_steps=agent_state.max_run_steps, on_step_start=step_started_hook, on_step_end=step_ended_hook)
 
         # Start agent execution
         agent_task = asyncio.create_task(run_agent_task())

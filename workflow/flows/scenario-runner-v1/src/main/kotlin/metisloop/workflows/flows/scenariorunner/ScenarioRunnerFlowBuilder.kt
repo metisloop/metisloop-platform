@@ -26,8 +26,8 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
                     commands.initiateBrowserAgentRun()
                 }
                 objLoop.whileTrue({ it.isBrowserAgentRunning() }) { stepLoop ->
-                    stepLoop.step(nodeId = "process-browser-agent-run-step") {
-                        commands.processBrowserAgentRunStep()
+                    stepLoop.step(nodeId = "next-browser-run-step") {
+                        commands.nextBrowserAgentRunEvent()
                     }
                 }
                 objLoop.step(nodeId = "complete-objective") { commands.completeObjective() }

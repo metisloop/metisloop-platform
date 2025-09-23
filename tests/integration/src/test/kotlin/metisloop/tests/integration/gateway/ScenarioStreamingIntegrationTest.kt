@@ -306,7 +306,6 @@ class ScenarioStreamingIntegrationTest {
                                     val stepEvent = event.objectiveStepStarted
                                     assertNotNull(stepEvent.objectiveId)
                                     assertTrue(stepEvent.stepNumber > 0)
-                                    assertTrue(stepEvent.taskDescription.isNotEmpty())
                                     assertTrue(stepEvent.hasStartedAt())
                                 }
 

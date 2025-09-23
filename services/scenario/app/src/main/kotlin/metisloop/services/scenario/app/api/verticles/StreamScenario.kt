@@ -174,8 +174,6 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
             ScenarioRunEventKt.objectiveStepStarted {
                 objectiveId = event.objectiveId
                 stepNumber = event.stepNumber
-                // currentUrl not available in workflow event
-                taskDescription = event.taskDescription
                 startedAt = metadata.createdAt
             }
     }
@@ -193,7 +191,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                     urlVisited = event.urlVisited
                 }
                 if (event.hasScreenshotUrl()) {
-                    screenshotUrl = event.screenshotUrl
+                    screenshotUrl = context.gcsUrlSigner.signUrl(event.screenshotUrl)
                 }
                 if (event.hasThinking()) {
                     thinking = event.thinking
