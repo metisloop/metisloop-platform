@@ -4,7 +4,6 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.scenario.api.ScenarioRunEventKt
-import metisloop.services.scenario.api.ScenarioRunEventKt.StepExecutedKt.assets
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.scenarioRunEvent
 import metisloop.services.scenario.app.ScenarioConst
@@ -92,10 +91,6 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
     ) {
         val event =
             when (flowEvent.eventCase) {
-                EventCase.REGRESSION_SCENARIO_STARTED -> {
-                    asScenarioEvent(scenarioRun, flowEvent.regressionScenarioStarted, metadata)
-                }
-
                 EventCase.EXPLORATORY_SCENARIO_STARTED -> {
                     asScenarioEvent(scenarioRun, flowEvent.exploratoryScenarioStarted, metadata)
                 }
@@ -106,10 +101,6 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
 
                 EventCase.OBJECTIVE_COMPLETED -> {
                     asScenarioEvent(flowEvent.objectiveCompleted, metadata)
-                }
-
-                EventCase.STEP_PREPARED -> {
-                    asScenarioEvent(flowEvent.stepPrepared, metadata)
                 }
 
                 EventCase.STEP_STARTED -> {
@@ -124,8 +115,8 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                     asScenarioEvent(scenarioRun, flowEvent.scenarioCompleted, metadata)
                 }
 
-                EventCase.SCENARIO_ERROR -> {
-                    asScenarioEvent(scenarioRun, flowEvent.scenarioError, metadata)
+                EventCase.SCENARIO_FAILED -> {
+                    asScenarioEvent(scenarioRun, flowEvent.scenarioFailed, metadata)
                 }
 
                 else -> {
@@ -134,20 +125,6 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                 }
             }
         event?.let { send(streamAddress, it) }
-    }
-
-    fun asScenarioEvent(
-        scenarioRun: ScenarioRunsRecord,
-        event: ScenarioRunnerEvent.RegressionScenarioStarted,
-        metadata: FlowRunEvent.Metadata,
-    ) = scenarioRunEvent {
-        scenarioRunStarted =
-            ScenarioRunEventKt.scenarioRunStarted {
-                runId = scenarioRun.scenarioRunId!!
-                scenarioId = scenarioRun.scenarioId!!
-                startedAt = metadata.createdAt
-                initialUrl = event.initialUrl
-            }
     }
 
     fun asScenarioEvent(
@@ -189,50 +166,49 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
             }
     }
 
-    fun asScenarioEvent(event: ScenarioRunnerEvent.StepPrepared, metadata: FlowRunEvent.Metadata) =
-        scenarioRunEvent {
-            stepGenerated =
-                ScenarioRunEventKt.stepGenerated {
-                    stepId = event.stepId
-                    objectiveId = event.objectiveId
-                    stepNumber = event.stepNumber
-                    description = event.generatedStep.name
-                    generatedAt = metadata.createdAt
-                }
-        }
+    fun asScenarioEvent(
+        event: ScenarioRunnerEvent.ObjectiveStepStarted,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        objectiveStepStarted =
+            ScenarioRunEventKt.objectiveStepStarted {
+                objectiveId = event.objectiveId
+                stepNumber = event.stepNumber
+                // currentUrl not available in workflow event
+                taskDescription = event.taskDescription
+                startedAt = metadata.createdAt
+            }
+    }
 
-    fun asScenarioEvent(event: ScenarioRunnerEvent.StepStarted, metadata: FlowRunEvent.Metadata) =
-        scenarioRunEvent {
-            stepStarted =
-                ScenarioRunEventKt.stepStarted {
-                    stepId = event.stepId
-                    objectiveId = event.objectiveId
-                    stepNumber = event.stepNumber
-                    startedAt = metadata.createdAt
+    fun asScenarioEvent(
+        event: ScenarioRunnerEvent.ObjectiveStepCompleted,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        objectiveStepExecuted =
+            ScenarioRunEventKt.objectiveStepCompleted {
+                objectiveId = event.objectiveId
+                stepNumber = event.stepNumber
+                if (event.hasUrlVisited()) {
+                    urlVisited = event.urlVisited
                 }
-        }
-
-    fun asScenarioEvent(event: ScenarioRunnerEvent.StepCompleted, metadata: FlowRunEvent.Metadata) =
-        scenarioRunEvent {
-            stepExecuted =
-                ScenarioRunEventKt.stepExecuted {
-                    stepId = event.stepId
-                    objectiveId = event.objectiveId
-                    stepNumber = event.stepNumber
-                    description = event.stepName
-                    successful = event.passed
-                    executedAt = metadata.createdAt
-                    if (event.hasAssets()) {
-                        val eventAssets = event.assets
-                        val signer = context.gcsUrlSigner
-                        assets = assets {
-                            recordingUrl = signer.signUrl(eventAssets.gifUrl)
-                            screenshotUrls.addAll(signer.signUrls(eventAssets.screenshotUrlsList))
-                            htmlSnapshotUrl = "TODO"
-                        }
-                    }
+                if (event.hasScreenshotUrl()) {
+                    screenshotUrl = event.screenshotUrl
                 }
-        }
+                if (event.hasThinking()) {
+                    thinking = event.thinking
+                }
+                if (event.hasPreviousGoalEvaluation()) {
+                    previousGoalEvaluation = event.previousGoalEvaluation
+                }
+                if (event.hasMemoryUpdate()) {
+                    memoryUpdate = event.memoryUpdate
+                }
+                if (event.hasNextGoal()) {
+                    nextGoal = event.nextGoal
+                }
+                completedAt = metadata.createdAt
+            }
+    }
 
     fun asScenarioEvent(
         scenarioRun: ScenarioRunsRecord,
@@ -249,7 +225,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
 
     fun asScenarioEvent(
         scenarioRun: ScenarioRunsRecord,
-        event: ScenarioRunnerEvent.ScenarioError,
+        event: ScenarioRunnerEvent.ScenarioFailed,
         metadata: FlowRunEvent.Metadata,
     ) = scenarioRunEvent {
         scenarioRunCompleted =

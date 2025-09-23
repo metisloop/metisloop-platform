@@ -23,7 +23,6 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.builder.ExploratoryInputBuilder
-import metisloop.workflows.flows.scenariorunner.builder.RegressionInputBuilder
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
 
 @Suppress("unused")
@@ -119,7 +118,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                     .build()
             }
             scenarioType.isRegression() ->
-                RegressionInputBuilder()
+                ExploratoryInputBuilder()
                     .apply {
                         setPeronsa(persona.name, persona.traitsList.map { it.name })
                         setInitialUrl(initialUrl)
@@ -151,7 +150,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         val scenarioId = createUUID()
         logInfo("Creating scenario with ID: $scenarioId")
 
-        transactionManager.withDaos(scenarioDao, objectiveDao, regressionStepsDao) {
+        transactionManager.withDaos(scenarioDao, objectiveDao) {
             scenarioDao.insert(
                 orgId = request.orgId,
                 scenarioId = scenarioId,
