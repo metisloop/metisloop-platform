@@ -56,5 +56,12 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
         withHeaders(scenarioStreamService, busHeaders).streamScenarioRun(request, observer)
     }
 
+    fun previewObjectives(
+        busHeaders: MultiMap,
+        request: PreviewObjectivesRequest,
+    ): PreviewObjectivesResponse = withBlockingRetry {
+        withHeaders(scenarioService, busHeaders).previewObjectives(request)
+    }
+
     fun service() = ScenarioService(this)
 }

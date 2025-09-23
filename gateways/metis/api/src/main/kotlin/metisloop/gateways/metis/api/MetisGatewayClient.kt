@@ -67,6 +67,9 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     fun streamScenarioRun(request: StreamScenarioRunRequest): Iterator<ScenarioRunEvent> =
         baseScenarioGateway.streamScenarioRun(request)
 
+    fun previewObjectives(request: PreviewObjectivesRequest): PreviewObjectivesResponse =
+        baseScenarioGateway.previewObjectives(request)
+
     fun loginUser(request: LoginUserRequest): LoginUserResponse =
         baseAccountGateway.loginUser(request)
 

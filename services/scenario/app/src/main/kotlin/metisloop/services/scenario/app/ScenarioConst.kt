@@ -13,5 +13,6 @@ object ScenarioConst {
         const val LIST_SCENARIOS_ADDRESS = "scenario.list_scenarios.address"
         const val LIST_SCENARIO_RUNS_ADDRESS = "scenario.list_scenario_runs.address"
         const val GET_SCENARIO_ADDRESS = "scenario.get.address"
+        const val PREVIEW_OBJECTIVES_ADDRESS = "scenario.preview_objectives.address"
     }
 }

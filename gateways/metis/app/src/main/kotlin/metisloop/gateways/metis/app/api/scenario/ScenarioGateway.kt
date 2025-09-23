@@ -9,6 +9,8 @@ import metisloop.gateways.metis.api.ListScenarioRunsRequest
 import metisloop.gateways.metis.api.ListScenarioRunsResponse
 import metisloop.gateways.metis.api.ListScenariosRequest
 import metisloop.gateways.metis.api.ListScenariosResponse
+import metisloop.gateways.metis.api.PreviewObjectivesRequest
+import metisloop.gateways.metis.api.PreviewObjectivesResponse
 import metisloop.gateways.metis.api.RunScenarioRequest
 import metisloop.gateways.metis.api.RunScenarioResponse
 import metisloop.gateways.metis.api.ScenarioGatewayGrpcKt
@@ -18,6 +20,7 @@ import metisloop.gateways.metis.api.createScenarioResponse
 import metisloop.gateways.metis.api.getScenarioResponse
 import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
+import metisloop.gateways.metis.api.previewObjectivesResponse
 import metisloop.gateways.metis.api.runScenarioResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.shared.lib.service.ServiceRouter
@@ -31,6 +34,7 @@ class ScenarioGateway(private val router: ServiceRouter) :
     private val listScenarioRunsAddress = MetisConst.ScenarioAddress.LIST_SCENARIO_RUNS_ADDRESS
     private val streamScenarioRunAddress = MetisConst.ScenarioAddress.STREAM_SCENARIO_RUN_ADDRESS
     private val getScenarioAddress = MetisConst.ScenarioAddress.GET_SCENARIO_ADDRESS
+    private val previewObjectivesAddress = MetisConst.ScenarioAddress.PREVIEW_OBJECTIVES_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
         router.authRequest(
@@ -71,4 +75,13 @@ class ScenarioGateway(private val router: ServiceRouter) :
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =
         router.authStream(targetAddress = streamScenarioRunAddress, request = request)
+
+    override suspend fun previewObjectives(
+        request: PreviewObjectivesRequest
+    ): PreviewObjectivesResponse =
+        router.authRequest(
+            previewObjectivesAddress,
+            request,
+            onError = { errorStatus -> previewObjectivesResponse { this.status = errorStatus } },
+        )
 }

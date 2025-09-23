@@ -6,6 +6,7 @@ import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.client.FlowServiceClient
+import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.services.persona.api.PersonaServiceClient
 import metisloop.services.scenario.app.ScenarioConst.Config.APP_CONFIG
 import metisloop.services.scenario.app.api.ScenarioService
@@ -13,6 +14,7 @@ import metisloop.services.scenario.app.api.verticles.CreateScenario
 import metisloop.services.scenario.app.api.verticles.GetScenario
 import metisloop.services.scenario.app.api.verticles.ListScenarioRuns
 import metisloop.services.scenario.app.api.verticles.ListScenarios
+import metisloop.services.scenario.app.api.verticles.PreviewObjectives
 import metisloop.services.scenario.app.api.verticles.RunScenario
 import metisloop.services.scenario.app.api.verticles.StreamScenario
 import metisloop.services.scenario.app.gcs.GcsUrlSigner
@@ -41,12 +43,19 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
 
         val flowServiceClient = registerClient { FlowServiceClient(vertx, cfg) }
         val personaServiceClient = registerClient { PersonaServiceClient(vertx, cfg) }
+        val modelServiceClient = registerClient { ModelServiceClient(vertx, cfg) }
 
         // Initialize GCS URL signer
         val gcsUrlSigner = GcsUrlSigner(gcsClientFactory())
 
         val scenarioContext =
-            ScenarioContext(flowServiceClient, personaServiceClient, daoFactory, gcsUrlSigner)
+            ScenarioContext(
+                flowServiceClient,
+                personaServiceClient,
+                modelServiceClient,
+                daoFactory,
+                gcsUrlSigner,
+            )
 
         builder.apply {
             addWorker { RunScenario(scenarioContext) }
@@ -56,6 +65,7 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
             addWorker { ListScenarioRuns(scenarioContext) }
             addWorker { ListScenarios(scenarioContext) }
             addWorker { GetScenario(scenarioContext) }
+            addWorker { PreviewObjectives(scenarioContext) }
 
             addGrpcInterceptor(ServiceAuthInterceptor(emptyList()))
 
@@ -72,6 +82,7 @@ fun main() {
 data class ScenarioContext(
     val flowServiceClient: FlowServiceClient,
     val personaServiceClient: PersonaServiceClient,
+    val modelServiceClient: ModelServiceClient,
     val daoFactory: ScenarioDaoFactory,
     val gcsUrlSigner: GcsUrlSigner,
 )
