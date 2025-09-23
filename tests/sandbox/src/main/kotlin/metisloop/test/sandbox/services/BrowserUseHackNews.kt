@@ -23,52 +23,43 @@ fun main() = testSafely { harness ->
         service.startAgent(
             agentOptions =
                 BrowserUseService.AgentOptions(
-                    initialUrl = "https://news.ycombinator.com/",
+                    initialUrl = "https://www.wikipedia.org/",
                     extendSystemPrompt = extendSystemPrompt,
                     headlessMode = true,
                     recordSession = true,
-                    maxRunSteps = 5,
+                    maxRunSteps = 10,
                     modelVendor = ModelVendor.MODEL_VENDOR_GROQ,
                     modelName = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
                 )
         )
     println("Agent created with session id: $sessionId")
 
-    val steps = listOf("On hackernews show hn and give me the first  5 posts")
+    val steps = listOf("search for the name and age of the president of the USA")
 
     steps.forEach {
         println("Starting step: $it")
-        val events = service.streamRunAgent<Posts>(sessionId, it)
+        val events = service.streamRunAgent<PresidentDetails>(sessionId, it)
 
-        var eventNumber = 1
         for (event in events) {
             when {
                 event.hasRunProgress() -> {
-                    println("=== Event #$eventNumber ===")
                     val progress = event.runProgress
-                    println("🌐 URL Visited: ${progress.urlVisited}")
-                    if (progress.screenshotUrl.isNotEmpty()) {
-                        println("📸 Screenshot URL: ${progress.screenshotUrl}")
-                    }
+                    println("🔄 Progress - URL: ${progress.urlVisited}")
                     if (progress.thinking.isNotEmpty()) {
                         println("💭 Thinking: ${progress.thinking}")
-                    }
-                    if (progress.previousGoalEvaluation.isNotEmpty()) {
-                        println("📝 Previous Goal Evaluation: ${progress.previousGoalEvaluation}")
-                    }
-                    if (progress.memoryUpdate.isNotEmpty()) {
-                        println("🧠 Memory Update: ${progress.memoryUpdate}")
                     }
                     if (progress.nextGoal.isNotEmpty()) {
                         println("🎯 Next Goal: ${progress.nextGoal}")
                     }
-                    eventNumber++
+                    if (progress.urlVisited.isNotEmpty()) {
+                        println("Visited Url: ${progress.urlVisited}")
+                    }
                 }
                 event.hasRunCompleted() -> {
                     val completed = event.runCompleted
                     println("✅ Completed - Task completed: ${completed.taskCompleted}")
 
-                    val result = completed.getTypedResult<Posts>()
+                    val result = completed.getTypedResult<PresidentDetails>()
                     println("📊 Result: $result")
 
                     if (completed.hasGifUrl()) {
@@ -88,11 +79,4 @@ fun main() = testSafely { harness ->
     Thread.sleep(5_000)
 }
 
-data class Post(
-    val postTitle: String,
-    val postUrl: String,
-    val numComments: String,
-    val hoursSincePost: Double,
-)
-
-data class Posts(val posts: List<Post>)
+data class PresidentDetails(val name: String, val age: Int)
