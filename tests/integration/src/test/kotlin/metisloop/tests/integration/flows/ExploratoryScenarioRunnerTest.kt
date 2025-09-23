@@ -80,17 +80,15 @@ class ExploratoryScenarioRunnerTest {
         assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
         // Find AgentRunCompleted for first objective (skip step events)
-        while (
-            eventIndex < flowEvents.size && !flowEvents[eventIndex].hasBrowserAgentRunCompleted()
-        ) {
+        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunCompleted()) {
             val event = flowEvents[eventIndex]
             assertTrue("Event should be step-related") {
-                event.hasObjectiveStepStarted() || event.hasObjectiveStepCompleted()
+                event.hasStepStarted() || event.hasStepCompleted()
             }
             eventIndex++
         }
         assertTrue("Should find AgentRunCompleted") {
-            flowEvents[eventIndex++].hasBrowserAgentRunCompleted()
+            flowEvents[eventIndex++].hasAgentRunCompleted()
         }
         assertTrue("Should complete first objective") {
             flowEvents[eventIndex++].hasObjectiveCompleted()
@@ -101,17 +99,15 @@ class ExploratoryScenarioRunnerTest {
         assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
         // Find AgentRunCompleted for second objective (skip step events)
-        while (
-            eventIndex < flowEvents.size && !flowEvents[eventIndex].hasBrowserAgentRunCompleted()
-        ) {
+        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunCompleted()) {
             val event = flowEvents[eventIndex]
             assertTrue("Event should be step-related") {
-                event.hasObjectiveStepStarted() || event.hasObjectiveStepCompleted()
+                event.hasStepStarted() || event.hasStepCompleted()
             }
             eventIndex++
         }
         assertTrue("Should find AgentRunCompleted") {
-            flowEvents[eventIndex++].hasBrowserAgentRunCompleted()
+            flowEvents[eventIndex++].hasAgentRunCompleted()
         }
         assertTrue("Should complete second objective") {
             flowEvents[eventIndex++].hasObjectiveCompleted()

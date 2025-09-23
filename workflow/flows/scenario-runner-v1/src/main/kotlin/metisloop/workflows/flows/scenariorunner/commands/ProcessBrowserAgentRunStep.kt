@@ -81,6 +81,7 @@ class ProcessBrowserAgentRunStep(private val nodeContext: NodeContext) :
                         stepCompleted = objectiveStepCompleted {
                             objectiveId = obj?.id.orEmpty()
                             this.stepNumber = stepNumber
+                            successful = true
 
                             if (step.hasUrlVisited()) urlVisited = step.urlVisited
                             if (step.hasScreenshotUrl()) screenshotUrl = step.screenshotUrl

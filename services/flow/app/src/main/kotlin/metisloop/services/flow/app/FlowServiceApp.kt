@@ -26,8 +26,8 @@ import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator
 import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.flows.shared.NodeContext
-import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowDomain
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowBuilder
+import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowDomain
 
 class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 

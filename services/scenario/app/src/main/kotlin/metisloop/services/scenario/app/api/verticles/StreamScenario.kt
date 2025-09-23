@@ -188,6 +188,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
             ScenarioRunEventKt.objectiveStepCompleted {
                 objectiveId = event.objectiveId
                 stepNumber = event.stepNumber
+                successful = event.successful
                 if (event.hasUrlVisited()) {
                     urlVisited = event.urlVisited
                 }

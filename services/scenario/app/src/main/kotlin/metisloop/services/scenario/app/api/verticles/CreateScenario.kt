@@ -7,8 +7,6 @@ import metisloop.services.persona.api.getPersonaRequest
 import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
-import metisloop.services.scenario.api.ext.isExploratory
-import metisloop.services.scenario.api.ext.isRegression
 import metisloop.services.scenario.api.ext.isUnspecified
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
@@ -22,7 +20,6 @@ import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.scenariorunner.builder.ExploratoryInputBuilder
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
@@ -99,7 +96,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     }
 
     private fun assignIdsToObjectives(
-        objectives: List<CreateScenarioRequest.Objective>,
+        objectives: List<CreateScenarioRequest.Objective>
     ): List<ObjectiveWithId> {
         return objectives.map { ObjectiveWithId(createUUID(), it) }
     }
@@ -127,7 +124,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
             )
         }
     }
-
 
     fun createScenarioFlow(runnerInput: ScenarioRunnerInput): String {
         val flowId = flowService.createFlow(FlowName.SCENARIO_RUNNER_V1, runnerInput)
