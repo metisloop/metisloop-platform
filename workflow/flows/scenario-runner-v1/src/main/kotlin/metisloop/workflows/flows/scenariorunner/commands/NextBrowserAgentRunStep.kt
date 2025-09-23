@@ -3,11 +3,14 @@ package metisloop.workflows.flows.scenariorunner.commands
 import metisloop.services.browseruse.api.AgentEvent
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
+import metisloop.workflow.flows.shared.prompt.TemplateEngine
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentRunCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepStarted
+
+private const val PROMPT_TEMPLATE = "NextBrowserAgentRunStep"
 
 class NextBrowserAgentRunStep(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
@@ -25,11 +28,12 @@ class NextBrowserAgentRunStep(private val nodeContext: NodeContext) :
             logInfo("Creating new agent stream for objective: ${currentObjective.goal}")
 
             val prompt =
-                """
-                Your task is to complete this objective: ${currentObjective.goal}
-                When completed, the result should satisfy: ${currentObjective.assertion}
-            """
-                    .trimIndent()
+                TemplateEngine.render(PROMPT_TEMPLATE) {
+                    listOf(
+                        "objective" to currentObjective.goal,
+                        "assertion" to currentObjective.assertion,
+                    )
+                }
 
             eventIterator = browserService.streamRunAgent<String>(sessionId, prompt)
             streaming = true
