@@ -45,26 +45,34 @@ fun main() = testSafely { harness ->
         var eventNumber = 1
         for (event in events) {
             when {
-                event.hasRunStepCompleted() -> {
-                    println("=== Event #$eventNumber ===")
-                    val progress = event.runStepCompleted
-                    println("🌐 URL Visited: ${progress.urlVisited}")
-                    if (progress.screenshotUrl.isNotEmpty()) {
-                        println("📸 Screenshot URL: ${progress.screenshotUrl}")
-                    }
-                    if (progress.thinking.isNotEmpty()) {
-                        println("💭 Thinking: ${progress.thinking}")
-                    }
-                    if (progress.previousGoalEvaluation.isNotEmpty()) {
-                        println("📝 Previous Goal Evaluation: ${progress.previousGoalEvaluation}")
-                    }
-                    if (progress.memoryUpdate.isNotEmpty()) {
-                        println("🧠 Memory Update: ${progress.memoryUpdate}")
-                    }
-                    if (progress.nextGoal.isNotEmpty()) {
-                        println("🎯 Next Goal: ${progress.nextGoal}")
-                    }
+                event.hasRunStepStarted() -> {
                     eventNumber++
+                    println("=== Event STARTED #$eventNumber ===")
+                    val stepStarted = event.runStepStarted
+                    println("📝 Task Description: ${stepStarted.taskDescription}")
+                }
+
+                event.hasRunStepCompleted() -> {
+                    println("=== Event COMPLETED #$eventNumber ===")
+                    val stepCompleted = event.runStepCompleted
+                    println("🌐 URL Visited: ${stepCompleted.urlVisited}")
+                    if (stepCompleted.screenshotUrl.isNotEmpty()) {
+                        println("📸 Screenshot URL: ${stepCompleted.screenshotUrl}")
+                    }
+                    if (stepCompleted.thinking.isNotEmpty()) {
+                        println("💭 Thinking: ${stepCompleted.thinking}")
+                    }
+                    if (stepCompleted.previousGoalEvaluation.isNotEmpty()) {
+                        println(
+                            "📝 Previous Goal Evaluation: ${stepCompleted.previousGoalEvaluation}"
+                        )
+                    }
+                    if (stepCompleted.memoryUpdate.isNotEmpty()) {
+                        println("🧠 Memory Update: ${stepCompleted.memoryUpdate}")
+                    }
+                    if (stepCompleted.nextGoal.isNotEmpty()) {
+                        println("🎯 Next Goal: ${stepCompleted.nextGoal}")
+                    }
                 }
                 event.hasRunCompleted() -> {
                     val completed = event.runCompleted

@@ -40,8 +40,7 @@ def on_step_callback(browser_state, agent_output, step: int) -> None:
 def create_streaming_step_callback(run_id: str, agent_state, gcs_client, event_queue):
     """Create a step callback that emits streaming events"""
     def streaming_step_callback(browser_state, agent_output, step: int) -> None:
-        # Print thoughts as before (import on_step_callback from run_agent)
-        from .run_agent import on_step_callback
+        # Print thoughts as before (use local on_step_callback function)
         on_step_callback(browser_state, agent_output, step)
 
         # Create and queue AgentRunStepCompleted event
