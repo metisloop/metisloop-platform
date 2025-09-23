@@ -174,8 +174,6 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
             ScenarioRunEventKt.objectiveStepStarted {
                 objectiveId = event.objectiveId
                 stepNumber = event.stepNumber
-                // currentUrl not available in workflow event
-                taskDescription = event.taskDescription
                 startedAt = metadata.createdAt
             }
     }

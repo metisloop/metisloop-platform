@@ -58,7 +58,6 @@ message AgentEvent {
   }
 
   message AgentRunStepStarted {
-    optional string task_description = 2;
   }
 
   message AgentRunStepCompleted {

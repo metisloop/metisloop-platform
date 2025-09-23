@@ -140,11 +140,9 @@ def create_step_started_hook(event_queue):
             # Print agent state using the common function
             await print_agent_state(agent, "STARTED")
 
-            # Create step started event with task description
+            # Create step started event
             step_started_event = pb2.AgentEvent(
-                run_step_started=pb2.AgentEvent.AgentRunStepStarted(
-                    task_description=agent.task
-                )
+                run_step_started=pb2.AgentEvent.AgentRunStepStarted()
             )
 
             # Queue the event for streaming
