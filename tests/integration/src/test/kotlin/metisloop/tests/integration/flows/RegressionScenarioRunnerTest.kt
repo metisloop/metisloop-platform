@@ -7,18 +7,16 @@ import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.RegressionInputObjectiveKt.regressionInputStep
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.RegressionInputKt.regressionInputObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.regressionInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
 
-class RegressionScenarioRunnerTest {
+class ExploratoryScenarioRunnerTest {
 
     @Test
-    fun testMultipleObjectivesRegressionInputs() = testSafely { testHarness ->
+    fun testMultipleObjectivesExploratoryInputs() = testSafely { testHarness ->
         val dbCredentials = testHarness.startDatabase()
 
         testHarness.startFlowService(
@@ -37,14 +35,15 @@ class RegressionScenarioRunnerTest {
         flowService.createAndRunFlow(
             FlowName.SCENARIO_RUNNER_V1,
             scenarioRunnerInput {
-                this.regressionInput = regressionInput {
+                this.exploratoryInput = exploratoryInput {
                     this.objectives.add(
-                        createObjective("objective_1", "Optimize database performance", 2)
+                        createObjective("objective_1", "Optimize database performance")
                     )
                     this.objectives.add(
-                        createObjective("objective_2", "Enhance user interface responsiveness", 3)
+                        createObjective("objective_2", "Enhance user interface responsiveness")
                     )
                     this.persona = createPersona()
+                    this.initialUrl = "https://example.com"
                 }
             },
             flowObserver.observe(),
@@ -55,7 +54,7 @@ class RegressionScenarioRunnerTest {
         val flowEvents = flowObserver.flowEvents()
 
         // With the new agent streaming flow, the event structure is:
-        // 1. RegressionScenarioStarted
+        // 1. ExploratoryScenarioStarted
         // 2. BrowserAgentStarted
         // 3. ObjectiveStarted (first)
         // 4. AgentRunStarted
@@ -70,8 +69,8 @@ class RegressionScenarioRunnerTest {
 
         var eventIndex = 0
 
-        // Regression scenario started
-        assertTrue { flowEvents[eventIndex++].hasRegressionScenarioStarted() }
+        // Exploratory scenario started
+        assertTrue { flowEvents[eventIndex++].hasExploratoryScenarioStarted() }
 
         // Browser agent started
         assertTrue { flowEvents[eventIndex++].hasBrowserAgentStarted() }
@@ -80,15 +79,19 @@ class RegressionScenarioRunnerTest {
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
         assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
-        // Find AgentRunStopped for first objective (skip step events)
-        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunStopped()) {
+        // Find AgentRunCompleted for first objective (skip step events)
+        while (
+            eventIndex < flowEvents.size && !flowEvents[eventIndex].hasBrowserAgentRunCompleted()
+        ) {
             val event = flowEvents[eventIndex]
             assertTrue("Event should be step-related") {
-                event.hasStepStarted() || event.hasStepCompleted()
+                event.hasObjectiveStepStarted() || event.hasObjectiveStepCompleted()
             }
             eventIndex++
         }
-        assertTrue("Should find AgentRunStopped") { flowEvents[eventIndex++].hasAgentRunStopped() }
+        assertTrue("Should find AgentRunCompleted") {
+            flowEvents[eventIndex++].hasBrowserAgentRunCompleted()
+        }
         assertTrue("Should complete first objective") {
             flowEvents[eventIndex++].hasObjectiveCompleted()
         }
@@ -97,15 +100,19 @@ class RegressionScenarioRunnerTest {
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
         assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
-        // Find AgentRunStopped for second objective (skip step events)
-        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunStopped()) {
+        // Find AgentRunCompleted for second objective (skip step events)
+        while (
+            eventIndex < flowEvents.size && !flowEvents[eventIndex].hasBrowserAgentRunCompleted()
+        ) {
             val event = flowEvents[eventIndex]
             assertTrue("Event should be step-related") {
-                event.hasStepStarted() || event.hasStepCompleted()
+                event.hasObjectiveStepStarted() || event.hasObjectiveStepCompleted()
             }
             eventIndex++
         }
-        assertTrue("Should find AgentRunStopped") { flowEvents[eventIndex++].hasAgentRunStopped() }
+        assertTrue("Should find AgentRunCompleted") {
+            flowEvents[eventIndex++].hasBrowserAgentRunCompleted()
+        }
         assertTrue("Should complete second objective") {
             flowEvents[eventIndex++].hasObjectiveCompleted()
         }
@@ -118,23 +125,11 @@ class RegressionScenarioRunnerTest {
         assertEquals(flowEvents.size, eventIndex)
     }
 
-    private fun createObjective(id: String, goal: String, stepCount: Int) =
-        regressionInputObjective {
-            this.objective = inputObjective {
-                this.id = id
-                this.goal = goal
-                this.assertion = "Expected result for $goal"
-            }
-            repeat(stepCount) { stepIndex ->
-                this.steps.add(
-                    regressionInputStep {
-                        this.id = "step${stepIndex + 1}"
-                        this.name = "Step ${stepIndex + 1}"
-                        this.description = "Step ${stepIndex + 1} for $id"
-                    }
-                )
-            }
-        }
+    private fun createObjective(id: String, goal: String) = inputObjective {
+        this.id = id
+        this.goal = goal
+        this.assertion = "Expected result for $goal"
+    }
 
     private fun createPersona() = inputPersona {
         this.description = "A tech-savvy project manager"

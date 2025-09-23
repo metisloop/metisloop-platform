@@ -7,7 +7,8 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import metisloop.services.browseruse.api.*
-import metisloop.services.browseruse.api.AgentEventKt.agentRunProgress
+import metisloop.services.browseruse.api.AgentEventKt.agentRunStepCompleted
+import metisloop.services.browseruse.api.AgentEventKt.agentRunStepStarted
 import metisloop.services.browseruse.api.agentEvent
 import metisloop.shared.lib.ext.successStatus
 import org.slf4j.LoggerFactory
@@ -51,16 +52,25 @@ private class MockAgentService(private val result: RunResultGenerator) :
         logger.info("Received stream run agent request for session: ${request.sessionId}")
         logger.info("Prompt: ${request.runPrompt}")
 
-        // Emit a progress event
+        // Emit step started event
         emit(
             agentEvent {
-                this.runProgress = agentRunProgress {
+                this.runStepStarted = agentRunStepStarted {
+                    this.taskDescription = "Executing step: ${request.runPrompt}"
+                }
+            }
+        )
+
+        // Emit step completed event
+        emit(
+            agentEvent {
+                this.runStepCompleted = agentRunStepCompleted {
                     this.urlVisited = "https://example.com"
                     this.screenshotUrl = "https://example.com/screenshot.png"
                     this.thinking = "Thinking about the next action and analyzing the current state"
                     this.previousGoalEvaluation = "Previous goal completed successfully"
                     this.memoryUpdate = "Context from previous steps"
-                    this.nextGoal = "Executing step: ${request.runPrompt}"
+                    this.nextGoal = "Next step determined based on current context"
                 }
             }
         )
