@@ -23,23 +23,10 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
             .step(nodeId = "start-browser-agent", retries = 3) { commands.startBrowserAgent() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step(nodeId = "start-objective") { commands.startObjective() }
-                objLoop.route({ it.isExploratory() }) { route ->
-                    route.step(nodeId = "generate-exploratory-steps", retries = 3) {
-                        commands.generateExploratorySteps()
-                    }
+                objLoop.step(nodeId = "start-browser-agent-run") { commands.startBrowserAgentRun() }
+                objLoop.whileTrue({ it.isBrowserAgentRunning() }) { stepLoop ->
+                    stepLoop.step(nodeId = "handle-agent-step") { commands.handleAgentStep() }
                 }
-                objLoop.route({ it.isRegression() }) { route ->
-                    route.step(nodeId = "publish-regression-steps") {
-                        commands.publishRegressionSteps()
-                    }
-                }
-
-                objLoop.whileTrue({ it.hasMoreStepsInCurrentObjective() }) { stepLoop ->
-                    stepLoop.step(nodeId = "start-step") { commands.startStep() }
-                    stepLoop.step(nodeId = "run-browser-agent") { commands.runBrowserAgent() }
-                    stepLoop.step(nodeId = "complete-step") { commands.completeStep() }
-                }
-
                 objLoop.step(nodeId = "complete-objective") { commands.completeObjective() }
             }
             .step(nodeId = "stop-browser-agent") { commands.stopBrowserAgent() }

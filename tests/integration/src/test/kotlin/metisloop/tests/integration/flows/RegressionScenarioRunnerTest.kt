@@ -54,47 +54,68 @@ class RegressionScenarioRunnerTest {
 
         val flowEvents = flowObserver.flowEvents()
 
-        assertEquals(28, flowEvents.size)
+        // With the new agent streaming flow, the event structure is:
+        // 1. RegressionScenarioStarted
+        // 2. BrowserAgentStarted
+        // 3. ObjectiveStarted (first)
+        // 4. AgentRunStarted
+        // 5-N. StepStarted/StepCompleted pairs from agent progress events
+        // N+1. AgentRunStopped
+        // N+2. ObjectiveCompleted
+        // Repeat for second objective...
+        // Final: BrowserAgentStopped, ScenarioCompleted
+
+        // Note: Event count will vary based on agent progress events
+        assertTrue("Should have at least base events") { flowEvents.size >= 10 }
+
+        var eventIndex = 0
 
         // Regression scenario started
-        assertTrue { flowEvents[0].hasRegressionScenarioStarted() }
+        assertTrue { flowEvents[eventIndex++].hasRegressionScenarioStarted() }
 
         // Browser agent started
-        assertTrue { flowEvents[1].hasBrowserAgentStarted() }
+        assertTrue { flowEvents[eventIndex++].hasBrowserAgentStarted() }
 
-        // First objective (2 steps) - all steps prepared, then all steps execute
-        assertTrue { flowEvents[2].hasObjectiveStarted() }
-        assertTrue { flowEvents[3].hasStepPrepared() } // step 1 prepared
-        assertTrue { flowEvents[4].hasStepPrepared() } // step 2 prepared
-        assertTrue { flowEvents[5].hasStepStarted() } // step 1 started
-        assertTrue { flowEvents[6].hasBrowserAgentRunCompleted() } // step 1 browser run completed
-        assertTrue { flowEvents[7].hasStepCompleted() } // step 1 completed
-        assertTrue { flowEvents[8].hasStepStarted() } // step 2 started
-        assertTrue { flowEvents[9].hasBrowserAgentRunCompleted() } // step 2 browser run completed
-        assertTrue { flowEvents[10].hasStepCompleted() } // step 2 completed
-        assertTrue { flowEvents[11].hasObjectiveCompleted() } // objective completed
+        // First objective
+        assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
+        assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
-        // Second objective (3 steps) - all steps prepared, then all steps execute
-        assertTrue { flowEvents[12].hasObjectiveStarted() }
-        assertTrue { flowEvents[13].hasStepPrepared() } // step 1 prepared
-        assertTrue { flowEvents[14].hasStepPrepared() } // step 2 prepared
-        assertTrue { flowEvents[15].hasStepPrepared() } // step 3 prepared
-        assertTrue { flowEvents[16].hasStepStarted() } // step 1 started
-        assertTrue { flowEvents[17].hasBrowserAgentRunCompleted() } // step 1 browser run completed
-        assertTrue { flowEvents[18].hasStepCompleted() } // step 1 completed
-        assertTrue { flowEvents[19].hasStepStarted() } // step 2 started
-        assertTrue { flowEvents[20].hasBrowserAgentRunCompleted() } // step 2 browser run completed
-        assertTrue { flowEvents[21].hasStepCompleted() } // step 2 completed
-        assertTrue { flowEvents[22].hasStepStarted() } // step 3 started
-        assertTrue { flowEvents[23].hasBrowserAgentRunCompleted() } // step 3 browser run completed
-        assertTrue { flowEvents[24].hasStepCompleted() } // step 3 completed
-        assertTrue { flowEvents[25].hasObjectiveCompleted() } // objective completed
+        // Find AgentRunStopped for first objective (skip step events)
+        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunStopped()) {
+            val event = flowEvents[eventIndex]
+            assertTrue("Event should be step-related") {
+                event.hasStepStarted() || event.hasStepCompleted()
+            }
+            eventIndex++
+        }
+        assertTrue("Should find AgentRunStopped") { flowEvents[eventIndex++].hasAgentRunStopped() }
+        assertTrue("Should complete first objective") {
+            flowEvents[eventIndex++].hasObjectiveCompleted()
+        }
 
-        // Browser agent stopped
-        assertTrue { flowEvents[26].hasBrowserAgentStopped() }
+        // Second objective
+        assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
+        assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
-        // Scenario completed
-        assertTrue { flowEvents[27].hasScenarioCompleted() }
+        // Find AgentRunStopped for second objective (skip step events)
+        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunStopped()) {
+            val event = flowEvents[eventIndex]
+            assertTrue("Event should be step-related") {
+                event.hasStepStarted() || event.hasStepCompleted()
+            }
+            eventIndex++
+        }
+        assertTrue("Should find AgentRunStopped") { flowEvents[eventIndex++].hasAgentRunStopped() }
+        assertTrue("Should complete second objective") {
+            flowEvents[eventIndex++].hasObjectiveCompleted()
+        }
+
+        // Final events
+        assertTrue { flowEvents[eventIndex++].hasBrowserAgentStopped() }
+        assertTrue { flowEvents[eventIndex++].hasScenarioCompleted() }
+
+        // Should have consumed all events
+        assertEquals(flowEvents.size, eventIndex)
     }
 
     private fun createObjective(id: String, goal: String, stepCount: Int) =

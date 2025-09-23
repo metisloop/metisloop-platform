@@ -26,4 +26,8 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     fun finishScenarioRunner() = FinishScenarioRunner()
 
     fun handleScenarioError() = HandleScenarioError()
+
+    fun startBrowserAgentRun() = StartBrowserAgentRun()
+
+    fun handleAgentStep() = HandleAgentStep(nodeContext)
 }

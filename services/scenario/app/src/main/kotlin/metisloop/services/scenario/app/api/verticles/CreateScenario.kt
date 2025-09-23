@@ -2,7 +2,6 @@ package metisloop.services.scenario.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.services.persona.api.Persona
 import metisloop.services.persona.api.getPersonaRequest
 import metisloop.services.scenario.api.CreateScenarioRequest
@@ -23,8 +22,6 @@ import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.regressionsteps.model.RegressionStepsInputBuilder
-import metisloop.workflows.flows.regressionsteps.v1.RegressionStepsEvent
 import metisloop.workflows.flows.scenariorunner.builder.ExploratoryInputBuilder
 import metisloop.workflows.flows.scenariorunner.builder.RegressionInputBuilder
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
@@ -32,7 +29,6 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
 @Suppress("unused")
 class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
-    private val regressionStepsDao = context.daoFactory.createRegressionStepsDao()
     private val scenarioDao = context.daoFactory.createScenarioDao()
     private val objectiveDao = context.daoFactory.createObjectiveDao()
     private val transactionManager = context.daoFactory.createTransactionManager()
@@ -56,12 +52,11 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         val objectives = assignIdsToObjectives(request.objectivesList)
 
         val scenarioType = request.scenarioType
-        val regressionSteps = generateStepsIfNeeded(scenarioType, persona, objectives)
         val runnerInput =
-            buildRunnerInput(scenarioType, persona, objectives, regressionSteps, request.initialUrl)
+            buildRunnerInput(scenarioType, persona, objectives, request.initialUrl)
         val flowId = createScenarioFlow(runnerInput)
 
-        val scenarioId = persistScenario(request, flowId, objectives, regressionSteps)
+        val scenarioId = persistScenario(request, flowId, objectives)
 
         notifySlack("Created new scenario '${request.name}'", ":jigsaw:")
 
@@ -110,7 +105,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         scenarioType: ScenarioType,
         persona: Persona,
         objectives: List<ObjectiveWithId>,
-        regressionSteps: List<StepWithIds>,
         initialUrl: String,
     ): ScenarioRunnerInput { // Could be a sealed type if builders share a parent
         return when {
@@ -130,21 +124,12 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                     .apply {
                         setPeronsa(persona.name, persona.traitsList.map { it.name })
                         setInitialUrl(initialUrl)
-                        val stepsByObjective = regressionSteps.groupBy { it.objectiveId }
                         objectives.forEach { obj ->
                             addObjective(
                                 obj.objectiveId,
                                 obj.objective.goal,
                                 obj.objective.assertion,
                             )
-                            stepsByObjective[obj.objectiveId]?.forEach { step ->
-                                addStep(
-                                    step.objectiveId,
-                                    step.stepId,
-                                    step.step.name,
-                                    step.step.description,
-                                )
-                            }
                         }
                     }
                     .build()
@@ -163,7 +148,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         request: CreateScenarioRequest,
         flowId: String,
         objectives: List<ObjectiveWithId>,
-        regressionSteps: List<StepWithIds>,
     ): String {
         val scenarioId = createUUID()
         logInfo("Creating scenario with ID: $scenarioId")
@@ -192,63 +176,15 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                 )
             }
 
-            regressionSteps.forEach { step ->
-                logInfo(
-                    "Persisting step ${step.step.name} for objective ${step.objectiveId} with id ${step.stepId}"
-                )
-                regressionStepsDao.insert(
-                    step.objectiveId,
-                    step.stepId,
-                    step.step.name,
-                    step.step.description,
-                )
-            }
         }
 
         return scenarioId
     }
 
-    private suspend fun generateStepsIfNeeded(
-        scenarioType: ScenarioType,
-        persona: Persona,
-        objectives: List<ObjectiveWithId>,
-    ): List<StepWithIds> {
-        if (!scenarioType.isRegression()) {
-            return emptyList()
-        }
-        return objectives
-            .map { it.objectiveId to generateRegressionSteps(persona, it.objective) }
-            .flatMap { (objectiveId, steps) ->
-                steps.map { step -> StepWithIds(createUUID(), objectiveId, step) }
-            }
-    }
-
-    private suspend fun generateRegressionSteps(
-        persona: Persona,
-        objective: CreateScenarioRequest.Objective,
-    ): List<RegressionStepsEvent.Step> {
-        val input =
-            RegressionStepsInputBuilder()
-                .setPeronsa(persona.name, persona.traitsList.map { it.toString() })
-                .setObjective(objective.goal, objective.assertion)
-                .build()
-
-        FlowEventsObserver(RegressionStepsEvent.parser()).use { observer ->
-            flowService.createAndRunFlow(FlowName.REGRESSION_STEPS_V1, input, observer.observe())
-            val event = observer.awaitEvent { it.hasStepsGenerated() }
-            if (event != null) return event.stepsGenerated.stepsList
-        }
-        return emptyList()
-    }
 
     data class ObjectiveWithId(
         val objectiveId: String,
         val objective: CreateScenarioRequest.Objective,
     )
 
-    data class StepWithIds(
-        val stepId: String,
-        val objectiveId: String,
-        val step: RegressionStepsEvent.Step,
-    )
 }
