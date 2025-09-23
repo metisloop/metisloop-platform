@@ -17,28 +17,6 @@ class AssetProcessor:
         self.gcs_client = gcs_client
         self.use_gcs = gcs_client.is_available()
 
-    def process_screenshots(self, history_screenshots: Optional[List[str]], run_id: str) -> List[str]:
-        """
-        Process screenshots from browser history and return list of screenshot URLs.
-
-        Args:
-            history_screenshots: List of base64-encoded screenshots from browser history
-            run_id: Unique run identifier
-
-        Returns:
-            List of screenshot URLs (GCS URLs or local paths)
-        """
-        if not self.agent_state.include_assets or not history_screenshots:
-            return self._create_empty_list(history_screenshots)
-
-        # Get the directory for screenshots (will create individual file paths as needed)
-        assets_dir = self.agent_state.file_session_run_dir(run_id)
-        screenshot_urls = []
-        for i, screenshot in enumerate(history_screenshots):
-            screenshot_url = self._process_single_screenshot(screenshot, i + 1, run_id, assets_dir)
-            screenshot_urls.append(screenshot_url)
-
-        return screenshot_urls
 
     def process_gif(self, gif_path: Path, run_id: str) -> Optional[str]:
         """
@@ -92,7 +70,7 @@ class AssetProcessor:
 
         return uploaded_urls
 
-    def _process_single_screenshot(self, screenshot: Optional[str], index: int, run_id: str, assets_dir: Path) -> str:
+    def process_screenshot(self, screenshot: str, filename: str, run_id: str, assets_dir: Path) -> str:
         """Process a single screenshot and return its URL"""
         if not screenshot:
             return ""
@@ -102,15 +80,13 @@ class AssetProcessor:
             if not screenshot_bytes:
                 return ""
 
-            screenshot_filename = f"screenshot_{index}.png"
-
             if self.use_gcs:
-                return self._upload_screenshot_to_gcs(screenshot_bytes, screenshot_filename, run_id, index)
+                return self._upload_screenshot_to_gcs(screenshot_bytes, filename, run_id)
             else:
-                return self._save_screenshot_locally(screenshot_bytes, screenshot_filename, run_id, assets_dir)
+                return self._save_screenshot_locally(screenshot_bytes, filename, run_id, assets_dir)
 
         except Exception as e:
-            logger.warning(f"Failed to process screenshot {index}: {e}")
+            logger.warning(f"Failed to process screenshot {filename}: {e}")
             return ""
 
     def _process_single_recording(self, video_file: Path) -> Optional[str]:
@@ -140,7 +116,7 @@ class AssetProcessor:
             logger.error(f"Error uploading video file {video_file}: {e}")
             return None
 
-    def _upload_screenshot_to_gcs(self, screenshot_bytes: bytes, filename: str, run_id: str, index: int) -> str:
+    def _upload_screenshot_to_gcs(self, screenshot_bytes: bytes, filename: str, run_id: str) -> str:
         """Upload screenshot to GCS and return GCS URL"""
         gcs_path = self.agent_state.gcs_screenshot_path(run_id, filename)
         gcs_url = self.gcs_client.upload_bytes(screenshot_bytes, gcs_path, "image/png")
@@ -149,7 +125,7 @@ class AssetProcessor:
             logger.info(f"Uploaded screenshot to GCS: {gcs_url}")
             return gcs_url
         else:
-            logger.error(f"Failed to upload screenshot {index} to GCS")
+            logger.error(f"Failed to upload screenshot {filename} to GCS")
             return ""
 
     def _save_screenshot_locally(self, screenshot_bytes: bytes, filename: str, run_id: str, assets_dir: Path) -> str:
@@ -191,10 +167,3 @@ class AssetProcessor:
         """Get local GIF URL when GCS is not configured or upload fails"""
         return self.agent_state.gcs_gif_path(run_id, "agent_run.gif")
 
-    def _create_empty_list(self, source_list: Optional[List]) -> List[str]:
-        """Create list of empty strings for when assets are disabled or unavailable"""
-        if source_list:
-            return [""] * len(source_list)
-        else:
-            # Return empty list - the caller will handle sizing
-            return []

@@ -193,7 +193,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                     urlVisited = event.urlVisited
                 }
                 if (event.hasScreenshotUrl()) {
-                    screenshotUrl = event.screenshotUrl
+                    screenshotUrl = context.gcsUrlSigner.signUrl(event.screenshotUrl)
                 }
                 if (event.hasThinking()) {
                     thinking = event.thinking

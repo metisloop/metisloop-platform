@@ -9,7 +9,7 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browser
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepStarted
 
-class ProcessBrowserAgentRunStep(private val nodeContext: NodeContext) :
+class NextBrowserAgentRunStep(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     private lateinit var eventIterator: Iterator<AgentEvent>
