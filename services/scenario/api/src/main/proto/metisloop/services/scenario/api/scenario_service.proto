@@ -20,6 +20,23 @@ service ScenarioService {
   rpc ListScenarioRuns(ListScenarioRunsRequest) returns (ListScenarioRunsResponse); // list past scenario runs with optional filtering
 
   rpc StreamScenarioRun(StreamScenarioRunRequest) returns (stream ScenarioRunEvent); // stream historical & real-time events of a scenario run by its run ID
+
+  rpc PreviewObjectives(PreviewObjectivesRequest) returns (PreviewObjectivesResponse);
+}
+
+message PreviewObjectivesRequest {
+  string scenario_name = 1;
+  string scenario_description = 2;
+}
+
+message PreviewObjectivesResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated PreviewObjective objectives = 2;
+
+  message PreviewObjective {
+    string goal = 2; // e.g., "A user tries to log in with valid credentials"
+    string assertion = 3; // e.g., "User should see the dashboard after logging in"
+  }
 }
 
 message ListScenariosRequest {

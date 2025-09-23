@@ -35,10 +35,8 @@ fun main() = testSafely { harness ->
         )
     println("Agent created with session id: $sessionId")
 
-    val steps = listOf(
-        "Search for the CEO of Microsoft.",
-        "Now find the university this person attended"
-    )
+    val steps =
+        listOf("Search for the CEO of Microsoft.", "Now find the university this person attended")
 
     steps.forEach {
         println("Starting step: $it")
