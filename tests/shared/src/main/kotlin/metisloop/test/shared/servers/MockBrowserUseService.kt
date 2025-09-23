@@ -52,28 +52,61 @@ private class MockAgentService(private val result: RunResultGenerator) :
         logger.info("Received stream run agent request for session: ${request.sessionId}")
         logger.info("Prompt: ${request.runPrompt}")
 
-        // Emit step started event
+        // Emit first step started event
         emit(
             agentEvent {
                 this.runStepStarted = agentRunStepStarted {
-                    this.taskDescription = "Executing step: ${request.runPrompt}"
+                    this.taskDescription = "Step 1: Initial navigation and analysis"
                 }
             }
         )
 
-        // Emit step completed event
+        kotlinx.coroutines.delay(100) // Small delay to simulate realistic timing
+
+        // Emit first step completed event
         emit(
             agentEvent {
                 this.runStepCompleted = agentRunStepCompleted {
                     this.urlVisited = "https://example.com"
-                    this.screenshotUrl = "https://example.com/screenshot.png"
-                    this.thinking = "Thinking about the next action and analyzing the current state"
-                    this.previousGoalEvaluation = "Previous goal completed successfully"
-                    this.memoryUpdate = "Context from previous steps"
-                    this.nextGoal = "Next step determined based on current context"
+                    this.screenshotUrl = "https://example.com/screenshot-step1.png"
+                    this.thinking =
+                        "Analyzing the page structure and identifying interactive elements"
+                    this.previousGoalEvaluation = "Successfully navigated to the target page"
+                    this.memoryUpdate = "Page loaded with login form visible"
+                    this.nextGoal = "Locate and interact with form elements"
                 }
             }
         )
+
+        kotlinx.coroutines.delay(100) // Small delay to simulate realistic timing
+
+        // Emit second step started event
+        emit(
+            agentEvent {
+                this.runStepStarted = agentRunStepStarted {
+                    this.taskDescription = "Step 2: Interacting with form elements"
+                }
+            }
+        )
+
+        kotlinx.coroutines.delay(100) // Small delay to simulate realistic timing
+
+        // Emit second step completed event
+        emit(
+            agentEvent {
+                this.runStepCompleted = agentRunStepCompleted {
+                    this.urlVisited = "https://example.com/dashboard"
+                    this.screenshotUrl = "https://example.com/screenshot-step2.png"
+                    this.thinking =
+                        "Successfully completed form interaction and reached target state"
+                    this.previousGoalEvaluation = "Form elements were successfully manipulated"
+                    this.memoryUpdate = "User action completed, objective achieved"
+                    this.nextGoal = "Task completed successfully"
+                }
+            }
+        )
+
+        kotlinx.coroutines.delay(50) // Small delay before completion
 
         // Emit completion event
         emit(agentEvent { this.runCompleted = result() })
