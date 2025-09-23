@@ -90,7 +90,7 @@ def create_streaming_step_callback(run_id: str, agent_state, gcs_client, event_q
     return streaming_step_callback
 
 
-async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]):
+async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser, Agent | None]]):
     """Streaming version of run_agent that yields AgentEvent messages"""
     logger.info(
         f"StreamRunAgent method called for session_id={request.session_id} with run_prompt='{request.run_prompt}'")
@@ -112,7 +112,7 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
             )
             return
 
-        agent_state, agent_browser = agent_tuple
+        agent_state, agent_browser, existing_agent = agent_tuple
         browser = agent_browser.get_browser()
 
         if not browser:
@@ -147,50 +147,66 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
         # Create event queue for streaming
         event_queue = asyncio.Queue()
 
-        # Create agent for this specific step
-        agent_kwargs = {
-            "task": request.run_prompt,
-            "exclude_actions": ['search_google'],
-            "llm": agent_state.llm,
-            "browser": browser,
-            "injected_agent_state": None,
-            "use_vision": True,
-            "cloud_sync": None,
-            "generate_gif": str(agent_state.file_gif_path(run_id, "agent_run.gif")) if agent_state.include_assets else False,
-            "flash_mode": False
-        }
-
-        # Add structured output schema if provided
-        if request.HasField('result_json_schema'):
-            from google.protobuf.json_format import MessageToDict
-            schema_dict = MessageToDict(request.result_json_schema)
-            logger.info(f"Received JSON schema: {schema_dict}")
-            try:
-                output_model = create_model(schema_dict)
-                agent_kwargs["output_model_schema"] = output_model
-                logger.info(f"Created Pydantic model for structured output: {output_model}")
-            except Exception as e:
-                logger.warning(f"Failed to create structured output model: {e}, using schema_dict directly")
-                agent_kwargs["output_model_schema"] = schema_dict
-
-        # Add system prompt customization if available
-        if agent_state.extend_system_prompt:
-            agent_kwargs["extend_system_message"] = agent_state.extend_system_prompt
-
-        # Add sensitive data if available
-        if agent_state.sensitive_data:
-            agent_kwargs["sensitive_data"] = agent_state.sensitive_data
-
         # Send notification to Slack that agent is running
         slack = SlackClient()
         slack.send_notification("Agent Running", ":robot_face:")
 
         # Add streaming step callback hook for real-time event emission
         streaming_callback = create_streaming_step_callback(run_id, agent_state, gcs_client, event_queue)
-        agent_kwargs["register_new_step_callback"] = streaming_callback
 
-        # Create and run agent for this step
-        agent = Agent(**agent_kwargs)
+        # Check if agent already exists for this session
+        if existing_agent is not None:
+            # Reuse existing agent and add new task
+            agent = existing_agent
+            agent.add_new_task(request.run_prompt)
+
+            # Update callback for this run
+            agent.register_new_step_callback = streaming_callback
+
+            logger.info(f"Reusing existing agent for session {session_id}, added new task: '{request.run_prompt}'")
+        else:
+            # Create agent for this specific step
+            agent_kwargs = {
+                "task": request.run_prompt,
+                "exclude_actions": ['search_google'],
+                "llm": agent_state.llm,
+                "browser": browser,
+                "injected_agent_state": None,
+                "use_vision": True,
+                "cloud_sync": None,
+                "generate_gif": str(agent_state.file_gif_path(run_id, "agent_run.gif")) if agent_state.include_assets else False,
+                "flash_mode": False
+            }
+
+            # Add structured output schema if provided
+            if request.HasField('result_json_schema'):
+                from google.protobuf.json_format import MessageToDict
+                schema_dict = MessageToDict(request.result_json_schema)
+                logger.info(f"Received JSON schema: {schema_dict}")
+                try:
+                    output_model = create_model(schema_dict)
+                    agent_kwargs["output_model_schema"] = output_model
+                    logger.info(f"Created Pydantic model for structured output: {output_model}")
+                except Exception as e:
+                    logger.warning(f"Failed to create structured output model: {e}, using schema_dict directly")
+                    agent_kwargs["output_model_schema"] = schema_dict
+
+            # Add system prompt customization if available
+            if agent_state.extend_system_prompt:
+                agent_kwargs["extend_system_message"] = agent_state.extend_system_prompt
+
+            # Add sensitive data if available
+            if agent_state.sensitive_data:
+                agent_kwargs["sensitive_data"] = agent_state.sensitive_data
+
+            # Add streaming step callback hook for real-time event emission
+            agent_kwargs["register_new_step_callback"] = streaming_callback
+
+            # Create and run agent for this step
+            agent = Agent(**agent_kwargs)
+
+            # Store the new agent in the session state
+            agent_states[session_id] = (agent_state, agent_browser, agent)
         logger.info(f"Running agent for step {agent_state.step_counter}: '{request.run_prompt}' with max_steps={agent_state.max_run_steps}")
 
         # Print start of execution marker
