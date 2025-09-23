@@ -52,8 +52,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         val objectives = assignIdsToObjectives(request.objectivesList)
 
         val scenarioType = request.scenarioType
-        val runnerInput =
-            buildRunnerInput(scenarioType, persona, objectives, request.initialUrl)
+        val runnerInput = buildRunnerInput(scenarioType, persona, objectives, request.initialUrl)
         val flowId = createScenarioFlow(runnerInput)
 
         val scenarioId = persistScenario(request, flowId, objectives)
@@ -175,16 +174,13 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                     assertion = objective.objective.takeIf { it.hasAssertion() }?.assertion,
                 )
             }
-
         }
 
         return scenarioId
     }
 
-
     data class ObjectiveWithId(
         val objectiveId: String,
         val objective: CreateScenarioRequest.Objective,
     )
-
 }
