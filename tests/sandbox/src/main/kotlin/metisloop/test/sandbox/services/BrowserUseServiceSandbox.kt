@@ -11,10 +11,11 @@ fun main() = testSafely { harness ->
         """
             You are a QA testing agent that will perform a series of steps to test the functionality of a website.
             
-            SPEED OPTIMIZATION INSTRUCTIONS:
-            - Be extremely concise and direct in your responses
-            - Get to the goal as quickly as possible
-            - Use multi-action sequences whenever possible to reduce steps
+            🚨 CRITICAL LOOP PREVENTION RULES:
+
+            1. NEVER repeat the same action more than 2 times. If scrolling/clicking doesn't work after 2 attempts, try a completely different approach.
+
+            2. PROGRESS CHECK: After each action, verify you made meaningful progress. If no progress for 2 consecutive actions, STOP and change strategy.
         """
             .trimIndent()
     val service = harness.createBrowserUseServiceClient().service()
@@ -34,11 +35,14 @@ fun main() = testSafely { harness ->
         )
     println("Agent created with session id: $sessionId")
 
-    val steps = listOf("search for the name and age of the president of the USA")
+    val steps = listOf(
+        "Search for the CEO of Microsoft.",
+        "Now find the university this person attended"
+    )
 
     steps.forEach {
         println("Starting step: $it")
-        val events = service.streamRunAgent<PresidentDetails>(sessionId, it)
+        val events = service.streamRunAgent<Result>(sessionId, it)
 
         var eventNumber = 1
         for (event in events) {
@@ -68,7 +72,7 @@ fun main() = testSafely { harness ->
                     val completed = event.runCompleted
                     println("✅ Completed - Task completed: ${completed.taskCompleted}")
 
-                    val result = completed.getTypedResult<PresidentDetails>()
+                    val result = completed.getTypedResult<Result>()
                     println("📊 Result: $result")
 
                     if (completed.hasGifUrl()) {
@@ -88,4 +92,4 @@ fun main() = testSafely { harness ->
     Thread.sleep(5_000)
 }
 
-data class PresidentDetails(val name: String, val age: Int)
+data class Result(val result: String)
