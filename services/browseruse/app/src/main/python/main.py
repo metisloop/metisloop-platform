@@ -7,6 +7,7 @@ import grpc
 from dotenv import load_dotenv
 from grpc_reflection.v1alpha import reflection
 
+from browser_use import Agent
 from agent.agent_state import AgentState
 from agent.agent_browser import AgentBrowser
 from agent.start_agent import start_agent
@@ -25,8 +26,8 @@ load_dotenv()
 
 class AgentService(pb2_grpc.AgentServiceServicer):
     def __init__(self):
-        # Map of session ID to (AgentState, AgentBrowser) tuple
-        self._agent_states: dict[str, tuple[AgentState, AgentBrowser]] = {}
+        # Map of session ID to (AgentState, AgentBrowser, Agent | None) tuple
+        self._agent_states: dict[str, tuple[AgentState, AgentBrowser, Agent | None]] = {}
         logger.info("AgentService initialized")
 
     async def StartAgent(self, request: pb2.StartAgentRequest, context) -> pb2.StartAgentResponse:
@@ -127,7 +128,7 @@ async def serve():
     finally:
         # Clean up any remaining agent states on shutdown
         logger.info("Server shutting down, cleaning up agent states...")
-        for session_id, (agent_state, agent_browser) in agent_service._agent_states.items():
+        for session_id, (agent_state, agent_browser, agent) in agent_service._agent_states.items():
             try:
                 await agent_browser.stop_browser()
                 logger.info(f"Cleaned up agent state: {session_id}")
