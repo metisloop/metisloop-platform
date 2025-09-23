@@ -40,20 +40,29 @@ fun main() = testSafely { harness ->
         println("Starting step: $it")
         val events = service.streamRunAgent<PresidentDetails>(sessionId, it)
 
+        var eventNumber = 1
         for (event in events) {
             when {
                 event.hasRunProgress() -> {
+                    println("=== Event #$eventNumber ===")
                     val progress = event.runProgress
-                    println("🔄 Progress - URL: ${progress.urlVisited}")
+                    println("🌐 URL Visited: ${progress.urlVisited}")
+                    if (progress.screenshotUrl.isNotEmpty()) {
+                        println("📸 Screenshot URL: ${progress.screenshotUrl}")
+                    }
                     if (progress.thinking.isNotEmpty()) {
                         println("💭 Thinking: ${progress.thinking}")
+                    }
+                    if (progress.previousGoalEvaluation.isNotEmpty()) {
+                        println("📝 Previous Goal Evaluation: ${progress.previousGoalEvaluation}")
+                    }
+                    if (progress.memoryUpdate.isNotEmpty()) {
+                        println("🧠 Memory Update: ${progress.memoryUpdate}")
                     }
                     if (progress.nextGoal.isNotEmpty()) {
                         println("🎯 Next Goal: ${progress.nextGoal}")
                     }
-                    if (progress.urlVisited.isNotEmpty()) {
-                        println("Visited Url: ${progress.urlVisited}")
-                    }
+                    eventNumber++
                 }
                 event.hasRunCompleted() -> {
                     val completed = event.runCompleted
