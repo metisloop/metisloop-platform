@@ -6,13 +6,12 @@ from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 logger = logging.getLogger(__name__)
 
 
-async def print_agent_state(agent, step_type: str) -> dict:
+async def extract_step_state(agent) -> dict:
     """
-    Print the current agent state with clear step type indicators.
+    Extract the current agent state data.
 
     Args:
         agent: The agent instance
-        step_type: Either "STARTED" or "ENDED" for clear identification
 
     Returns:
         Dictionary of extracted agent state data
@@ -47,10 +46,43 @@ async def print_agent_state(agent, step_type: str) -> dict:
             memory_update = getattr(latest_thought, 'memory', '') or ""
             next_goal = getattr(latest_thought, 'next_goal', '') or ""
 
+        # Return extracted data
+        return {
+            "step": step,
+            "task": agent.task,
+            "current_url": current_url,
+            "thinking": thinking,
+            "previous_goal_evaluation": previous_goal_evaluation,
+            "memory_update": memory_update,
+            "next_goal": next_goal
+        }
+
+    except Exception as e:
+        logger.warning(f"Failed to extract agent state: {e}")
+        return {}
+
+
+def print_agent_state(step_state: dict, step_type: str) -> None:
+    """
+    Print the agent state with clear step type indicators.
+
+    Args:
+        step_state: Dictionary containing extracted agent state data
+        step_type: Either "STARTED" or "ENDED" for clear identification
+    """
+    try:
+        step = step_state.get("step", 0)
+        task = step_state.get("task", "")
+        current_url = step_state.get("current_url", "")
+        thinking = step_state.get("thinking", "")
+        previous_goal_evaluation = step_state.get("previous_goal_evaluation", "")
+        next_goal = step_state.get("next_goal", "")
+        memory_update = step_state.get("memory_update", "")
+
         # Print agent state with step type indicator
         step_icon = "🚀" if step_type == "STARTED" else "🏁"
         print(f"\n{step_icon} [AGENT STEP {step} - {step_type}] Agent State:")
-        print(f"   📋 Task: {agent.task}")
+        print(f"   📋 Task: {task}")
 
         if current_url:
             print(f"   🔗 Current URL: {current_url}")
@@ -65,36 +97,27 @@ async def print_agent_state(agent, step_type: str) -> dict:
 
         print("   " + "="*60)
 
-        # Return extracted data for potential reuse
-        return {
-            "step": step,
-            "task": agent.task,
-            "current_url": current_url,
-            "thinking": thinking,
-            "previous_goal_evaluation": previous_goal_evaluation,
-            "memory_update": memory_update,
-            "next_goal": next_goal
-        }
-
     except Exception as e:
         logger.warning(f"Failed to print agent state for step {step_type}: {e}")
-        return {}
 
 
 def create_step_ended_hook(run_id: str, agent_state, gcs_client, event_queue):
     """Create a step end hook that emits streaming events"""
     async def step_ended_hook(agent) -> None:
         try:
-            # Print agent state using the common function
-            agent_data = await print_agent_state(agent, "ENDED")
+            # Extract agent state data
+            step_state = await extract_step_state(agent)
+
+            # Print agent state
+            print_agent_state(step_state, "ENDED")
 
             # Extract data for event creation
-            current_url = agent_data.get("current_url", "")
-            thinking = agent_data.get("thinking", "")
-            previous_goal_evaluation = agent_data.get("previous_goal_evaluation", "")
-            memory_update = agent_data.get("memory_update", "")
-            next_goal = agent_data.get("next_goal", "")
-            step = agent_data.get("step", 0)
+            current_url = step_state.get("current_url", "")
+            thinking = step_state.get("thinking", "")
+            previous_goal_evaluation = step_state.get("previous_goal_evaluation", "")
+            memory_update = step_state.get("memory_update", "")
+            next_goal = step_state.get("next_goal", "")
+            step = step_state.get("step", 0)
 
             # Process screenshot for this step
             asset_processor = AssetProcessor(agent_state, gcs_client)
@@ -137,8 +160,11 @@ def create_step_started_hook(event_queue):
     """Create a step start hook that emits AgentRunStepStarted events"""
     async def step_started_hook(agent):
         try:
-            # Print agent state using the common function
-            await print_agent_state(agent, "STARTED")
+            # Extract agent state data
+            step_state = await extract_step_state(agent)
+
+            # Print agent state
+            print_agent_state(step_state, "STARTED")
 
             # Create step started event
             step_started_event = pb2.AgentEvent(

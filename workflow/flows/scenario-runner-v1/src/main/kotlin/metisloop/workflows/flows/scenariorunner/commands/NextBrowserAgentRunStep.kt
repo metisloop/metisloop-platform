@@ -55,15 +55,13 @@ class NextBrowserAgentRunStep(private val nodeContext: NodeContext) :
                 val stepNumber = aggregate.progressState.currentStepIndex + 1
                 val obj = aggregate.getCurrentObjective()
 
-                logInfo("Agent step started: ${step.taskDescription}")
+                logInfo("Agent step started for objective: ${obj?.goal}")
 
                 listOf(
                     scenarioRunnerEvent {
                         stepStarted = objectiveStepStarted {
                             objectiveId = obj?.id.orEmpty()
                             this.stepNumber = stepNumber
-                            currentUrl = "" // Filled by agent later
-                            taskDescription = step.taskDescription.orEmpty()
                         }
                     }
                 )

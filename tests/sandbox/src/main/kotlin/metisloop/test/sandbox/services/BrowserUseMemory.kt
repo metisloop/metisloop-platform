@@ -49,7 +49,7 @@ fun main() = testSafely { harness ->
                     eventNumber++
                     println("=== Event STARTED #$eventNumber ===")
                     val stepStarted = event.runStepStarted
-                    println("📝 Task Description: ${stepStarted.taskDescription}")
+                    println("🚀 Step started")
                 }
 
                 event.hasRunStepCompleted() -> {
