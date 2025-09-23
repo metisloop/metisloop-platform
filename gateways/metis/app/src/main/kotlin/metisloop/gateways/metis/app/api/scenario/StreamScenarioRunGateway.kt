@@ -2,14 +2,12 @@ package metisloop.gateways.metis.app.api.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.ScenarioRunEventKt.StepExecutedKt.assets
 import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveCompleted
 import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStarted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStepCompleted
+import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStepStarted
 import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunCompleted
 import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunStarted
-import metisloop.gateways.metis.api.ScenarioRunEventKt.stepExecuted
-import metisloop.gateways.metis.api.ScenarioRunEventKt.stepGenerated
-import metisloop.gateways.metis.api.ScenarioRunEventKt.stepStarted
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.scenarioRunEvent
 import metisloop.gateways.metis.app.MetisConst
@@ -58,14 +56,11 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
                                 ScenarioRunEvent.EventCase.OBJECTIVE_COMPLETED -> {
                                     asGatewayEvent(serviceEvent.objectiveCompleted)
                                 }
-                                ScenarioRunEvent.EventCase.STEP_GENERATED -> {
-                                    asGatewayEvent(serviceEvent.stepGenerated)
+                                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_STARTED -> {
+                                    asGatewayEvent(serviceEvent.objectiveStepStarted)
                                 }
-                                ScenarioRunEvent.EventCase.STEP_STARTED -> {
-                                    asGatewayEvent(serviceEvent.stepStarted)
-                                }
-                                ScenarioRunEvent.EventCase.STEP_EXECUTED -> {
-                                    asGatewayEvent(serviceEvent.stepExecuted)
+                                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_EXECUTED -> {
+                                    asGatewayEvent(serviceEvent.objectiveStepExecuted)
                                 }
                                 ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
                                     asGatewayEvent(serviceEvent.scenarioRunCompleted)
@@ -131,42 +126,42 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
         }
     }
 
-    fun asGatewayEvent(event: ScenarioRunEvent.StepStarted) = scenarioRunEvent {
-        this.stepStarted = stepStarted {
-            stepId = event.stepId
+    fun asGatewayEvent(event: ScenarioRunEvent.ObjectiveStepStarted) = scenarioRunEvent {
+        this.objectiveStepStarted = objectiveStepStarted {
             objectiveId = event.objectiveId
             stepNumber = event.stepNumber
+            taskDescription = event.taskDescription
             startedAt = event.startedAt
         }
     }
 
-    fun asGatewayEvent(event: ScenarioRunEvent.StepGenerated) = scenarioRunEvent {
-        this.stepGenerated = stepGenerated {
-            stepId = event.stepId
+    fun asGatewayEvent(event: ScenarioRunEvent.ObjectiveStepCompleted) = scenarioRunEvent {
+        this.objectiveStepExecuted = objectiveStepCompleted {
             objectiveId = event.objectiveId
             stepNumber = event.stepNumber
-            description = event.description
-            generatedAt = event.generatedAt
-        }
-    }
-
-    fun asGatewayEvent(event: ScenarioRunEvent.StepExecuted) = scenarioRunEvent {
-        this.stepExecuted = stepExecuted {
-            stepId = event.stepId
-            objectiveId = event.objectiveId
-            stepNumber = event.stepNumber
-            description = event.description
             successful = event.successful
             if (event.hasErrorMessage()) {
                 errorMessage = event.errorMessage
             }
-            executedAt = event.executedAt
-            assets = assets {
-                val serviceAssets = event.assets
-                screenshotUrls.addAll(serviceAssets.screenshotUrlsList)
-                htmlSnapshotUrl = serviceAssets.htmlSnapshotUrl
-                recordingUrl = serviceAssets.recordingUrl
+            if (event.hasUrlVisited()) {
+                urlVisited = event.urlVisited
             }
+            if (event.hasScreenshotUrl()) {
+                screenshotUrl = event.screenshotUrl
+            }
+            if (event.hasThinking()) {
+                thinking = event.thinking
+            }
+            if (event.hasPreviousGoalEvaluation()) {
+                previousGoalEvaluation = event.previousGoalEvaluation
+            }
+            if (event.hasMemoryUpdate()) {
+                memoryUpdate = event.memoryUpdate
+            }
+            if (event.hasNextGoal()) {
+                nextGoal = event.nextGoal
+            }
+            completedAt = event.completedAt
         }
     }
 
