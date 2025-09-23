@@ -40,9 +40,11 @@ fun main() = testSafely { harness ->
         println("Starting step: $it")
         val events = service.streamRunAgent<PresidentDetails>(sessionId, it)
 
+        var eventNumber = 1
         for (event in events) {
             when {
                 event.hasRunProgress() -> {
+                    println("=== Event #$eventNumber ===")
                     val progress = event.runProgress
                     println("🌐 URL Visited: ${progress.urlVisited}")
                     if (progress.screenshotUrl.isNotEmpty()) {
@@ -60,6 +62,7 @@ fun main() = testSafely { harness ->
                     if (progress.nextGoal.isNotEmpty()) {
                         println("🎯 Next Goal: ${progress.nextGoal}")
                     }
+                    eventNumber++
                 }
                 event.hasRunCompleted() -> {
                     val completed = event.runCompleted
