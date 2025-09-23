@@ -59,7 +59,7 @@ class BrowserUseService(
 
     inline fun <reified T : Any> runAgent(sessionId: String, runPrompt: String): AgentRunResult<T> {
         val eventStream = streamRunAgent<T>(sessionId, runPrompt)
-        val progressEvents = mutableListOf<AgentEvent.AgentRunProgress>()
+        val progressEvents = mutableListOf<AgentEvent.AgentRunStepCompleted>()
         var taskCompleted = false
         val runId = ""
         var result: T? = null
@@ -68,8 +68,8 @@ class BrowserUseService(
         // Collect events from the stream
         for (event in eventStream) {
             when {
-                event.hasRunProgress() -> {
-                    progressEvents.add(event.runProgress)
+                event.hasRunStepCompleted() -> {
+                    progressEvents.add(event.runStepCompleted)
                 }
                 event.hasRunCompleted() -> {
                     taskCompleted = event.runCompleted.taskCompleted
@@ -131,7 +131,7 @@ class BrowserUseService(
     data class AgentRunResult<T>(
         val taskCompleted: Boolean,
         val runId: String,
-        val progressEvents: List<AgentEvent.AgentRunProgress>,
+        val progressEvents: List<AgentEvent.AgentRunStepCompleted>,
         val result: T?,
         val gifUrl: String? = null,
     )

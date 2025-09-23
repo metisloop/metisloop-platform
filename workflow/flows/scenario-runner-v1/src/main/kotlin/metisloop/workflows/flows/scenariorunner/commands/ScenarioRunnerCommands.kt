@@ -9,16 +9,6 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
 
     fun startObjective() = StartObjective()
 
-    fun generateExploratorySteps() = GenerateExploratorySteps(nodeContext)
-
-    fun publishRegressionSteps() = PublishRegressionSteps()
-
-    fun startStep() = StartStep()
-
-    fun runBrowserAgent() = RunBrowserAgent(nodeContext)
-
-    fun completeStep() = CompleteStep()
-
     fun completeObjective() = CompleteObjective()
 
     fun stopBrowserAgent() = StopBrowserSession(nodeContext)
@@ -26,4 +16,8 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     fun finishScenarioRunner() = FinishScenarioRunner()
 
     fun handleScenarioError() = HandleScenarioError()
+
+    fun initiateBrowserAgentRun() = InitiateBrowserAgentRun()
+
+    fun processBrowserAgentRunStep() = ProcessBrowserAgentRunStep(nodeContext)
 }

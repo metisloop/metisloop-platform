@@ -12,6 +12,7 @@ from json_schema_to_pydantic import create_model
 
 from .agent_state import AgentState
 from .agent_browser import AgentBrowser
+from .agent_hooks import create_streaming_step_callback, create_step_started_hook
 from util.asset_processor import AssetProcessor
 from util.slack_client import SlackClient
 from util.gcs_client import GCSClient
@@ -19,75 +20,6 @@ from metisloop.services.browseruse.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
 
 logger = logging.getLogger(__name__)
-
-
-def on_step_callback(browser_state, agent_output, step: int) -> None:
-    """Hook function called at each step to print agent thoughts"""
-    print(f"\n🧠 [AGENT STEP {step}] Thoughts:")
-
-    # Print agent thoughts
-    if agent_output.thinking:
-        print(f"   💭 Thinking: {agent_output.thinking}")
-
-    if agent_output.evaluation_previous_goal:
-        print(f"   📊 Evaluation: {agent_output.evaluation_previous_goal}")
-
-    if agent_output.next_goal:
-        print(f"   🎯 Next Goal: {agent_output.next_goal}")
-
-    if agent_output.memory:
-        print(f"   📝 Memory: {agent_output.memory}")
-
-    # Print actions if any
-    if agent_output.action:
-        print(f"   🎬 Actions:")
-        for i, action in enumerate(agent_output.action, 1):
-            action_dict = action.model_dump(exclude_none=True)
-            action_name = list(action_dict.keys())[0] if action_dict else "unknown"
-            action_params = action_dict.get(action_name, {})
-            print(f"      {i}. {action_name}: {action_params}")
-
-    # Print current URL from browser state
-    if browser_state.url:
-        print(f"   🔗 Current URL: {browser_state.url}")
-
-    print("   " + "="*60)
-
-
-def create_streaming_step_callback(run_id: str, agent_state, gcs_client, event_queue):
-    """Create a step callback that emits streaming events"""
-    def streaming_step_callback(browser_state, agent_output, step: int) -> None:
-        # Print thoughts as before
-        on_step_callback(browser_state, agent_output, step)
-
-        # Create and queue AgentRunProgress event
-        try:
-            # Process screenshot for this step
-            asset_processor = AssetProcessor(agent_state, gcs_client)
-            screenshot_url = ""
-            if browser_state.screenshot:
-                screenshot_urls = asset_processor.process_screenshots([browser_state.screenshot], run_id)
-                screenshot_url = screenshot_urls[0] if screenshot_urls else ""
-
-            # Create progress event
-            progress_event = pb2.AgentEvent(
-                run_progress=pb2.AgentEvent.AgentRunProgress(
-                    url_visited=browser_state.url or "",
-                    screenshot_url=screenshot_url,
-                    thinking=agent_output.thinking,
-                    previous_goal_evaluation=agent_output.evaluation_previous_goal or "",
-                    memory_update=agent_output.memory or "",
-                    next_goal=agent_output.next_goal or ""
-                )
-            )
-
-            # Queue the event for streaming
-            event_queue.put_nowait(progress_event)
-
-        except Exception as e:
-            logger.warning(f"Failed to create progress event for step {step}: {e}")
-
-    return streaming_step_callback
 
 
 async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser, Agent | None]]):
@@ -154,6 +86,9 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
         # Add streaming step callback hook for real-time event emission
         streaming_callback = create_streaming_step_callback(run_id, agent_state, gcs_client, event_queue)
 
+        # Create step started hook for lifecycle events
+        step_started_hook = create_step_started_hook(event_queue)
+
         # Check if agent already exists for this session
         if existing_agent is not None:
             # Reuse existing agent and add new task
@@ -218,7 +153,7 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
 
         # Create task for agent execution
         async def run_agent_task():
-            return await agent.run(max_steps=agent_state.max_run_steps)
+            return await agent.run(max_steps=agent_state.max_run_steps, on_step_start=step_started_hook)
 
         # Start agent execution
         agent_task = asyncio.create_task(run_agent_task())

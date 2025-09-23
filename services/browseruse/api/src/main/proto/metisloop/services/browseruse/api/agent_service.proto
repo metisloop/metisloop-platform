@@ -51,12 +51,17 @@ message RunAgentRequest {
 
 message AgentEvent {
   oneof run_event {
-    AgentRunProgress run_progress = 1;
-    AgentRunCompleted run_completed = 2;
-    AgentRunFailed run_failed = 3;
+    AgentRunStepStarted run_step_started = 1;
+    AgentRunStepCompleted run_step_completed = 2;
+    AgentRunCompleted run_completed = 3;
+    AgentRunFailed run_failed = 4;
   }
 
-  message AgentRunProgress {
+  message AgentRunStepStarted {
+    optional string task_description = 2;
+  }
+
+  message AgentRunStepCompleted {
     optional string url_visited = 1;
     optional string screenshot_url = 2;
     optional string thinking = 3;
@@ -78,7 +83,6 @@ message AgentEvent {
     metisloop.shared.api.ResponseStatus status = 1;
   }
 }
-
 
 message StopAgentRequest {
   string session_id = 1;

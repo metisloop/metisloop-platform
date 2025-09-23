@@ -1,4 +1,4 @@
-package metisloop.workflows.flows.scenariorunner.domain
+package metisloop.workflows.flows.scenariorunner
 
 import metisloop.shared.lib.ext.unpack
 import metisloop.shared.proto.ProtoBytes
@@ -6,7 +6,7 @@ import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.*
 
-class ScenarioRunnerDomain :
+class ScenarioRunnerFlowDomain :
     FlowDomain<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
 
     override fun workflowName() = FlowName.SCENARIO_RUNNER_V1
@@ -25,64 +25,20 @@ class ScenarioRunnerDomain :
         event: ScenarioRunnerEvent,
     ): ScenarioRunnerAggregate {
         return when {
-            event.hasRegressionScenarioStarted() ->
-                apply(aggregate, event.regressionScenarioStarted)
             event.hasExploratoryScenarioStarted() ->
                 apply(aggregate, event.exploratoryScenarioStarted)
             event.hasObjectiveStarted() -> apply(aggregate, event.objectiveStarted)
-            event.hasStepPrepared() -> apply(aggregate, event.stepPrepared)
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
             event.hasBrowserAgentStarted() -> apply(aggregate, event.browserAgentStarted)
+            event.hasAgentRunStarted() -> apply(aggregate, event.agentRunStarted)
+            event.hasAgentRunCompleted() -> apply(aggregate, event.agentRunCompleted)
             event.hasBrowserAgentStopped() -> apply(aggregate, event.browserAgentStopped)
-            event.hasBrowserAgentRunCompleted() -> apply(aggregate, event.browserAgentRunCompleted)
             event.hasScenarioCompleted() -> apply(aggregate, event.scenarioCompleted)
+            event.hasScenarioFailed() -> apply(aggregate, event.scenarioFailed)
             else -> aggregate
         }
-    }
-
-    private fun apply(
-        aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.RegressionScenarioStarted,
-    ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
-        this.inputs =
-            ScenarioRunnerAggregateKt.scenarioInputs {
-                this.type =
-                    ScenarioRunnerAggregate.ScenarioInputs.ScenarioType.SCENARIO_TYPE_REGRESSION
-                event.objectivesList.forEach { eventObj ->
-                    this.objectives.add(
-                        ScenarioRunnerAggregateKt.ScenarioInputsKt.objective {
-                            this.id = eventObj.id
-                            this.goal = eventObj.goal
-                            this.assertion = eventObj.assertion
-                            eventObj.stepsList.forEach { step ->
-                                this.steps.add(
-                                    ScenarioRunnerAggregateKt.ScenarioInputsKt.ObjectiveKt
-                                        .inputStep {
-                                            this.id = step.id
-                                            this.name = step.name
-                                            this.description = step.description
-                                            this.stepNumber = step.stepNumber
-                                        }
-                                )
-                            }
-                        }
-                    )
-                }
-                this.persona =
-                    ScenarioRunnerAggregateKt.ScenarioInputsKt.persona {
-                        this.description = event.persona.description
-                        this.traits.addAll(event.persona.traitsList)
-                    }
-                this.initialUrl = event.initialUrl
-            }
-        this.progressState =
-            ScenarioRunnerAggregateKt.progressState {
-                this.currentObjectiveIndex = 0
-                this.runnerComplete = false
-                this.currentStepIndex = 0
-            }
     }
 
     private fun apply(
@@ -91,15 +47,12 @@ class ScenarioRunnerDomain :
     ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
         this.inputs =
             ScenarioRunnerAggregateKt.scenarioInputs {
-                this.type =
-                    ScenarioRunnerAggregate.ScenarioInputs.ScenarioType.SCENARIO_TYPE_EXPLORATORY
                 event.objectivesList.forEach { eventObj ->
                     this.objectives.add(
                         ScenarioRunnerAggregateKt.ScenarioInputsKt.objective {
                             this.id = eventObj.id
                             this.goal = eventObj.goal
                             this.assertion = eventObj.assertion
-                            // No steps for exploratory - they will be prepared later
                         }
                     )
                 }
@@ -115,6 +68,7 @@ class ScenarioRunnerDomain :
                 this.currentObjectiveIndex = 0
                 this.runnerComplete = false
                 this.currentStepIndex = 0
+                this.agentRunning = false
             }
     }
 
@@ -125,38 +79,12 @@ class ScenarioRunnerDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.StepPrepared,
-    ): ScenarioRunnerAggregate =
-        aggregate.copy {
-            // Add the prepared step to the prepared_steps collection
-            val currentPreparedSteps =
-                if (aggregate.hasPreparedSteps()) {
-                    aggregate.preparedSteps.stepsList.toMutableList()
-                } else {
-                    mutableListOf()
-                }
-
-            currentPreparedSteps.add(
-                ScenarioRunnerAggregateKt.PreparedStepsKt.preparedStep {
-                    this.id = event.generatedStep.id
-                    this.name = event.generatedStep.name
-                    this.description = event.generatedStep.description
-                    this.stepNumber = event.stepNumber
-                }
-            )
-
-            this.preparedSteps =
-                ScenarioRunnerAggregateKt.preparedSteps { this.steps.addAll(currentPreparedSteps) }
-        }
+        event: ScenarioRunnerEvent.ObjectiveStepStarted,
+    ): ScenarioRunnerAggregate = aggregate // No state changes needed for ObjectiveStepStarted
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.StepStarted,
-    ): ScenarioRunnerAggregate = aggregate // No state changes needed for StepStarted
-
-    private fun apply(
-        aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.StepCompleted,
+        event: ScenarioRunnerEvent.ObjectiveStepCompleted,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             // Update progress state to move to next step
@@ -188,10 +116,8 @@ class ScenarioRunnerDomain :
                 aggregate.progressState.copy {
                     this.currentObjectiveIndex = aggregate.progressState.currentObjectiveIndex + 1
                     this.currentStepIndex = 0
+                    this.agentRunning = false
                 }
-
-            // Clear prepared steps for next objective
-            this.clearPreparedSteps()
         }
 
     private fun apply(
@@ -225,31 +151,26 @@ class ScenarioRunnerDomain :
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             // Update progress state with browser execution results
+            this.progressState = aggregate.progressState.copy { this.agentRunning = false }
+        }
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.BrowserAgentRunStarted,
+    ): ScenarioRunnerAggregate =
+        aggregate.copy {
+            this.progressState = aggregate.progressState.copy { this.agentRunning = true }
+        }
+
+    private fun apply(
+        aggregate: ScenarioRunnerAggregate,
+        event: ScenarioRunnerEvent.ScenarioFailed,
+    ): ScenarioRunnerAggregate =
+        aggregate.copy {
             this.progressState =
                 aggregate.progressState.copy {
-                    this.lastBrowserRunId = event.runId
-                    this.lastTaskCompleted = event.taskCompleted
-                }
-
-            // Store browser execution results
-            this.lastBrowserAgentResult =
-                ScenarioRunnerAggregateKt.browserAgentResult {
-                    this.browserStepHistory.addAll(
-                        event.browserHistoryList.map { step ->
-                            ScenarioRunnerAggregateKt.BrowserAgentResultKt.browserAgentStep {
-                                this.urlVisited = step.urlVisited
-                                this.thought = step.thought
-                                this.memory = step.memory
-                                this.action = step.action
-                                if (step.hasScreenshotUrl()) {
-                                    this.screenshotUrl = step.screenshotUrl
-                                }
-                            }
-                        }
-                    )
-                    if (event.hasGifUrl()) {
-                        this.lastGifUrl = event.gifUrl
-                    }
+                    this.runnerComplete = true
+                    this.agentRunning = false
                 }
         }
 }

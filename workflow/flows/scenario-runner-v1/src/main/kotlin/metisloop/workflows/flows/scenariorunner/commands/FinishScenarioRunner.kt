@@ -18,9 +18,6 @@ class FinishScenarioRunner : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioR
         val totalSteps = aggregate.lastObjectiveResult?.totalStepsForObjective ?: 0
         val passedSteps = aggregate.lastObjectiveResult?.stepsList?.count { it.passed } ?: 0
 
-        // Simulation is successful if more than 50% of objectives passed
-        val runnerSuccessful = passedObjectives > (totalObjectives / 2)
-
         add(
             scenarioRunnerEvent {
                 this.scenarioCompleted = scenarioCompleted {
@@ -28,7 +25,6 @@ class FinishScenarioRunner : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioR
                     this.passedObjectives = passedObjectives
                     this.totalSteps = totalSteps
                     this.passedSteps = passedSteps
-                    this.runnerSuccessful = runnerSuccessful
                 }
             }
         )

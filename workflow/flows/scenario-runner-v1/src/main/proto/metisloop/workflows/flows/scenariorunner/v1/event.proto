@@ -8,64 +8,49 @@ option java_multiple_files = true;
 
 message ScenarioRunnerEvent {
   oneof event {
-    RegressionScenarioStarted regression_scenario_started = 1;
+    // Scenario events
     ExploratoryScenarioStarted exploratory_scenario_started = 2;
-    ObjectiveStarted objective_started = 3;
-    StepPrepared step_prepared = 4;
-    StepStarted step_started = 5;
-    StepCompleted step_completed = 6;
-    ObjectiveCompleted objective_completed = 7;
-    BrowserAgentStarted browser_agent_started = 8;
-    BrowserAgentStopped browser_agent_stopped = 9;
-    BrowserAgentRunCompleted browser_agent_run_completed = 10; // multiple per agent
-    ScenarioError scenario_error = 98;
-    ScenarioCompleted scenario_completed = 99;
+    ScenarioFailed scenario_failed = 3;
+    ScenarioCompleted scenario_completed = 4;
+
+    // Objective events
+    ObjectiveStarted objective_started = 5;
+    ObjectiveCompleted objective_completed = 6;
+    ObjectiveStepStarted step_started = 7;
+    ObjectiveStepCompleted step_completed = 8;
+
+    // Browser Agent events
+    BrowserAgentStarted browser_agent_started = 9;
+    BrowserAgentRunStarted agent_run_started = 10;
+    BrowserAgentRunCompleted agent_run_completed = 11;
+    BrowserAgentStopped browser_agent_stopped = 12;
   }
 
-  message RegressionScenarioStarted {
-    repeated ScenarioObjective objectives = 1;
-    ScenarioPersona persona = 2;
-    string initial_url = 3;
-  }
-
+  // === Scenario events ===
   message ExploratoryScenarioStarted {
     repeated ScenarioObjective objectives = 1;
     ScenarioPersona persona = 2;
     string initial_url = 3;
   }
 
+  message ScenarioFailed {
+    string error_message = 1;
+    string error_step = 2;
+    string stack_trace = 3;
+  }
+
+  message ScenarioCompleted {
+    int32 total_objectives = 1;
+    int32 passed_objectives = 2;
+    int32 total_steps = 3;
+    int32 passed_steps = 4;
+  }
+
+  // === Objective events ===
   message ObjectiveStarted {
     string objective_id = 1;
     string objective_goal = 2;
     string objective_assertion = 3;
-  }
-
-  message StepPrepared {
-    string objective_id = 1;
-    string step_id = 2;
-    int32 step_number = 3;
-    Step generated_step = 4;
-  }
-
-  message StepStarted {
-    string objective_id = 1;
-    string step_id = 2;
-    int32 step_number = 3;
-  }
-
-  message StepCompleted {
-    string objective_id = 1;
-    string step_id = 2;
-    int32 step_number = 3;
-    string step_name = 4;
-    bool passed = 5;
-    string details = 6;
-    StepAssets assets = 7;
-
-    message StepAssets {
-      repeated string screenshot_urls = 1; // URL to the screenshot taken after executing the step
-      string gif_url = 3; // URL to the video recording of the step execution
-    }
   }
 
   message ObjectiveCompleted {
@@ -77,54 +62,41 @@ message ScenarioRunnerEvent {
     int32 passed_steps = 6;
   }
 
-  message ScenarioError {
-    string error_message = 1;
-    string error_step = 2;
-    string stack_trace = 3;
+  message ObjectiveStepStarted {
+    string objective_id = 1;
+    int32 step_number = 2;
+    string current_url = 3;
+    string task_description = 4;
   }
 
-  message ScenarioCompleted {
-    int32 total_objectives = 1;
-    int32 passed_objectives = 2;
-    int32 total_steps = 3;
-    int32 passed_steps = 4;
-    bool runner_successful = 5;
+  message ObjectiveStepCompleted {
+    string objective_id = 1;
+    int32 step_number = 2;
+    bool successful = 3;
+    optional string url_visited = 4;
+    optional string screenshot_url = 5;
+    optional string thinking = 6;
+    optional string previous_goal_evaluation = 7;
+    optional string memory_update = 8;
+    optional string next_goal = 9;
   }
 
+  // === Browser Agent events ===
   message BrowserAgentStarted {
     string session_id = 1;
   }
 
+  message BrowserAgentRunStarted {} // set agent running to true on the aggregate
+
+  message BrowserAgentRunCompleted {}//  set agent running  to false on the aggregate
+
   message BrowserAgentStopped {}
 
-  message BrowserAgentRunCompleted {
-    string run_id = 1;
-    bool task_completed = 2;
-    string details = 3;
-    repeated BrowserHistory browser_history = 5;
-    optional string gif_url = 6;
-
-    message BrowserHistory {
-      string url_visited = 1;
-      string thought = 2;
-      string memory = 3;
-      string action = 4;
-      optional string screenshot_url = 5;
-    }
-  }
-
+  // === Supporting structures ===
   message ScenarioObjective {
     string id = 1;
     string goal = 2;
     string assertion = 3;
-    repeated Step steps = 4;
-  }
-
-  message Step {
-    string id = 1;
-    string name = 2;
-    string description = 3;
-    int32 step_number = 4;
   }
 
   message ScenarioPersona {
