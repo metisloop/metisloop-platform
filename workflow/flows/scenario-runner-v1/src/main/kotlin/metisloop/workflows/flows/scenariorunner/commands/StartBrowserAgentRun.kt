@@ -10,7 +10,7 @@ class StartBrowserAgentRun : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioR
         logInfo("Starting browser agent run for current objective")
 
         val browserAgentRunStartedEvent = scenarioRunnerEvent {
-            this.browserAgentRunStarted = browserAgentRunStarted {}
+            this.agentRunStarted = browserAgentRunStarted {}
         }
 
         return listOf(browserAgentRunStartedEvent)

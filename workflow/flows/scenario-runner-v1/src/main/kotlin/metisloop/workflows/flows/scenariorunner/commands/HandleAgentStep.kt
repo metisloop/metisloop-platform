@@ -47,7 +47,7 @@ class HandleAgentStep(private val nodeContext: NodeContext) :
             streaming = false
 
             val browserAgentRunCompletedEvent = scenarioRunnerEvent {
-                this.browserAgentRunCompleted = browserAgentRunCompleted {}
+                this.agentRunCompleted = browserAgentRunCompleted {}
             }
             return listOf(browserAgentRunCompletedEvent)
         }
@@ -116,7 +116,7 @@ class HandleAgentStep(private val nodeContext: NodeContext) :
                 streaming = false
 
                 val browserAgentRunCompletedEvent = scenarioRunnerEvent {
-                    this.browserAgentRunCompleted = browserAgentRunCompleted {}
+                    this.agentRunCompleted = browserAgentRunCompleted {}
                 }
 
                 listOf(browserAgentRunCompletedEvent)

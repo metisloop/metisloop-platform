@@ -32,8 +32,8 @@ class ScenarioRunnerDomain :
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
             event.hasBrowserAgentStarted() -> apply(aggregate, event.browserAgentStarted)
-            event.hasBrowserAgentRunStarted() -> apply(aggregate, event.browserAgentRunStarted)
-            event.hasBrowserAgentRunCompleted() -> apply(aggregate, event.browserAgentRunCompleted)
+            event.hasAgentRunStarted() -> apply(aggregate, event.agentRunStarted)
+            event.hasAgentRunCompleted() -> apply(aggregate, event.agentRunCompleted)
             event.hasBrowserAgentStopped() -> apply(aggregate, event.browserAgentStopped)
             event.hasScenarioCompleted() -> apply(aggregate, event.scenarioCompleted)
             event.hasScenarioFailed() -> apply(aggregate, event.scenarioFailed)
@@ -151,32 +151,7 @@ class ScenarioRunnerDomain :
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             // Update progress state with browser execution results
-            this.progressState =
-                aggregate.progressState.copy {
-                    this.lastBrowserRunId = event.runId
-                    this.lastTaskCompleted = event.taskCompleted
-                }
-
-            // Store browser execution results
-            this.lastBrowserAgentResult =
-                ScenarioRunnerAggregateKt.browserAgentResult {
-                    this.browserStepHistory.addAll(
-                        event.browserHistoryList.map { step ->
-                            ScenarioRunnerAggregateKt.BrowserAgentResultKt.browserAgentStep {
-                                this.urlVisited = step.urlVisited
-                                this.thought = step.thought
-                                this.memory = step.memory
-                                this.action = step.action
-                                if (step.hasScreenshotUrl()) {
-                                    this.screenshotUrl = step.screenshotUrl
-                                }
-                            }
-                        }
-                    )
-                    if (event.hasGifUrl()) {
-                        this.lastGifUrl = event.gifUrl
-                    }
-                }
+            this.progressState = aggregate.progressState.copy { this.agentRunning = false }
         }
 
     private fun apply(
@@ -185,14 +160,6 @@ class ScenarioRunnerDomain :
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             this.progressState = aggregate.progressState.copy { this.agentRunning = true }
-        }
-
-    private fun apply(
-        aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.BrowserAgentRunCompleted,
-    ): ScenarioRunnerAggregate =
-        aggregate.copy {
-            this.progressState = aggregate.progressState.copy { this.agentRunning = false }
         }
 
     private fun apply(
