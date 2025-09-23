@@ -1,4 +1,4 @@
-package metisloop.workflows.flows.scenariorunner.domain
+package metisloop.workflows.flows.scenariorunner
 
 import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName

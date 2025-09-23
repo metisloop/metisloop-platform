@@ -45,9 +45,9 @@ fun main() = testSafely { harness ->
         var eventNumber = 1
         for (event in events) {
             when {
-                event.hasRunProgress() -> {
+                event.hasRunStepCompleted() -> {
                     println("=== Event #$eventNumber ===")
-                    val progress = event.runProgress
+                    val progress = event.runStepCompleted
                     println("🌐 URL Visited: ${progress.urlVisited}")
                     if (progress.screenshotUrl.isNotEmpty()) {
                         println("📸 Screenshot URL: ${progress.screenshotUrl}")

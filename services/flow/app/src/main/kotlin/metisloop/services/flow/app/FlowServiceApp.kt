@@ -26,8 +26,8 @@ import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator
 import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.flows.shared.NodeContext
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerDomain
-import metisloop.workflows.flows.scenariorunner.domain.ScenarioRunnerFlowBuilder
+import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowDomain
+import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowBuilder
 
 class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
@@ -44,7 +44,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val nodeContext = NodeContext(modelServiceClient, browserUseServiceClient)
         val flowRegistry =
             FlowRegistry().apply {
-                register(ScenarioRunnerFlowBuilder(nodeContext), ScenarioRunnerDomain())
+                register(ScenarioRunnerFlowBuilder(nodeContext), ScenarioRunnerFlowDomain())
             }
 
         val flowContext = FlowContext(modelServiceClient, flowRegistry, daoFactory)

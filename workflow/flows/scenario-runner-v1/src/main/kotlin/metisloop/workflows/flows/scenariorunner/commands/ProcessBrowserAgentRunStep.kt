@@ -3,7 +3,7 @@ package metisloop.workflows.flows.scenariorunner.commands
 import metisloop.services.browseruse.api.AgentEvent
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
-import metisloop.workflows.flows.scenariorunner.domain.getCurrentObjective
+import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentRunCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepCompleted

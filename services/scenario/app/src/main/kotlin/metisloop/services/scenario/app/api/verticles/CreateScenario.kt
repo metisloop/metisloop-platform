@@ -24,6 +24,10 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.builder.ExploratoryInputBuilder
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
+import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
 @Suppress("unused")
 class CreateScenario(context: ScenarioContext) : BaseVerticle() {
@@ -75,6 +79,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                 request.personaId.isBlank() -> "Persona ID cannot be empty"
                 request.scenarioType.isUnspecified() ->
                     "Scenario type must be specified is not allowed"
+
                 request.initialUrl.isBlank() -> "Initial URL cannot be empty"
                 request.objectivesList.isEmpty() -> "At least one objective must be specified"
                 request.objectivesList.any { it.goal.isBlank() } -> "Objective goal cannot be empty"
@@ -94,7 +99,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
     }
 
     private fun assignIdsToObjectives(
-        objectives: List<CreateScenarioRequest.Objective>
+        objectives: List<CreateScenarioRequest.Objective>,
     ): List<ObjectiveWithId> {
         return objectives.map { ObjectiveWithId(createUUID(), it) }
     }
@@ -104,37 +109,25 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         persona: Persona,
         objectives: List<ObjectiveWithId>,
         initialUrl: String,
-    ): ScenarioRunnerInput { // Could be a sealed type if builders share a parent
-        return when {
-            scenarioType.isExploratory() -> {
-                ExploratoryInputBuilder()
-                    .apply {
-                        setPeronsa(persona.name, persona.traitsList.map { it.name })
-                        setInitialUrl(initialUrl)
-                        objectives.forEach {
-                            addObjective(it.objectiveId, it.objective.goal, it.objective.assertion)
-                        }
-                    }
-                    .build()
+    ) = scenarioRunnerInput {
+        this.exploratoryInput = exploratoryInput {
+            this.persona = inputPersona {
+                this.description = persona.name
+                this.traits.addAll(persona.traitsList.map { it.name })
             }
-            scenarioType.isRegression() ->
-                ExploratoryInputBuilder()
-                    .apply {
-                        setPeronsa(persona.name, persona.traitsList.map { it.name })
-                        setInitialUrl(initialUrl)
-                        objectives.forEach { obj ->
-                            addObjective(
-                                obj.objectiveId,
-                                obj.objective.goal,
-                                obj.objective.assertion,
-                            )
-                        }
+            this.initialUrl = initialUrl
+            this.objectives.addAll(
+                objectives.map { obj ->
+                    inputObjective {
+                        this.id = obj.objectiveId
+                        this.goal = obj.objective.goal
+                        this.assertion = obj.objective.assertion
                     }
-                    .build()
-
-            else -> throw IllegalStateException("Unexpected Scenario Type: $scenarioType")
+                }
+            )
         }
     }
+
 
     fun createScenarioFlow(runnerInput: ScenarioRunnerInput): String {
         val flowId = flowService.createFlow(FlowName.SCENARIO_RUNNER_V1, runnerInput)

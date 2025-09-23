@@ -1,4 +1,4 @@
-package metisloop.workflows.flows.scenariorunner.domain
+package metisloop.workflows.flows.scenariorunner
 
 import metisloop.shared.lib.ext.unpack
 import metisloop.shared.proto.ProtoBytes
@@ -6,7 +6,7 @@ import metisloop.workflow.flows.shared.FlowDomain
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.*
 
-class ScenarioRunnerDomain :
+class ScenarioRunnerFlowDomain :
     FlowDomain<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> {
 
     override fun workflowName() = FlowName.SCENARIO_RUNNER_V1
