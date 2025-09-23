@@ -4,6 +4,7 @@ from typing import Optional
 
 import grpc
 
+from browser_use import Agent
 from .agent_state import AgentState
 from .agent_browser import AgentBrowser
 from .llm_factory import LLMFactory
@@ -14,7 +15,7 @@ from metisloop.shared.api import types_pb2 as common_pb
 logger = logging.getLogger(__name__)
 
 
-async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser]]) -> pb2.StartAgentResponse:
+async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dict[str, tuple[AgentState, AgentBrowser, Agent | None]]) -> pb2.StartAgentResponse:
     logger.info("StartAgent method called")
     try:
         context.set_compression(grpc.Compression.Gzip)
@@ -67,8 +68,8 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         if initial_url:
             await agent_browser.navigate_to_url(initial_url)
 
-        # Store both state and browser as tuple
-        agent_states[session_id] = (agent_state, agent_browser)
+        # Store state, browser, and None for agent (will be created on first run)
+        agent_states[session_id] = (agent_state, agent_browser, None)
 
         # Send success notification to Slack
         slack = SlackClient()
