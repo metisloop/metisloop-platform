@@ -59,8 +59,8 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
                                 ScenarioRunEvent.EventCase.OBJECTIVE_STEP_STARTED -> {
                                     asGatewayEvent(serviceEvent.objectiveStepStarted)
                                 }
-                                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_EXECUTED -> {
-                                    asGatewayEvent(serviceEvent.objectiveStepExecuted)
+                                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_COMPLETED -> {
+                                    asGatewayEvent(serviceEvent.objectiveStepCompleted)
                                 }
                                 ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
                                     asGatewayEvent(serviceEvent.scenarioRunCompleted)
@@ -135,7 +135,7 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
     }
 
     fun asGatewayEvent(event: ScenarioRunEvent.ObjectiveStepCompleted) = scenarioRunEvent {
-        this.objectiveStepExecuted = objectiveStepCompleted {
+        this.objectiveStepCompleted = objectiveStepCompleted {
             objectiveId = event.objectiveId
             stepNumber = event.stepNumber
             successful = event.successful

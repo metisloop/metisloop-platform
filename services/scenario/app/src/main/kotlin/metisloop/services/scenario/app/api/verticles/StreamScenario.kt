@@ -182,7 +182,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
         event: ScenarioRunnerEvent.ObjectiveStepCompleted,
         metadata: FlowRunEvent.Metadata,
     ) = scenarioRunEvent {
-        objectiveStepExecuted =
+        objectiveStepCompleted =
             ScenarioRunEventKt.objectiveStepCompleted {
                 objectiveId = event.objectiveId
                 stepNumber = event.stepNumber

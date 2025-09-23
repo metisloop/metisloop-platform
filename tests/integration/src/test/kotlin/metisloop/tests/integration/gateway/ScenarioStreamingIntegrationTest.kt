@@ -309,9 +309,9 @@ class ScenarioStreamingIntegrationTest {
                                     assertTrue(stepEvent.hasStartedAt())
                                 }
 
-                                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_EXECUTED -> {
+                                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_COMPLETED -> {
                                     stepsExecuted++
-                                    val stepEvent = event.objectiveStepExecuted
+                                    val stepEvent = event.objectiveStepCompleted
                                     assertNotNull(stepEvent.objectiveId)
                                     assertTrue(stepEvent.stepNumber > 0)
                                     assertTrue(stepEvent.hasCompletedAt())
@@ -428,7 +428,7 @@ class ScenarioStreamingIntegrationTest {
             val stepStartedCount =
                 eventTypes.count { it == ScenarioRunEvent.EventCase.OBJECTIVE_STEP_STARTED }
             val stepExecutedCount =
-                eventTypes.count { it == ScenarioRunEvent.EventCase.OBJECTIVE_STEP_EXECUTED }
+                eventTypes.count { it == ScenarioRunEvent.EventCase.OBJECTIVE_STEP_COMPLETED }
 
             assertEquals(
                 objectiveStartedCount,

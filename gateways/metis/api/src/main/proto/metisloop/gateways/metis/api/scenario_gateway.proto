@@ -80,7 +80,7 @@ message ScenarioRunEvent {
     ObjectiveStarted objective_started = 2;
     ObjectiveCompleted objective_completed = 3;
     ObjectiveStepStarted objective_step_started = 5;
-    ObjectiveStepCompleted objective_step_executed = 6;
+    ObjectiveStepCompleted objective_step_completed = 6;
     ScenarioRunCompleted scenario_run_completed = 7;
   }
 
