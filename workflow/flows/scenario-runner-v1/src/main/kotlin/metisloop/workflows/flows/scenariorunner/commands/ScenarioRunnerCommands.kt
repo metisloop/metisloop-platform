@@ -1,39 +1,49 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
-import metisloop.services.browseruse.api.AgentEvent
+import metisloop.services.browseragent.api.AgentEvent
 import metisloop.workflow.flows.shared.NodeContext
 
+/**
+ * Factory for scenario runner workflow commands.
+ *
+ * Provides consistent naming and organization of commands used throughout the scenario runner
+ * workflow execution.
+ */
 class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     private val browserAgentRunner = BrowserAgentRunner(nodeContext)
 
+    // Scenario lifecycle commands
     fun startScenarioRunner() = StartScenarioRunner()
-
-    fun startBrowserAgent() = StartBrowserAgent(nodeContext)
-
-    fun startObjective() = StartObjective()
-
-    fun completeObjective() = CompleteObjective()
-
-    fun stopBrowserAgent() = StopBrowserSession(nodeContext)
 
     fun finishScenarioRunner() = FinishScenarioRunner()
 
     fun handleScenarioError() = HandleScenarioError()
 
-    fun startBrowserAgentRun() = StartBrowserAgentRun(browserAgentRunner)
+    // Browser agent session commands
+    fun startBrowserAgent() = StartBrowserAgent(nodeContext)
 
-    fun stopBrowserAgentRun() = StopBrowserAgentRun(browserAgentRunner)
+    fun stopBrowserAgent() = StopBrowserSession(nodeContext)
 
-    fun processBrowserAgentRunEvent() = ProcessBrowserAgentRunStep(browserAgentRunner)
+    // Objective lifecycle commands
+    fun startObjective() = StartObjective()
+
+    fun completeObjective() = CompleteObjective()
+
+    // Browser agent run commands (per-objective execution)
+    fun startBrowserRun() = StartBrowserAgentRun(browserAgentRunner)
+
+    fun stopBrowserRun() = StopBrowserAgentRun(browserAgentRunner)
+
+    fun processBrowserRunStep() = ProcessBrowserAgentRunStep(browserAgentRunner)
 }
 
 class BrowserAgentRunner(context: NodeContext) {
-    val browserUseService = context.browserUseServiceClient.service()
+    val browserAgentService = context.browserAgentServiceClient.service()
 
     var eventIterator: Iterator<AgentEvent>? = null
 
     fun startRun(sessionId: String, prompt: String) {
-        eventIterator = browserUseService.streamRunAgent<String>(sessionId, prompt)
+        eventIterator = browserAgentService.streamRunAgent<String>(sessionId, prompt)
     }
 
     fun isRunning() = eventIterator?.hasNext() ?: false

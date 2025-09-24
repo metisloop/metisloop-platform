@@ -15,8 +15,8 @@ import metisloop.gateways.metis.app.MetisGatewayApp
 import metisloop.services.account.api.AccountServiceClient
 import metisloop.services.account.app.AccountConst
 import metisloop.services.account.app.AccountServiceApp
-import metisloop.services.browseruse.api.AgentEventKt.agentRunCompleted
-import metisloop.services.browseruse.api.client.BrowserUseServiceClient
+import metisloop.services.browseragent.api.AgentEventKt.agentRunCompleted
+import metisloop.services.browseragent.api.client.BrowserAgentServiceClient
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowServiceApp
@@ -35,7 +35,7 @@ import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
 import metisloop.shared.tools.server.DbServer
 import metisloop.test.shared.servers.ChatGenerator
-import metisloop.test.shared.servers.MockBrowserUseServer
+import metisloop.test.shared.servers.MockBrowserAgentServer
 import metisloop.test.shared.servers.MockModelServer
 import metisloop.test.shared.servers.RunResultGenerator
 import org.slf4j.Logger
@@ -73,11 +73,11 @@ class TestHarness : Closeable {
         chatGenerator: ChatGenerator = { chatResponse {} },
     ) = MockModelServer(port, chatGenerator).also { startedApps.add(it) }.apply { start() }
 
-    fun startMockBrowserUseService(
+    fun startMockBrowserAgentService(
         port: Int = BROWSER_USE_SERVICE_PORT,
         runResultGenerator: RunResultGenerator = { agentRunCompleted { this.taskCompleted = true } },
     ) =
-        MockBrowserUseServer(port, runResultGenerator)
+        MockBrowserAgentServer(port, runResultGenerator)
             .also { startedApps.add(it) }
             .apply { start() }
 
@@ -173,11 +173,11 @@ class TestHarness : Closeable {
         return AccountServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
-    fun createBrowserUseServiceClient(
+    fun createBrowserAgentServiceClient(
         port: Int = BROWSER_USE_SERVICE_PORT
-    ): BrowserUseServiceClient {
+    ): BrowserAgentServiceClient {
         val (vertx, config) = setupClientVertx(serviceConfigStore("services", "browser_use", port))
-        return BrowserUseServiceClient(vertx, config).also { createdClients.add(it) }
+        return BrowserAgentServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
     fun createModelServiceClient(port: Int = MODEL_SERVICE_PORT): ModelServiceClient {

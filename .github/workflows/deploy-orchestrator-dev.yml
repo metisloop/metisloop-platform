@@ -5,8 +5,8 @@ on:
     branches:
       - main
     paths-ignore:
-      - 'services/browseruse/**'
-      - '.github/workflows/deploy-browseruse-dev.yml'
+      - 'services/browseragent/**'
+      - '.github/workflows/deploy-browseragent-dev.yml'
 
 env:
   ARTIFACTS_LOCATION: ${{ vars.GCP_REGION }}-docker.pkg.dev
@@ -77,7 +77,7 @@ jobs:
         run: |
           echo "BROWSER_AGENT_GCS_BUCKET: \"${{ vars.BROWSER_AGENT_GCS_BUCKET }}\"" >> orchestrator-env.yaml
           # Derive the service URL using pattern: [service-name]-[project-id].[region].run.app
-          echo "BROWSERUSE_SERVICE_HOST: \"metis-browseruse-${{ vars.GCP_PROJECT_ID }}.${{ vars.GCP_REGION }}.run.app\"" >> orchestrator-env.yaml
+          echo "BROWSERUSE_SERVICE_HOST: \"metis-browseragent-${{ vars.GCP_PROJECT_ID }}.${{ vars.GCP_REGION }}.run.app\"" >> orchestrator-env.yaml
           echo "BROWSERUSE_SERVICE_PORT: \"443\"" >> orchestrator-env.yaml
 
       - name: Deploy Orchestrator to Cloud Run

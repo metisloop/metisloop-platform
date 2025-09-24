@@ -19,9 +19,9 @@ services:
     networks:
       - metisloop
 
-  browseruse:
+  browseragent:
     build:
-      context: services/browseruse/app
+      context: services/browseragent/app
       dockerfile: Dockerfile
     ports:
       - "8110:8110"
@@ -40,11 +40,11 @@ services:
     networks:
       - metisloop
     volumes:
-      - browseruse_data:/data
+      - browseragent_data:/data
 
 networks:
   metisloop:
     driver: bridge
 
 volumes:
-  browseruse_data:
+  browseragent_data:

@@ -7,7 +7,7 @@ dependencies {
 
     // flow services
     api(project(":services:model:api"))
-    api(project(":services:browseruse:api"))
+    api(project(":services:browseragent:api"))
 
     // workflow infra
     api(project(":workflow:controller"))

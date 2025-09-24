@@ -26,7 +26,7 @@ class ExploratoryScenarioRunnerTest {
 
         testHarness.startMockModelService()
 
-        testHarness.startMockBrowserUseService()
+        testHarness.startMockBrowserAgentService()
 
         val flowService = testHarness.createFlowServiceClient().service()
 
@@ -54,7 +54,7 @@ class ExploratoryScenarioRunnerTest {
         val flowEvents = flowObserver.flowEvents()
 
         // With the new agent streaming flow, the event structure is:
-        // 1. ExploratoryScenarioStarted
+        // 1. ScenarioStarted
         // 2. BrowserAgentStarted
         // 3. ObjectiveStarted (first)
         // 4. AgentRunStarted
@@ -69,8 +69,8 @@ class ExploratoryScenarioRunnerTest {
 
         var eventIndex = 0
 
-        // Exploratory scenario started
-        assertTrue { flowEvents[eventIndex++].hasExploratoryScenarioStarted() }
+        // Scenario started
+        assertTrue { flowEvents[eventIndex++].hasScenarioStarted() }
 
         // Browser agent started
         assertTrue { flowEvents[eventIndex++].hasBrowserAgentStarted() }

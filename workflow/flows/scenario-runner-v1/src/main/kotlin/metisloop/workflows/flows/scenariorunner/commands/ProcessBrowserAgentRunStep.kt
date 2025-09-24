@@ -1,6 +1,6 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
-import metisloop.services.browseruse.api.AgentEvent
+import metisloop.services.browseragent.api.AgentEvent
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*

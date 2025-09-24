@@ -3,7 +3,7 @@ package metisloop.services.flow.app
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
-import metisloop.services.browseruse.api.client.BrowserUseServiceClient
+import metisloop.services.browseragent.api.client.BrowserAgentServiceClient
 import metisloop.services.flow.app.FlowConst.Config.APP_CONFIG
 import metisloop.services.flow.app.api.FlowService
 import metisloop.services.flow.app.api.verticles.CancelFlowRun
@@ -40,8 +40,8 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val daoFactory = FlowDaoFactory(dslContext)
 
         val modelServiceClient = registerClient { ModelServiceClient(vertx, cfg) }
-        val browserUseServiceClient = registerClient { BrowserUseServiceClient(vertx, cfg) }
-        val nodeContext = NodeContext(modelServiceClient, browserUseServiceClient)
+        val browserAgentServiceClient = registerClient { BrowserAgentServiceClient(vertx, cfg) }
+        val nodeContext = NodeContext(modelServiceClient, browserAgentServiceClient)
         val flowRegistry =
             FlowRegistry().apply {
                 register(ScenarioRunnerFlowBuilder(nodeContext), ScenarioRunnerFlowDomain())
