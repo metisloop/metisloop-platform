@@ -52,13 +52,10 @@ fun main() = testSafely { harness ->
 
     csResponse.status.requireSuccess("Failed to create scenario")
 
-    val rsResult =
-        gatewayClient.runScenario(
-            runScenarioRequest {
-                this.scenarioId = csResponse.id
-                this.personaId = personaId
-            }
-        )
+    val rsResult = gatewayClient.runScenario(runScenarioRequest {
+        this.scenarioId = csResponse.id
+        this.personaId = personaId
+    })
 
     csResponse.status.requireSuccess("Failed to run scenario")
 
