@@ -6,16 +6,18 @@ import metisloop.shared.lib.ModelNames
 import metisloop.shared.proto.ModelVendor
 import metisloop.test.shared.testSafely
 
-
-const val PERSONA_DETAAIL = """
+const val PERSONA_DETAAIL =
+    """
      You are a young tech savy man who can easily understand and navigate websites. You also can only read and speak chinese.
 """
 
-const val PERSONA_TRAITS = """
+const val PERSONA_TRAITS =
+    """
     BAD_EYESIGHT, CONFUSED
 """
 
-const val SYSTEM_MESSAGE = """
+const val SYSTEM_MESSAGE =
+    """
     ## Role
 You are a scenario testing agent designed to perform systematic website functionality testing taking on a provided persona
 
@@ -29,7 +31,8 @@ IMPORTANT: Take on the above persona while executing the task. Your thinking sho
 Stay true to your persona while executing test scenarios. Your actions should reflect the described traits and behaviors while maintaining systematic testing discipline.
 """
 
-const val TASK_MESSAGE = """
+const val TASK_MESSAGE =
+    """
     ## Objective
 Find the Age of The President of the United States of America
 
@@ -47,9 +50,7 @@ At the end of the task, provide feedback for your persona around how the task we
 
 """
 
-
 fun main() = testSafely { harness ->
-
     val service = harness.createBrowserUseServiceClient().service()
 
     val sessionId =
@@ -67,8 +68,7 @@ fun main() = testSafely { harness ->
         )
     println("Agent created with session id: $sessionId")
 
-    val steps =
-        listOf(TASK_MESSAGE)
+    val steps = listOf(TASK_MESSAGE)
 
     steps.forEach {
         println("Starting step: $it")

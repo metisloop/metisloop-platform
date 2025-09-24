@@ -22,14 +22,13 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
             .step(nodeId = "start-browser-agent", retries = 3) { commands.startBrowserAgent() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step(nodeId = "start-objective") { commands.startObjective() }
-                objLoop.step(nodeId = "initiate-browser-agent-run") {
-                    commands.initiateBrowserAgentRun()
-                }
+                objLoop.step(nodeId = "start-browser-agent-run") { commands.startBrowserAgentRun() }
                 objLoop.whileTrue({ it.isBrowserAgentRunning() }) { stepLoop ->
-                    stepLoop.step(nodeId = "next-browser-run-step") {
-                        commands.nextBrowserAgentRunEvent()
+                    stepLoop.step(nodeId = "process-browser-run-step") {
+                        commands.processBrowserAgentRunEvent()
                     }
                 }
+                objLoop.step(nodeId = "stop-browser-agent-run") { commands.stopBrowserAgentRun() }
                 objLoop.step(nodeId = "complete-objective") { commands.completeObjective() }
             }
             .step(nodeId = "stop-browser-agent") { commands.stopBrowserAgent() }
