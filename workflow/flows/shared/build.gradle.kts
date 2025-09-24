@@ -11,7 +11,7 @@ dependencies {
 
     // services
     api(project(":services:model:api"))
-    api(project(":services:browseruse:api"))
+    api(project(":services:browseragent:api"))
 }
 
 

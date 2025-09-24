@@ -23,7 +23,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Module Structure
 This is a microservices platform built with Kotlin and Gradle, organized into:
 
-- **Services**: Core business logic microservices (persona, scenario, account, flow, model, browseruse)
+- **Services**: Core business logic microservices (persona, scenario, account, flow, model, browseragent)
 - **Gateways**: API gateways that expose services (metis gateway on port 8080)
 - **Workflow**: Event-driven workflow engine with domain models, graph processing, and flow implementations
 - **Shared**: Common libraries and tools

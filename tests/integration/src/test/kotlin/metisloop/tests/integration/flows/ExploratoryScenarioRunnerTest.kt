@@ -26,7 +26,7 @@ class ExploratoryScenarioRunnerTest {
 
         testHarness.startMockModelService()
 
-        testHarness.startMockBrowserUseService()
+        testHarness.startMockBrowserAgentService()
 
         val flowService = testHarness.createFlowServiceClient().service()
 

@@ -143,7 +143,7 @@ class ScenarioStreamingIntegrationTest {
                 }
             )
 
-            testHarness.startMockBrowserUseService()
+            testHarness.startMockBrowserAgentService()
 
             testHarness.startMetisGateway()
 

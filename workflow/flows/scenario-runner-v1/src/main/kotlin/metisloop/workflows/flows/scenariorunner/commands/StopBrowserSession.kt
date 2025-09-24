@@ -12,7 +12,7 @@ class StopBrowserSession(private val nodeContext: NodeContext) :
         // Stop the browser session if it exists
         val sessionId = aggregate.progressState.browserSessionId
         if (sessionId.isNotEmpty()) {
-            val browserService = nodeContext.browserUseServiceClient.service()
+            val browserService = nodeContext.browserAgentServiceClient.service()
             browserService.stopAgent(sessionId)
             logInfo("Browser session stopped: $sessionId")
         }

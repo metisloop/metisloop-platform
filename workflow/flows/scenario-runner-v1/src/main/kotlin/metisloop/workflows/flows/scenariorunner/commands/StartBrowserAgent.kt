@@ -1,6 +1,6 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
-import metisloop.services.browseruse.api.client.BrowserUseService
+import metisloop.services.browseragent.api.client.BrowserAgentService
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.prompt.TemplateEngine
@@ -13,7 +13,7 @@ class StartBrowserAgent(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
-        val browserService = nodeContext.browserUseServiceClient.service()
+        val browserService = nodeContext.browserAgentServiceClient.service()
 
         val extendSystemPrompt =
             TemplateEngine.render(PROMPT_TEMPLATE) {
@@ -26,7 +26,7 @@ class StartBrowserAgent(private val nodeContext: NodeContext) :
         val sessionId =
             browserService.startAgent(
                 agentOptions =
-                    BrowserUseService.AgentOptions(
+                    BrowserAgentService.AgentOptions(
                         initialUrl = aggregate.inputs.initialUrl,
                         extendSystemPrompt = extendSystemPrompt,
                     ),
