@@ -27,7 +27,10 @@ class RunScenarioGateway(context: MetisContext) : BaseVerticle() {
         val response =
             scenarioClient.runScenario(
                 message.headers(),
-                runScenarioRequest { this.scenarioId = request.scenarioId },
+                runScenarioRequest {
+                    this.scenarioId = request.scenarioId
+                    this.personaId = request.personaId
+                },
             )
 
         message.reply(

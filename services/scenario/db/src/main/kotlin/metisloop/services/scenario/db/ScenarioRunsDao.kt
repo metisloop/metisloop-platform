@@ -4,7 +4,6 @@ import java.time.OffsetDateTime
 import metisloop.services.scenario.db.tables.records.ScenarioRunsRecord
 import metisloop.services.scenario.db.tables.references.SCENARIO_RUNS
 import metisloop.shared.lib.db.Dao
-import org.apache.kafka.common.protocol.types.Field
 import org.jooq.DSLContext
 
 class ScenarioRunsDao(dslContext: DSLContext) : Dao(dslContext) {
@@ -35,7 +34,13 @@ class ScenarioRunsDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetchOne()
     }
 
-    fun insert(scenarioId: String,personaId: String, scenarioRunId: String, flowId: String, flowRunId: String) = withTransaction {
+    fun insert(
+        scenarioId: String,
+        personaId: String,
+        scenarioRunId: String,
+        flowId: String,
+        flowRunId: String,
+    ) = withTransaction {
         it.insertInto(SCENARIO_RUNS)
             .set(SCENARIO_RUNS.SCENARIO_ID, scenarioId)
             .set(SCENARIO_RUNS.PERSONA_ID, personaId)

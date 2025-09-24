@@ -40,8 +40,8 @@ class ListScenarioRuns(context: ScenarioContext) : BaseVerticle() {
         val filter = request.filter
 
         val scenarioId = filter.scenarioId
-            scenarioDao.findByScenarioId(scenarioId)
-                ?: return message.reply(listScenarioRunsResponse { this.status = notFoundStatus() })
+        scenarioDao.findByScenarioId(scenarioId)
+            ?: return message.reply(listScenarioRunsResponse { this.status = notFoundStatus() })
 
         val scenarioRunsDb =
             scenarioRunsDao.findByScenarioId(scenarioId).associateBy { it.flowRunId }

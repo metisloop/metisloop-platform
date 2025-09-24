@@ -30,9 +30,11 @@ class FlowService(val client: FlowServiceClient) {
     fun fetchFlowRunsByFlowId(flowIds: List<String>): List<FlowRun> {
         val response =
             client.listFlowRuns(
-                listFlowRunsRequest { this.filter = flowRunsFilter { this.flowIds = flowIds{
-                    this.flowIds.addAll(flowIds)
-                } } }
+                listFlowRunsRequest {
+                    this.filter = flowRunsFilter {
+                        this.flowIds = flowIds { this.flowIds.addAll(flowIds) }
+                    }
+                }
             )
         require(response.status.isSuccess(), { "Error listing flow runs for flow ids : $flowIds" })
         return response.flowRunList

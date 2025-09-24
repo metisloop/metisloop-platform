@@ -25,7 +25,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
     private val flowService = context.flowServiceClient.service()
 
-
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS)
     }
@@ -37,10 +36,7 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
         validateRequest(request)
 
-
         val objectives = assignIdsToObjectives(request.objectivesList)
-
-
 
         val scenarioId = persistScenario(request, objectives)
 
@@ -70,8 +66,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
             }
         if (error != null) throw ValidationException(error)
     }
-
-
 
     private fun assignIdsToObjectives(
         objectives: List<CreateScenarioRequest.Objective>
