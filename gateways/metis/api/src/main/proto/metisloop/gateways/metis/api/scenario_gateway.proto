@@ -15,7 +15,7 @@ service ScenarioGateway {
 
   rpc GetScenario(GetScenarioRequest) returns (GetScenarioResponse); // returns a scenario
 
-  rpc RunScenario(RunScenarioRequest) returns (RunScenarioResponse); // run a scenario by its ID, returns the run ID
+  rpc  (RunScenarioRequest) returns (RunScenarioResponse); // run a scenario by its ID, returns the run ID
 
   rpc ListScenarioRuns(ListScenarioRunsRequest) returns (ListScenarioRunsResponse); // list past scenario runs with optional filtering
 

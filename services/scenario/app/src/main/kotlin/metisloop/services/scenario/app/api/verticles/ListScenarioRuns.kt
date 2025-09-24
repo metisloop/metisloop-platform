@@ -40,19 +40,21 @@ class ListScenarioRuns(context: ScenarioContext) : BaseVerticle() {
         val filter = request.filter
 
         val scenarioId = filter.scenarioId
-        val scenario =
             scenarioDao.findByScenarioId(scenarioId)
                 ?: return message.reply(listScenarioRunsResponse { this.status = notFoundStatus() })
 
         val scenarioRunsDb =
             scenarioRunsDao.findByScenarioId(scenarioId).associateBy { it.flowRunId }
 
+        val flowRunIds = scenarioRunsDb.map { it.value.flowId!! }.toSet().toList()
+
         val scenarioFlowRuns =
-            flowService.fetchFlowRunsByFlowId(scenario.flowId!!).map {
+            flowService.fetchFlowRunsByFlowId(flowRunIds).map {
                 val scenarioRun = scenarioRunsDb[it.id]!!
 
                 scenarioRun {
                     this.scenarioId = scenarioId
+                    this.personaId = scenarioRun.personaId!!
                     this.id = scenarioRun.scenarioRunId!!
                     this.startedAt = it.createdAt
                     if (it.hasCompletedAt()) {
