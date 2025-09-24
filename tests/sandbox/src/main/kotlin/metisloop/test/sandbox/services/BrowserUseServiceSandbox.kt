@@ -6,18 +6,50 @@ import metisloop.shared.lib.ModelNames
 import metisloop.shared.proto.ModelVendor
 import metisloop.test.shared.testSafely
 
+
+const val PERSONA_DETAAIL = """
+     You are a young tech savy man who can easily understand and navigate websites. You also can only read and speak chinese.
+"""
+
+const val PERSONA_TRAITS = """
+    BAD_EYESIGHT, CONFUSED
+"""
+
+const val SYSTEM_MESSAGE = """
+    ## Role
+You are a scenario testing agent designed to perform systematic website functionality testing taking on a provided persona
+
+## Persona
+**Description**: $PERSONA_DETAAIL
+**Key Traits**: $PERSONA_TRAITS
+
+IMPORTANT: Take on the above persona while executing the task. Your thinking should take on that persona during the task
+
+## Testing Focus
+Stay true to your persona while executing test scenarios. Your actions should reflect the described traits and behaviors while maintaining systematic testing discipline.
+"""
+
+const val TASK_MESSAGE = """
+    ## Objective
+Find the Age of The President of the United States of America
+
+## Success Criteria
+You have found the age of the  the United States of America which is 79
+
+## Persona
+**Description**: $PERSONA_DETAAIL
+**Key Traits**: $PERSONA_TRAITS
+
+
+IMPORTANT: Take on the above persona while executing the task. Your thinking should take on that persona during the task
+
+At the end of the task, provide feedback for your persona around how the task went.
+
+"""
+
+
 fun main() = testSafely { harness ->
-    val extendSystemPrompt =
-        """
-            You are a QA testing agent that will perform a series of steps to test the functionality of a website.
-            
-            🚨 CRITICAL LOOP PREVENTION RULES:
 
-            1. NEVER repeat the same action more than 2 times. If scrolling/clicking doesn't work after 2 attempts, try a completely different approach.
-
-            2. PROGRESS CHECK: After each action, verify you made meaningful progress. If no progress for 2 consecutive actions, STOP and change strategy.
-        """
-            .trimIndent()
     val service = harness.createBrowserUseServiceClient().service()
 
     val sessionId =
@@ -25,7 +57,7 @@ fun main() = testSafely { harness ->
             agentOptions =
                 BrowserUseService.AgentOptions(
                     initialUrl = "https://www.wikipedia.org/",
-                    extendSystemPrompt = extendSystemPrompt,
+                    extendSystemPrompt = SYSTEM_MESSAGE,
                     headlessMode = true,
                     recordSession = true,
                     maxRunSteps = 10,
@@ -36,11 +68,11 @@ fun main() = testSafely { harness ->
     println("Agent created with session id: $sessionId")
 
     val steps =
-        listOf("Search for the CEO of Microsoft.", "Now find the university this person attended")
+        listOf(TASK_MESSAGE)
 
     steps.forEach {
         println("Starting step: $it")
-        val events = service.streamRunAgent<Result>(sessionId, it)
+        val events = service.streamRunAgent<ObjectiveCompleted>(sessionId, it)
 
         var eventNumber = 1
         for (event in events) {
@@ -78,7 +110,7 @@ fun main() = testSafely { harness ->
                     val completed = event.runCompleted
                     println("✅ Completed - Task completed: ${completed.taskCompleted}")
 
-                    val result = completed.getTypedResult<Result>()
+                    val result = completed.getTypedResult<ObjectiveCompleted>()
                     println("📊 Result: $result")
 
                     if (completed.hasGifUrl()) {
@@ -98,4 +130,4 @@ fun main() = testSafely { harness ->
     Thread.sleep(5_000)
 }
 
-data class Result(val result: String)
+data class ObjectiveCompleted(val objectiveCompleted: Boolean, val details: String)
