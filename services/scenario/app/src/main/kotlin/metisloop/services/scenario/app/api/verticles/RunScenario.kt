@@ -15,9 +15,9 @@ import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.flows.shared.FlowName
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
 @Suppress("unused")
@@ -92,7 +92,7 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
         objectives: List<ObjectivesRecord>,
         initialUrl: String,
     ) = scenarioRunnerInput {
-        this.exploratoryInput = exploratoryInput {
+        this.scenarioInput = scenarioInput {
             this.persona = inputPersona {
                 this.description = persona.name
                 this.traits.addAll(persona.traitsList.map { it.name })

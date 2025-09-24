@@ -3,9 +3,9 @@ package metisloop.test.sandbox.flows
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowDomain
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
 fun main() = testSafely { harness ->
@@ -18,7 +18,7 @@ fun main() = testSafely { harness ->
             FlowName.SCENARIO_RUNNER_V1,
             flowInput =
                 scenarioRunnerInput {
-                    this.exploratoryInput = exploratoryInput {
+                    this.scenarioInput = scenarioInput {
                         this.initialUrl = "https://www.wikipedia.org/"
                         this.objectives.addAll(
                             listOf(
