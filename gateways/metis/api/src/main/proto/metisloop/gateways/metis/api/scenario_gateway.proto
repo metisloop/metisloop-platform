@@ -139,6 +139,7 @@ message ScenarioRunEvent {
 
 message RunScenarioRequest {
   string scenario_id = 1; // UUID of the scenario to run
+  string persona_id = 2; // UUID of the persona to use
 }
 
 message RunScenarioResponse {
@@ -150,10 +151,9 @@ message CreateScenarioRequest {
   string org_id = 1;
   string name = 2; // e.g., "Test login flow"
   string description = 3; // e.g., "A user tries to log in with valid credentials"
-  string persona_id = 4; // UUID of the persona to use
-  ScenarioType scenario_type = 5; // Type of the scenario (e.g., exploratory, regression)
-  string initial_url = 6; // initial URL to start the scenario
-  repeated Objective objectives = 7; // List of objectives for the scenario
+  ScenarioType scenario_type = 4; // Type of the scenario (e.g., exploratory, regression)
+  string initial_url = 5; // initial URL to start the scenario
+  repeated Objective objectives = 6; // List of objectives for the scenario
 
   message Objective {
     string goal = 1; // e.g., "A user tries to log in with valid credentials"
