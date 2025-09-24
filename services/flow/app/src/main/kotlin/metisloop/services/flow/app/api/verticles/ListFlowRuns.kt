@@ -39,16 +39,20 @@ class ListFlowRuns(context: FlowContext) : BaseVerticle() {
                     val record = flowRunDao.findByFlowRunId(request.filter.flowRunId)
                     if (record != null) listOf(record) else emptyList()
                 }
-                request.filter.hasFlowId() -> {
-                    logInfo("Filtering by flow_id: ${request.filter.flowId}")
+                request.filter.hasFlowIds() -> {
+                    logInfo("Filtering by flow_id: ${request.filter.flowIds}")
                     // First check if the flow exists
-                    val flowExists = flowDao.findByFlowId(request.filter.flowId) != null
-                    if (!flowExists) {
-                        logInfo("Flow not found for ID: ${request.filter.flowId}")
+                    val flowExists = flowDao.findByFlowIds(request.filter.flowIds.flowIdsList)
+                    if (flowExists.isEmpty()) {
+                        logInfo("Flows not found for IDs: ${request.filter.flowIds}")
                         message.reply(listFlowRunsResponse { this.status = notFoundStatus() })
                         return
                     }
-                    flowRunDao.findByFlowId(request.filter.flowId)
+                    flowRunDao.findByFlowIds(request.filter.flowIds.flowIdsList)
+                }
+                request.filter.hasRef() -> {
+                    logInfo("Filtering by ref: ${request.filter.ref}")
+                    flowRunDao.findByRef(request.filter.ref)
                 }
                 else -> {
                     logInfo("No filter provided in request")
@@ -73,6 +77,7 @@ class ListFlowRuns(context: FlowContext) : BaseVerticle() {
         this@toProtoFlowRun.startedAt?.let { this.createdAt = it.asProtoTimestamp() }
         this@toProtoFlowRun.updatedAt?.let { this.updatedAt = it.asProtoTimestamp() }
         this@toProtoFlowRun.completedAt?.let { this.completedAt = it.asProtoTimestamp() }
+        this@toProtoFlowRun.ref?.let { this.ref = it }
     }
 
     private fun mapDatabaseStatusToProtoStatus(dbStatus: DbFlowRunStatus?): FlowRun.FlowRunStatus {

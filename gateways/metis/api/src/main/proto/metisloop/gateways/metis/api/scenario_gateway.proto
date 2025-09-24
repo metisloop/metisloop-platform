@@ -139,6 +139,7 @@ message ScenarioRunEvent {
 
 message RunScenarioRequest {
   string scenario_id = 1; // UUID of the scenario to run
+  string persona_id = 2; // UUID of the persona to use
 }
 
 message RunScenarioResponse {
@@ -150,10 +151,9 @@ message CreateScenarioRequest {
   string org_id = 1;
   string name = 2; // e.g., "Test login flow"
   string description = 3; // e.g., "A user tries to log in with valid credentials"
-  string persona_id = 4; // UUID of the persona to use
-  ScenarioType scenario_type = 5; // Type of the scenario (e.g., exploratory, regression)
-  string initial_url = 6; // initial URL to start the scenario
-  repeated Objective objectives = 7; // List of objectives for the scenario
+  ScenarioType scenario_type = 4; // Type of the scenario (e.g., exploratory, regression)
+  string initial_url = 5; // initial URL to start the scenario
+  repeated Objective objectives = 6; // List of objectives for the scenario
 
   message Objective {
     string goal = 1; // e.g., "A user tries to log in with valid credentials"
@@ -171,13 +171,12 @@ message Scenario {
   string org_id = 2;
   string name = 3; // e.g., "Test login flow"
   string description = 4; // e.g., "A user tries to log in with valid credentials"
-  string persona_id = 5; // UUID of the persona to use
-  ScenarioType scenario_type = 6;
-  string initial_url = 7; // initial URL to start the scenario
-  repeated Objective objectives = 8; // List of objectives for the scenario
-  google.protobuf.Timestamp created_at = 9; // timestamp when the scenario was created
-  google.protobuf.Timestamp updated_at = 10; // timestamp when the scenario was last updated
-  optional ScenarioRun last_run = 11; // details of the last run of this scenario, if any
+  ScenarioType scenario_type = 5;
+  string initial_url = 6; // initial URL to start the scenario
+  repeated Objective objectives = 7; // List of objectives for the scenario
+  google.protobuf.Timestamp created_at = 8; // timestamp when the scenario was created
+  google.protobuf.Timestamp updated_at = 9; // timestamp when the scenario was last updated
+  optional ScenarioRun last_run = 10; // details of the last run of this scenario, if any
 
   message Objective {
     string id = 1; // ID of the objective
@@ -189,11 +188,12 @@ message Scenario {
 message ScenarioRun {
   string id = 1; // UUID of the scenario run
   string scenario_id = 2; // UUID of the scenario
-  RunStatus status = 3; // current status of the run
-  string initial_url = 4; // initial URL of the scenario
-  bool successful = 5; // whether the entire scenario run was successful
-  google.protobuf.Timestamp started_at = 6; // timestamp when the run started
-  google.protobuf.Timestamp completed_at = 7; // timestamp when the run completed
+  string persona_id = 3; // UUID of the scenario
+  RunStatus status = 4; // current status of the run
+  string initial_url = 5; // initial URL of the scenario
+  bool successful = 6; // whether the entire scenario run was successful
+  google.protobuf.Timestamp started_at = 7; // timestamp when the run started
+  google.protobuf.Timestamp completed_at = 8; // timestamp when the run completed
 
   enum RunStatus {
     RUN_STATUS_UNSPECIFIED = 0;

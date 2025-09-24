@@ -7,9 +7,9 @@ import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
 
@@ -35,7 +35,7 @@ class ExploratoryScenarioRunnerTest {
         flowService.createAndRunFlow(
             FlowName.SCENARIO_RUNNER_V1,
             scenarioRunnerInput {
-                this.exploratoryInput = exploratoryInput {
+                this.scenarioInput = scenarioInput {
                     this.objectives.add(
                         createObjective("objective_1", "Optimize database performance")
                     )

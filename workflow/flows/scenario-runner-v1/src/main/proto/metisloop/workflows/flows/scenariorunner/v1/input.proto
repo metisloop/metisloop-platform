@@ -6,10 +6,10 @@ option java_multiple_files = true;
 
 message ScenarioRunnerInput {
   oneof input {
-    ExploratoryInput exploratory_input = 2;
+    ScenarioInput scenario_input = 2;
   }
 
-  message ExploratoryInput {
+  message ScenarioInput {
     repeated InputObjective objectives = 1;
     InputPersona persona = 2;
     string initial_url = 3;

@@ -174,7 +174,6 @@ class ScenarioStreamingIntegrationTest {
                         this.orgId = orgId
                         this.name = testData.name
                         this.description = testData.description
-                        this.personaId = personaId
                         this.initialUrl = testData.initialUrl
                         this.scenarioType = testData.type
                         testData.objectives.forEach { (goal, expectation) ->
@@ -205,7 +204,6 @@ class ScenarioStreamingIntegrationTest {
             assertEquals(scenarioId, retrievedScenario.id)
             assertEquals(testData.name, retrievedScenario.name)
             assertEquals(testData.description, retrievedScenario.description)
-            assertEquals(personaId, retrievedScenario.personaId)
             assertEquals(testData.initialUrl, retrievedScenario.initialUrl)
             assertEquals(testData.type, retrievedScenario.scenarioType)
             assertEquals(testData.objectives.size, retrievedScenario.objectivesList.size)
@@ -240,7 +238,12 @@ class ScenarioStreamingIntegrationTest {
 
             // Run the scenario
             val runResponse =
-                gatewayClient.runScenario(runScenarioRequest { this.scenarioId = scenarioId })
+                gatewayClient.runScenario(
+                    runScenarioRequest {
+                        this.scenarioId = scenarioId
+                        this.personaId = personaId
+                    }
+                )
             runResponse.status.requireSuccess("Run Scenario failed")
             val runId = runResponse.id
 

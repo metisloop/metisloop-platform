@@ -40,26 +40,27 @@ class ListScenarioRuns(context: ScenarioContext) : BaseVerticle() {
         val filter = request.filter
 
         val scenarioId = filter.scenarioId
-        val scenario =
-            scenarioDao.findByScenarioId(scenarioId)
-                ?: return message.reply(listScenarioRunsResponse { this.status = notFoundStatus() })
+        scenarioDao.findByScenarioId(scenarioId)
+            ?: return message.reply(listScenarioRunsResponse { this.status = notFoundStatus() })
 
         val scenarioRunsDb =
             scenarioRunsDao.findByScenarioId(scenarioId).associateBy { it.flowRunId }
 
-        val scenarioFlowRuns =
-            flowService.fetchFlowRunsByFlowId(scenario.flowId!!).map {
-                val scenarioRun = scenarioRunsDb[it.id]!!
+        val flowRuns = flowService.fetchFlowRunsByRef(scenarioId)
 
+        val scenarioFlowRuns =
+            flowRuns.map { flowRun ->
+                val scenarioRun = scenarioRunsDb[flowRun.id]
                 scenarioRun {
                     this.scenarioId = scenarioId
-                    this.id = scenarioRun.scenarioRunId!!
-                    this.startedAt = it.createdAt
-                    if (it.hasCompletedAt()) {
-                        this.completedAt = it.completedAt
+                    this.personaId = scenarioRun?.personaId ?: ""
+                    this.id = scenarioRun?.scenarioRunId ?: flowRun.id
+                    this.startedAt = flowRun.createdAt
+                    if (flowRun.hasCompletedAt()) {
+                        this.completedAt = flowRun.completedAt
                     }
-                    this.successful = it.status == FlowRunStatus.FLOW_RUN_STATUS_COMPLETED
-                    this.status = asScenarioRunStatus(it.status)
+                    this.successful = flowRun.status == FlowRunStatus.FLOW_RUN_STATUS_COMPLETED
+                    this.status = asScenarioRunStatus(flowRun.status)
                 }
             }
         message.reply(

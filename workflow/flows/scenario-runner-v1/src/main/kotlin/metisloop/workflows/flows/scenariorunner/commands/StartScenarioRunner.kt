@@ -9,29 +9,29 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
 
     override fun onStart(input: ScenarioRunnerInput): List<ScenarioRunnerEvent> = buildList {
         when {
-            input.hasExploratoryInput() -> {
-                val (objectives, persona) = input.extractExploratoryInputs()
+            input.hasScenarioInput() -> {
+                val (objectives, persona) = input.extractScenarioInputs()
                 add(
                     scenarioRunnerEvent {
                         exploratoryScenarioStarted = exploratoryScenarioStarted {
                             this.persona = persona
                             this.objectives.addAll(objectives)
-                            this.initialUrl = input.exploratoryInput.initialUrl
+                            this.initialUrl = input.scenarioInput.initialUrl
                         }
                     }
                 )
             }
-            else -> error("ExploratoryInput must be provided")
+            else -> error("ScenarioInput must be provided")
         }
     }
 
-    private fun ScenarioRunnerInput.extractExploratoryInputs():
+    private fun ScenarioRunnerInput.extractScenarioInputs():
         Pair<List<ScenarioRunnerEvent.ScenarioObjective>, ScenarioRunnerEvent.ScenarioPersona> =
-        exploratoryInput.let {
-            createExploratoryObjectives(it.objectivesList) to createPersona(it.persona)
+        scenarioInput.let {
+            createScenarioObjectives(it.objectivesList) to createPersona(it.persona)
         }
 
-    private fun createExploratoryObjectives(objectives: List<ScenarioRunnerInput.InputObjective>) =
+    private fun createScenarioObjectives(objectives: List<ScenarioRunnerInput.InputObjective>) =
         objectives.map { inputObj ->
             scenarioObjective {
                 this.id = inputObj.id

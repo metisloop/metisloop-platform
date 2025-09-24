@@ -16,7 +16,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 class ListScenarios(context: ScenarioContext) : BaseVerticle() {
 
     private val scenarioDao = context.daoFactory.createScenarioDao()
-    private val objectiveDao = context.daoFactory.createObjectiveDao()
+    private val objectiveDao = context.daoFactory.createObjectivesDao()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(ScenarioConst.VerticleAddress.LIST_SCENARIOS_ADDRESS)

@@ -34,11 +34,19 @@ class ScenarioRunsDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetchOne()
     }
 
-    fun insert(scenarioId: String, scenarioRunId: String, flowRunId: String) = withTransaction {
+    fun insert(
+        scenarioId: String,
+        personaId: String,
+        scenarioRunId: String,
+        flowId: String,
+        flowRunId: String,
+    ) = withTransaction {
         it.insertInto(SCENARIO_RUNS)
             .set(SCENARIO_RUNS.SCENARIO_ID, scenarioId)
+            .set(SCENARIO_RUNS.PERSONA_ID, personaId)
             .set(SCENARIO_RUNS.SCENARIO_RUN_ID, scenarioRunId)
             .set(SCENARIO_RUNS.FLOW_RUN_ID, flowRunId)
+            .set(SCENARIO_RUNS.FLOW_ID, flowId)
             .execute()
     }
 

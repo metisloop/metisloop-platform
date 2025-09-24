@@ -32,6 +32,22 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
+    fun findByFlowIds(flowIds: List<String>): List<FlowRunsRecord> {
+        return dslContext
+            .selectFrom(FLOW_RUNS)
+            .where(FLOW_RUNS.FLOW_ID.`in`(flowIds))
+            .orderBy(FLOW_RUNS.STARTED_AT.desc())
+            .fetch()
+    }
+
+    fun findByRef(ref: String): List<FlowRunsRecord> {
+        return dslContext
+            .selectFrom(FLOW_RUNS)
+            .where(FLOW_RUNS.REF.eq(ref))
+            .orderBy(FLOW_RUNS.STARTED_AT.desc())
+            .fetch()
+    }
+
     fun findRunningFlowRuns(): List<FlowRunsRecord> {
         return dslContext
             .selectFrom(FLOW_RUNS)
@@ -61,12 +77,14 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
         flowRunId: String,
         status: FlowRunStatus = FlowRunStatus.queued,
         startedAt: OffsetDateTime = OffsetDateTime.now(),
+        ref: String? = null,
     ) = withTransaction {
         it.insertInto(FLOW_RUNS)
             .set(FLOW_RUNS.FLOW_ID, flowId)
             .set(FLOW_RUNS.FLOW_RUN_ID, flowRunId)
             .set(FLOW_RUNS.STATUS, status)
             .set(FLOW_RUNS.STARTED_AT, startedAt)
+            .set(FLOW_RUNS.REF, ref)
             .execute()
     }
 

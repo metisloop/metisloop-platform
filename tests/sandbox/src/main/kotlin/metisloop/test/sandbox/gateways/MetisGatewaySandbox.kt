@@ -39,7 +39,6 @@ fun main() = testSafely { harness ->
                 this.orgId = "123"
                 this.name = "Navigate Wikipedia"
                 this.initialUrl = "https://www.wikipedia.org/"
-                this.personaId = personaId
                 this.scenarioType = ScenarioType.SCENARIO_TYPE_EXPLORATORY
                 this.description = "Navigate the Wikipedia site"
                 this.objectives.add(

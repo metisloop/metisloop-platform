@@ -4,6 +4,7 @@ import com.google.protobuf.Message
 import io.grpc.stub.StreamObserver
 import metisloop.services.flow.api.FlowRun
 import metisloop.services.flow.api.FlowRunEvent
+import metisloop.services.flow.api.ListFlowRunsRequestKt.FlowRunsFilterKt.flowIds
 import metisloop.services.flow.api.ListFlowRunsRequestKt.flowRunsFilter
 import metisloop.services.flow.api.createFlowRequest
 import metisloop.services.flow.api.listFlowRunsRequest
@@ -26,12 +27,25 @@ class FlowService(val client: FlowServiceClient) {
         return runId
     }
 
-    fun fetchFlowRunsByFlowId(flowId: String): List<FlowRun> {
+    fun fetchFlowRunsByFlowId(flowIds: List<String>): List<FlowRun> {
         val response =
             client.listFlowRuns(
-                listFlowRunsRequest { this.filter = flowRunsFilter { this.flowId = flowId } }
+                listFlowRunsRequest {
+                    this.filter = flowRunsFilter {
+                        this.flowIds = flowIds { this.flowIds.addAll(flowIds) }
+                    }
+                }
             )
-        require(response.status.isSuccess(), { "Error listing flow runs for flow id : $flowId" })
+        require(response.status.isSuccess(), { "Error listing flow runs for flow ids : $flowIds" })
+        return response.flowRunList
+    }
+
+    fun fetchFlowRunsByRef(ref: String): List<FlowRun> {
+        val response =
+            client.listFlowRuns(
+                listFlowRunsRequest { this.filter = flowRunsFilter { this.ref = ref } }
+            )
+        require(response.status.isSuccess(), { "Error listing flow runs for ref : $ref" })
         return response.flowRunList
     }
 
@@ -47,8 +61,14 @@ class FlowService(val client: FlowServiceClient) {
         return response.flowId
     }
 
-    fun runFlow(flowId: String): String {
-        val response = client.startFlowRun(startFlowRunRequest { this.flowId = flowId })
+    fun runFlow(flowId: String, ref: String? = null): String {
+        val response =
+            client.startFlowRun(
+                startFlowRunRequest {
+                    this.flowId = flowId
+                    ref?.let { this.ref = it }
+                }
+            )
         require(response.status.isSuccess(), { "Error running flow" })
         return response.runId
     }

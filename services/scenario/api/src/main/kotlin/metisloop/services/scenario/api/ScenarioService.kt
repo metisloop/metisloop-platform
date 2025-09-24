@@ -10,7 +10,6 @@ class ScenarioService(private val client: ScenarioServiceClient) {
         busHeaders: MultiMap,
         name: String,
         description: String,
-        personaId: String,
         initialUrl: String,
         objectives: List<CreateScenarioRequest.Objective>,
     ): String {
@@ -20,7 +19,6 @@ class ScenarioService(private val client: ScenarioServiceClient) {
                 createScenarioRequest {
                     this.name = name
                     this.description = description
-                    this.personaId = personaId
                     this.initialUrl = initialUrl
                     this.objectives.addAll(objectives)
                 },

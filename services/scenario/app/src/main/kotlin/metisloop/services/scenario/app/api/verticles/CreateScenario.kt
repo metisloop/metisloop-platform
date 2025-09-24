@@ -2,39 +2,28 @@ package metisloop.services.scenario.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.services.persona.api.Persona
-import metisloop.services.persona.api.getPersonaRequest
 import metisloop.services.scenario.api.CreateScenarioRequest
-import metisloop.services.scenario.api.ScenarioType
 import metisloop.services.scenario.api.createScenarioResponse
 import metisloop.services.scenario.api.ext.isUnspecified
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
 import metisloop.services.scenario.app.api.ScenarioMapper
 import metisloop.shared.lib.createUUID
-import metisloop.shared.lib.ext.isNotFound
-import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.successStatus
-import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInput
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.exploratoryInput
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
-import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
 @Suppress("unused")
 class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
     private val scenarioDao = context.daoFactory.createScenarioDao()
-    private val objectiveDao = context.daoFactory.createObjectiveDao()
+    private val objectiveDao = context.daoFactory.createObjectivesDao()
     private val transactionManager = context.daoFactory.createTransactionManager()
 
     private val flowService = context.flowServiceClient.service()
-    private val personaServiceClient = context.personaServiceClient
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(ScenarioConst.VerticleAddress.CREATE_SCENARIO_ADDRESS)
@@ -47,15 +36,9 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
         validateRequest(request)
 
-        val persona = fetchPersona(message.headers(), request.personaId)
-
         val objectives = assignIdsToObjectives(request.objectivesList)
 
-        val scenarioType = request.scenarioType
-        val runnerInput = buildRunnerInput(scenarioType, persona, objectives, request.initialUrl)
-        val flowId = createScenarioFlow(runnerInput)
-
-        val scenarioId = persistScenario(request, flowId, objectives)
+        val scenarioId = persistScenario(request, objectives)
 
         notifySlack("Created new scenario '${request.name}'", ":jigsaw:")
 
@@ -73,7 +56,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
                 request.orgId.isBlank() -> "Name cannot be empty"
                 request.name.isBlank() -> "Name cannot be empty"
                 request.description.isBlank() -> "Description cannot be empty"
-                request.personaId.isBlank() -> "Persona ID cannot be empty"
                 request.scenarioType.isUnspecified() ->
                     "Scenario type must be specified is not allowed"
 
@@ -85,44 +67,10 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
         if (error != null) throw ValidationException(error)
     }
 
-    private fun fetchPersona(busHeaders: io.vertx.core.MultiMap, personaId: String): Persona {
-        val response =
-            personaServiceClient.getPersona(busHeaders, getPersonaRequest { this.id = personaId })
-        if (response.status.isNotFound()) {
-            throw NotFoundException()
-        }
-        response.status.requireSuccess("Get Persona failed for $personaId")
-        return response.persona
-    }
-
     private fun assignIdsToObjectives(
         objectives: List<CreateScenarioRequest.Objective>
     ): List<ObjectiveWithId> {
         return objectives.map { ObjectiveWithId(createUUID(), it) }
-    }
-
-    private fun buildRunnerInput(
-        scenarioType: ScenarioType,
-        persona: Persona,
-        objectives: List<ObjectiveWithId>,
-        initialUrl: String,
-    ) = scenarioRunnerInput {
-        this.exploratoryInput = exploratoryInput {
-            this.persona = inputPersona {
-                this.description = persona.name
-                this.traits.addAll(persona.traitsList.map { it.name })
-            }
-            this.initialUrl = initialUrl
-            this.objectives.addAll(
-                objectives.map { obj ->
-                    inputObjective {
-                        this.id = obj.objectiveId
-                        this.goal = obj.objective.goal
-                        this.assertion = obj.objective.assertion
-                    }
-                }
-            )
-        }
     }
 
     fun createScenarioFlow(runnerInput: ScenarioRunnerInput): String {
@@ -133,7 +81,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
 
     private fun persistScenario(
         request: CreateScenarioRequest,
-        flowId: String,
         objectives: List<ObjectiveWithId>,
     ): String {
         val scenarioId = createUUID()
@@ -143,8 +90,6 @@ class CreateScenario(context: ScenarioContext) : BaseVerticle() {
             scenarioDao.insert(
                 orgId = request.orgId,
                 scenarioId = scenarioId,
-                flowId = flowId,
-                personaId = request.personaId,
                 scenarioType = ScenarioMapper.fromProtoScenarioType(request.scenarioType),
                 name = request.name,
                 description = request.description,

@@ -61,7 +61,13 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
             val runId = UUID.randomUUID().toString()
 
             // Persist the flow run in the database. Initial state is queued.
-            flowRunDao.insert(flowId = flowId, flowRunId = runId, startedAt = OffsetDateTime.now())
+            val ref = if (request.hasRef()) request.ref else null
+            flowRunDao.insert(
+                flowId = flowId,
+                flowRunId = runId,
+                startedAt = OffsetDateTime.now(),
+                ref = ref,
+            )
 
             val controller =
                 flow.buildController(
