@@ -174,7 +174,6 @@ class ScenarioStreamingIntegrationTest {
                         this.orgId = orgId
                         this.name = testData.name
                         this.description = testData.description
-                        this.personaId = personaId
                         this.initialUrl = testData.initialUrl
                         this.scenarioType = testData.type
                         testData.objectives.forEach { (goal, expectation) ->

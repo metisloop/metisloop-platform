@@ -11,9 +11,20 @@ class FlowDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext.selectFrom(FLOWS).orderBy(FLOWS.CREATED_AT.desc()).fetch()
     }
 
-    fun findByFlowId(flowId: String): FlowsRecord? {
-        return dslContext.selectFrom(FLOWS).where(FLOWS.FLOW_ID.eq(flowId)).fetchOne()
+    fun findByFlowIds(flowIds: List<String>): List<FlowsRecord> {
+        return dslContext
+            .selectFrom(FLOWS)
+            .where(FLOWS.FLOW_ID.`in`(flowIds))
+            .fetch()
     }
+
+    fun findByFlowId(flowIds: String): List<FlowsRecord> {
+        return dslContext
+            .selectFrom(FLOWS)
+            .where(FLOWS.FLOW_ID.eq(flowIds))
+            .fetch()
+    }
+
 
     fun findById(id: Int): FlowsRecord? {
         return dslContext.selectFrom(FLOWS).where(FLOWS.ID.eq(id)).fetchOne()

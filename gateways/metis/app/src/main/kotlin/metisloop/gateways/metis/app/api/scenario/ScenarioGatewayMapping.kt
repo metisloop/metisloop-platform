@@ -13,6 +13,7 @@ import metisloop.services.scenario.api.ScenarioType as ServiceScenarioType
 fun asGatewayScenarioRun(scenarioRun: ServiceScenarioRun) = scenarioRun {
     this.id = scenarioRun.id
     this.scenarioId = scenarioRun.scenarioId
+    this.personaId = scenarioRun.personaId
     this.status = asGatewayRunStatus(scenarioRun.status)
     this.initialUrl = scenarioRun.initialUrl
     this.successful = scenarioRun.successful
@@ -57,7 +58,6 @@ fun asGatewayScenario(scenario: Scenario) = scenario {
     this.orgId = scenario.orgId
     this.name = scenario.name
     this.description = scenario.description
-    this.personaId = scenario.personaId
     this.scenarioType = asGatewayScenarioType(scenario.scenarioType)
     this.initialUrl = scenario.initialUrl
     this.objectives.addAll(scenario.objectivesList.map { asGatewayObjective(it) })

@@ -7,7 +7,7 @@ class ScenarioDaoFactory(dslContext: DSLContext) : DaoFactory(dslContext) {
 
     fun createScenarioDao() = ScenarioDao(context())
 
-    fun createObjectiveDao() = ObjectiveDao(context())
+    fun createObjectivesDao() = ObjectiveDao(context())
 
     fun createScenarioRunsDao() = ScenarioRunsDao(context())
 }

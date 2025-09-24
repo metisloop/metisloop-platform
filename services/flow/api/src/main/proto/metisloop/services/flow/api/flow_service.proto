@@ -46,7 +46,11 @@ message ListFlowRunsRequest {
   message FlowRunsFilter {
     oneof filter {
       string flow_run_id = 1; // only return this single flow run
-      string flow_id = 2; // return all flow runs linked to flow id
+        FlowIds flowIds = 2;
+    }
+
+    message FlowIds {
+      repeated string flow_ids = 2; // return all flow runs linked to flow id
     }
   }
 }

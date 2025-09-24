@@ -44,7 +44,6 @@ object ScenarioMapper {
         this.id = record.scenarioId ?: ""
         this.name = record.name ?: ""
         this.description = record.description ?: ""
-        this.personaId = record.personaId ?: ""
         this.scenarioType = mapScenarioType(record.scenarioType)
         this.initialUrl = record.initialUrl ?: ""
         record.createdAt?.let { timestamp -> this.createdAt = timestamp.asProtoTimestamp() }

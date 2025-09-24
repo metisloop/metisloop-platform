@@ -27,7 +27,7 @@ class GetFlow(context: FlowContext) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to get flow: ${request.flowId}")
 
-        val flowRecord = flowDao.findByFlowId(request.flowId)
+        val flowRecord = flowDao.findByFlowIds(request.flowId)
 
         if (flowRecord == null) {
             logInfo("Flow not found for ID: ${request.flowId}")

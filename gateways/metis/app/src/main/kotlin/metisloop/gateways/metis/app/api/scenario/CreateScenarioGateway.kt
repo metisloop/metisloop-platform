@@ -32,7 +32,6 @@ class CreateScenarioGateway(context: MetisContext) : BaseVerticle() {
                     orgId = request.orgId
                     name = request.name
                     description = request.description
-                    personaId = request.personaId
                     scenarioType = asServiceScenarioType(request.scenarioType)
                     initialUrl = request.initialUrl
                     objectives.addAll(request.objectivesList.map { asServiceObjective(it) })

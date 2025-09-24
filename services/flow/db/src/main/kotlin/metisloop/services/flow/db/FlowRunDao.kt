@@ -32,6 +32,14 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
+    fun findByFlowIds(flowIds: List<String>): List<FlowRunsRecord> {
+        return dslContext
+            .selectFrom(FLOW_RUNS)
+            .where(FLOW_RUNS.FLOW_ID.`in`(flowIds))
+            .orderBy(FLOW_RUNS.STARTED_AT.desc())
+            .fetch()
+    }
+
     fun findRunningFlowRuns(): List<FlowRunsRecord> {
         return dslContext
             .selectFrom(FLOW_RUNS)

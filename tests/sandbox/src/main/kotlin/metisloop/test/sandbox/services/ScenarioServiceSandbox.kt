@@ -38,7 +38,6 @@ fun main() = testSafely {
             busHeaders,
             name = "Test Login Flow",
             description = "A user tries to log in with valid credentials",
-            personaId = "test-persona-id",
             initialUrl = "https://example.com/login",
             objectives = objectives,
         )
