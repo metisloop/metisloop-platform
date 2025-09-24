@@ -1,0 +1,131 @@
+name: DEV Browser Agent Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'services/browseragent/**'
+      - '.github/workflows/deploy-browseragent-dev.yml'
+
+env:
+  ARTIFACTS_LOCATION: ${{ vars.GCP_REGION }}-docker.pkg.dev
+  ARTIFACTS_BUCKET: ${{ vars.GCP_PROJECT_ID }}/dev-repo
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build_and_deploy:
+    name: Build, Push Browser Agent Image, and Deploy to Cloud Run
+    runs-on: ubuntu-latest
+    concurrency: deploy-browseragent-dev
+    environment:
+      name: development
+
+    steps:
+      - name: Debug Checkout Ref
+        run: |
+          echo "Ref to be checked out: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}"
+
+      - name: Check out repository code
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
+
+      - name: Authenticate to Google Cloud with Workload Identity Federation
+        uses: google-github-actions/auth@v3
+        with:
+          access_token_lifetime: 900s
+          workload_identity_provider: "projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/dev-gh-pool-1/providers/dev-gh-provider"
+          service_account: "dev-gh@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com"
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Configure Docker
+        run: gcloud auth configure-docker $ARTIFACTS_LOCATION --quiet
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Use pre-installed Java 21
+        run: |
+          echo "Using pre-installed Java 21"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> $GITHUB_ENV
+          echo "$JAVA_HOME_21_X64/bin" >> $GITHUB_PATH
+
+      # Build browseragent service (sets up venv, generates Python gRPC stubs, copies them)
+      - name: Build browseragent service
+        run: ./gradlew services:browseragent:app:build
+
+      - name: Build Browser Agent Docker image
+        run: |
+          cd services/browseragent/app
+          docker build -t $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-browseragent:$GITHUB_SHA .
+
+      - name: Push Browser Agent Docker image to GCR
+        run: |
+          docker push $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-browseragent:$GITHUB_SHA
+
+      - name: Create env file for browseragent
+        run: |
+          echo "BROWSER_AGENT_GCS_BUCKET: \"${{ vars.BROWSER_AGENT_GCS_BUCKET }}\"" >> browseragent-env.yaml
+
+      - name: Deploy Browser Agent to Cloud Run
+        run: |
+          gcloud run deploy metis-browseragent \
+            --image $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-browseragent:$GITHUB_SHA \
+            --region ${{ vars.GCP_REGION }} \
+            --max-instances 1 \
+            --min-instances 0 \
+            --platform managed \
+            --vpc-connector dev-vpc-connector \
+            --vpc-egress private-ranges-only \
+            --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
+            --ingress internal \
+            --allow-unauthenticated \
+            --env-vars-file=browseragent-env.yaml \
+            --set-secrets=OPENAI_API_KEY=OPENAI_API_KEY:latest \
+            --set-secrets=GROQ_API_KEY=GROQ_API_KEY:latest \
+            --set-secrets=SLACK_WEBHOOK_NOTIFICATIONS=SLACK_WEBHOOK_NOTIFICATIONS:latest \
+            --set-secrets=SLACK_WEBHOOK_ALERTS=SLACK_WEBHOOK_ALERTS:latest \
+            --port 8110 \
+            --timeout=600 \
+            --memory 4G \
+            --cpu 4
+
+      - name: Notify Slack on Success
+        if: success()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: success
+          text: |
+            ✅ DEV Browser Agent deployment completed successfully!
+
+            🚀 **Service:** metis-browseragent
+            🌍 **Environment:** development
+            🔗 **Region:** ${{ vars.GCP_REGION }}
+            📦 **Image:** ${{ github.sha }}
+            🌿 **Branch:** ${{ github.ref_name }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Notify Slack on Failure
+        if: failure()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: failure
+          text: |
+            ❌ DEV Browser Agent deployment failed!
+
+            📝 **Workflow:** ${{ github.workflow }}
+            🌿 **Branch:** ${{ github.ref_name }}
+            🔗 **Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
