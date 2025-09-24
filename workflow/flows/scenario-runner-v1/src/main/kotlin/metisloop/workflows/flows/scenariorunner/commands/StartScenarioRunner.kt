@@ -2,8 +2,8 @@ package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflows.flows.scenariorunner.v1.*
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.exploratoryScenarioStarted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenarioObjective
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenarioStarted
 
 class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunnerEvent>() {
 
@@ -13,7 +13,7 @@ class StartScenarioRunner : StartNodeVerticle<ScenarioRunnerInput, ScenarioRunne
                 val (objectives, persona) = input.extractScenarioInputs()
                 add(
                     scenarioRunnerEvent {
-                        exploratoryScenarioStarted = exploratoryScenarioStarted {
+                        scenarioStarted = scenarioStarted {
                             this.persona = persona
                             this.objectives.addAll(objectives)
                             this.initialUrl = input.scenarioInput.initialUrl

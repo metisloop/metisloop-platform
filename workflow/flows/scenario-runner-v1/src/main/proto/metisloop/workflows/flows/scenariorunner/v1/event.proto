@@ -9,7 +9,7 @@ option java_multiple_files = true;
 message ScenarioRunnerEvent {
   oneof event {
     // Scenario events
-    ExploratoryScenarioStarted exploratory_scenario_started = 2;
+    ScenarioStarted scenario_started = 2;
     ScenarioFailed scenario_failed = 3;
     ScenarioCompleted scenario_completed = 4;
 
@@ -27,7 +27,7 @@ message ScenarioRunnerEvent {
   }
 
   // === Scenario events ===
-  message ExploratoryScenarioStarted {
+  message ScenarioStarted {
     repeated ScenarioObjective objectives = 1;
     ScenarioPersona persona = 2;
     string initial_url = 3;

@@ -91,8 +91,8 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
     ) {
         val event =
             when (flowEvent.eventCase) {
-                EventCase.EXPLORATORY_SCENARIO_STARTED -> {
-                    asScenarioEvent(scenarioRun, flowEvent.exploratoryScenarioStarted, metadata)
+                EventCase.SCENARIO_STARTED -> {
+                    asScenarioEvent(scenarioRun, flowEvent.scenarioStarted, metadata)
                 }
 
                 EventCase.OBJECTIVE_STARTED -> {
@@ -129,7 +129,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
 
     fun asScenarioEvent(
         scenarioRun: ScenarioRunsRecord,
-        event: ScenarioRunnerEvent.ExploratoryScenarioStarted,
+        event: ScenarioRunnerEvent.ScenarioStarted,
         metadata: FlowRunEvent.Metadata,
     ) = scenarioRunEvent {
         scenarioRunStarted =

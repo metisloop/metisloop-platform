@@ -25,8 +25,7 @@ class ScenarioRunnerFlowDomain :
         event: ScenarioRunnerEvent,
     ): ScenarioRunnerAggregate {
         return when {
-            event.hasExploratoryScenarioStarted() ->
-                apply(aggregate, event.exploratoryScenarioStarted)
+            event.hasScenarioStarted() -> apply(aggregate, event.scenarioStarted)
             event.hasObjectiveStarted() -> apply(aggregate, event.objectiveStarted)
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
@@ -43,7 +42,7 @@ class ScenarioRunnerFlowDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.ExploratoryScenarioStarted,
+        event: ScenarioRunnerEvent.ScenarioStarted,
     ): ScenarioRunnerAggregate = scenarioRunnerAggregate {
         this.inputs =
             ScenarioRunnerAggregateKt.scenarioInputs {
