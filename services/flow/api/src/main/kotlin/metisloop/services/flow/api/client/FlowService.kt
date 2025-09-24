@@ -40,6 +40,15 @@ class FlowService(val client: FlowServiceClient) {
         return response.flowRunList
     }
 
+    fun fetchFlowRunsByRef(ref: String): List<FlowRun> {
+        val response =
+            client.listFlowRuns(
+                listFlowRunsRequest { this.filter = flowRunsFilter { this.ref = ref } }
+            )
+        require(response.status.isSuccess(), { "Error listing flow runs for ref : $ref" })
+        return response.flowRunList
+    }
+
     fun createFlow(flowName: String, input: Message): String {
         val response =
             client.createFlow(
@@ -52,8 +61,14 @@ class FlowService(val client: FlowServiceClient) {
         return response.flowId
     }
 
-    fun runFlow(flowId: String): String {
-        val response = client.startFlowRun(startFlowRunRequest { this.flowId = flowId })
+    fun runFlow(flowId: String, ref: String? = null): String {
+        val response =
+            client.startFlowRun(
+                startFlowRunRequest {
+                    this.flowId = flowId
+                    ref?.let { this.ref = it }
+                }
+            )
         require(response.status.isSuccess(), { "Error running flow" })
         return response.runId
     }

@@ -50,6 +50,10 @@ class ListFlowRuns(context: FlowContext) : BaseVerticle() {
                     }
                     flowRunDao.findByFlowIds(request.filter.flowIds.flowIdsList)
                 }
+                request.filter.hasRef() -> {
+                    logInfo("Filtering by ref: ${request.filter.ref}")
+                    flowRunDao.findByRef(request.filter.ref)
+                }
                 else -> {
                     logInfo("No filter provided in request")
                     message.reply(listFlowRunsResponse { this.status = validationFailedStatus() })
@@ -73,6 +77,7 @@ class ListFlowRuns(context: FlowContext) : BaseVerticle() {
         this@toProtoFlowRun.startedAt?.let { this.createdAt = it.asProtoTimestamp() }
         this@toProtoFlowRun.updatedAt?.let { this.updatedAt = it.asProtoTimestamp() }
         this@toProtoFlowRun.completedAt?.let { this.completedAt = it.asProtoTimestamp() }
+        this@toProtoFlowRun.ref?.let { this.ref = it }
     }
 
     private fun mapDatabaseStatusToProtoStatus(dbStatus: DbFlowRunStatus?): FlowRun.FlowRunStatus {

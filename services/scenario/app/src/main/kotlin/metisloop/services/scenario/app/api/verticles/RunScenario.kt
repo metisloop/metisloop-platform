@@ -72,7 +72,7 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
                 buildFlowInput(persona, objectives, scenario.initialUrl!!),
             )
 
-        val flowRunId = flowService.runFlow(flowId)
+        val flowRunId = flowService.runFlow(flowId, ref = request.scenarioId)
 
         scenarioRunDao.insert(scenario.scenarioId!!, persona.id, scenarioRunId, flowId, flowRunId)
         logInfo("Inserted new scenario run with id $scenarioRunId linked to flowRunId: $flowRunId")

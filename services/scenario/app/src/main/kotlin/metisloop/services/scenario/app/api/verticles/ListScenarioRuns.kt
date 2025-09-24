@@ -46,22 +46,21 @@ class ListScenarioRuns(context: ScenarioContext) : BaseVerticle() {
         val scenarioRunsDb =
             scenarioRunsDao.findByScenarioId(scenarioId).associateBy { it.flowRunId }
 
-        val flowRunIds = scenarioRunsDb.map { it.value.flowId!! }.toSet().toList()
+        val flowRuns = flowService.fetchFlowRunsByRef(scenarioId)
 
         val scenarioFlowRuns =
-            flowService.fetchFlowRunsByFlowId(flowRunIds).map {
-                val scenarioRun = scenarioRunsDb[it.id]!!
-
+            flowRuns.map { flowRun ->
+                val scenarioRun = scenarioRunsDb[flowRun.id]
                 scenarioRun {
                     this.scenarioId = scenarioId
-                    this.personaId = scenarioRun.personaId!!
-                    this.id = scenarioRun.scenarioRunId!!
-                    this.startedAt = it.createdAt
-                    if (it.hasCompletedAt()) {
-                        this.completedAt = it.completedAt
+                    this.personaId = scenarioRun?.personaId ?: ""
+                    this.id = scenarioRun?.scenarioRunId ?: flowRun.id
+                    this.startedAt = flowRun.createdAt
+                    if (flowRun.hasCompletedAt()) {
+                        this.completedAt = flowRun.completedAt
                     }
-                    this.successful = it.status == FlowRunStatus.FLOW_RUN_STATUS_COMPLETED
-                    this.status = asScenarioRunStatus(it.status)
+                    this.successful = flowRun.status == FlowRunStatus.FLOW_RUN_STATUS_COMPLETED
+                    this.status = asScenarioRunStatus(flowRun.status)
                 }
             }
         message.reply(

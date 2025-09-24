@@ -47,6 +47,7 @@ message ListFlowRunsRequest {
     oneof filter {
       string flow_run_id = 1; // only return this single flow run
         FlowIds flowIds = 2;
+      string ref = 3; // filter by user reference
     }
 
     message FlowIds {
@@ -72,6 +73,7 @@ message CreateFlowResponse {
 
 message StartFlowRunRequest {
   string flow_id = 1;
+  optional string ref = 2;
 }
 
 message StartFlowRunResponse {
@@ -105,6 +107,7 @@ message FlowRun {
   google.protobuf.Timestamp created_at = 5;
   google.protobuf.Timestamp updated_at = 6;
   optional google.protobuf.Timestamp completed_at = 7;
+  optional string ref = 8;
 
   enum FlowRunStatus {
     FLOW_RUN_STATUS_UNSPECIFIED = 0;
