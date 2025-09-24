@@ -75,8 +75,8 @@ python src/main/python/main.py
 ## Configuration
 
 The service loads configuration from:
-- **Development**: `src/main/resources/browseruse_config.json`
-- **Docker**: `/app/browseruse/resources/browseruse_config.json`
+- **Development**: `src/main/resources/browseragent_config.json`
+- **Docker**: `/app/browseruse/resources/browseragent_config.json`
 
 ## Dependencies
 

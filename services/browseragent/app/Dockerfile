@@ -101,7 +101,7 @@ WORKDIR /app
 # Copy Python service files
 COPY requirements.txt ./
 COPY src/main/python/ ./browseruse/
-COPY src/main/resources/browseruse_config.json ./browseruse/resources/
+COPY src/main/resources/browseragent_config.json ./browseruse/resources/
 
 # Setup Python virtual environment for browseruse service
 RUN python3 -m venv /app/browseruse-venv && \
