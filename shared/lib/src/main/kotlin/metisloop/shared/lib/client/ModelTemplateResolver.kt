@@ -1,9 +1,11 @@
 package metisloop.shared.lib.client
 
+import com.google.cloud.storage.StorageOptions
 import io.pebbletemplates.pebble.PebbleEngine
 import io.pebbletemplates.pebble.loader.StringLoader
+import io.vertx.core.json.JsonObject
 import java.io.StringWriter
-import java.util.concurrent.ConcurrentHashMap
+import metisloop.shared.lib.SharedConst.Env.MODEL_PROMPTS_BUCKET
 import org.slf4j.LoggerFactory
 
 /**
@@ -12,45 +14,49 @@ import org.slf4j.LoggerFactory
  * Usage:
  * ```kotlin
  * // Production with GCS and path prefix
- * val resolver = ModelTemplateResolver(gcsDownloader, "my-templates-bucket", "workflow/flows/scenario-runner-v1")
+ * val config = JsonObject().put("MODEL_PROMPTS_BUCKET", "my-templates-bucket")
+ * val resolver = ModelTemplateResolver(config, "workflow/flows/scenario-runner-v1")
  * val resolvedText = resolver.resolveTemplate("browser_agent_system.peb", mapOf("name" to "Alice"))
  * // Resolves to: workflow/flows/scenario-runner-v1/browser_agent_system.peb
  *
- * // Tests/Dev with classpath fallback
- * val resolver = ModelTemplateResolver(gcsDownloader, null, "workflow/flows/scenario-runner-v1")
+ * // Tests/Dev with classpath fallback (no bucket configured)
+ * val config = JsonObject()
+ * val resolver = ModelTemplateResolver(config, "workflow/flows/scenario-runner-v1")
  * val resolvedText = resolver.resolveTemplate("browser_agent_system.peb", mapOf("name" to "Alice"))
  * ```
  */
-class ModelTemplateResolver(
-    private val gcsDownloader: GcsFileDownloader,
-    private val bucketName: String?,
-    private val pathPrefix: String? = null,
-) {
+class ModelTemplateResolver(config: JsonObject, private val pathPrefix: String) {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
-    private val templateCache = ConcurrentHashMap<String, String>()
 
     private val pebbleEngine: PebbleEngine by lazy {
         PebbleEngine.Builder().loader(StringLoader()).build()
     }
 
+    private var templateResolver: TemplateResolver
+
     init {
-        if (bucketName != null) {
-            require(bucketName.isNotBlank()) { "Bucket Name must be provided and cannot be blank" }
-            logger.info("ModelTemplateResolver initialized with GCS bucket: $bucketName")
-        } else {
-            logger.info("ModelTemplateResolver initialized with classpath fallback")
-        }
+        val bucketName: String? = config.getString(MODEL_PROMPTS_BUCKET)
+        templateResolver =
+            if (bucketName != null) {
+                require(bucketName.isNotBlank()) {
+                    "Bucket Name must be provided and cannot be blank"
+                }
+                logger.info("ModelTemplateResolver initialized with GCS bucket: $bucketName")
+                GcsTemplateResolver(bucketName)
+            } else {
+                logger.info("ModelTemplateResolver initialized with classpath fallback")
+                ClassPathTemplateResolver()
+            }
     }
 
     fun resolveTemplate(templateName: String, parameters: Map<String, String>): String {
+        val fullTemplatePath = "$pathPrefix/$templateName"
         try {
-            val templateContent = getTemplateContent(templateName)
+            val templateContent = templateResolver.resolve(fullTemplatePath)
             val template = pebbleEngine.getTemplate(templateContent)
             val writer = StringWriter()
-
             template.evaluate(writer, parameters)
-
             val result = writer.toString()
             logger.info("Successfully resolved template: $templateName")
             return result
@@ -59,38 +65,30 @@ class ModelTemplateResolver(
             throw RuntimeException("Failed to resolve template: $templateName", e)
         }
     }
+}
 
-    private fun getTemplateContent(templateName: String): String {
-        val fullTemplatePath =
-            if (pathPrefix != null) {
-                "$pathPrefix/$templateName"
-            } else {
-                templateName
-            }
+private interface TemplateResolver {
+    fun resolve(fullTemplatePath: String): String
+}
 
-        return templateCache.getOrPut(fullTemplatePath) {
-            if (bucketName != null) {
-                // Use GCS for production
-                logger.info("Downloading template from GCS: $fullTemplatePath")
-                val content = gcsDownloader.downloadAsString(bucketName, fullTemplatePath)
-                if (content == null) {
-                    logger.error("Template not found in GCS: $fullTemplatePath")
-                    throw IllegalArgumentException("Template not found in GCS: $fullTemplatePath")
-                }
-                content
-            } else {
-                // Use classpath fallback for tests/dev
-                logger.info("Loading template from classpath: $fullTemplatePath")
-                val resourcePath = "/$fullTemplatePath"
-                val inputStream = javaClass.getResourceAsStream(resourcePath)
-                if (inputStream == null) {
-                    logger.error("Template not found on classpath: $resourcePath")
-                    throw IllegalArgumentException(
-                        "Template not found on classpath: $fullTemplatePath"
-                    )
-                }
-                inputStream.bufferedReader().use { it.readText() }
-            }
-        }
+private class GcsTemplateResolver(private val bucketName: String) : TemplateResolver {
+    private val logger = LoggerFactory.getLogger(this::class.java)
+    private val gcsDownloader = GcsFileDownloader(StorageOptions.getDefaultInstance().service)
+
+    override fun resolve(fullTemplatePath: String): String {
+        logger.info("Downloading template from GCS: $fullTemplatePath")
+        return gcsDownloader.downloadAsString(bucketName, fullTemplatePath)
+            ?: throw IllegalArgumentException("Template not found in GCS: $fullTemplatePath")
+    }
+}
+
+private class ClassPathTemplateResolver : TemplateResolver {
+    private val logger = LoggerFactory.getLogger(this::class.java)
+
+    override fun resolve(fullTemplatePath: String): String {
+        logger.info("Loading template from classpath: $fullTemplatePath")
+        val resourcePath = "/$fullTemplatePath"
+        return javaClass.getResourceAsStream(resourcePath)?.bufferedReader().use { it?.readText() }
+            ?: throw IllegalArgumentException("Template not found on classpath: $fullTemplatePath")
     }
 }

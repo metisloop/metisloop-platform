@@ -19,12 +19,10 @@ import metisloop.services.scenario.app.api.verticles.RunScenario
 import metisloop.services.scenario.app.api.verticles.StreamScenario
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.ScenarioDbConst
-import metisloop.shared.lib.SharedConst.Env.MODEL_PROMPTS_BUCKET
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
-import metisloop.shared.lib.client.GcsFileDownloader
 import metisloop.shared.lib.client.GcsUrlSigner
 import metisloop.shared.lib.client.ModelTemplateResolver
 import metisloop.shared.lib.db.createDslContext
@@ -52,11 +50,7 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
         val gcsUrlSigner = GcsUrlSigner(gcsClientFactory())
 
         // Create ModelTemplateResolver with fallback to classpath
-        val bucketName = cfg.getString(MODEL_PROMPTS_BUCKET)
-        val storage = gcsClientFactory()
-        val gcsDownloader = GcsFileDownloader(storage)
-        val modelTemplateResolver =
-            ModelTemplateResolver(gcsDownloader, bucketName, "services/scenario")
+        val modelTemplateResolver = ModelTemplateResolver(cfg, "services/scenario")
 
         val scenarioContext =
             ScenarioContext(

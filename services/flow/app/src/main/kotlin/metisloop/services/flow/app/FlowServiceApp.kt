@@ -1,12 +1,10 @@
 package metisloop.services.flow.app
 
-import com.google.cloud.storage.StorageOptions
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
 import metisloop.services.browseragent.api.client.BrowserAgentServiceClient
 import metisloop.services.flow.app.FlowConst.Config.APP_CONFIG
-import metisloop.services.flow.app.FlowConst.Env.MODEL_PROMPTS_BUCKET
 import metisloop.services.flow.app.api.FlowService
 import metisloop.services.flow.app.api.verticles.CancelFlowRun
 import metisloop.services.flow.app.api.verticles.CreateFlow
@@ -23,7 +21,6 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
-import metisloop.shared.lib.client.GcsFileDownloader
 import metisloop.shared.lib.client.ModelTemplateResolver
 import metisloop.shared.lib.db.createDslContext
 import metisloop.shared.lib.service.ServiceRouter
@@ -47,11 +44,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val browserAgentServiceClient = registerClient { BrowserAgentServiceClient(vertx, cfg) }
 
         // Create ModelTemplateResolver with fallback to classpath
-        val bucketName = cfg.getString(MODEL_PROMPTS_BUCKET)
-        val storage = StorageOptions.getDefaultInstance().service
-        val gcsDownloader = GcsFileDownloader(storage)
-        val modelTemplateResolver =
-            ModelTemplateResolver(gcsDownloader, bucketName, "workflow/flows/scenario-runner-v1")
+        val modelTemplateResolver = ModelTemplateResolver(cfg, "workflow/flows/scenario-runner-v1")
 
         val nodeContext =
             NodeContext(modelServiceClient, browserAgentServiceClient, modelTemplateResolver)
