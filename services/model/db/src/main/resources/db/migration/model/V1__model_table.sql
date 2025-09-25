@@ -1,7 +1,7 @@
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'llm_call_status') THEN
-        CREATE TYPE llm_call_status AS ENUM (
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'model_call_status') THEN
+        CREATE TYPE model_call_status AS ENUM (
             'success',
             'failure'
         );
@@ -10,7 +10,6 @@ END$$;
 
 CREATE TABLE IF NOT EXISTS model_calls (
     id SERIAL PRIMARY KEY,
-    template_name VARCHAR(255) NOT NULL,
     start_time TIMESTAMPTZ NOT NULL,
     end_time TIMESTAMPTZ,
     latency_ms INT,
@@ -21,8 +20,7 @@ CREATE TABLE IF NOT EXISTS model_calls (
     prompt_tokens INT,
     completion_tokens INT,
     total_tokens INT,
-    status llm_call_status NOT NULL DEFAULT 'success',
+    status model_call_status NOT NULL DEFAULT 'success',
     error_message TEXT,
-    created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
