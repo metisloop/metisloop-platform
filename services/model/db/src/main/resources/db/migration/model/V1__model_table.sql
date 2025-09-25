@@ -22,5 +22,6 @@ CREATE TABLE IF NOT EXISTS model_calls (
     total_tokens INT,
     status model_call_status NOT NULL DEFAULT 'success',
     error_message TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
