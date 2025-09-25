@@ -13,7 +13,7 @@ import metisloop.shared.lib.app.AppClient
 
 class BrowserAgentServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private val channelConfig: JsonObject =
-        config.getJsonObject("services").getJsonObject("browser_use")
+        config.getJsonObject("services").getJsonObject("browseragent")
 
     private val channel =
         createChannel(channelConfig.getString("host"), channelConfig.getInteger("port"))

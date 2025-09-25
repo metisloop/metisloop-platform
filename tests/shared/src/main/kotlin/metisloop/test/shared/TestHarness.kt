@@ -47,7 +47,7 @@ const val PERSONA_SERVICE_PORT = 8080
 const val FLOW_SERVICE_PORT = 8090
 const val MODEL_SERVICE_PORT = 8095
 const val SCENARIO_SERVICE_PORT = 8100
-const val BROWSER_USE_SERVICE_PORT = 8110
+const val BROWSER_AGENT_SERVICE_PORT = 8110
 
 class TestHarness : Closeable {
 
@@ -74,7 +74,7 @@ class TestHarness : Closeable {
     ) = MockModelServer(port, chatGenerator).also { startedApps.add(it) }.apply { start() }
 
     fun startMockBrowserAgentService(
-        port: Int = BROWSER_USE_SERVICE_PORT,
+        port: Int = BROWSER_AGENT_SERVICE_PORT,
         runResultGenerator: RunResultGenerator = { agentRunCompleted { this.taskCompleted = true } },
     ) =
         MockBrowserAgentServer(port, runResultGenerator)
@@ -174,9 +174,9 @@ class TestHarness : Closeable {
     }
 
     fun createBrowserAgentServiceClient(
-        port: Int = BROWSER_USE_SERVICE_PORT
+        port: Int = BROWSER_AGENT_SERVICE_PORT
     ): BrowserAgentServiceClient {
-        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "browser_use", port))
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "browseragent", port))
         return BrowserAgentServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
@@ -218,7 +218,7 @@ class TestHarness : Closeable {
                       "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT },
                       "model": { "host": "localhost", "port": $MODEL_SERVICE_PORT },
                       "scenario": { "host": "localhost", "port": $SCENARIO_SERVICE_PORT },
-                      "browser_use": { "host": "localhost", "port": $BROWSER_USE_SERVICE_PORT }
+                      "browseragent": { "host": "localhost", "port": $BROWSER_AGENT_SERVICE_PORT }
                },
                "gateways": {
                       "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT }
