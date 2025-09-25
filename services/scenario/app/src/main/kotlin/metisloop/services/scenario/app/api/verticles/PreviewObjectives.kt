@@ -17,6 +17,7 @@ import metisloop.shared.lib.verticle.MessageHandler
 class PreviewObjectives(context: ScenarioContext) : BaseVerticle() {
 
     private val modelServiceClient = context.modelServiceClient
+    private val modelTemplateResolver = context.modelTemplateResolver
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(ScenarioConst.VerticleAddress.PREVIEW_OBJECTIVES_ADDRESS)
@@ -52,7 +53,11 @@ class PreviewObjectives(context: ScenarioContext) : BaseVerticle() {
         scenarioName: String,
         scenarioDescription: String,
     ): List<PreviewObjectivesResponse.PreviewObjective> {
-        val prompt = buildPrompt(scenarioName, scenarioDescription)
+        val prompt =
+            modelTemplateResolver.resolveTemplate(
+                "preview_objectives.peb",
+                mapOf("scenarioName" to scenarioName, "scenarioDescription" to scenarioDescription),
+            )
         val chatService = modelServiceClient.chatService()
 
         val response: ObjectivesList = chatService.runChatRequest(singleTextMessage(prompt))
@@ -63,28 +68,6 @@ class PreviewObjectives(context: ScenarioContext) : BaseVerticle() {
                 .setAssertion(objective.assertion)
                 .build()
         }
-    }
-
-    private fun buildPrompt(scenarioName: String, scenarioDescription: String): String {
-        return """
-            You are an AI assistant that helps generate test objectives for UI testing scenarios.
-
-            Given a scenario name and description, generate 3-5 specific test objectives that would comprehensively test the functionality described.
-
-            Scenario Name: $scenarioName
-            Scenario Description: $scenarioDescription
-
-            For each objective, provide:
-            - A clear, specific goal describing what action should be performed
-            - An assertion describing what should be verified after the action
-
-            Make sure each objective is:
-            1. Specific and actionable
-            2. Relevant to the scenario description
-            3. Includes both a clear goal and a verifiable assertion
-            4. Covers different aspects of the functionality being tested
-        """
-            .trimIndent()
     }
 
     data class ObjectivesList(val objectives: List<ObjectiveData>)

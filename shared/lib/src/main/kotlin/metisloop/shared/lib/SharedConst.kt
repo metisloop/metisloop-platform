@@ -19,6 +19,7 @@ object SharedConst {
         const val JDBC_PASSWORD = "JDBC_PASSWORD"
 
         const val APP_NAME = "APP_NAME"
+        const val MODEL_PROMPTS_BUCKET = "MODEL_PROMPTS_BUCKET"
     }
 
     object AuthHeader {

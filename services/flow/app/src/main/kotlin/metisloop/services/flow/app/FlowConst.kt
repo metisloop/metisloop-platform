@@ -6,10 +6,6 @@ object FlowConst {
         const val APP_CONFIG = "flow_config.json"
     }
 
-    object Env {
-        const val MODEL_PROMPTS_BUCKET = "MODEL_PROMPTS_BUCKET"
-    }
-
     object VerticleAddress {
         const val FLOW_EVENTS_ADDRESS = "flow.events.address"
 
