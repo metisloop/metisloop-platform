@@ -14,20 +14,16 @@ import metisloop.services.model.app.api.builder.ChatRequestBuilder
 import metisloop.services.model.app.api.builder.ChatResponseBuilder
 import metisloop.services.model.app.api.builder.ToolRequestBuilder
 import metisloop.services.model.app.api.builder.ToolResponseBuilder
-import metisloop.services.model.app.api.processor.PromptTemplateProcessor
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.shared.proto.ModelVendor
 
 @Suppress("unused")
-class ChatGeneration(
-    private val vendor: ModelVendor,
-    private val client: OpenAIClient,
-    private val templateProcessor: PromptTemplateProcessor? = null,
-) : BaseVerticle() {
+class ChatGeneration(private val vendor: ModelVendor, private val client: OpenAIClient) :
+    BaseVerticle() {
 
-    private val chatRequestBuilder = ChatRequestBuilder(templateProcessor)
+    private val chatRequestBuilder = ChatRequestBuilder()
     private val toolRequestBuilder = ToolRequestBuilder()
     private val chatResponseBuilder = ChatResponseBuilder()
     private val toolResponseBuilder = ToolResponseBuilder()

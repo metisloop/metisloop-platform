@@ -57,5 +57,8 @@ dependencies {
     api(libs.jooq.codegen)
     api(libs.hikaricp)
     api(libs.postgresql)
+
+    // template engine
+    api(libs.pebble)
 }
 

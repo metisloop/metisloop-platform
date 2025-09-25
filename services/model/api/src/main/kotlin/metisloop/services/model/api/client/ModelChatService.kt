@@ -167,12 +167,6 @@ class ModelChatService(
 fun singleTextMessage(prompt: String, role: ChatMessage.Role = ChatMessage.Role.USER) =
     listOf(textMessage(prompt, role))
 
-fun singleTemplateMessage(
-    templateName: String,
-    parameters: Map<String, String>,
-    role: ChatMessage.Role = ChatMessage.Role.USER,
-) = listOf(templateMessage(templateName, parameters, role))
-
 fun singleMixedMessage(
     text: String,
     imageData: ByteArray,
@@ -188,23 +182,6 @@ fun singleMixedMessage(
 
 fun textMessage(text: String, role: ChatMessage.Role = ChatMessage.Role.USER) = chatMessage {
     this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
-    this.role = role
-}
-
-fun templateMessage(
-    templateName: String,
-    parameters: Map<String, String>,
-    role: ChatMessage.Role = ChatMessage.Role.USER,
-) = chatMessage {
-    this.prompt =
-        ChatMessage.Prompt.newBuilder()
-            .setPromptTemplate(
-                ChatMessage.Prompt.PromptTemplate.newBuilder()
-                    .setTemplateName(templateName)
-                    .putAllPromptParameters(parameters)
-                    .build()
-            )
-            .build()
     this.role = role
 }
 

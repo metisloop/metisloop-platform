@@ -5,12 +5,9 @@ import com.openai.models.chat.completions.*
 import io.vertx.core.json.JsonObject
 import java.util.Base64
 import metisloop.services.model.api.ChatGenerationRequest
-import metisloop.services.model.api.ChatGenerationRequest.ChatMessage.Prompt
-import metisloop.services.model.app.api.processor.PromptTemplateProcessor
-import metisloop.shared.lib.lang.ValidationException
 
 /** Handles all message and prompt-related operations */
-class ChatRequestBuilder(private val templateProcessor: PromptTemplateProcessor? = null) {
+class ChatRequestBuilder {
 
     companion object {
         private const val IMAGE_DATA_PREFIX = "data:image/jpeg;base64,"
@@ -69,15 +66,10 @@ class ChatRequestBuilder(private val templateProcessor: PromptTemplateProcessor?
     }
 
     private fun getMessageText(chatMessage: ChatGenerationRequest.ChatMessage): String {
-        if (!chatMessage.hasPrompt()) {
-            return ""
-        }
-        val prompt = chatMessage.prompt
-        return when (prompt.promptCase) {
-            Prompt.PromptCase.PROMPT_TEXT -> prompt.promptText
-            Prompt.PromptCase.PROMPT_TEMPLATE -> templateProcessor?.processPrompt(prompt) ?: ""
-            Prompt.PromptCase.PROMPT_NOT_SET -> throw ValidationException("Prompt type not set")
-            else -> ""
+        return if (chatMessage.hasPrompt() && chatMessage.prompt.hasPromptText()) {
+            chatMessage.prompt.promptText
+        } else {
+            ""
         }
     }
 
