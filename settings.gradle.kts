@@ -28,6 +28,7 @@ include("services:flow:db")
 
 include("services:model:api")
 include("services:model:app")
+include("services:model:db")
 
 include("services:scenario:api")
 include("services:scenario:app")

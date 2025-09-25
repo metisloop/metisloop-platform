@@ -1,4 +1,4 @@
-package metisloop.services.scenario.app.gcs
+package metisloop.shared.lib.client
 
 import com.google.cloud.storage.Storage
 import java.time.Duration
@@ -12,7 +12,7 @@ class GcsUrlSigner(
 
     private val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun signUrl(gcsUrl: String, expiration: Duration = defaultExpiration): String {
+    fun maybeSignUrl(gcsUrl: String, expiration: Duration = defaultExpiration): String {
         if (!gcsUrl.startsWith("gs://")) {
             return gcsUrl
         }
@@ -24,10 +24,6 @@ class GcsUrlSigner(
             logger.error("error signing url :$gcsUrl", e)
             gcsUrl
         }
-    }
-
-    fun signUrls(gcsUrls: List<String>, expiration: Duration = defaultExpiration): List<String> {
-        return gcsUrls.map { signUrl(it, expiration) }
     }
 
     private fun parseGcsUrl(gcsUrl: String): Pair<String, String> {

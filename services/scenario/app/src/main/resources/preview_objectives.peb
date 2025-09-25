@@ -1,0 +1,16 @@
+You are an AI assistant that helps generate test objectives for UI testing scenarios.
+
+Given a scenario name and description, generate 3-5 specific test objectives that would comprehensively test the functionality described.
+
+Scenario Name: {{scenarioName}}
+Scenario Description: {{scenarioDescription}}
+
+For each objective, provide:
+   - A clear, specific goal describing what action should be performed
+   - An assertion describing what should be verified after the action
+
+Make sure each objective is:
+   1. Specific and actionable
+   2. Relevant to the scenario description
+   3. Includes both a clear goal and a verifiable assertion
+   4. Covers different aspects of the functionality being tested

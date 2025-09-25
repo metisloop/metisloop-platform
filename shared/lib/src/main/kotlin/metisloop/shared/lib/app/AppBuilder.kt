@@ -5,9 +5,10 @@ import io.grpc.BindableService
 import io.grpc.ServerInterceptor
 import io.vertx.core.Verticle
 import io.vertx.core.Vertx
+import io.vertx.core.buffer.Buffer
+import io.vertx.core.eventbus.MessageCodec
 import io.vertx.core.json.JsonObject
 import kotlinx.coroutines.runBlocking
-import metisloop.shared.lib.codec.PassThroughCodec
 import metisloop.shared.lib.service.MetricsInterceptor
 import metisloop.shared.lib.verticle.GrpcServer
 import metisloop.shared.lib.verticle.VerticleDeployer
@@ -67,4 +68,20 @@ class AppBuilder private constructor(private val vertx: Vertx, val defaultConfig
             }
         }
     }
+}
+
+private class PassThroughCodec<T : GeneratedMessage> : MessageCodec<T, T> {
+    override fun encodeToWire(buffer: Buffer, s: T) {
+        throw UnsupportedOperationException("PassThroughCodec is for local use only")
+    }
+
+    override fun decodeFromWire(pos: Int, buffer: Buffer): T {
+        throw UnsupportedOperationException("PassThroughCodec is for local use only")
+    }
+
+    override fun transform(s: T): T = s // just return same object
+
+    override fun name(): String = "PassThroughCodec"
+
+    override fun systemCodecID(): Byte = -1
 }
