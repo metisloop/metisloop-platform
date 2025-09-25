@@ -59,11 +59,15 @@ class PersonaChatModel(BaseChatModel):
     ):
         """Intercept the LLM call, modify messages, then pass to real LLM"""
 
+        logger.info(f"🔍{messages}")
+
         # Intercept and modify messages (now async for persona adaptation)
         modified_messages = await self._intercept_and_modify_messages(messages)
 
+        model_output = await self.base_llm.ainvoke(modified_messages, output_format=output_format)
+
         # Pass modified messages to the real LLM
-        return await self.base_llm.ainvoke(modified_messages, output_format=output_format)
+        return model_output
 
     # Delegate any other attributes/methods to the base LLM
     def __getattr__(self, name):

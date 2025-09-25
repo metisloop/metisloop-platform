@@ -53,6 +53,7 @@ async def main():
     )
     
     agent = Agent(
+        use_vision=True,
         task=TASK,
         llm=intercepting_llm,
         browser=browser,

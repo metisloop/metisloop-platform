@@ -85,7 +85,8 @@ val generatePythonGrpc by tasks.registering(Exec::class) {
 
     val protoDirs = listOf(
         projectDir.resolve("../api/src/main/proto").absoluteFile,          // browser-use
-        projectDir.resolve("../../../shared/lib/src/main/proto").absoluteFile // shared
+        projectDir.resolve("../../../shared/lib/src/main/proto").absoluteFile, // shared
+        projectDir.resolve("../../persona/api/src/main/proto").absoluteFile // persona service
     )
 
     val outputDir = layout.buildDirectory.dir("generated/sources/proto/main/python")
@@ -133,7 +134,7 @@ val copyProtoPythonStubs by tasks.registering(Copy::class) {
                 val init = File(dir, "__init__.py")
                 if (!init.exists()) init.writeText("")
             }
-        println("✔ Copied stubs from browser-use and shared into src/main/python")
+        println("✔ Copied stubs from browser-use, shared, and persona service into src/main/python")
     }
 }
 
