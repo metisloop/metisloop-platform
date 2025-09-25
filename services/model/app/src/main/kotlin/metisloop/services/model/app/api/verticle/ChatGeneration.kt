@@ -4,14 +4,16 @@ import com.openai.client.OpenAIClient
 import com.openai.models.chat.completions.ChatCompletion
 import com.openai.models.chat.completions.ChatCompletionCreateParams
 import io.vertx.core.eventbus.Message
+import io.vertx.core.json.JsonArray
 import io.vertx.core.json.JsonObject
+import java.time.Duration
 import java.time.OffsetDateTime
-import kotlin.jvm.optionals.getOrElse
 import metisloop.services.model.api.ChatGenerationRequest
 import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.SubmitGenerationResponseKt
 import metisloop.services.model.app.ModelServiceConst
+import metisloop.services.model.app.api.asVendorName
 import metisloop.services.model.app.api.builder.ChatRequestBuilder
 import metisloop.services.model.app.api.builder.ChatResponseBuilder
 import metisloop.services.model.app.api.builder.ToolRequestBuilder
@@ -37,9 +39,8 @@ class ChatGeneration(
     private val toolResponseBuilder = ToolResponseBuilder()
     private val modelCallsDao: ModelCallsDao = daoFactory.createModelCallsDao()
 
-    override fun resolveAddresses(config: JsonObject) = buildList {
-        add(ModelServiceConst.VerticleAddress.getChatGenerationAddress(vendor))
-    }
+    override fun resolveAddresses(config: JsonObject) =
+        listOf(ModelServiceConst.VerticleAddress.getChatGenerationAddress(vendor))
 
     @MessageHandler
     fun onSubmitChatGeneration(message: Message<SubmitGenerationRequest>) {
@@ -54,43 +55,19 @@ class ChatGeneration(
         val params = buildChatCompletionsRequest(chatRequest, request.model)
 
         val startTime = OffsetDateTime.now()
-        val requestPrompt = extractRequestPrompt(params)
+        val requestJson = buildRequestJson(params)
 
-        // Log the initial request to database
         val modelCallId =
             modelCallsDao.insert(
                 startTime = startTime,
-                modelVendor = request.vendor.name,
+                modelVendor = asVendorName(request.vendor),
                 modelName = request.model,
-                requestPrompt = requestPrompt,
+                requestPrompt = requestJson.encode(),
                 status = ModelCallStatus.success,
             )
 
         try {
-            val chatCompletion = createChatCompletion(params)
-
-            val endTime = OffsetDateTime.now()
-            val latencyMs = java.time.Duration.between(startTime, endTime).toMillis().toInt()
-
-            val responseOutput = extractResponseOutput(chatCompletion)
-
-            val usage = chatCompletion.usage().get()
-
-            val promptTokens = usage.promptTokens()
-            val completionTokens = usage.completionTokens()
-            val totalTokens = usage.totalTokens()
-
-            // Update the database record with successful response
-            modelCallsDao.update(
-                id = modelCallId,
-                promptTokens = promptTokens.toInt(),
-                completionTokens = completionTokens.toInt(),
-                totalTokens = totalTokens.toInt(),
-                endTime = endTime,
-                latencyMs = latencyMs,
-                responseOutput = responseOutput,
-                status = ModelCallStatus.success,
-            )
+            val chatCompletion = client.chat().completions().create(params)
 
             val responses = buildGenerationResponse(chatRequest, chatCompletion)
 
@@ -100,15 +77,30 @@ class ChatGeneration(
                     .addAllResponses(responses)
                     .build()
             )
+
+            val endTime = OffsetDateTime.now()
+            val latencyMs = Duration.between(startTime, endTime).toMillis()
+            val responseJson = buildResponseJson(chatCompletion)
+
+            val usage = chatCompletion.usage().get()
+            modelCallsDao.update(
+                id = modelCallId,
+                promptTokens = usage.promptTokens().toInt(),
+                completionTokens = usage.completionTokens().toInt(),
+                totalTokens = usage.totalTokens().toInt(),
+                endTime = endTime,
+                latencyMs = latencyMs.toInt(),
+                responseOutput = responseJson.encode(),
+                status = ModelCallStatus.success,
+            )
         } catch (e: Exception) {
             val endTime = OffsetDateTime.now()
-            val latencyMs = java.time.Duration.between(startTime, endTime).toMillis().toInt()
+            val latencyMs = Duration.between(startTime, endTime).toMillis()
 
-            // Update the database record with failure information
             modelCallsDao.update(
                 id = modelCallId,
                 endTime = endTime,
-                latencyMs = latencyMs,
+                latencyMs = latencyMs.toInt(),
                 status = ModelCallStatus.failure,
                 errorMessage = e.message ?: "Unknown error occurred",
             )
@@ -118,51 +110,78 @@ class ChatGeneration(
         }
     }
 
-    private fun createChatCompletion(params: ChatCompletionCreateParams): ChatCompletion =
-        client.chat().completions().create(params)
-
     private fun buildChatCompletionsRequest(
         chatRequest: ChatGenerationRequest,
         model: String,
     ): ChatCompletionCreateParams {
-        val paramsBuilder = ChatCompletionCreateParams.builder().model(model)
+        val builder =
+            ChatCompletionCreateParams.builder().model(model).apply {
+                if (chatRequest.hasMaxTokens()) maxCompletionTokens(chatRequest.maxTokens.toLong())
+                if (chatRequest.hasTemperature()) temperature(chatRequest.temperature)
+            }
 
-        // Apply optional parameters
-        chatRequest.apply {
-            if (hasMaxTokens()) paramsBuilder.maxCompletionTokens(maxTokens.toLong())
-            if (hasTemperature()) paramsBuilder.temperature(temperature)
-        }
+        toolRequestBuilder.build(builder, chatRequest)
+        chatRequestBuilder.build(builder, chatRequest)
 
-        // Let each builder handle all their enrichment
-        toolRequestBuilder.build(paramsBuilder, chatRequest)
-        chatRequestBuilder.build(paramsBuilder, chatRequest)
-
-        return paramsBuilder.build()
+        return builder.build()
     }
 
     private fun buildGenerationResponse(
         chatRequest: ChatGenerationRequest,
         chatCompletion: ChatCompletion,
-    ): List<SubmitGenerationResponse.GenerationResponse> {
-
-        return chatCompletion.choices().map { choice ->
-            val message = choice.message()
+    ) =
+        chatCompletion.choices().map { choice ->
             val responseBuilder = SubmitGenerationResponse.ChatResponse.newBuilder()
-
-            // Let each builder handle their specific responsibility
-            chatResponseBuilder.build(chatRequest.hasResponseJsonSchema(), message, responseBuilder)
-            toolResponseBuilder.build(message, responseBuilder)
-
+            chatResponseBuilder.build(
+                chatRequest.hasResponseJsonSchema(),
+                choice.message(),
+                responseBuilder,
+            )
+            toolResponseBuilder.build(choice.message(), responseBuilder)
             SubmitGenerationResponseKt.generationResponse { chatResponse = responseBuilder.build() }
         }
+
+    private fun buildRequestJson(params: ChatCompletionCreateParams): JsonObject {
+        val messages =
+            JsonArray().apply {
+                params.messages().forEach { message ->
+                    add(
+                        JsonObject().apply {
+                            put(
+                                "role",
+                                when {
+                                    message.isSystem() -> "system"
+                                    message.isUser() -> "user"
+                                    else -> "unknown"
+                                },
+                            )
+                            put(
+                                "content",
+                                when {
+                                    message.isSystem() ->
+                                        message.system().get().content().text().get()
+                                    message.isUser() -> message.user().get().content().text().get()
+                                    else -> message.toString()
+                                },
+                            )
+                        }
+                    )
+                }
+            }
+        return JsonObject().put("messages", messages)
     }
 
-    private fun extractRequestPrompt(params: ChatCompletionCreateParams) =
-        params.messages().joinToString("\n\n") { message -> message.toString() }
-
-    private fun extractResponseOutput(chatCompletion: ChatCompletion): String {
-        return chatCompletion.choices().joinToString("\n") { choice ->
-            choice.message().content().getOrElse { "" }
-        }
+    private fun buildResponseJson(chatCompletion: ChatCompletion): JsonObject {
+        val choices =
+            JsonArray().apply {
+                chatCompletion.choices().forEach { choice ->
+                    add(
+                        JsonObject()
+                            .put("index", choice.index())
+                            .put("content", choice.message().content().orElse(""))
+                    )
+                }
+            }
+        return JsonObject().put("choices", choices)
     }
 }
