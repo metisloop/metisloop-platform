@@ -8,6 +8,7 @@ dependencies {
     api(project(":services:model:db"))
 
     implementation(libs.openai)
+    implementation(libs.pebble)
 }
 
 shadowJarConfig {

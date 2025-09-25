@@ -75,7 +75,7 @@ jobs:
 
       - name: Create env file for browseragent
         run: |
-          echo "BROWSER_AGENT_GCS_BUCKET: \"${{ vars.BROWSER_AGENT_GCS_BUCKET }}\"" >> browseragent-env.yaml
+          echo "BROWSER_AGENT_BUCKET: \"${{ vars.BROWSER_AGENT_BUCKET }}\"" >> browseragent-env.yaml
 
       - name: Deploy Browser Agent to Cloud Run
         run: |

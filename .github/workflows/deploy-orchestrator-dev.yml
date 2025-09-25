@@ -75,10 +75,11 @@ jobs:
 
       - name: Create env file for orchestrator
         run: |
-          echo "BROWSER_AGENT_GCS_BUCKET: \"${{ vars.BROWSER_AGENT_GCS_BUCKET }}\"" >> orchestrator-env.yaml
-          # Derive the service URL using pattern: [service-name]-[project-id].[region].run.app
           echo "BROWSERUSE_SERVICE_HOST: \"metis-browseragent-${{ vars.GCP_PROJECT_ID }}.${{ vars.GCP_REGION }}.run.app\"" >> orchestrator-env.yaml
           echo "BROWSERUSE_SERVICE_PORT: \"443\"" >> orchestrator-env.yaml
+          
+          echo "BROWSER_AGENT_BUCKET: \"${{ vars.BROWSER_AGENT_BUCKET }}\"" >> orchestrator-env.yaml
+          echo "MODEL_PROMPTS_BUCKET: \"${{ vars.MODEL_PROMPTS_BUCKET }}\"" >> orchestrator-env.yaml
 
       - name: Deploy Orchestrator to Cloud Run
         run: |

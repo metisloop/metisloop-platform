@@ -9,8 +9,6 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browser
 class StartBrowserAgentRun(val browserAgentRunner: BrowserAgentRunner) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
-    private val PROMPT_TEMPLATE = "NextBrowserAgentRunStep"
-
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
         logInfo("Starting browser agent run for current objective")
 
@@ -19,7 +17,7 @@ class StartBrowserAgentRun(val browserAgentRunner: BrowserAgentRunner) :
         val currentObjective = aggregate.getCurrentObjective() ?: return emptyList()
 
         val prompt =
-            TemplateEngine.render(PROMPT_TEMPLATE) {
+            TemplateEngine.render("browser_agent_run_objectives") {
                 listOf(
                     "objective" to currentObjective.goal,
                     "assertion" to currentObjective.assertion,

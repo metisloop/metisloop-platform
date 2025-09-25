@@ -27,8 +27,7 @@ dependencies {
     api(libs.vertx.kotlin.coroutines)
 
     // gcs
-    // GCS for URL signing
-    implementation(libs.google.cloud.storage)
+    api(libs.google.cloud.storage)
 
     // gRPC + Protobuf
     api(libs.grpc.kotlin.stub)

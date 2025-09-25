@@ -153,19 +153,25 @@ class ModelChatService(
 
     private fun toolCallMessage(toolCalls: List<ToolCall>, text: String? = null) = chatMessage {
         this.role = ChatMessage.Role.ASSISTANT
-        text?.let { this.text = it }
+        text?.let { this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(it).build() }
         this.toolCalls.addAll(toolCalls)
     }
 
     private fun toolResponseMessage(toolCallId: String, text: String) = chatMessage {
         this.role = ChatMessage.Role.TOOL
-        this.text = text
+        this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
         this.toolCallId = toolCallId
     }
 }
 
 fun singleTextMessage(prompt: String, role: ChatMessage.Role = ChatMessage.Role.USER) =
     listOf(textMessage(prompt, role))
+
+fun singleTemplateMessage(
+    templateName: String,
+    parameters: Map<String, String>,
+    role: ChatMessage.Role = ChatMessage.Role.USER,
+) = listOf(templateMessage(templateName, parameters, role))
 
 fun singleMixedMessage(
     text: String,
@@ -174,14 +180,31 @@ fun singleMixedMessage(
 ) =
     listOf(
         chatMessage {
-            this.text = text
+            this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
             this.imageData = imageData.toByteString()
             this.role = role
         }
     )
 
 fun textMessage(text: String, role: ChatMessage.Role = ChatMessage.Role.USER) = chatMessage {
-    this.text = text
+    this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
+    this.role = role
+}
+
+fun templateMessage(
+    templateName: String,
+    parameters: Map<String, String>,
+    role: ChatMessage.Role = ChatMessage.Role.USER,
+) = chatMessage {
+    this.prompt =
+        ChatMessage.Prompt.newBuilder()
+            .setPromptTemplate(
+                ChatMessage.Prompt.PromptTemplate.newBuilder()
+                    .setTemplateName(templateName)
+                    .putAllPromptParameters(parameters)
+                    .build()
+            )
+            .build()
     this.role = role
 }
 
@@ -190,7 +213,7 @@ fun mixedMessage(
     imageData: ByteArray,
     role: ChatMessage.Role = ChatMessage.Role.USER,
 ): ChatMessage = chatMessage {
-    this.text = text
+    this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
     this.imageData = imageData.toByteString()
     this.role = role
 }

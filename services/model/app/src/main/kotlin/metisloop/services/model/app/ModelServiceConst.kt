@@ -23,6 +23,7 @@ object ModelServiceConst {
         const val OPENAI_API_KEY = "OPENAI_API_KEY"
         const val ANTHROPIC_API_KEY = "ANTHROPIC_API_KEY"
         const val GROQ_API_KEY = "GROQ_API_KEY"
+        const val MODEL_PROMPTS_BUCKET = "MODEL_PROMPTS_BUCKET"
     }
 
     object VendorBaseUrls {

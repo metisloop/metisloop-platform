@@ -11,7 +11,7 @@ class GCSClient:
 
     def __init__(self, bucket_name: Optional[str] = None):
         """Initialize GCS client with bucket name from environment or parameter."""
-        self.bucket_name = bucket_name or os.getenv('BROWSER_AGENT_GCS_BUCKET')
+        self.bucket_name = bucket_name or os.getenv('BROWSER_AGENT_BUCKET')
         self._client = None
         self._bucket = None
 

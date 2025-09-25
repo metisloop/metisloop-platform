@@ -7,8 +7,6 @@ import metisloop.workflow.flows.shared.prompt.TemplateEngine
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentStarted
 
-private const val PROMPT_TEMPLATE = "StartBrowserAgent"
-
 class StartBrowserAgent(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
@@ -16,7 +14,7 @@ class StartBrowserAgent(private val nodeContext: NodeContext) :
         val browserService = nodeContext.browserAgentServiceClient.service()
 
         val extendSystemPrompt =
-            TemplateEngine.render(PROMPT_TEMPLATE) {
+            TemplateEngine.render("browser_agent_system") {
                 listOf(
                     "personaDescription" to aggregate.inputs.persona.description,
                     "personaTraits" to aggregate.inputs.persona.traitsList.joinToString(", "),
