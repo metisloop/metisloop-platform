@@ -16,7 +16,8 @@ import os
 from dotenv import load_dotenv
 from browser_use import Agent, Browser, ChatGroq
 
-from persona_system import InterceptingLLMWrapper, PersonaType
+from persona_chat_model import PersonaChatModel
+from persona_type import PersonaType
 
 # Load environment variables
 load_dotenv()
@@ -28,7 +29,7 @@ logger = logging.getLogger(__name__)
 # Configuration
 FORM_URL = "https://metis-test-harness.vercel.app/harness/form"
 TASK = "Complete the form. You should use full name: Ian Brennan, email: ian@metisloop.com, message: Hello World!. The form should show a success message at the end."
-PERSONA = PersonaType.NONE  # Change to test different personas
+PERSONA = PersonaType.DISTRACTED  # Change to test different personas
 
 # Browser setup
 browser = Browser(headless=True)
@@ -45,8 +46,8 @@ async def main():
 
     adaptation_llm = ChatGroq(model="meta-llama/llama-4-scout-17b-16e-instruct", api_key=api_key)
     
-    intercepting_llm = InterceptingLLMWrapper(
-        base_llm=base_llm, 
+    intercepting_llm = PersonaChatModel(
+        base_llm=base_llm,
         persona=PERSONA,
         adaptation_llm=adaptation_llm
     )
