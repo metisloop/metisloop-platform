@@ -30,7 +30,7 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     fun completeObjective() = CompleteObjective()
 
     // Browser agent run commands (per-objective execution)
-    fun startBrowserRun() = StartBrowserAgentRun(browserAgentRunner)
+    fun startBrowserRun() = StartBrowserAgentRun(browserAgentRunner, nodeContext)
 
     fun stopBrowserRun() = StopBrowserAgentRun(browserAgentRunner)
 

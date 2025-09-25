@@ -30,7 +30,7 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY:-test}
       - SLACK_WEBHOOK_NOTIFICATIONS=${SLACK_WEBHOOK_NOTIFICATIONS:-}
       - SLACK_WEBHOOK_ALERTS=${SLACK_WEBHOOK_ALERTS:-}
-      - BROWSER_AGENT_GCS_BUCKET=${BROWSER_AGENT_GCS_BUCKET:-}
+      - BROWSER_AGENT_BUCKET=${BROWSER_AGENT_BUCKET:-}
     healthcheck:
       test: ["CMD", "netstat", "-ln", "|", "grep", ":8110"]
       interval: 30s

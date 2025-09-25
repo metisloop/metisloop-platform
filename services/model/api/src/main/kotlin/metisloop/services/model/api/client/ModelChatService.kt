@@ -153,13 +153,13 @@ class ModelChatService(
 
     private fun toolCallMessage(toolCalls: List<ToolCall>, text: String? = null) = chatMessage {
         this.role = ChatMessage.Role.ASSISTANT
-        text?.let { this.text = it }
+        text?.let { this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(it).build() }
         this.toolCalls.addAll(toolCalls)
     }
 
     private fun toolResponseMessage(toolCallId: String, text: String) = chatMessage {
         this.role = ChatMessage.Role.TOOL
-        this.text = text
+        this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
         this.toolCallId = toolCallId
     }
 }
@@ -174,14 +174,14 @@ fun singleMixedMessage(
 ) =
     listOf(
         chatMessage {
-            this.text = text
+            this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
             this.imageData = imageData.toByteString()
             this.role = role
         }
     )
 
 fun textMessage(text: String, role: ChatMessage.Role = ChatMessage.Role.USER) = chatMessage {
-    this.text = text
+    this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
     this.role = role
 }
 
@@ -190,7 +190,7 @@ fun mixedMessage(
     imageData: ByteArray,
     role: ChatMessage.Role = ChatMessage.Role.USER,
 ): ChatMessage = chatMessage {
-    this.text = text
+    this.prompt = ChatMessage.Prompt.newBuilder().setPromptText(text).build()
     this.imageData = imageData.toByteString()
     this.role = role
 }

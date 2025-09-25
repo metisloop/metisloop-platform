@@ -33,10 +33,22 @@ message ChatGenerationRequest {
 
   message ChatMessage {
     Role role = 1;
-    optional string text = 2;
-    optional bytes image_data = 3; // For vision models
-    repeated ToolCall tool_calls = 4; // For assistant messages with tool calls
-    optional string tool_call_id = 5; // For tool response messages
+    optional bytes image_data = 2; // For vision models
+    repeated ToolCall tool_calls = 3; // For assistant messages with tool calls
+    optional string tool_call_id = 4; // For tool response messages
+    optional Prompt prompt = 5;
+
+    message Prompt {
+      oneof prompt {
+        string prompt_text = 5;
+        PromptTemplate prompt_template = 6;
+      }
+
+      message PromptTemplate {
+        string templateName = 1;
+        map<string,string> prompt_parameters = 2;
+      }
+    }
 
     enum Role {
       ROLE_UNSPECIFIED = 0;

@@ -17,13 +17,14 @@ import metisloop.services.scenario.app.api.verticles.ListScenarios
 import metisloop.services.scenario.app.api.verticles.PreviewObjectives
 import metisloop.services.scenario.app.api.verticles.RunScenario
 import metisloop.services.scenario.app.api.verticles.StreamScenario
-import metisloop.services.scenario.app.gcs.GcsUrlSigner
 import metisloop.services.scenario.db.ScenarioDaoFactory
 import metisloop.services.scenario.db.ScenarioDbConst
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
+import metisloop.shared.lib.client.GcsUrlSigner
+import metisloop.shared.lib.client.ModelTemplateResolver
 import metisloop.shared.lib.db.createDslContext
 import metisloop.shared.lib.service.ServiceAuthInterceptor
 import metisloop.shared.lib.service.ServiceRouter
@@ -48,6 +49,9 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
         // Initialize GCS URL signer
         val gcsUrlSigner = GcsUrlSigner(gcsClientFactory())
 
+        // Create ModelTemplateResolver with fallback to classpath
+        val modelTemplateResolver = ModelTemplateResolver(cfg, "services/scenario")
+
         val scenarioContext =
             ScenarioContext(
                 flowServiceClient,
@@ -55,6 +59,7 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
                 modelServiceClient,
                 daoFactory,
                 gcsUrlSigner,
+                modelTemplateResolver,
             )
 
         builder.apply {
@@ -85,4 +90,5 @@ data class ScenarioContext(
     val modelServiceClient: ModelServiceClient,
     val daoFactory: ScenarioDaoFactory,
     val gcsUrlSigner: GcsUrlSigner,
+    val modelTemplateResolver: ModelTemplateResolver,
 )

@@ -21,6 +21,7 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
+import metisloop.shared.lib.client.ModelTemplateResolver
 import metisloop.shared.lib.db.createDslContext
 import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator
@@ -41,7 +42,12 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
 
         val modelServiceClient = registerClient { ModelServiceClient(vertx, cfg) }
         val browserAgentServiceClient = registerClient { BrowserAgentServiceClient(vertx, cfg) }
-        val nodeContext = NodeContext(modelServiceClient, browserAgentServiceClient)
+
+        // Create ModelTemplateResolver with fallback to classpath
+        val modelTemplateResolver = ModelTemplateResolver(cfg, "workflow/flows/scenario-runner-v1")
+
+        val nodeContext =
+            NodeContext(modelServiceClient, browserAgentServiceClient, modelTemplateResolver)
         val flowRegistry =
             FlowRegistry().apply {
                 register(ScenarioRunnerFlowBuilder(nodeContext), ScenarioRunnerFlowDomain())

@@ -26,6 +26,9 @@ dependencies {
     api(libs.vertx.kotlin)
     api(libs.vertx.kotlin.coroutines)
 
+    // gcs
+    api(libs.google.cloud.storage)
+
     // gRPC + Protobuf
     api(libs.grpc.kotlin.stub)
     api(libs.grpc.protobuf)
@@ -54,5 +57,8 @@ dependencies {
     api(libs.jooq.codegen)
     api(libs.hikaricp)
     api(libs.postgresql)
+
+    // template engine
+    api(libs.pebble)
 }
 
