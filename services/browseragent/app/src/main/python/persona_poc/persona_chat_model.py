@@ -52,6 +52,24 @@ class PersonaChatModel(BaseChatModel):
     def name(self) -> str:
         return f"Enhanced-{self.base_llm.name}"
 
+    async def ainvoke(
+        self,
+        messages: List[BaseMessage],
+        output_format=None
+    ):
+        """Intercept the LLM call, modify messages, then pass to real LLM"""
+
+        # Intercept and modify messages (now async for persona adaptation)
+        modified_messages = await self._intercept_and_modify_messages(messages)
+
+        # Pass modified messages to the real LLM
+        return await self.base_llm.ainvoke(modified_messages, output_format=output_format)
+
+    # Delegate any other attributes/methods to the base LLM
+    def __getattr__(self, name):
+        return getattr(self.base_llm, name)
+
+
     async def _intercept_and_modify_messages(self, messages: List[BaseMessage]) -> List[BaseMessage]:
         """Enhanced interception with intelligent context-aware modifications and persona adaptation"""
 
@@ -88,20 +106,3 @@ class PersonaChatModel(BaseChatModel):
 
         if context.last_evaluation:
             logger.info(f"  📊 Last Eval: {context.last_evaluation}")
-
-    async def ainvoke(
-        self,
-        messages: List[BaseMessage],
-        output_format=None
-    ):
-        """Intercept the LLM call, modify messages, then pass to real LLM"""
-
-        # Intercept and modify messages (now async for persona adaptation)
-        modified_messages = await self._intercept_and_modify_messages(messages)
-
-        # Pass modified messages to the real LLM
-        return await self.base_llm.ainvoke(modified_messages, output_format=output_format)
-
-    # Delegate any other attributes/methods to the base LLM
-    def __getattr__(self, name):
-        return getattr(self.base_llm, name)
