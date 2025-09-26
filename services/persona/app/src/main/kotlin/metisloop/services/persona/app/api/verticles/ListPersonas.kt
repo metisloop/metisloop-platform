@@ -16,7 +16,8 @@ import metisloop.shared.lib.verticle.MessageHandler
 class ListPersonas(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
     private val personaDao = daoFactory.createPersonaDao()
-    private val traitDao = daoFactory.createTraitDao()
+    private val personaWeightDao = daoFactory.createPersonaWeightDao()
+    private val personaAttributeDao = daoFactory.createPersonaAttributeDao()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(PersonaConst.VerticleAddress.LIST_PERSONAS_ADDRESS)
@@ -33,8 +34,9 @@ class ListPersonas(daoFactory: PersonaDaoFactory) : BaseVerticle() {
         val personaRecords = personaDao.findAllByOrgId(request.orgId)
         val personas =
             personaRecords.map { record ->
-                val traits = traitDao.findByPersonaId(record.personaId ?: "")
-                PersonaMapper.toProtoPersona(record, traits)
+                val weights = personaWeightDao.findByPersonaId(record.personaId ?: "")
+                val attributes = personaAttributeDao.findByPersonaId(record.personaId ?: "")
+                PersonaMapper.toProtoPersona(record, weights, attributes)
             }
 
         message.reply(

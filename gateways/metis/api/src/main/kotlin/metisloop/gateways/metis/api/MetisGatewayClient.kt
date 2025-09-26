@@ -49,6 +49,9 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     fun listPersonas(request: ListPersonasRequest): ListPersonasResponse =
         basePersonaGateway.listPersonas(request)
 
+    fun previewPersona(request: PreviewPersonaRequest): PreviewPersonaResponse =
+        basePersonaGateway.previewPersona(request)
+
     fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
         baseScenarioGateway.createScenario(request)
 

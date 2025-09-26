@@ -7,14 +7,17 @@ import com.clerk.backend_api.models.operations.GetUserResponse
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Optional
-import metisloop.gateways.metis.api.Trait
+import metisloop.gateways.metis.api.attribute
 import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.deletePersonaRequest
 import metisloop.gateways.metis.api.getPersonaRequest
 import metisloop.gateways.metis.api.listPersonasRequest
-import metisloop.shared.api.ResponseStatus.StatusCode
+import metisloop.gateways.metis.api.personaWeight
+import metisloop.gateways.metis.api.previewPersonaRequest
+import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.shared.lib.ext.isSuccess
 import metisloop.shared.lib.ext.requireSuccess
+import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.test.shared.PERSONA_SERVICE_PORT
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
@@ -23,6 +26,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class PersonaGatewayIntegrationTest {
+
+    data class AttributesList(val attributes: List<AttributeData>)
+
+    data class AttributeData(val attribute: String, val weight: Int)
 
     private fun createMockClerk(): Clerk {
         val mockClerk = mockk<Clerk>()
@@ -64,45 +71,43 @@ class PersonaGatewayIntegrationTest {
                     .createMetisGatewayClient()
                     .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
 
-            // Test 0: Try to create a persona without traits (should fail validation)
-            val orgId = "orgId"
-            val createWithoutTraitsResponse =
-                gatewayClient.createPersona(
-                    createPersonaRequest {
-                        this.orgId = orgId
-                        this.name = "Invalid User"
-                        this.role = "Test Role"
-                        this.traits.add(Trait.TRAIT_UNSPECIFIED)
-                    }
-                )
-
-            // Should fail validation
-            assertEquals(
-                createWithoutTraitsResponse.status.code,
-                StatusCode.STATUS_CODE_VALIDATION_ERROR,
-            )
-
             // Test 1: Create a persona
+            val orgId = "orgId"
             val createResponse =
                 gatewayClient.createPersona(
                     createPersonaRequest {
                         this.orgId = orgId
                         this.name = "Test User"
-                        this.role = "Software Engineer"
-                        this.traits.add(Trait.TRAIT_TECH_SAVVY)
-                        this.traits.add(Trait.TRAIT_CURIOUS)
+                        this.description = "Software Engineer persona"
+                        this.weights.add(
+                            personaWeight {
+                                this.name = "experience"
+                                this.description = "Level of experience"
+                                this.weight = 75
+                            }
+                        )
+                        this.attributes.add(
+                            attribute {
+                                this.attribute = "tech_savvy"
+                                this.weight = 85
+                            }
+                        )
+                        this.attributes.add(
+                            attribute {
+                                this.attribute = "curious"
+                                this.weight = 90
+                            }
+                        )
                     }
                 )
 
             createResponse.status.requireSuccess("Create Persona failed")
             Assertions.assertTrue(createResponse.persona.id.isNotEmpty())
             assertEquals("Test User", createResponse.persona.name)
-            assertEquals("Software Engineer", createResponse.persona.role)
-            Assertions.assertTrue(
-                createResponse.persona.traitsList.contains(Trait.TRAIT_TECH_SAVVY)
-            )
-            Assertions.assertTrue(createResponse.persona.traitsList.contains(Trait.TRAIT_CURIOUS))
-            assertEquals(2, createResponse.persona.traitsList.size as Any)
+            assertEquals("Software Engineer persona", createResponse.persona.description)
+            assertEquals(1, createResponse.persona.weightsList.size)
+            assertEquals("experience", createResponse.persona.weightsList[0].name)
+            assertEquals(2, createResponse.persona.attributesList.size)
 
             val personaId = createResponse.persona.id
 
@@ -112,8 +117,13 @@ class PersonaGatewayIntegrationTest {
                     createPersonaRequest {
                         this.orgId = orgId
                         this.name = "Test Manager"
-                        this.role = "Project Manager"
-                        this.traits.add(Trait.TRAIT_NOVICE)
+                        this.description = "Project Manager persona"
+                        this.attributes.add(
+                            attribute {
+                                this.attribute = "novice"
+                                this.weight = 30
+                            }
+                        )
                     }
                 )
 
@@ -126,10 +136,9 @@ class PersonaGatewayIntegrationTest {
             getResponse.status.requireSuccess("Get Persona failed")
             assertEquals(personaId, getResponse.persona.id)
             assertEquals("Test User", getResponse.persona.name)
-            assertEquals("Software Engineer", getResponse.persona.role)
-            Assertions.assertTrue(getResponse.persona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
-            Assertions.assertTrue(getResponse.persona.traitsList.contains(Trait.TRAIT_CURIOUS))
-            assertEquals(2, getResponse.persona.traitsList.size as Any)
+            assertEquals("Software Engineer persona", getResponse.persona.description)
+            assertEquals(1, getResponse.persona.weightsList.size)
+            assertEquals(2, getResponse.persona.attributesList.size)
             Assertions.assertTrue(getResponse.persona.hasCreatedAt())
             Assertions.assertTrue(getResponse.persona.hasUpdatedAt())
 
@@ -146,18 +155,17 @@ class PersonaGatewayIntegrationTest {
             val firstPersona = listedPersonas.find { it.id == personaId }
             Assertions.assertNotNull(firstPersona as Any)
             assertEquals("Test User", firstPersona.name)
-            assertEquals("Software Engineer", firstPersona.role)
-            Assertions.assertTrue(firstPersona.traitsList.contains(Trait.TRAIT_TECH_SAVVY))
-            Assertions.assertTrue(firstPersona.traitsList.contains(Trait.TRAIT_CURIOUS))
-            assertEquals(2, firstPersona.traitsList.size as Any)
+            assertEquals("Software Engineer persona", firstPersona.description)
+            assertEquals(1, firstPersona.weightsList.size)
+            assertEquals(2, firstPersona.attributesList.size)
 
             // Verify second persona in list
             val secondPersona = listedPersonas.find { it.id == personaId2 }
             Assertions.assertNotNull(secondPersona as Any)
             assertEquals("Test Manager", secondPersona.name)
-            assertEquals("Project Manager", secondPersona.role)
-            Assertions.assertTrue(secondPersona.traitsList.contains(Trait.TRAIT_NOVICE))
-            assertEquals(1, secondPersona.traitsList.size as Any)
+            assertEquals("Project Manager persona", secondPersona.description)
+            assertEquals(0, secondPersona.weightsList.size)
+            assertEquals(1, secondPersona.attributesList.size)
 
             // Test 5: Delete the first persona
             val deleteResponse =
@@ -224,8 +232,13 @@ class PersonaGatewayIntegrationTest {
             unauthenticatedClient.createPersona(
                 createPersonaRequest {
                     this.name = "Test User"
-                    this.role = "Software Engineer"
-                    this.traits.add(Trait.TRAIT_TECH_SAVVY)
+                    this.description = "Software Engineer"
+                    this.attributes.add(
+                        attribute {
+                            this.attribute = "tech_savvy"
+                            this.weight = 85
+                        }
+                    )
                 }
             )
             Assertions.fail<String>("Expected authentication to fail, but request succeeded")
@@ -267,5 +280,95 @@ class PersonaGatewayIntegrationTest {
         loginResponse.status.requireSuccess("LoginUser should work without authentication")
         Assertions.assertTrue(loginResponse.hasUser())
         Assertions.assertTrue(loginResponse.hasOrganization())
+    }
+
+    @Test
+    fun `should successfully preview persona attributes`() = testSafely { testHarness ->
+        // Setup: Start database and services
+        val dbCredentials = testHarness.startDatabase()
+        val mockClerk = createMockClerk()
+
+        testHarness.startAccountService(
+            metisloop.test.shared.ACCOUNT_SERVICE_PORT,
+            mockClerk,
+            createDbConfigStore(dbCredentials),
+        )
+
+        testHarness.startPersonaService(PERSONA_SERVICE_PORT, createDbConfigStore(dbCredentials))
+
+        val mockAttributes =
+            AttributesList(
+                attributes =
+                    listOf(
+                        AttributeData("easily_confused", 85),
+                        AttributeData("requires_clear_navigation", 75),
+                        AttributeData("low_tech_comfort", 70),
+                        AttributeData("patient_when_stuck", 60),
+                        AttributeData("prefers_simple_interfaces", 80),
+                    )
+            )
+
+        testHarness.startMockModelService(
+            chatGenerator = { chatResponse { this.jsonResponse = mockAttributes.toJsonStruct() } }
+        )
+        testHarness.startMetisGateway()
+
+        val gatewayClient =
+            testHarness
+                .createMetisGatewayClient()
+                .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
+
+        // Test: Preview persona attributes
+        val previewResponse =
+            gatewayClient.previewPersona(
+                previewPersonaRequest {
+                    this.name = "Confused User"
+                    this.description =
+                        "A user who easily gets overwhelmed by complex interfaces and needs obvious navigation cues"
+                    this.weights.add(
+                        personaWeight {
+                            this.name = "confusion_level"
+                            this.description = "How easily the user gets confused"
+                            this.weight = 85
+                        }
+                    )
+                    this.weights.add(
+                        personaWeight {
+                            this.name = "patience"
+                            this.description = "User's patience level"
+                            this.weight = 60
+                        }
+                    )
+                }
+            )
+
+        // Verify response
+        previewResponse.status.requireSuccess("Preview Persona failed")
+        Assertions.assertTrue(previewResponse.attributesList.isNotEmpty())
+
+        // Should return 5-8 attributes
+        Assertions.assertTrue(
+            previewResponse.attributesList.size in 5..8,
+            "Expected 5-8 attributes, got ${previewResponse.attributesList.size}",
+        )
+
+        // Verify each attribute has valid weight and descriptive name
+        previewResponse.attributesList.forEach { attr ->
+            Assertions.assertTrue(
+                attr.weight in 0..100,
+                "Attribute weight should be 0-100, got ${attr.weight}",
+            )
+            Assertions.assertTrue(attr.attribute.isNotBlank(), "Attribute name should not be blank")
+            Assertions.assertTrue(
+                attr.attribute.contains("_") || attr.attribute.all { it.isLowerCase() },
+                "Attribute name should be snake_case or lowercase: ${attr.attribute}",
+            )
+        }
+
+        // Log generated attributes for verification
+        println("Generated attributes for 'Confused User':")
+        previewResponse.attributesList.forEach { attr ->
+            println("  - ${attr.attribute}: ${attr.weight}")
+        }
     }
 }

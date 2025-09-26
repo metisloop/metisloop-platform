@@ -2,14 +2,15 @@ package metisloop.services.persona.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import metisloop.services.persona.api.Attribute
 import metisloop.services.persona.api.CreatePersonaRequest
-import metisloop.services.persona.api.Trait
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.app.PersonaConst
-import metisloop.services.persona.app.api.PersonaMapper.fromProto
+import metisloop.services.persona.app.api.PersonaMapper.fromProtoCreatedBy
 import metisloop.services.persona.app.api.PersonaMapper.toProtoPersona
+import metisloop.services.persona.db.PersonaAttributeDao
 import metisloop.services.persona.db.PersonaDaoFactory
-import metisloop.services.persona.db.enums.Trait as DbTrait
+import metisloop.services.persona.db.PersonaWeightDao
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.ext.successStatus
@@ -21,7 +22,8 @@ import metisloop.shared.lib.verticle.MessageHandler
 class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
     private val personaDao = daoFactory.createPersonaDao()
-    private val traitDao = daoFactory.createTraitDao()
+    private val personaWeightDao = daoFactory.createPersonaWeightDao()
+    private val personaAttributeDao = daoFactory.createPersonaAttributeDao()
     private val transactionManager = daoFactory.createTransactionManager()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
@@ -35,27 +37,45 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
 
         validateRequest(request)
 
-        val traits = asDbTrait(request.traitsList)
+        val weights =
+            request.weightsList.map {
+                PersonaWeightDao.PersonaWeightData(it.name, it.description, it.weight)
+            }
+        val attributes =
+            request.attributesList.map {
+                PersonaAttributeDao.PersonaAttributeData(
+                    it.attribute,
+                    it.weight,
+                    fromProtoCreatedBy(Attribute.CreateBy.CREATED_BY_SYSTEM),
+                )
+            }
 
         val personaId = createUUID()
-        transactionManager.withDaos(personaDao, traitDao) {
+        transactionManager.withDaos(personaDao, personaWeightDao, personaAttributeDao) {
             personaDao.insert(
                 orgId = request.orgId,
                 name = request.name,
-                role = request.role,
+                description = request.description,
+                avatarUrl = request.avatarUrl,
                 personaId = personaId,
             )
-            traitDao.addTraits(personaId, traits)
+            if (weights.isNotEmpty()) {
+                personaWeightDao.insertBatch(personaId, weights)
+            }
+            if (attributes.isNotEmpty()) {
+                personaAttributeDao.insertBatch(personaId, attributes)
+            }
         }
 
         notifySlack("Created new persona '${request.name}'", ":robot_face:")
 
         val createdPersona = personaDao.findByPersonaId(personaId)
         if (createdPersona != null) {
-            val personaTraits = traitDao.findByPersonaId(personaId)
+            val personaWeights = personaWeightDao.findByPersonaId(personaId)
+            val personaAttributes = personaAttributeDao.findByPersonaId(personaId)
             val response = createPersonaResponse {
                 this.status = successStatus()
-                this.persona = toProtoPersona(createdPersona, personaTraits)
+                this.persona = toProtoPersona(createdPersona, personaWeights, personaAttributes)
             }
             message.reply(response)
         } else {
@@ -69,16 +89,8 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             when {
                 request.orgId.isBlank() -> "Org ID cannot be empty"
                 request.name.isBlank() -> "Name cannot be empty"
-                request.role.isBlank() -> "Role cannot be empty"
-                asDbTrait(request.traitsList).isEmpty() ->
-                    "At least one valid trait must be specified"
-
                 else -> null
             }
         if (error != null) throw ValidationException(error)
-    }
-
-    fun asDbTrait(protoTraits: List<Trait>): List<DbTrait> {
-        return protoTraits.mapNotNull { fromProto(it) }
     }
 }

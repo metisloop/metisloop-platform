@@ -11,6 +11,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import metisloop.gateways.metis.api.ScenarioRunEvent
 import metisloop.gateways.metis.api.ScenarioType
+import metisloop.gateways.metis.api.attribute
+import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.createScenarioRequest
 import metisloop.gateways.metis.api.getScenarioRequest
 import metisloop.gateways.metis.api.listScenarioRunsRequest
@@ -36,8 +38,8 @@ class ScenarioStreamingIntegrationTest {
         val name: String,
         val description: String,
         val personaName: String,
-        val personaRole: String,
-        val trait: metisloop.gateways.metis.api.Trait,
+        val personaDescription: String,
+        val attributeName: String,
         val initialUrl: String,
         val objectives: List<Pair<String, String>>,
         val steps: List<Step>,
@@ -55,8 +57,8 @@ class ScenarioStreamingIntegrationTest {
                         name = "Exploratory Login Test",
                         description = "Explore login functionality with different approaches",
                         personaName = "Exploratory Tester",
-                        personaRole = "QA Engineer",
-                        trait = metisloop.gateways.metis.api.Trait.TRAIT_TECH_SAVVY,
+                        personaDescription = "QA Engineer experienced in exploratory testing",
+                        attributeName = "tech_savvy",
                         initialUrl = "https://example.com/login",
                         objectives =
                             listOf(
@@ -82,8 +84,8 @@ class ScenarioStreamingIntegrationTest {
                         name = "User Registration Regression Test",
                         description = "Systematic validation of user registration flow",
                         personaName = "Regression Tester",
-                        personaRole = "Automation Engineer",
-                        trait = metisloop.gateways.metis.api.Trait.TRAIT_CURIOUS,
+                        personaDescription = "Automation Engineer focused on systematic testing",
+                        attributeName = "curious",
                         initialUrl = "https://example.com/register",
                         objectives =
                             listOf(
@@ -156,11 +158,16 @@ class ScenarioStreamingIntegrationTest {
             val orgId = "orgId"
             val personaResponse =
                 gatewayClient.createPersona(
-                    metisloop.gateways.metis.api.createPersonaRequest {
+                    createPersonaRequest {
                         this.orgId = orgId
                         this.name = testData.personaName
-                        this.role = testData.personaRole
-                        this.traits.add(testData.trait)
+                        this.description = testData.personaDescription
+                        this.attributes.add(
+                            attribute {
+                                this.attribute = testData.attributeName
+                                this.weight = 80
+                            }
+                        )
                     }
                 )
 

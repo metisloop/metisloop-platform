@@ -9,10 +9,13 @@ import metisloop.gateways.metis.api.GetPersonaResponse
 import metisloop.gateways.metis.api.ListPersonasRequest
 import metisloop.gateways.metis.api.ListPersonasResponse
 import metisloop.gateways.metis.api.PersonaGatewayGrpcKt
+import metisloop.gateways.metis.api.PreviewPersonaRequest
+import metisloop.gateways.metis.api.PreviewPersonaResponse
 import metisloop.gateways.metis.api.createPersonaResponse
 import metisloop.gateways.metis.api.deletePersonaResponse
 import metisloop.gateways.metis.api.getPersonaResponse
 import metisloop.gateways.metis.api.listPersonasResponse
+import metisloop.gateways.metis.api.previewPersonaResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.shared.lib.service.ServiceRouter
 
@@ -23,6 +26,7 @@ class PersonaGateway(private val router: ServiceRouter) :
     private val deletePersonaAddress = MetisConst.PersonaAddress.DELETE_PERSONA_ADDRESS
     private val getPersonaAddress = MetisConst.PersonaAddress.GET_PERSONA_ADDRESS
     private val listPersonasAddress = MetisConst.PersonaAddress.LIST_PERSONAS_ADDRESS
+    private val previewPersonaAddress = MetisConst.PersonaAddress.PREVIEW_PERSONA_ADDRESS
 
     override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
         router.authRequest(
@@ -50,5 +54,12 @@ class PersonaGateway(private val router: ServiceRouter) :
             listPersonasAddress,
             request,
             onError = { errorStatus -> listPersonasResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun previewPersona(request: PreviewPersonaRequest): PreviewPersonaResponse =
+        router.authRequest(
+            previewPersonaAddress,
+            request,
+            onError = { errorStatus -> previewPersonaResponse { this.status = errorStatus } },
         )
 }
