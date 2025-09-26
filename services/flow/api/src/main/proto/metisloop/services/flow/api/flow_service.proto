@@ -46,7 +46,7 @@ message ListFlowRunsRequest {
   message FlowRunsFilter {
     oneof filter {
       string flow_run_id = 1; // only return this single flow run
-        FlowIds flowIds = 2;
+      FlowIds flowIds = 2;
       string ref = 3; // filter by user reference
     }
 

@@ -4,7 +4,6 @@ import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.buildFlow
-import metisloop.workflow.graph.builder.FluentLoopBuilder
 import metisloop.workflows.flows.scenariorunner.commands.ScenarioRunnerCommands
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
@@ -43,28 +42,24 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
             }
             // Phase 2: Process all objectives
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
-                buildObjectiveProcessingLoop(objLoop)
+                objLoop.step(nodeId = START_OBJECTIVE) { commands.startObjective() }
+                objLoop.step(nodeId = START_BROWSER_AGENT_RUN) { commands.startBrowserRun() }
+
+                // Process browser agent steps until the run completes
+                objLoop.whileTrue({ it.isBrowserAgentRunning() }) { stepLoop ->
+                    stepLoop.step(nodeId = PROCESS_BROWSER_RUN_STEP) {
+                        commands.processBrowserRunStep()
+                    }
+                }
+
+                objLoop.step(nodeId = STOP_BROWSER_AGENT_RUN) { commands.stopBrowserRun() }
+                objLoop.step(nodeId = COMPLETE_OBJECTIVE) { commands.completeObjective() }
             }
             // Phase 3: Cleanup and finalization
             .step(nodeId = STOP_BROWSER_AGENT) { commands.stopBrowserAgent() }
             .onError(nodeId = HANDLE_ERROR) { commands.handleScenarioError() }
             .finish(nodeId = FINISH_SCENARIO_RUNNER) { commands.finishScenarioRunner() }
             .build()
-
-    private fun buildObjectiveProcessingLoop(
-        loop: FluentLoopBuilder<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent>
-    ) = run {
-        loop.step(nodeId = START_OBJECTIVE) { commands.startObjective() }
-        loop.step(nodeId = START_BROWSER_AGENT_RUN) { commands.startBrowserRun() }
-
-        // Process browser agent steps until the run completes
-        loop.whileTrue({ it.isBrowserAgentRunning() }) { stepLoop ->
-            stepLoop.step(nodeId = PROCESS_BROWSER_RUN_STEP) { commands.processBrowserRunStep() }
-        }
-
-        loop.step(nodeId = STOP_BROWSER_AGENT_RUN) { commands.stopBrowserRun() }
-        loop.step(nodeId = COMPLETE_OBJECTIVE) { commands.completeObjective() }
-    }
 }
 
 // aggregate extension functions

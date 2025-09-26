@@ -46,7 +46,7 @@ message ChatGenerationRequest {
 
       message PromptTemplate {
         string templateName = 1;
-        map<string,string> prompt_parameters = 2;
+        map<string, string> prompt_parameters = 2;
       }
     }
 

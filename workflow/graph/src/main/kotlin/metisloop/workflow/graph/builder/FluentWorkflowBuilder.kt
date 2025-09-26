@@ -275,7 +275,15 @@ class FluentWorkflowBuilder<
         build(loopBuilder)
 
         lastNode?.let { last ->
-            loopBuilder.startNode?.let { startNode -> last.children += Edge(startNode) }
+            loopBuilder.startNode?.let { startNode ->
+                // FIX: Add condition check BEFORE entering loop body
+                // Only enter loop if continueCondition is true
+                last.children += Edge(startNode, condition = continueCondition)
+            }
+
+            // FIX: Add the parent lastNode as a potential exit point
+            // This allows workflow to bypass the loop when condition is false
+            pendingLoopExitNodes.add(last)
         }
 
         // Handle loop exit nodes
@@ -289,8 +297,8 @@ class FluentWorkflowBuilder<
             }
         }
 
-        // Add all end nodes to the pending exit nodes list so the next step
-        // in the parent workflow will connect to ALL of them
+        // Add loop end nodes to the pending exit nodes list so the next step
+        // in the parent workflow will connect to ALL of them (including the bypass path)
         pendingLoopExitNodes.addAll(allEndNodes)
         this.exitCondition = exitCondition
 
