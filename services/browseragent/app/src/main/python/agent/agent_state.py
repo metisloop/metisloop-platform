@@ -20,6 +20,7 @@ class AgentState:
         # Configuration for step execution
         self.extend_system_prompt: Optional[str] = None
         self.override_system_prompt: Optional[str] = None
+        self.extended_user_prompt: Optional[str] = None
         self.sensitive_data: Optional[dict] = None
         self.initial_url: Optional[str] = None
 
