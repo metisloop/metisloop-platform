@@ -1,6 +1,7 @@
 package metisloop.test.sandbox.services
 
 import io.vertx.core.MultiMap
+import kotlinx.coroutines.delay
 import metisloop.services.persona.api.Trait
 import metisloop.shared.lib.SharedConst
 import metisloop.test.shared.createDbConfigStore
@@ -13,6 +14,8 @@ fun main() = testSafely {
         metisloop.test.shared.PERSONA_SERVICE_PORT,
         createDbConfigStore(dbCredentials),
     )
+
+    delay(60_000)
 
     val service = it.createPersonaServiceClient().service()
 

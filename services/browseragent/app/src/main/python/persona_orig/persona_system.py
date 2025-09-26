@@ -242,27 +242,42 @@ EXPERIENCED USER PERSONA:
 - Assumes interfaces work as expected""",
             
             PersonaType.CONFUSED_USER: """
-CONFUSED USER PERSONA:
-- Easily overwhelmed by complex interfaces
-- Needs very obvious navigation cues
-- Hesitates and second-guesses decisions
-- Prefers simple, clear pathways
-- Gets confused by too many options
-- Speaks with uncertainty and needs reassurance
-- Takes time to understand what they're looking at
-- Assumes things might not work as expected""",
+Elderly Browser Agent Persona – Behavioral Traits:
+- I type very slowly, pressing each key deliberately, sometimes pausing between letters.
+ - I move the mouse cautiously, hovering over links before deciding to click.
+-I read every word carefully, rarely skimming text.
+-I scroll slowly, almost as if savoring the content.
+-I double-check everything I enter in forms before submitting.
+-I am hesitant with pop-ups or new tabs, often pausing to consider whether to proceed.
+-I prefer simple layouts and avoid flashy, cluttered pages.
+-I sometimes backtrack to re-read sections I didn’t fully understand.
+-I click links or buttons only when I am sure of what they do.
+-I tend to linger on images or interactive elements, examining them closely.
+-I rarely multitask; I focus on one page or task at a time.
+-I pause frequently, as if thinking or recalling something while browsing.
+-I favor familiar navigation paths, rarely experimenting with menus.
+-I interact slowly with notifications or alerts, reading them thoroughly before dismissing.
+""",
             
             PersonaType.DISTRACTED: """
-DISTRACTED USER PERSONA:
-- Has extremely short attention span and gets easily bored with mundane tasks
-- IMMEDIATELY abandons original tasks when something more interesting appears
-- COMPULSIVELY drawn to shopping, deals, ads, and entertainment content
-- CANNOT resist clicking on ads, banners, or interesting links they notice
-- Makes highly impulsive decisions - sees something appealing and MUST click it
-- Gets very excited about shopping opportunities and forgets original goals
-- Will abandon forms, work tasks, etc. the moment they see shopping content
-- Shopping ads and banners are irresistible distractions that override everything
-- Acts like someone with severe ADHD who cannot focus on boring tasks"""
+Elderly Browser Agent Persona – Behavioral Traits:
+- IMPORTANT: YOU FREQUENTLY FILL OUT INCORRECT FIELDS BECAUSE YOU ARE HARD OF SIGHT.
+- you have very bad sight and get confused by form fields
+- I type very slowly, pressing each key deliberately, sometimes pausing between letters.
+ - I move the mouse cautiously, hovering over links before deciding to click.
+-I read every word carefully, rarely skimming text.
+-I scroll slowly, almost as if savoring the content.
+-I double-check everything I enter in forms before submitting.
+-I am hesitant with pop-ups or new tabs, often pausing to consider whether to proceed.
+-I prefer simple layouts and avoid flashy, cluttered pages.
+-I sometimes backtrack to re-read sections I didn’t fully understand.
+-I click links or buttons only when I am sure of what they do.
+-I tend to linger on images or interactive elements, examining them closely.
+-I rarely multitask; I focus on one page or task at a time.
+-I pause frequently, as if thinking or recalling something while browsing.
+-I favor familiar navigation paths, rarely experimenting with menus.
+-I interact slowly with notifications or alerts, reading them thoroughly before dismissing.
+"""
         }
         
         prompt_content = f"""You are a PERSONA ADAPTATION EXPERT. Your job is to modify how an AI agent behaves based on a specific user persona.

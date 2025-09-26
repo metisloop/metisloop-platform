@@ -20,7 +20,7 @@ class PersonaClient:
             port: Persona service port (defaults to PERSONA_SERVICE_PORT env var or '8085')
         """
         self.host = host or os.getenv('PERSONA_SERVICE_HOST', 'localhost')
-        self.port = port or os.getenv('PERSONA_SERVICE_PORT', '8085')
+        self.port = port or os.getenv('PERSONA_SERVICE_PORT', '8080')
         self.channel = None
         self.stub = None
 
@@ -49,8 +49,9 @@ class PersonaClient:
 
             logger.info(f"Requesting persona with ID: {persona_id}")
 
-            # Make the gRPC call
-            response = self.stub.GetPersona(request)
+            # Make the gRPC call with user-id header
+            metadata = [('user-id', 'browser_use')]
+            response = self.stub.GetPersona(request, metadata=metadata)
 
             # Check response status
             if response.status.success:

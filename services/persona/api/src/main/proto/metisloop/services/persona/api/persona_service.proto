@@ -16,7 +16,10 @@ service PersonaService {
   rpc CreatePersona(CreatePersonaRequest) returns (CreatePersonaResponse);
 
   rpc DeletePersona(DeletePersonaRequest) returns (DeletePersonaResponse);
+
 }
+
+
 
 message DeletePersonaRequest {
   string id = 1;
