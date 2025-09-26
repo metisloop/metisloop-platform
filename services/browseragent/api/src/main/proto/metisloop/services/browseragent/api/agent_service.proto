@@ -21,11 +21,13 @@ message StartAgentRequest {
   optional string model_name = 2;
   repeated SensitiveCredentials sensitive_credentials = 3;
   optional string extend_system_prompt = 4;
-  optional string initial_url = 5;
-  optional bool include_assets = 6;
-  optional bool headless_mode = 7; // Default to true if not specified
-  optional bool record_session = 8; // Default to false if not specified
-  optional int32 max_run_steps = 9; // Default to 3 if not specified
+  optional string override_system_prompt = 5;
+  optional string extended_user_prompt = 6;
+  optional string initial_url = 7;
+  optional bool include_assets = 8;
+  optional bool headless_mode = 9;
+  optional bool record_session = 10;
+  optional int32 max_run_steps = 11;
 }
 
 message SensitiveCredentials {

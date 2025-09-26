@@ -34,7 +34,7 @@ message ScenarioRunnerAggregate {
     bool runner_complete = 4;
     bool last_task_completed = 5;
     int32 current_step_index = 6;
-    bool agent_running = 7;
+    bool objective_running = 7;
   }
 
 

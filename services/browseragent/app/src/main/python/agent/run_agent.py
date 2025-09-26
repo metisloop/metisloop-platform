@@ -126,6 +126,8 @@ async def stream_run_agent(request: pb2.RunAgentRequest, context, agent_states: 
                     agent_kwargs["output_model_schema"] = schema_dict
 
             # Add system prompt customization if available
+            if agent_state.override_system_prompt:
+                agent_kwargs["override_system_message"] = agent_state.override_system_prompt
             if agent_state.extend_system_prompt:
                 agent_kwargs["extend_system_message"] = agent_state.extend_system_prompt
 
