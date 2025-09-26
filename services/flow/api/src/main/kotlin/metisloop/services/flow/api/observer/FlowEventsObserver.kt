@@ -33,17 +33,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
                         }
                     }
                     if (streamEvent.hasFlowEvent()) {
-
                         val event = streamEvent.flowEvent.unpack(parser)
-
-                        println("""
-                            
-                            $event
-                            
-                            
-                        """.trimIndent())
-
-
                         flowEvents.add(event)
                         onFlowEvent(event)
                     }

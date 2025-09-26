@@ -13,7 +13,7 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenari
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
 
-class ScenarioRunnerTest {
+class ExploratoryScenarioRunnerTest {
 
     @Test
     fun testMultipleObjectivesExploratoryInputs() = testSafely { testHarness ->
@@ -53,12 +53,14 @@ class ScenarioRunnerTest {
 
         val flowEvents = flowObserver.flowEvents()
 
-        // With the new objective-focused flow, the event structure is:
+        // With the new agent streaming flow, the event structure is:
         // 1. ScenarioStarted
         // 2. BrowserAgentStarted
-        // 3. ObjectiveStarted (first) - automatically starts objective running
-        // 4-N. StepStarted/StepCompleted pairs from agent progress events
-        // N+1. ObjectiveCompleted - emitted when agent run finishes
+        // 3. ObjectiveStarted (first)
+        // 4. AgentRunStarted
+        // 5-N. StepStarted/StepCompleted pairs from agent progress events
+        // N+1. AgentRunStopped
+        // N+2. ObjectiveCompleted
         // Repeat for second objective...
         // Final: BrowserAgentStopped, ScenarioCompleted
 
@@ -75,14 +77,18 @@ class ScenarioRunnerTest {
 
         // First objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
+        assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
-        // Find ObjectiveCompleted for first objective (skip step events)
-        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
+        // Find AgentRunCompleted for first objective (skip step events)
+        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunCompleted()) {
             val event = flowEvents[eventIndex]
             assertTrue("Event should be step-related") {
                 event.hasStepStarted() || event.hasStepCompleted()
             }
             eventIndex++
+        }
+        assertTrue("Should find AgentRunCompleted") {
+            flowEvents[eventIndex++].hasAgentRunCompleted()
         }
         assertTrue("Should complete first objective") {
             flowEvents[eventIndex++].hasObjectiveCompleted()
@@ -90,14 +96,18 @@ class ScenarioRunnerTest {
 
         // Second objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
+        assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
-        // Find ObjectiveCompleted for second objective (skip step events)
-        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
+        // Find AgentRunCompleted for second objective (skip step events)
+        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunCompleted()) {
             val event = flowEvents[eventIndex]
             assertTrue("Event should be step-related") {
                 event.hasStepStarted() || event.hasStepCompleted()
             }
             eventIndex++
+        }
+        assertTrue("Should find AgentRunCompleted") {
+            flowEvents[eventIndex++].hasAgentRunCompleted()
         }
         assertTrue("Should complete second objective") {
             flowEvents[eventIndex++].hasObjectiveCompleted()

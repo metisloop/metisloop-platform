@@ -12,16 +12,13 @@ class StartBrowserAgent(private val nodeContext: NodeContext) :
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
         val browserService = nodeContext.browserAgentServiceClient.service()
 
-        val overrideSystemPrompt =
+        val extendSystemPrompt =
             nodeContext.modelTemplateResolver.resolveTemplate(
-                "persona_system_override.peb",
-                emptyMap(),
-            )
-
-        val extendUserPrompt =
-            nodeContext.modelTemplateResolver.resolveTemplate(
-                "persona_user_prompt.peb",
-                mapOf("persona_description" to aggregate.inputs.persona.description),
+                "browser_agent_system.peb",
+                mapOf(
+                    "personaDescription" to aggregate.inputs.persona.description,
+                    "personaTraits" to aggregate.inputs.persona.traitsList.joinToString(", "),
+                ),
             )
 
         val sessionId =
@@ -29,7 +26,7 @@ class StartBrowserAgent(private val nodeContext: NodeContext) :
                 agentOptions =
                     BrowserAgentService.AgentOptions(
                         initialUrl = aggregate.inputs.initialUrl,
-                        extendSystemPrompt = overrideSystemPrompt,
+                        extendSystemPrompt = extendSystemPrompt,
                     ),
                 sensitiveCredentials = emptyList(),
             )

@@ -21,6 +21,8 @@ message ScenarioRunnerEvent {
 
     // Browser Agent events
     BrowserAgentStarted browser_agent_started = 9;
+    BrowserAgentRunStarted agent_run_started = 10;
+    BrowserAgentRunCompleted agent_run_completed = 11;
     BrowserAgentStopped browser_agent_stopped = 12;
   }
 
@@ -83,6 +85,10 @@ message ScenarioRunnerEvent {
   message BrowserAgentStarted {
     string session_id = 1;
   }
+
+  message BrowserAgentRunStarted {} // set agent running to true on the aggregate
+
+  message BrowserAgentRunCompleted {}//  set agent running  to false on the aggregate
 
   message BrowserAgentStopped {}
 

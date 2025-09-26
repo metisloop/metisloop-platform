@@ -1,38 +1,18 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.services.browseragent.api.AgentEvent
-import metisloop.services.browseragent.api.client.getTypedResult
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveCompleted
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentRunCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepStarted
 
-class StepBrowserAgentRun(val browserAgentRunner: ObjectiveRunner) :
+class ProcessBrowserAgentRunStep(val browserAgentRunner: BrowserAgentRunner) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
         if (!browserAgentRunner.isRunning()) {
-            // If the browser agent is not running but the objective is still marked as running,
-            // we need to complete the objective to prevent infinite loop
-            if (aggregate.progressState.objectiveRunning) {
-                logWarn("Browser agent stopped but objective still running - completing objective")
-                val obj = aggregate.getCurrentObjective()
-
-                return listOf(
-                    scenarioRunnerEvent {
-                        this.objectiveCompleted = objectiveCompleted {
-                            objectiveId = obj?.id.orEmpty()
-                            objectiveGoal = obj?.goal.orEmpty()
-                            objectiveAssertion = obj?.assertion.orEmpty()
-                            overallPassed = false // Mark as failed since agent stopped unexpectedly
-                            totalSteps = aggregate.progressState.currentStepIndex
-                            passedSteps = 0
-                        }
-                    }
-                )
-            }
             return emptyList()
         }
 
@@ -46,6 +26,7 @@ class StepBrowserAgentRun(val browserAgentRunner: ObjectiveRunner) :
     ): List<ScenarioRunnerEvent> =
         when {
             event.hasRunStepStarted() -> {
+                val step = event.runStepStarted
                 val stepNumber = aggregate.progressState.currentStepIndex + 1
                 val obj = aggregate.getCurrentObjective()
 
@@ -89,43 +70,12 @@ class StepBrowserAgentRun(val browserAgentRunner: ObjectiveRunner) :
 
             event.hasRunCompleted() -> {
                 logInfo("Agent run completed - Task completed: ${event.runCompleted.taskCompleted}")
-
-                val objectivePassed =
-                    event.runCompleted.getTypedResult<ObjectiveRunner.ObjectiveResult>()
-
-                val obj = aggregate.getCurrentObjective()
-
-                listOf(
-                    scenarioRunnerEvent {
-                        this.objectiveCompleted = objectiveCompleted {
-                            objectiveId = obj?.id.orEmpty()
-                            objectiveGoal = obj?.goal.orEmpty()
-                            objectiveAssertion = obj?.assertion.orEmpty()
-                            overallPassed = objectivePassed?.completed ?: false
-                            totalSteps = aggregate.progressState.currentStepIndex
-                            passedSteps = aggregate.progressState.currentStepIndex // For now, assume all steps passed
-                        }
-                    }
-                )
+                listOf(scenarioRunnerEvent { agentRunCompleted = browserAgentRunCompleted {} })
             }
 
             event.hasRunFailed() -> {
                 logError("Agent run failed: ${event.runFailed.status.errorMessage}")
-
-                val obj = aggregate.getCurrentObjective()
-
-                listOf(
-                    scenarioRunnerEvent {
-                        this.objectiveCompleted = objectiveCompleted {
-                            objectiveId = obj?.id.orEmpty()
-                            objectiveGoal = obj?.goal.orEmpty()
-                            objectiveAssertion = obj?.assertion.orEmpty()
-                            overallPassed = false // Failed
-                            totalSteps = aggregate.progressState.currentStepIndex
-                            passedSteps = 0 // None passed since it failed
-                        }
-                    }
-                )
+                emptyList() // TODO: add error event later
             }
 
             else -> {
