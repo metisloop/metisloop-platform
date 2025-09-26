@@ -24,7 +24,7 @@ class ListPersonaGateway(context: MetisContext) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to list persona: $request")
         val response =
-            personaClient.listPersona(
+            personaClient.listPersonas(
                 message.headers(),
                 listPersonasRequest { this.orgId = request.orgId },
             )

@@ -7,5 +7,7 @@ class PersonaDaoFactory(dslContext: DSLContext) : DaoFactory(dslContext) {
 
     fun createPersonaDao() = PersonaDao(context())
 
-    fun createTraitDao() = TraitDao(context())
+    fun createPersonaWeightDao() = PersonaWeightDao(context())
+
+    fun createPersonaAttributeDao() = PersonaAttributeDao(context())
 }

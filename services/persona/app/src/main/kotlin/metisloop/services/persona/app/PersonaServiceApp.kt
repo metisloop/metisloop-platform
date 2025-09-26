@@ -9,6 +9,7 @@ import metisloop.services.persona.app.api.verticles.CreatePersona
 import metisloop.services.persona.app.api.verticles.DeletePersona
 import metisloop.services.persona.app.api.verticles.GetPersona
 import metisloop.services.persona.app.api.verticles.ListPersonas
+import metisloop.services.persona.app.api.verticles.PreviewPersona
 import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.services.persona.db.PersonaDbConst
 import metisloop.shared.lib.SharedConst
@@ -43,6 +44,7 @@ class PersonaServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
             addWorker { DeletePersona(daoFactory) }
             addWorker { GetPersona(daoFactory) }
             addWorker { ListPersonas(daoFactory) }
+            addWorker { PreviewPersona() }
 
             addGrpcInterceptor(ServiceAuthInterceptor(emptyList()))
 

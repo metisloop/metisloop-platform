@@ -3,6 +3,7 @@ package metisloop.services.scenario.app.api.verticles
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.persona.api.Persona
+import metisloop.services.persona.api.getPersonaRequest
 import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
@@ -30,7 +31,7 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
     private val transactionManager = context.daoFactory.createTransactionManager()
 
     private val flowService = context.flowServiceClient.service()
-    private val personaService = context.personaServiceClient.service()
+    private val personaService = context.personaServiceClient
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(ScenarioConst.VerticleAddress.RUN_SCENARIO_ADDRESS)
@@ -57,9 +58,12 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
             throw ValidationException("No Objectives found for scenario")
         }
 
-        val persona =
-            personaService.fetchPersona(busHeaders, request.personaId)
-                ?: throw ValidationException("Persona not found")
+        val personaResponse =
+            personaService.getPersona(busHeaders, getPersonaRequest { id = request.personaId })
+        if (!personaResponse.hasPersona()) {
+            throw ValidationException("Persona not found")
+        }
+        val persona = personaResponse.persona
 
         logInfo(
             "Found scenario ${scenario.name} for id ${scenario.scenarioId} with persona id ${persona.id}"
@@ -93,10 +97,7 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
         initialUrl: String,
     ) = scenarioRunnerInput {
         this.scenarioInput = scenarioInput {
-            this.persona = inputPersona {
-                this.description = persona.name
-                this.traits.addAll(persona.traitsList.map { it.name })
-            }
+            this.persona = inputPersona { this.description = persona.description }
             this.initialUrl = initialUrl
             this.objectives.addAll(
                 objectives.map { obj ->

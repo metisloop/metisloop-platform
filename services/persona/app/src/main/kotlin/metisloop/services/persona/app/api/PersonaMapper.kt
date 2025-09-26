@@ -1,8 +1,12 @@
 package metisloop.services.persona.app.api
 
-import metisloop.services.persona.api.Trait
+import metisloop.services.persona.api.Attribute
+import metisloop.services.persona.api.attribute
 import metisloop.services.persona.api.persona
-import metisloop.services.persona.db.enums.Trait as DbTrait
+import metisloop.services.persona.api.personaWeight
+import metisloop.services.persona.db.enums.CreatedByType
+import metisloop.services.persona.db.tables.records.PersonaAttributesRecord
+import metisloop.services.persona.db.tables.records.PersonaWeightsRecord
 import metisloop.services.persona.db.tables.records.PersonasRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
 
@@ -10,35 +14,46 @@ object PersonaMapper {
 
     fun toProtoPersona(
         record: PersonasRecord,
-        traits: List<metisloop.services.persona.db.enums.Trait>,
+        weights: List<PersonaWeightsRecord>,
+        attributes: List<PersonaAttributesRecord>,
     ) = persona {
         this.id = record.personaId ?: ""
+        this.orgId = record.orgId ?: ""
         this.name = record.name ?: ""
-        this.role = record.role ?: ""
-        this.traits.addAll(asProtoTrait(traits))
+        this.description = record.description ?: ""
+        this.avatarUrl = record.avatarUrl ?: ""
+        this.weights.addAll(weights.map { toProtoPersonaWeight(it) })
+        this.attributes.addAll(attributes.map { toProtoAttribute(it) })
         record.createdAt?.let { timestamp -> this.createdAt = timestamp.asProtoTimestamp() }
         record.updatedAt?.let { timestamp -> this.updatedAt = timestamp.asProtoTimestamp() }
     }
 
-    fun asProtoTrait(dbTraits: List<DbTrait>): List<Trait> {
-        return dbTraits.map { toProto(it) }
+    fun toProtoPersonaWeight(record: PersonaWeightsRecord) = personaWeight {
+        this.name = record.name ?: ""
+        this.description = record.description ?: ""
+        this.weight = record.weight ?: 0
     }
 
-    fun fromProto(protoTrait: Trait): DbTrait? {
-        return when (protoTrait) {
-            Trait.TRAIT_TECH_SAVVY -> DbTrait.tech_savvy
-            Trait.TRAIT_NOVICE -> DbTrait.novice
-            Trait.TRAIT_CURIOUS -> DbTrait.curious
-            Trait.TRAIT_UNSPECIFIED -> null
-            else -> null
+    fun toProtoAttribute(record: PersonaAttributesRecord) = attribute {
+        this.attribute = record.attribute ?: ""
+        this.weight = record.weight ?: 0
+    }
+
+    fun toProtoCreatedBy(dbCreatedBy: CreatedByType?): Attribute.CreateBy {
+        return when (dbCreatedBy) {
+            CreatedByType.system -> Attribute.CreateBy.CREATED_BY_SYSTEM
+            CreatedByType.user -> Attribute.CreateBy.CREATED_BY_USER
+            CreatedByType.unspecified,
+            null -> Attribute.CreateBy.CREATED_BY_UNSPECIFIED
         }
     }
 
-    fun toProto(dbTrait: DbTrait): Trait {
-        return when (dbTrait) {
-            DbTrait.tech_savvy -> Trait.TRAIT_TECH_SAVVY
-            DbTrait.novice -> Trait.TRAIT_NOVICE
-            DbTrait.curious -> Trait.TRAIT_CURIOUS
+    fun fromProtoCreatedBy(protoCreatedBy: Attribute.CreateBy): CreatedByType {
+        return when (protoCreatedBy) {
+            Attribute.CreateBy.CREATED_BY_SYSTEM -> CreatedByType.system
+            Attribute.CreateBy.CREATED_BY_USER -> CreatedByType.user
+            Attribute.CreateBy.CREATED_BY_UNSPECIFIED -> CreatedByType.unspecified
+            Attribute.CreateBy.UNRECOGNIZED -> CreatedByType.unspecified
         }
     }
 }

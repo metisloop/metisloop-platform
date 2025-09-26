@@ -7,9 +7,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import metisloop.gateways.metis.api.CreateScenarioRequestKt.objective
 import metisloop.gateways.metis.api.ScenarioType
-import metisloop.gateways.metis.api.Trait
+import metisloop.gateways.metis.api.attribute
 import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.createScenarioRequest
+import metisloop.gateways.metis.api.personaWeight
 import metisloop.gateways.metis.api.runScenarioRequest
 import metisloop.gateways.metis.api.streamScenarioRunRequest
 import metisloop.shared.lib.ext.requireSuccess
@@ -24,8 +25,20 @@ fun main() = testSafely { harness ->
             createPersonaRequest {
                 this.orgId = "123"
                 this.name = "Test Persona"
-                this.role = "CTO"
-                this.traits.add(Trait.TRAIT_CURIOUS)
+                this.description = "CTO persona for testing"
+                this.weights.add(
+                    personaWeight {
+                        this.name = "confidence"
+                        this.description = "Confidence level"
+                        this.weight = 75
+                    }
+                )
+                this.attributes.add(
+                    attribute {
+                        this.attribute = "curious"
+                        this.weight = 85
+                    }
+                )
             }
         )
 

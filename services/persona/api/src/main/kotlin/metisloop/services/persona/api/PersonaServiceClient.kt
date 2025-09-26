@@ -30,10 +30,15 @@ class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
             withHeaders(personaService, busHeaders).deletePersona(request)
         }
 
-    fun listPersona(busHeaders: MultiMap, request: ListPersonasRequest): ListPersonasResponse =
+    fun listPersonas(busHeaders: MultiMap, request: ListPersonasRequest): ListPersonasResponse =
         withBlockingRetry {
             withHeaders(personaService, busHeaders).listPersonas(request)
         }
 
-    fun service() = PersonaService(this)
+    fun previewPersona(
+        busHeaders: MultiMap,
+        request: PreviewPersonaRequest,
+    ): PreviewPersonaResponse = withBlockingRetry {
+        withHeaders(personaService, busHeaders).previewPersona(request)
+    }
 }

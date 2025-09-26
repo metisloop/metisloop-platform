@@ -16,6 +16,19 @@ service PersonaGateway {
   rpc CreatePersona(CreatePersonaRequest) returns (CreatePersonaResponse);
 
   rpc DeletePersona(DeletePersonaRequest) returns (DeletePersonaResponse);
+
+  rpc PreviewPersona(PreviewPersonaRequest) returns (PreviewPersonaResponse);
+}
+
+message PreviewPersonaRequest {
+  string name = 1;
+  string description = 2; // free text description, additional context
+  repeated PersonaWeight weights = 3;
+}
+
+message PreviewPersonaResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated Attribute attributes = 2;
 }
 
 message DeletePersonaRequest {
@@ -29,8 +42,10 @@ message DeletePersonaResponse {
 message CreatePersonaRequest {
   string org_id = 1;
   string name = 2;
-  string role = 3;
-  repeated Trait traits = 4;
+  string description = 3;
+  string avatar_url = 4;
+  repeated PersonaWeight weights = 5;
+  repeated Attribute attributes = 6;
 }
 
 message CreatePersonaResponse {
@@ -57,18 +72,30 @@ message GetPersonaResponse {
 }
 
 message Persona {
-  string id = 1;
+  string id = 1; // persona id
   string org_id = 2;
   string name = 3;
-  string role = 4;
-  repeated Trait traits = 5;
-  google.protobuf.Timestamp created_at = 6;
-  google.protobuf.Timestamp updated_at = 7;
+  string description = 4;
+  string avatar_url = 5;
+  repeated PersonaWeight weights = 6;
+  repeated Attribute attributes = 7;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
 }
 
-enum Trait {
-  TRAIT_UNSPECIFIED = 0;
-  TRAIT_TECH_SAVVY = 1;
-  TRAIT_NOVICE = 2;
-  TRAIT_CURIOUS = 3;
+message PersonaWeight {
+  string name = 1; // confidence, distraction etc
+  optional string description = 2; // brief description
+  int32 weight = 3; // 0 to 100
+}
+
+message Attribute {
+  string attribute = 1;
+  int32 weight = 2; // 0 to 100
+
+  enum CreateBy {
+    CREATED_BY_UNSPECIFIED = 0;
+    CREATED_BY_SYSTEM = 1;
+    CREATED_BY_USER = 2;
+  }
 }

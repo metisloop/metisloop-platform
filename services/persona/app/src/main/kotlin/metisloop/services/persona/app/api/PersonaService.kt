@@ -9,10 +9,13 @@ import metisloop.services.persona.api.GetPersonaResponse
 import metisloop.services.persona.api.ListPersonasRequest
 import metisloop.services.persona.api.ListPersonasResponse
 import metisloop.services.persona.api.PersonaServiceGrpcKt
+import metisloop.services.persona.api.PreviewPersonaRequest
+import metisloop.services.persona.api.PreviewPersonaResponse
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.deletePersonaResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
+import metisloop.services.persona.api.previewPersonaResponse
 import metisloop.services.persona.app.PersonaConst
 import metisloop.shared.lib.service.ServiceRouter
 
@@ -45,5 +48,12 @@ class PersonaService(val router: ServiceRouter) :
             PersonaConst.VerticleAddress.LIST_PERSONAS_ADDRESS,
             request,
             onError = { errorStatus -> listPersonasResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun previewPersona(request: PreviewPersonaRequest): PreviewPersonaResponse =
+        router.authRequest(
+            PersonaConst.VerticleAddress.PREVIEW_PERSONA_ADDRESS,
+            request,
+            onError = { errorStatus -> previewPersonaResponse { this.status = errorStatus } },
         )
 }
