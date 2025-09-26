@@ -1,10 +1,12 @@
 package metisloop.shared.lib.client
 
 import com.google.cloud.storage.StorageOptions
+import com.google.common.base.Stopwatch
 import io.pebbletemplates.pebble.PebbleEngine
 import io.pebbletemplates.pebble.loader.StringLoader
 import io.vertx.core.json.JsonObject
 import java.io.StringWriter
+import java.util.concurrent.TimeUnit
 import metisloop.shared.lib.SharedConst.Env.MODEL_PROMPTS_BUCKET
 import org.slf4j.LoggerFactory
 
@@ -52,6 +54,7 @@ class ModelTemplateResolver(config: JsonObject, private val pathPrefix: String) 
 
     fun resolveTemplate(templateName: String, parameters: Map<String, String>): String {
         val fullTemplatePath = "$pathPrefix/$templateName"
+        val sw = Stopwatch.createStarted()
         try {
             val templateContent = templateResolver.resolve(fullTemplatePath)
             val template = pebbleEngine.getTemplate(templateContent)
@@ -63,6 +66,11 @@ class ModelTemplateResolver(config: JsonObject, private val pathPrefix: String) 
         } catch (e: Exception) {
             logger.error("Error resolving template: $templateName", e)
             throw RuntimeException("Failed to resolve template: $templateName", e)
+        } finally {
+            sw.stop()
+            logger.info(
+                "Time elapsed to retrieve template $templateName : ${sw.elapsed(TimeUnit.MILLISECONDS)}"
+            )
         }
     }
 }

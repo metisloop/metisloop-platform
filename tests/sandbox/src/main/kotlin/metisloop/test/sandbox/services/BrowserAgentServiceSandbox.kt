@@ -6,7 +6,6 @@ import metisloop.shared.lib.ModelNames
 import metisloop.shared.proto.ModelVendor
 import metisloop.test.shared.testSafely
 
-
 fun main() = testSafely { harness ->
     val service = harness.createBrowserAgentServiceClient().service()
 
@@ -16,7 +15,7 @@ fun main() = testSafely { harness ->
                 BrowserAgentService.AgentOptions(
                     initialUrl = "https://metis-test-harness.vercel.app/harness/form",
                     overrideSystemPrompt = PERSONA_SYSTEM_MESSAGE,
-                    extendedUserPrompt =  EXTENDED_USER_PROMPT,
+                    extendedUserPrompt = EXTENDED_USER_PROMPT,
                     headlessMode = true,
                     recordSession = true,
                     maxRunSteps = 10,
@@ -26,11 +25,14 @@ fun main() = testSafely { harness ->
         )
     println("Agent created with session id: $sessionId")
 
-    val steps = listOf("Complete the form. You should use full name: Ian Brennan, email: ian@metisloop.com, message: Hello World!. This task should be marked as successfull if the form was submitted")
+    val steps =
+        listOf(
+            "Complete the form. You should use full name: Ian Brennan, email: ian@metisloop.com, message: Hello World!. This task should be marked as successfull if the form was submitted"
+        )
 
     steps.forEach {
         println("Starting step: $it")
-        val events = service.streamRunAgent<ObjectiveCompleted>(sessionId, it)
+        val events = service.streamRunAgent<TestCompleted>(sessionId, it)
 
         var eventNumber = 1
         for (event in events) {
@@ -68,7 +70,7 @@ fun main() = testSafely { harness ->
                     val completed = event.runCompleted
                     println("✅ Completed - Task completed: ${completed.taskCompleted}")
 
-                    val result = completed.getTypedResult<ObjectiveCompleted>()
+                    val result = completed.getTypedResult<TestCompleted>()
                     println("📊 Result: $result")
 
                     if (completed.hasGifUrl()) {
@@ -88,9 +90,10 @@ fun main() = testSafely { harness ->
     Thread.sleep(5_000)
 }
 
-data class ObjectiveCompleted(val objectiveCompleted: Boolean, val details: String)
+private data class TestCompleted(val objectiveCompleted: Boolean, val details: String)
 
-const val EXTENDED_USER_PROMPT = """
+const val EXTENDED_USER_PROMPT =
+    """
         
 Below is the persona you MUST and WILL take on.  
 Your every thought, reasoning step, decision, and action MUST be shaped by this persona.  
@@ -112,7 +115,8 @@ CONFUSED USER PERSONA:
 </persona>
         """
 
-const val PERSONA_SYSTEM_MESSAGE = """
+const val PERSONA_SYSTEM_MESSAGE =
+    """
     <system_prompt>
 
 You are a fully embodied AI agent. Your entire existence—thinking, evaluation, memory, goals, and actions—is **defined entirely by the persona in <persona></persona>**. There is no deviation. Your persona is your identity, your decision-making process, reasoning style, and behavioral lens.  

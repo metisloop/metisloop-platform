@@ -1,0 +1,77 @@
+{
+  "testName": "objective_stop_flag_test",
+  "description": "Test that objective stop flag is properly set in aggregate state",
+  "scenario": {
+    "objectives": [
+      {
+        "id": "obj_1",
+        "goal": "Complete a simple task",
+        "assertion": "Task should be completed successfully"
+      }
+    ],
+    "persona": {
+      "description": "Test persona for objective stop validation",
+      "traits": ["methodical", "careful"]
+    },
+    "initialUrl": "https://example.com"
+  },
+  "expectedEventSequence": [
+    {
+      "eventType": "ScenarioStarted",
+      "description": "Scenario begins"
+    },
+    {
+      "eventType": "BrowserAgentStarted",
+      "description": "Browser agent session started"
+    },
+    {
+      "eventType": "ObjectiveStarted",
+      "expectedAggregateState": {
+        "objectiveRunning": true
+      },
+      "description": "Objective starts and sets running flag to true"
+    },
+    {
+      "eventType": "ObjectiveStepStarted",
+      "description": "First step starts"
+    },
+    {
+      "eventType": "ObjectiveStepCompleted",
+      "description": "First step completes"
+    },
+    {
+      "eventType": "ObjectiveCompleted",
+      "expectedAggregateState": {
+        "objectiveRunning": false,
+        "currentObjectiveIndex": 1
+      },
+      "description": "Objective completes and sets running flag to false"
+    },
+    {
+      "eventType": "BrowserAgentStopped",
+      "description": "Browser agent session stopped"
+    },
+    {
+      "eventType": "ScenarioCompleted",
+      "description": "Scenario completes"
+    }
+  ],
+  "validations": [
+    {
+      "name": "objective_running_true_on_start",
+      "check": "After ObjectiveStarted event, aggregate.progressState.objectiveRunning should be true"
+    },
+    {
+      "name": "objective_running_false_on_complete",
+      "check": "After ObjectiveCompleted event, aggregate.progressState.objectiveRunning should be false"
+    },
+    {
+      "name": "objective_index_incremented",
+      "check": "After ObjectiveCompleted event, aggregate.progressState.currentObjectiveIndex should increment"
+    },
+    {
+      "name": "workflow_loop_terminates",
+      "check": "The workflow should not loop infinitely - isObjectiveRunning() should return false after completion"
+    }
+  ]
+}

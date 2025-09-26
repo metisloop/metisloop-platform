@@ -10,7 +10,7 @@ import metisloop.workflow.flows.shared.NodeContext
  * workflow execution.
  */
 class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
-    private val browserAgentRunner = BrowserAgentRunner(nodeContext)
+    private val objectiveRunner = ObjectiveRunner(nodeContext)
 
     // Scenario lifecycle commands
     fun startScenarioRunner() = StartScenarioRunner()
@@ -25,25 +25,22 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     fun stopBrowserAgent() = StopBrowserSession(nodeContext)
 
     // Objective lifecycle commands
-    fun startObjective() = StartObjective()
+    fun startObjective() = StartObjective(objectiveRunner, nodeContext)
 
-    fun completeObjective() = CompleteObjective()
 
     // Browser agent run commands (per-objective execution)
-    fun startBrowserRun() = StartBrowserAgentRun(browserAgentRunner, nodeContext)
 
-    fun stopBrowserRun() = StopBrowserAgentRun(browserAgentRunner)
 
-    fun processBrowserRunStep() = ProcessBrowserAgentRunStep(browserAgentRunner)
+    fun processObjectiveRunStep() = StepBrowserAgentRun(objectiveRunner)
 }
 
-class BrowserAgentRunner(context: NodeContext) {
+class ObjectiveRunner(context: NodeContext) {
     val browserAgentService = context.browserAgentServiceClient.service()
 
     var eventIterator: Iterator<AgentEvent>? = null
 
     fun startRun(sessionId: String, prompt: String) {
-        eventIterator = browserAgentService.streamRunAgent<String>(sessionId, prompt)
+        eventIterator = browserAgentService.streamRunAgent<ObjectiveResult>(sessionId, prompt)
     }
 
     fun isRunning() = eventIterator?.hasNext() ?: false
@@ -53,4 +50,6 @@ class BrowserAgentRunner(context: NodeContext) {
     fun stopRun() {
         eventIterator = null
     }
+
+    class ObjectiveResult(val completed: Boolean, val details: String)
 }
