@@ -20,7 +20,7 @@ class StartBrowserAgentRun(
 
         val prompt =
             nodeContext.modelTemplateResolver.resolveTemplate(
-                "browser_agent_run_objectives.peb",
+                "persona_run_objective.peb",
                 mapOf(
                     "objective" to currentObjective.goal,
                     "assertion" to currentObjective.assertion,
