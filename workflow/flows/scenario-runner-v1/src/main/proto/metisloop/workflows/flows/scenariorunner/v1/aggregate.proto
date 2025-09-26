@@ -37,7 +37,6 @@ message ScenarioRunnerAggregate {
     bool agent_running = 7;
   }
 
-
   message ObjectiveResult {
     string objective_id = 1;
     string objective_goal = 2;

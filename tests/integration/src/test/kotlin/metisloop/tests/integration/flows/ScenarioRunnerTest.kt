@@ -13,10 +13,10 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenari
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
 
-class ExploratoryScenarioRunnerTest {
+class ScenarioRunnerTest {
 
     @Test
-    fun testMultipleObjectivesExploratoryInputs() = testSafely { testHarness ->
+    fun testScenarioRunner() = testSafely { testHarness ->
         val dbCredentials = testHarness.startDatabase()
 
         testHarness.startFlowService(

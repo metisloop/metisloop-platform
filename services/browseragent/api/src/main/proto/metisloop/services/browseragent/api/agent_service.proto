@@ -59,8 +59,7 @@ message AgentEvent {
     AgentRunFailed run_failed = 4;
   }
 
-  message AgentRunStepStarted {
-  }
+  message AgentRunStepStarted {}
 
   message AgentRunStepCompleted {
     optional string url_visited = 1;
