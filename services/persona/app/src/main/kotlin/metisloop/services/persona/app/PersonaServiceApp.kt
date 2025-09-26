@@ -3,6 +3,7 @@ package metisloop.services.persona.app
 import io.vertx.core.Vertx
 import io.vertx.core.VertxOptions
 import io.vertx.core.json.JsonObject
+import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.services.persona.app.PersonaConst.Config.APP_CONFIG
 import metisloop.services.persona.app.api.PersonaService
 import metisloop.services.persona.app.api.verticles.CreatePersona
@@ -17,6 +18,7 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
+import metisloop.shared.lib.client.ModelTemplateResolver
 import metisloop.shared.lib.db.createDslContext
 import metisloop.shared.lib.service.ServiceAuthInterceptor
 import metisloop.shared.lib.service.ServiceRouter
@@ -39,12 +41,19 @@ class PersonaServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
         val dslContext = createDslContext(cfg, 10)
         val daoFactory = PersonaDaoFactory(dslContext)
 
+        val modelServiceClient = registerClient { ModelServiceClient(vertx, cfg) }
+
+        // Create ModelTemplateResolver with fallback to classpath
+        val modelTemplateResolver = ModelTemplateResolver(cfg, "services/persona")
+
+        val personaContext = PersonaContext(modelServiceClient, daoFactory, modelTemplateResolver)
+
         builder.apply {
             addWorker { CreatePersona(daoFactory) }
             addWorker { DeletePersona(daoFactory) }
             addWorker { GetPersona(daoFactory) }
             addWorker { ListPersonas(daoFactory) }
-            addWorker { PreviewPersona() }
+            addWorker { PreviewPersona(personaContext) }
 
             addGrpcInterceptor(ServiceAuthInterceptor(emptyList()))
 
@@ -57,3 +66,9 @@ class PersonaServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
 fun main() {
     PersonaServiceApp().start(createEnvConfigStore(), createFileConfigStore(APP_CONFIG))
 }
+
+data class PersonaContext(
+    val modelServiceClient: ModelServiceClient,
+    val daoFactory: PersonaDaoFactory,
+    val modelTemplateResolver: ModelTemplateResolver,
+)
