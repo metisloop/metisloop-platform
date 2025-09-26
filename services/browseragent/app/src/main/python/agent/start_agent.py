@@ -27,6 +27,7 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
 
         # Extract parameters from request
         extend_system_prompt = request.extend_system_prompt if request.HasField('extend_system_prompt') else None
+        override_system_prompt = request.override_system_prompt if request.HasField('override_system_prompt') else None
         initial_url = request.initial_url if request.HasField('initial_url') else None
         include_assets = request.include_assets if request.HasField('include_assets') else True
         headless_mode = request.headless_mode if request.HasField('headless_mode') else True
@@ -51,6 +52,7 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         agent_state = AgentState(session_id)
         agent_state.include_assets = include_assets
         agent_state.extend_system_prompt = extend_system_prompt
+        agent_state.override_system_prompt = override_system_prompt
         agent_state.sensitive_data = sensitive_data
         agent_state.initial_url = initial_url
         agent_state.record_session = record_session

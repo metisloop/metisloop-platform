@@ -32,6 +32,7 @@ class BrowserAgentService(
             this.recordSession = agentOptions.recordSession
             this.maxRunSteps = agentOptions.maxRunSteps
             agentOptions.extendSystemPrompt?.let { this.extendSystemPrompt = it }
+            agentOptions.overrideSystemPrompt?.let { this.overrideSystemPrompt = it }
             agentOptions.initialUrl?.let { this.initialUrl = it }
             sensitiveCredentials?.forEach { credentialsForDomain ->
                 this.sensitiveCredentials.add(
@@ -122,6 +123,7 @@ class BrowserAgentService(
         val modelName: String = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
         val initialUrl: String? = null,
         val extendSystemPrompt: String? = null,
+        val overrideSystemPrompt: String? = null,
         val includeAssets: Boolean = true,
         val headlessMode: Boolean = true,
         val recordSession: Boolean = false,
