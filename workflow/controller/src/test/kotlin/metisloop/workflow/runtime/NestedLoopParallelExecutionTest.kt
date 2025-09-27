@@ -80,7 +80,7 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
                                 )
 
                                 // Complete the item after processing required steps
-                                if (current >= (outerCounter.get() + 1) * stepsPerItem) {
+                                if (current % stepsPerItem == 0) {
                                     println("DEBUG: Completing item ${outerCounter.get()}")
                                     outerCounter.incrementAndGet()
                                 }
@@ -166,10 +166,10 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
     private fun hasMoreStepsInCurrentItem(): (TestAggregate) -> Boolean = {
         val currentItem = outerCounter.get()
         val totalStepsProcessed = innerCounter.get()
-        val stepsNeededForCurrentItem = (currentItem + 1) * stepsPerItem
-        val hasMoreSteps = totalStepsProcessed < stepsNeededForCurrentItem
+        val expectedStepsForCurrentItem = (currentItem + 1) * stepsPerItem
+        val hasMoreSteps = totalStepsProcessed < expectedStepsForCurrentItem
         println(
-            "DEBUG: hasMoreStepsInCurrentItem - currentItem=$currentItem, totalStepsProcessed=$totalStepsProcessed, stepsNeededForCurrentItem=$stepsNeededForCurrentItem, hasMoreSteps=$hasMoreSteps"
+            "DEBUG: hasMoreStepsInCurrentItem - currentItem=$currentItem, totalStepsProcessed=$totalStepsProcessed, expectedStepsForCurrentItem=$expectedStepsForCurrentItem, hasMoreSteps=$hasMoreSteps"
         )
         hasMoreSteps
     }

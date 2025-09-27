@@ -5,6 +5,7 @@ import metisloop.workflow.domain.verticle.PromptNodeVerticle
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
+import metisloop.workflow.graph.EdgeType
 import metisloop.workflow.graph.Node
 import metisloop.workflow.graph.WorkflowGraph
 
@@ -293,7 +294,7 @@ class FluentWorkflowBuilder<
             // Create the loop back edge (stop when exit condition is true, i.e., when continue
             // condition is false)
             loopBuilder.startNode?.let { start ->
-                endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true)
+                endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true, edgeType = EdgeType.LOOP_CONTROL)
             }
         }
 

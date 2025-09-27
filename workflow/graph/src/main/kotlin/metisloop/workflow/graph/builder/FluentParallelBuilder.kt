@@ -4,6 +4,7 @@ import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
+import metisloop.workflow.graph.EdgeType
 import metisloop.workflow.graph.Node
 
 /**
@@ -62,7 +63,7 @@ class FluentParallelBuilder<
         // Connect the parent's lastNode to all parallel nodes
         parentBuilder.lastNode?.let { last ->
             parallelSteps.forEach { parallelStep ->
-                last.children += Edge(parallelStep, joinFromAny = false)
+                last.children += Edge(parallelStep, joinFromAny = false, edgeType = EdgeType.PARALLEL)
             }
         }
 

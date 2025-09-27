@@ -7,6 +7,15 @@ import metisloop.workflow.domain.verticle.BaseNodeVerticle
 //  Core Graph Model  (per-node retry budget + error handling)
 // --------------------------------------------------
 
+enum class EdgeType {
+    /** Normal sequential flow - single destination */
+    SEQUENTIAL,
+    /** Parallel execution - multiple destinations simultaneously */
+    PARALLEL,
+    /** Loop control - prioritized evaluation for nested loops */
+    LOOP_CONTROL
+}
+
 data class Node<INPUT : GeneratedMessage, AGGREGATE : GeneratedMessage, EVENT : GeneratedMessage>(
     val nodeId: String,
     val verticle: () -> BaseNodeVerticle,
@@ -19,6 +28,7 @@ data class Edge<INPUT : GeneratedMessage, AGGREGATE : GeneratedMessage, EVENT : 
     val condition: ((AGGREGATE) -> Boolean)? = null,
     val stopLoopIf: ((AGGREGATE) -> Boolean)? = null,
     val joinFromAny: Boolean = false,
+    val edgeType: EdgeType = EdgeType.SEQUENTIAL,
 )
 
 // --------------------------------------------------
