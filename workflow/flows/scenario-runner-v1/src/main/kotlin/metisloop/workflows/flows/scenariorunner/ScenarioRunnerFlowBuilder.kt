@@ -48,17 +48,11 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
 internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean {
     val totalObjectives = inputs.objectivesCount
     val currentIndex = progressState.currentObjectiveIndex
-    val bool = currentIndex < totalObjectives
-    println(
-        "DEBUG: hasMoreObjectivesToProcess - currentIndex=$currentIndex, total=$totalObjectives, result=$bool"
-    )
-    return bool
+    return currentIndex < totalObjectives
 }
 
 internal fun ScenarioRunnerAggregate.isObjectiveRunning(): Boolean {
-    val running = progressState.agentRunning
-    println("DEBUG: isObjectiveRunning - agentRunning=$running")
-    return running
+    return progressState.agentRunning
 }
 
 internal fun ScenarioRunnerAggregate.getCurrentObjective():

@@ -13,21 +13,17 @@ class ProcessCurrentObjective(val browserAgentRunner: BrowserAgentRunner) :
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
         val isRunning = browserAgentRunner.isRunning()
-        println("DEBUG: ProcessCurrentObjective - browserAgentRunner.isRunning()=$isRunning")
 
         if (!isRunning) {
             // Browser agent run has completed but no completion event to emit
-            println("DEBUG: ProcessCurrentObjective - agent not running, returning empty")
             return emptyList()
         }
 
         val nextEvent = browserAgentRunner.nextEvent()
-        println("DEBUG: ProcessCurrentObjective - nextEvent=$nextEvent")
         return if (nextEvent != null) {
             handleAgentEvent(nextEvent, aggregate)
         } else {
             // No events ready yet, return empty list and wait for next cycle
-            println("DEBUG: ProcessCurrentObjective - no events ready, returning empty")
             emptyList()
         }
     }
@@ -87,9 +83,6 @@ class ProcessCurrentObjective(val browserAgentRunner: BrowserAgentRunner) :
 
                 // Immediately emit objective completed event
                 val currentObj = aggregate.getCurrentObjective()
-                println(
-                    "DEBUG: ProcessCurrentObjective - emitting ObjectiveCompleted for ${currentObj?.id}"
-                )
                 if (currentObj != null) {
                     listOf(
                         scenarioRunnerEvent {
