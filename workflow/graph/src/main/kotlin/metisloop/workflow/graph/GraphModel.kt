@@ -13,7 +13,7 @@ enum class EdgeType {
     /** Parallel execution - multiple destinations simultaneously */
     PARALLEL,
     /** Loop control - prioritized evaluation for nested loops */
-    LOOP_CONTROL
+    LOOP_CONTROL,
 }
 
 data class Node<INPUT : GeneratedMessage, AGGREGATE : GeneratedMessage, EVENT : GeneratedMessage>(

@@ -63,7 +63,8 @@ class FluentParallelBuilder<
         // Connect the parent's lastNode to all parallel nodes
         parentBuilder.lastNode?.let { last ->
             parallelSteps.forEach { parallelStep ->
-                last.children += Edge(parallelStep, joinFromAny = false, edgeType = EdgeType.PARALLEL)
+                last.children +=
+                    Edge(parallelStep, joinFromAny = false, edgeType = EdgeType.PARALLEL)
             }
         }
 

@@ -79,12 +79,6 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
                                     "DEBUG: Processing step $current for item ${outerCounter.get()}"
                                 )
 
-                                // Complete the item after processing required steps
-                                if (current % stepsPerItem == 0) {
-                                    println("DEBUG: Completing item ${outerCounter.get()}")
-                                    outerCounter.incrementAndGet()
-                                }
-
                                 // Check for parallel execution - if this step runs while outer step
                                 // is also running
                                 if (outerStepExecutions.get() > innerStepExecutions.get()) {
@@ -96,6 +90,13 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
 
                                 listOf(testEvent {})
                             }
+                        }
+                    }
+                    outerLoop.step("complete-item") {
+                        lambda<TestAggregate, TestEvent> { _ ->
+                            val completed = outerCounter.incrementAndGet()
+                            println("DEBUG: Completed item ${completed - 1}")
+                            listOf(testEvent {})
                         }
                     }
                 }
@@ -166,10 +167,11 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
     private fun hasMoreStepsInCurrentItem(): (TestAggregate) -> Boolean = {
         val currentItem = outerCounter.get()
         val totalStepsProcessed = innerCounter.get()
-        val expectedStepsForCurrentItem = (currentItem + 1) * stepsPerItem
-        val hasMoreSteps = totalStepsProcessed < expectedStepsForCurrentItem
+        val stepsExpectedSoFar = currentItem * stepsPerItem
+        val stepsForCurrentItem = totalStepsProcessed - stepsExpectedSoFar
+        val hasMoreSteps = stepsForCurrentItem < stepsPerItem
         println(
-            "DEBUG: hasMoreStepsInCurrentItem - currentItem=$currentItem, totalStepsProcessed=$totalStepsProcessed, expectedStepsForCurrentItem=$expectedStepsForCurrentItem, hasMoreSteps=$hasMoreSteps"
+            "DEBUG: hasMoreStepsInCurrentItem - currentItem=$currentItem, totalStepsProcessed=$totalStepsProcessed, stepsExpectedSoFar=$stepsExpectedSoFar, stepsForCurrentItem=$stepsForCurrentItem, hasMoreSteps=$hasMoreSteps"
         )
         hasMoreSteps
     }

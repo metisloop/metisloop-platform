@@ -165,16 +165,18 @@ class ControllerRouter<
         // Sort edges by priority: loop control edges first, then others
         val sortedEdges =
             node.children.sortedWith { edge1, edge2 ->
-                val priority1 = when (edge1.edgeType) {
-                    EdgeType.LOOP_CONTROL -> 0
-                    EdgeType.SEQUENTIAL -> 1
-                    EdgeType.PARALLEL -> 1
-                }
-                val priority2 = when (edge2.edgeType) {
-                    EdgeType.LOOP_CONTROL -> 0
-                    EdgeType.SEQUENTIAL -> 1
-                    EdgeType.PARALLEL -> 1
-                }
+                val priority1 =
+                    when (edge1.edgeType) {
+                        EdgeType.LOOP_CONTROL -> 0
+                        EdgeType.SEQUENTIAL -> 1
+                        EdgeType.PARALLEL -> 1
+                    }
+                val priority2 =
+                    when (edge2.edgeType) {
+                        EdgeType.LOOP_CONTROL -> 0
+                        EdgeType.SEQUENTIAL -> 1
+                        EdgeType.PARALLEL -> 1
+                    }
                 when {
                     priority1 != priority2 -> priority1.compareTo(priority2)
                     else ->
@@ -191,7 +193,9 @@ class ControllerRouter<
         // Evaluate edges in priority order, stopping at the first successful match
         for (edge in sortedEdges) {
             if (evaluateSingleEdge(node, edge, aggregate, state)) {
-                logger.info("🎯 Edge prioritization: Stopping after successful edge to [${edge.target.nodeId}]")
+                logger.info(
+                    "🎯 Edge prioritization: Stopping after successful edge to [${edge.target.nodeId}]"
+                )
                 return
             }
         }
@@ -231,9 +235,7 @@ class ControllerRouter<
             return false
         }
         if (state.cleanupInProgress) {
-            logger.info(
-                "🧹 Skipping edge [${node.nodeId}] → [$childId] due to cleanup in progress"
-            )
+            logger.info("🧹 Skipping edge [${node.nodeId}] → [$childId] due to cleanup in progress")
             return false
         }
         if (edge.stopLoopIf?.invoke(aggregate) == true) {
