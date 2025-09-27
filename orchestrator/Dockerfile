@@ -1,5 +1,5 @@
 # Orchestrator Service Container - PostgreSQL + Java Orchestrator
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 # Essential environment variables
 ENV TZ=UTC \
