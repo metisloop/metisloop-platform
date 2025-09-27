@@ -31,7 +31,8 @@ class ObjectiveRunner(context: NodeContext) {
         if (!isRunning) return false
         return try {
             eventIterator?.hasNext() == true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            e.printStackTrace()
             stopRun()
             false
         }
@@ -41,7 +42,8 @@ class ObjectiveRunner(context: NodeContext) {
         if (!isRunning) return null
         return try {
             eventIterator?.takeIf { it.hasNext() }?.next()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            e.printStackTrace()
             stopRun()
             null
         }

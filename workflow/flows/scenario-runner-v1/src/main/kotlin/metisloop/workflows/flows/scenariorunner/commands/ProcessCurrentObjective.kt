@@ -32,10 +32,10 @@ class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
         aggregate: ScenarioRunnerAggregate,
     ): List<ScenarioRunnerEvent> =
         when {
-            event.hasRunStepStarted() -> handleStepStarted(event, aggregate)
-            event.hasRunStepCompleted() -> handleStepCompleted(event, aggregate)
-            event.hasRunCompleted() -> handleRunCompleted(event, aggregate)
-            event.hasRunFailed() -> handleRunFailed(event)
+            event.hasRunStepStarted() -> handleStepStarted(event.runStepStarted, aggregate)
+            event.hasRunStepCompleted() -> handleStepCompleted(event.runStepCompleted, aggregate)
+            event.hasRunCompleted() -> handleRunCompleted(event.runCompleted, aggregate)
+            event.hasRunFailed() -> handleRunFailed(event.runFailed)
             else -> {
                 logWarn("Unknown agent event type received")
                 emptyList()
@@ -43,7 +43,7 @@ class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
         }
 
     private fun handleStepStarted(
-        event: AgentEvent,
+        event: AgentEvent.AgentRunStepStarted,
         aggregate: ScenarioRunnerAggregate,
     ): List<ScenarioRunnerEvent> {
         val obj = aggregate.getCurrentObjective()
@@ -62,14 +62,13 @@ class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
     }
 
     private fun handleStepCompleted(
-        event: AgentEvent,
+        event: AgentEvent.AgentRunStepCompleted,
         aggregate: ScenarioRunnerAggregate,
     ): List<ScenarioRunnerEvent> {
-        val step = event.runStepCompleted
         val obj = aggregate.getCurrentObjective()
         val stepNumber = aggregate.progressState.currentStepIndex + 1
 
-        logInfo("Agent step completed: ${step.thinking}")
+        logInfo("Agent step completed: ${event.thinking}")
 
         return listOf(
             scenarioRunnerEvent {
@@ -78,23 +77,23 @@ class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
                     this.stepNumber = stepNumber
                     successful = true
 
-                    if (step.hasUrlVisited()) urlVisited = step.urlVisited
-                    if (step.hasScreenshotUrl()) screenshotUrl = step.screenshotUrl
-                    if (step.hasThinking()) thinking = step.thinking
-                    if (step.hasPreviousGoalEvaluation())
-                        previousGoalEvaluation = step.previousGoalEvaluation
-                    if (step.hasMemoryUpdate()) memoryUpdate = step.memoryUpdate
-                    if (step.hasNextGoal()) nextGoal = step.nextGoal
+                    if (event.hasUrlVisited()) urlVisited = event.urlVisited
+                    if (event.hasScreenshotUrl()) screenshotUrl = event.screenshotUrl
+                    if (event.hasThinking()) thinking = event.thinking
+                    if (event.hasPreviousGoalEvaluation())
+                        previousGoalEvaluation = event.previousGoalEvaluation
+                    if (event.hasMemoryUpdate()) memoryUpdate = event.memoryUpdate
+                    if (event.hasNextGoal()) nextGoal = event.nextGoal
                 }
             }
         )
     }
 
     private fun handleRunCompleted(
-        event: AgentEvent,
+        event: AgentEvent.AgentRunCompleted,
         aggregate: ScenarioRunnerAggregate,
     ): List<ScenarioRunnerEvent> {
-        logInfo("Agent run completed - Task completed: ${event.runCompleted.taskCompleted}")
+        logInfo("Agent run completed - Task completed: ${event.taskCompleted}")
         objectiveRunner.stopRun()
 
         val currentObj = aggregate.getCurrentObjective() ?: return emptyList()
@@ -105,7 +104,7 @@ class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
                     objectiveId = currentObj.id
                     objectiveGoal = currentObj.goal
                     objectiveAssertion = currentObj.assertion
-                    overallPassed = true // TODO: determine actual pass/fail status
+                    overallPassed = event.taskCompleted
                     totalSteps = aggregate.progressState.currentStepIndex
                     passedSteps =
                         aggregate.progressState.currentStepIndex // TODO: track actual passed steps
@@ -114,8 +113,8 @@ class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
         )
     }
 
-    private fun handleRunFailed(event: AgentEvent): List<ScenarioRunnerEvent> {
-        logError("Agent run failed: ${event.runFailed.status.errorMessage}")
+    private fun handleRunFailed(event: AgentEvent.AgentRunFailed): List<ScenarioRunnerEvent> {
+        logError("Agent run failed: ${event.status.errorMessage}")
         objectiveRunner.stopRun()
         return emptyList() // TODO: add error event later
     }
