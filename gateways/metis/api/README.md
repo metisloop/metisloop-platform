@@ -48,7 +48,7 @@ grpcurl -plaintext -d '{
 ```
 
 ```shell
-grpcurl -plaintext \
+grpcurl \
   -H "metis-user-id: YOUR_USER_ID" \
   -d '{
     "name": "Distracted Elderly User",
@@ -66,7 +66,7 @@ grpcurl -plaintext \
       }
     ]
   }' \
-  localhost:8080 \
+  platform-dev.metisloop.com \
   metisloop.gateways.metis.api.PersonaGateway/PreviewPersona
 
 

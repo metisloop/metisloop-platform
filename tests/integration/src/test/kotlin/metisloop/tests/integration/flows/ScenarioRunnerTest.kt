@@ -12,6 +12,7 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPe
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.seconds
 
 class ScenarioRunnerTest {
 
@@ -49,46 +50,36 @@ class ScenarioRunnerTest {
             flowObserver.observe(),
         )
 
-        flowObserver.awaitEvent { it.hasScenarioCompleted() }
+        flowObserver.awaitEvent(15.seconds) { it.hasScenarioCompleted() }
 
         val flowEvents = flowObserver.flowEvents()
 
-        // With the new agent streaming flow, the event structure is:
+        // With the simplified workflow, the event structure is:
         // 1. ScenarioStarted
-        // 2. BrowserAgentStarted
-        // 3. ObjectiveStarted (first)
-        // 4. AgentRunStarted
-        // 5-N. StepStarted/StepCompleted pairs from agent progress events
-        // N+1. AgentRunStopped
-        // N+2. ObjectiveCompleted
+        // 2. ObjectiveStarted (first)
+        // 3-N. StepStarted/StepCompleted pairs from agent progress events
+        // N+1. ObjectiveCompleted
         // Repeat for second objective...
-        // Final: BrowserAgentStopped, ScenarioCompleted
+        // Final: ScenarioCompleted
 
         // Note: Event count will vary based on agent progress events
-        assertTrue("Should have at least base events") { flowEvents.size >= 10 }
+        assertTrue("Should have at least base events") { flowEvents.size >= 6 }
 
         var eventIndex = 0
 
         // Scenario started
         assertTrue { flowEvents[eventIndex++].hasScenarioStarted() }
 
-        // Browser agent started
-        assertTrue { flowEvents[eventIndex++].hasBrowserAgentStarted() }
-
         // First objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
-        assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
-        // Find AgentRunCompleted for first objective (skip step events)
-        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunCompleted()) {
+        // Find ObjectiveCompleted for first objective (skip step events)
+        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
             val event = flowEvents[eventIndex]
             assertTrue("Event should be step-related") {
                 event.hasStepStarted() || event.hasStepCompleted()
             }
             eventIndex++
-        }
-        assertTrue("Should find AgentRunCompleted") {
-            flowEvents[eventIndex++].hasAgentRunCompleted()
         }
         assertTrue("Should complete first objective") {
             flowEvents[eventIndex++].hasObjectiveCompleted()
@@ -96,25 +87,20 @@ class ScenarioRunnerTest {
 
         // Second objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
-        assertTrue { flowEvents[eventIndex++].hasAgentRunStarted() }
 
-        // Find AgentRunCompleted for second objective (skip step events)
-        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasAgentRunCompleted()) {
+        // Find ObjectiveCompleted for second objective (skip step events)
+        while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
             val event = flowEvents[eventIndex]
             assertTrue("Event should be step-related") {
                 event.hasStepStarted() || event.hasStepCompleted()
             }
             eventIndex++
         }
-        assertTrue("Should find AgentRunCompleted") {
-            flowEvents[eventIndex++].hasAgentRunCompleted()
-        }
         assertTrue("Should complete second objective") {
             flowEvents[eventIndex++].hasObjectiveCompleted()
         }
 
         // Final events
-        assertTrue { flowEvents[eventIndex++].hasBrowserAgentStopped() }
         assertTrue { flowEvents[eventIndex++].hasScenarioCompleted() }
 
         // Should have consumed all events

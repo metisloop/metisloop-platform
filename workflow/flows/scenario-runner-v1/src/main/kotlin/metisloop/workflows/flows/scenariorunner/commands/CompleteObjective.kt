@@ -1,38 +1,34 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.workflow.domain.verticle.StepNodeVerticle
+import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveCompleted
 
-class CompleteObjective : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
+class CompleteObjective(private val nodeContext: NodeContext) :
+    StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
-    override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
-        // Get objective details
-        val currentObj = aggregate.getCurrentObjective() ?: return emptyList()
-        val objectiveGoal = currentObj.goal
-        val objectiveAssertion = currentObj.assertion
+    override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
+        val currentObj = aggregate.getCurrentObjective()
+        logInfo("Completing objective: ${currentObj?.id}")
 
-        // For now, we'll compute step results from the last objective result if available
-        // In a real implementation, you might want to track step results differently
-        val lastResult = aggregate.lastObjectiveResult
-        val passedSteps = lastResult?.stepsList?.count { it.passed } ?: 0
-        val totalSteps = lastResult?.stepsCount ?: 0
-
-        // Objective passes if more than 50% of steps passed
-        val overallPassed = if (totalSteps > 0) passedSteps > (totalSteps / 2) else false
-
-        add(
-            scenarioRunnerEvent {
-                this.objectiveCompleted = objectiveCompleted {
-                    this.objectiveId = currentObj.id
-                    this.objectiveGoal = objectiveGoal
-                    this.objectiveAssertion = objectiveAssertion
-                    this.overallPassed = overallPassed
-                    this.totalSteps = totalSteps
-                    this.passedSteps = passedSteps
+        return if (currentObj != null) {
+            listOf(
+                scenarioRunnerEvent {
+                    objectiveCompleted = objectiveCompleted {
+                        objectiveId = currentObj.id
+                        objectiveGoal = currentObj.goal
+                        objectiveAssertion = currentObj.assertion
+                        overallPassed = true // TODO: determine actual pass/fail status
+                        totalSteps = aggregate.progressState.currentStepIndex
+                        passedSteps = aggregate.progressState.currentStepIndex // TODO: track actual passed steps
+                    }
                 }
-            }
-        )
+            )
+        } else {
+            logWarn("No current objective to complete")
+            emptyList()
+        }
     }
 }

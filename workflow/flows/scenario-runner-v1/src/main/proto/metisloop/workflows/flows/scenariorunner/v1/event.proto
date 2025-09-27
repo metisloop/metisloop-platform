@@ -19,11 +19,6 @@ message ScenarioRunnerEvent {
     ObjectiveStepStarted step_started = 7;
     ObjectiveStepCompleted step_completed = 8;
 
-    // Browser Agent events
-    BrowserAgentStarted browser_agent_started = 9;
-    BrowserAgentRunStarted agent_run_started = 10;
-    BrowserAgentRunCompleted agent_run_completed = 11;
-    BrowserAgentStopped browser_agent_stopped = 12;
   }
 
   // === Scenario events ===
@@ -31,6 +26,7 @@ message ScenarioRunnerEvent {
     repeated ScenarioObjective objectives = 1;
     ScenarioPersona persona = 2;
     string initial_url = 3;
+    string session_id = 4;
   }
 
   message ScenarioFailed {
@@ -81,16 +77,6 @@ message ScenarioRunnerEvent {
     optional string next_goal = 9;
   }
 
-  // === Browser Agent events ===
-  message BrowserAgentStarted {
-    string session_id = 1;
-  }
-
-  message BrowserAgentRunStarted {} // set agent running to true on the aggregate
-
-  message BrowserAgentRunCompleted {}//  set agent running  to false on the aggregate
-
-  message BrowserAgentStopped {}
 
   // === Supporting structures ===
   message ScenarioObjective {

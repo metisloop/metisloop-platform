@@ -3,6 +3,7 @@ package metisloop.workflow.controller
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
 import metisloop.workflow.controller.publisher.ControllerPublisher
+import metisloop.workflow.graph.Edge
 import metisloop.workflow.graph.Node
 import metisloop.workflow.graph.WorkflowGraph
 import org.slf4j.LoggerFactory
@@ -131,26 +132,40 @@ class ControllerRouter<
         logger.info(
             "Evaluating edges for [${node.nodeId}] with ${node.children.size} children : ${node.children.map { it.target.nodeId }}"
         )
-        node.children.forEach { edge ->
+
+        // Sort edges by priority: inner loop edges first (those with stopLoopIf), then others
+        val sortedEdges = node.children.sortedWith { edge1, edge2 ->
+            val priority1 = if (edge1.stopLoopIf != null) 0 else 1
+            val priority2 = if (edge2.stopLoopIf != null) 0 else 1
+            when {
+                priority1 != priority2 -> priority1.compareTo(priority2)
+                else -> edge1.target.nodeId.compareTo(edge2.target.nodeId) // Secondary sort by node ID
+            }
+        }
+
+        logger.info("Edge evaluation order: ${sortedEdges.map { "${it.target.nodeId}(${if (it.stopLoopIf != null) "loop" else "normal"})" }}")
+
+        // Evaluate edges in priority order, stopping at the first successful match
+        for (edge in sortedEdges) {
             val childId = edge.target.nodeId
 
             if (state.cancelled) {
                 logger.info("🛑 Skipping edge [${node.nodeId}] → [$childId] due to cancellation")
-                return@forEach
+                continue
             }
             if (state.cleanupInProgress) {
                 logger.info(
                     "🧹 Skipping edge [${node.nodeId}] → [$childId] due to cleanup in progress"
                 )
-                return@forEach
+                continue
             }
             if (edge.stopLoopIf?.invoke(aggregate) == true) {
                 logger.info("🔁 Loop stop: skipping edge [${node.nodeId}]  → $childId")
-                return@forEach
+                continue
             }
             if (edge.condition?.invoke(aggregate) == false) {
                 logger.info("🚫 Condition failed [${node.nodeId}]  → $childId")
-                return@forEach
+                continue
             }
 
             val needed = if (edge.joinFromAny) 1 else parentCountMap[childId] ?: 1
@@ -165,10 +180,15 @@ class ControllerRouter<
                 logger.info(
                     "➡️ Sent FROM [${node.nodeId}] → [$childId] (joinFrom${if (edge.joinFromAny) "ANY" else "ALL"})"
                 )
+                // CRITICAL: Stop after successfully sending to one destination
+                logger.info("🎯 Edge prioritization: Stopping after successful edge to [$childId]")
+                return
             } else {
                 logger.info("⏳ Waiting $seen/$needed parents for [$childId]")
             }
         }
+
+        logger.info("🔍 No eligible edges found for [${node.nodeId}]")
     }
 
     fun finishWorkflow(

@@ -17,46 +17,32 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
     companion object {
         // Node IDs for workflow steps
         private const val START_SCENARIO_RUNNER = "start-scenario-runner"
-        private const val START_BROWSER_AGENT = "start-browser-agent"
-        private const val START_OBJECTIVE = "start-objective"
-        private const val START_BROWSER_AGENT_RUN = "start-browser-agent-run"
-        private const val PROCESS_BROWSER_RUN_STEP = "process-browser-run-step"
-        private const val STOP_BROWSER_AGENT_RUN = "stop-browser-agent-run"
+        private const val START_NEXT_OBJECTIVE = "start-next-objective"
+        private const val PROCESS_CURRENT_OBJECTIVE = "process-current-objective"
         private const val COMPLETE_OBJECTIVE = "complete-objective"
-        private const val STOP_BROWSER_AGENT = "stop-browser-agent"
         private const val HANDLE_ERROR = "handle-error"
         private const val FINISH_SCENARIO_RUNNER = "finish-scenario-runner"
-
-        // Configuration constants
-        private const val BROWSER_AGENT_START_RETRIES = 3
     }
 
     override fun name() = FlowName.SCENARIO_RUNNER_V1
 
     override fun build() =
         buildFlow()
-            // Phase 1: Initialize scenario execution
             .start(nodeId = START_SCENARIO_RUNNER) { commands.startScenarioRunner() }
-            .step(nodeId = START_BROWSER_AGENT, retries = BROWSER_AGENT_START_RETRIES) {
-                commands.startBrowserAgent()
-            }
-            // Phase 2: Process all objectives
-            .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
-                objLoop.step(nodeId = START_OBJECTIVE) { commands.startObjective() }
-                objLoop.step(nodeId = START_BROWSER_AGENT_RUN) { commands.startBrowserRun() }
+            .whileTrue({
+                it.hasMoreObjectivesToProcess()
+            }) { objLoop ->
 
-                // Process browser agent steps until the run completes
-                objLoop.whileTrue({ it.isBrowserAgentRunning() }) { stepLoop ->
-                    stepLoop.step(nodeId = PROCESS_BROWSER_RUN_STEP) {
-                        commands.processBrowserRunStep()
+                objLoop.step(nodeId = START_NEXT_OBJECTIVE) { commands.startNextObjective() }
+
+                objLoop.whileTrue({
+                    it.isObjectiveRunning()
+                }) { stepLoop ->
+                    stepLoop.step(nodeId = PROCESS_CURRENT_OBJECTIVE) {
+                        commands.processCurrentObjective()
                     }
                 }
-
-                objLoop.step(nodeId = STOP_BROWSER_AGENT_RUN) { commands.stopBrowserRun() }
-                objLoop.step(nodeId = COMPLETE_OBJECTIVE) { commands.completeObjective() }
             }
-            // Phase 3: Cleanup and finalization
-            .step(nodeId = STOP_BROWSER_AGENT) { commands.stopBrowserAgent() }
             .onError(nodeId = HANDLE_ERROR) { commands.handleScenarioError() }
             .finish(nodeId = FINISH_SCENARIO_RUNNER) { commands.finishScenarioRunner() }
             .build()
@@ -66,11 +52,16 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
 
 internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean {
     val totalObjectives = inputs.objectivesCount
-    return progressState.currentObjectiveIndex < totalObjectives
+    val currentIndex = progressState.currentObjectiveIndex
+    val bool = currentIndex < totalObjectives
+    println("DEBUG: hasMoreObjectivesToProcess - currentIndex=$currentIndex, total=$totalObjectives, result=$bool")
+    return bool
 }
 
-internal fun ScenarioRunnerAggregate.isBrowserAgentRunning(): Boolean {
-    return progressState.agentRunning
+internal fun ScenarioRunnerAggregate.isObjectiveRunning(): Boolean {
+    val running = progressState.agentRunning
+    println("DEBUG: isObjectiveRunning - agentRunning=$running")
+    return running
 }
 
 internal fun ScenarioRunnerAggregate.getCurrentObjective():

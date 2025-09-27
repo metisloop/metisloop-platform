@@ -30,10 +30,6 @@ class ScenarioRunnerFlowDomain :
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
-            event.hasBrowserAgentStarted() -> apply(aggregate, event.browserAgentStarted)
-            event.hasAgentRunStarted() -> apply(aggregate, event.agentRunStarted)
-            event.hasAgentRunCompleted() -> apply(aggregate, event.agentRunCompleted)
-            event.hasBrowserAgentStopped() -> apply(aggregate, event.browserAgentStopped)
             event.hasScenarioCompleted() -> apply(aggregate, event.scenarioCompleted)
             event.hasScenarioFailed() -> apply(aggregate, event.scenarioFailed)
             else -> aggregate
@@ -68,13 +64,17 @@ class ScenarioRunnerFlowDomain :
                 this.runnerComplete = false
                 this.currentStepIndex = 0
                 this.agentRunning = false
+                this.browserSessionId = event.sessionId
             }
     }
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
         event: ScenarioRunnerEvent.ObjectiveStarted,
-    ): ScenarioRunnerAggregate = aggregate // No state changes needed for ObjectiveStarted
+    ): ScenarioRunnerAggregate = aggregate.copy {
+        // Set agent running to true when objective starts
+        this.progressState = aggregate.progressState.copy { this.agentRunning = true }
+    }
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
@@ -125,40 +125,6 @@ class ScenarioRunnerFlowDomain :
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             this.progressState = aggregate.progressState.copy { this.runnerComplete = true }
-        }
-
-    private fun apply(
-        aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.BrowserAgentStarted,
-    ): ScenarioRunnerAggregate =
-        aggregate.copy {
-            this.progressState =
-                aggregate.progressState.copy { this.browserSessionId = event.sessionId }
-        }
-
-    private fun apply(
-        aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.BrowserAgentStopped,
-    ): ScenarioRunnerAggregate =
-        aggregate.copy {
-            this.progressState = aggregate.progressState.copy { this.browserSessionId = "" }
-        }
-
-    private fun apply(
-        aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.BrowserAgentRunCompleted,
-    ): ScenarioRunnerAggregate =
-        aggregate.copy {
-            // Update progress state with browser execution results
-            this.progressState = aggregate.progressState.copy { this.agentRunning = false }
-        }
-
-    private fun apply(
-        aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.BrowserAgentRunStarted,
-    ): ScenarioRunnerAggregate =
-        aggregate.copy {
-            this.progressState = aggregate.progressState.copy { this.agentRunning = true }
         }
 
     private fun apply(

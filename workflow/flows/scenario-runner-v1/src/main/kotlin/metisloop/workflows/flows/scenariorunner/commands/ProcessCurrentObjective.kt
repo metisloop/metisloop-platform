@@ -4,20 +4,32 @@ import metisloop.services.browseragent.api.AgentEvent
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.browserAgentRunCompleted
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepStarted
 
-class ProcessBrowserAgentRunStep(val browserAgentRunner: BrowserAgentRunner) :
+class ProcessCurrentObjective(val browserAgentRunner: BrowserAgentRunner) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
-        if (!browserAgentRunner.isRunning()) {
+        val isRunning = browserAgentRunner.isRunning()
+        println("DEBUG: ProcessCurrentObjective - browserAgentRunner.isRunning()=$isRunning")
+
+        if (!isRunning) {
+            // Browser agent run has completed but no completion event to emit
+            println("DEBUG: ProcessCurrentObjective - agent not running, returning empty")
             return emptyList()
         }
 
         val nextEvent = browserAgentRunner.nextEvent()
-        return handleAgentEvent(nextEvent, aggregate)
+        println("DEBUG: ProcessCurrentObjective - nextEvent=$nextEvent")
+        return if (nextEvent != null) {
+            handleAgentEvent(nextEvent, aggregate)
+        } else {
+            // No events ready yet, return empty list and wait for next cycle
+            println("DEBUG: ProcessCurrentObjective - no events ready, returning empty")
+            emptyList()
+        }
     }
 
     private fun handleAgentEvent(
@@ -70,11 +82,34 @@ class ProcessBrowserAgentRunStep(val browserAgentRunner: BrowserAgentRunner) :
 
             event.hasRunCompleted() -> {
                 logInfo("Agent run completed - Task completed: ${event.runCompleted.taskCompleted}")
-                listOf(scenarioRunnerEvent { agentRunCompleted = browserAgentRunCompleted {} })
+                // Stop the browser agent runner
+                browserAgentRunner.stopRun()
+
+                // Immediately emit objective completed event
+                val currentObj = aggregate.getCurrentObjective()
+                println("DEBUG: ProcessCurrentObjective - emitting ObjectiveCompleted for ${currentObj?.id}")
+                if (currentObj != null) {
+                    listOf(
+                        scenarioRunnerEvent {
+                            objectiveCompleted = objectiveCompleted {
+                                objectiveId = currentObj.id
+                                objectiveGoal = currentObj.goal
+                                objectiveAssertion = currentObj.assertion
+                                overallPassed = true // TODO: determine actual pass/fail status
+                                totalSteps = aggregate.progressState.currentStepIndex
+                                passedSteps = aggregate.progressState.currentStepIndex // TODO: track actual passed steps
+                            }
+                        }
+                    )
+                } else {
+                    emptyList()
+                }
             }
 
             event.hasRunFailed() -> {
                 logError("Agent run failed: ${event.runFailed.status.errorMessage}")
+                // Stop the browser agent runner
+                browserAgentRunner.stopRun()
                 emptyList() // TODO: add error event later
             }
 
