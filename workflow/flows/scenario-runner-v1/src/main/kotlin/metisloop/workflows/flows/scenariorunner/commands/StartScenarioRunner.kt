@@ -34,6 +34,7 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                             BrowserAgentService.AgentOptions(
                                 initialUrl = input.scenarioInput.initialUrl,
                                 overrideSystemPrompt = systemOverridePrompt,
+                                extendedUserPrompt = extendUserPrompt,
                             ),
                         sensitiveCredentials = emptyList(),
                     )

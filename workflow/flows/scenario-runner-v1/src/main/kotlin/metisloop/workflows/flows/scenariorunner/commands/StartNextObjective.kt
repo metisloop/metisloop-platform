@@ -7,7 +7,7 @@ import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStarted
 
 class StartNextObjective(
-    val browserAgentRunner: BrowserAgentRunner,
+    val objectiveRunner: ObjectiveRunner,
     private val nodeContext: NodeContext,
 ) : StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
@@ -27,7 +27,7 @@ class StartNextObjective(
                 mapOf("objective" to objectiveGoal, "assertion" to objectiveAssertion),
             )
 
-        browserAgentRunner.startRun(sessionId, prompt)
+        objectiveRunner.startRun(sessionId, prompt)
 
         add(
             scenarioRunnerEvent {

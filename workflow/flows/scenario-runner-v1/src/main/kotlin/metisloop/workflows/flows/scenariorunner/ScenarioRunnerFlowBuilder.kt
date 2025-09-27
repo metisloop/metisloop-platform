@@ -19,7 +19,6 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
         private const val START_SCENARIO_RUNNER = "start-scenario-runner"
         private const val START_NEXT_OBJECTIVE = "start-next-objective"
         private const val PROCESS_CURRENT_OBJECTIVE = "process-current-objective"
-        private const val COMPLETE_OBJECTIVE = "complete-objective"
         private const val HANDLE_ERROR = "handle-error"
         private const val FINISH_SCENARIO_RUNNER = "finish-scenario-runner"
     }
@@ -31,8 +30,7 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
             .start(nodeId = START_SCENARIO_RUNNER) { commands.startScenarioRunner() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step(nodeId = START_NEXT_OBJECTIVE) { commands.startNextObjective() }
-
-                objLoop.whileTrue({ it.isObjectiveRunning() }) { stepLoop ->
+                objLoop.whileTrue({ it.isCurrentObjectiveRunning() }) { stepLoop ->
                     stepLoop.step(nodeId = PROCESS_CURRENT_OBJECTIVE) {
                         commands.processCurrentObjective()
                     }
@@ -51,7 +49,7 @@ internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean {
     return currentIndex < totalObjectives
 }
 
-internal fun ScenarioRunnerAggregate.isObjectiveRunning(): Boolean {
+internal fun ScenarioRunnerAggregate.isCurrentObjectiveRunning(): Boolean {
     return progressState.agentRunning
 }
 

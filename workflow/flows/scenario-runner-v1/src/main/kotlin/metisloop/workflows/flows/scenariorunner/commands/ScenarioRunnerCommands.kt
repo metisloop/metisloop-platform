@@ -3,83 +3,52 @@ package metisloop.workflows.flows.scenariorunner.commands
 import metisloop.services.browseragent.api.AgentEvent
 import metisloop.workflow.flows.shared.NodeContext
 
-/**
- * Factory for scenario runner workflow commands.
- *
- * Provides consistent naming and organization of commands used throughout the scenario runner
- * workflow execution.
- */
 class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
-    private val browserAgentRunner = BrowserAgentRunner(nodeContext)
+    private val objectiveRunner = ObjectiveRunner(nodeContext)
 
-    // Scenario lifecycle commands
     fun startScenarioRunner() = StartScenarioRunner(nodeContext)
 
     fun finishScenarioRunner() = FinishScenarioRunner(nodeContext)
 
     fun handleScenarioError() = HandleScenarioError(nodeContext)
 
-    // Objective lifecycle commands
-    fun startNextObjective() = StartNextObjective(browserAgentRunner, nodeContext)
+    fun startNextObjective() = StartNextObjective(objectiveRunner, nodeContext)
 
-    fun processCurrentObjective() = ProcessCurrentObjective(browserAgentRunner)
-
-    fun completeObjective() = CompleteObjective(nodeContext)
+    fun processCurrentObjective() = ProcessCurrentObjective(objectiveRunner)
 }
 
-class BrowserAgentRunner(context: NodeContext) {
-    val browserAgentService = context.browserAgentServiceClient.service()
-
-    var eventIterator: Iterator<AgentEvent>? = null
-    var isCurrentlyRunning: Boolean = false
-    var hasEvents: Boolean = false
+class ObjectiveRunner(context: NodeContext) {
+    private val browserAgentService = context.browserAgentServiceClient.service()
+    private var eventIterator: Iterator<AgentEvent>? = null
+    private var isRunning = false
 
     fun startRun(sessionId: String, prompt: String) {
         eventIterator = browserAgentService.streamRunAgent<String>(sessionId, prompt)
-        isCurrentlyRunning = true
-        hasEvents = true // Assume we have events when we start
+        isRunning = true
     }
 
     fun isRunning(): Boolean {
-        if (!isCurrentlyRunning) return false
-
-        // Check if iterator has more events without blocking
-        val iterator = eventIterator ?: return false
-
+        if (!isRunning) return false
         return try {
-            hasEvents && iterator.hasNext()
-        } catch (e: Exception) {
-            // If hasNext throws an exception, assume no more events
-            isCurrentlyRunning = false
+            eventIterator?.hasNext() == true
+        } catch (_: Exception) {
+            stopRun()
             false
         }
     }
 
     fun nextEvent(): AgentEvent? {
-        return if (isCurrentlyRunning) {
-            try {
-                val iterator = eventIterator
-                if (iterator?.hasNext() == true) {
-                    iterator.next()
-                } else {
-                    // No more events available
-                    hasEvents = false
-                    null
-                }
-            } catch (e: Exception) {
-                // If iterator fails, stop running
-                isCurrentlyRunning = false
-                hasEvents = false
-                null
-            }
-        } else {
+        if (!isRunning) return null
+        return try {
+            eventIterator?.takeIf { it.hasNext() }?.next()
+        } catch (_: Exception) {
+            stopRun()
             null
         }
     }
 
     fun stopRun() {
         eventIterator = null
-        isCurrentlyRunning = false
-        hasEvents = false
+        isRunning = false
     }
 }
