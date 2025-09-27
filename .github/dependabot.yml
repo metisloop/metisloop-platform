@@ -9,6 +9,40 @@ updates:
     open-pull-requests-limit: 10
     allow:
       - dependency-type: "direct"
+    groups:
+      vertx:
+        patterns:
+          - "io.vertx:*"
+      grpc:
+        patterns:
+          - "io.grpc:*"
+      protobuf:
+        patterns:
+          - "com.google.protobuf:*"
+      jackson:
+        patterns:
+          - "com.fasterxml.jackson.*:*"
+      log4j:
+        patterns:
+          - "org.apache.logging.log4j:*"
+      jooq:
+        patterns:
+          - "org.jooq:*"
+      opentelemetry:
+        patterns:
+          - "io.opentelemetry:*"
+      okhttp:
+        patterns:
+          - "com.squareup.okhttp3:*"
+      junit:
+        patterns:
+          - "org.junit.*:*"
+      testcontainers:
+        patterns:
+          - "org.testcontainers:*"
+      flyway:
+        patterns:
+          - "org.flywaydb:*"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -24,6 +58,10 @@ updates:
       interval: "daily"
     commit-message:
       prefix: "deps"
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
 
   - package-ecosystem: "docker"
     directory: "/orchestrator"

@@ -30,8 +30,8 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
             .start(nodeId = START_SCENARIO_RUNNER) { commands.startScenarioRunner() }
             .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step(nodeId = START_NEXT_OBJECTIVE) { commands.startNextObjective() }
-                objLoop.whileTrue({ it.isCurrentObjectiveRunning() }) { stepLoop ->
-                    stepLoop.step(nodeId = PROCESS_CURRENT_OBJECTIVE) {
+                objLoop.whileTrue({ it.isCurrentObjectiveRunning() }) { processLoop ->
+                    processLoop.step(nodeId = PROCESS_CURRENT_OBJECTIVE) {
                         commands.processCurrentObjective()
                     }
                 }
