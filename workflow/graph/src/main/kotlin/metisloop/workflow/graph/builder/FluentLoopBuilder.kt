@@ -4,6 +4,7 @@ import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
+import metisloop.workflow.graph.EdgeType
 import metisloop.workflow.graph.Node
 
 /**
@@ -172,7 +173,13 @@ class FluentLoopBuilder<
                 // Create the loop back edge (stop when exit condition is true, i.e., when continue
                 // condition is false)
                 nestedLoopBuilder.startNode?.let { start ->
-                    endNode.children += Edge(start, stopLoopIf = exitCondition, joinFromAny = true)
+                    endNode.children +=
+                        Edge(
+                            start,
+                            stopLoopIf = exitCondition,
+                            joinFromAny = true,
+                            edgeType = EdgeType.LOOP_CONTROL,
+                        )
                 }
             }
         }

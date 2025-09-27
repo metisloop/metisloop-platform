@@ -47,12 +47,30 @@ grpcurl -plaintext -d '{
 }' localhost:8080 metisloop.gateways.metis.api.PersonaGateway/DeletePersona
 ```
 
-### Available Traits
+```shell
+grpcurl \
+  -H "metis-user-id: YOUR_USER_ID" \
+  -d '{
+    "name": "Distracted Elderly User",
+    "description": "An elderly person who types slowly and gets easily distracted",
+    "weights": [
+      {
+        "name": "patience",
+        "description": "Ability to tolerate delays",
+        "weight": 30
+      },
+      {
+        "name": "distraction",
+        "description": "Likelihood to lose focus when browsing",
+        "weight": 80
+      }
+    ]
+  }' \
+  platform-dev.metisloop.com \
+  metisloop.gateways.metis.api.PersonaGateway/PreviewPersona
 
-- `TRAIT_UNSPECIFIED` (0)
-- `TRAIT_TECH_SAVVY` (1)
-- `TRAIT_NOVICE` (2)
-- `TRAIT_CURIOUS` (3)
+
+```
 
 ## ScenarioGateway Commands
 
