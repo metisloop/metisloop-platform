@@ -22,7 +22,9 @@ class CompleteObjective(private val nodeContext: NodeContext) :
                         objectiveAssertion = currentObj.assertion
                         overallPassed = true // TODO: determine actual pass/fail status
                         totalSteps = aggregate.progressState.currentStepIndex
-                        passedSteps = aggregate.progressState.currentStepIndex // TODO: track actual passed steps
+                        passedSteps =
+                            aggregate.progressState
+                                .currentStepIndex // TODO: track actual passed steps
                     }
                 }
             )

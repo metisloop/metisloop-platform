@@ -21,9 +21,7 @@ import test.metisloop.workflow.flows.TestInput
 import test.metisloop.workflow.flows.testEvent
 import test.metisloop.workflow.flows.testInput
 
-/**
- * Simple test to reproduce the scenario runner nested loop issue
- */
+/** Simple test to reproduce the scenario runner nested loop issue */
 class NestedLoopSimpleTest : VerticleTestCase() {
 
     private val workflowId = "simple-nested-test"
@@ -64,7 +62,9 @@ class NestedLoopSimpleTest : VerticleTestCase() {
                         innerLoop.step("process-step") {
                             lambda<TestAggregate, TestEvent> { _ ->
                                 val current = innerCounter.incrementAndGet()
-                                println("DEBUG: Processing step $current for item ${outerCounter.get()}")
+                                println(
+                                    "DEBUG: Processing step $current for item ${outerCounter.get()}"
+                                )
                                 listOf(testEvent {})
                             }
                         }
@@ -99,7 +99,9 @@ class NestedLoopSimpleTest : VerticleTestCase() {
             )
 
         assertWithRetry(15.seconds) {
-            println("DEBUG: Final state - outerCounter=${outerCounter.get()}, innerCounter=${innerCounter.get()}, finishCounter=${finishCounter.get()}")
+            println(
+                "DEBUG: Final state - outerCounter=${outerCounter.get()}, innerCounter=${innerCounter.get()}, finishCounter=${finishCounter.get()}"
+            )
 
             // Should process exactly 2 items with 1 step each = 2 inner steps
             assertEquals(2, innerCounter.get(), "Inner steps should be exactly 2")
@@ -135,7 +137,9 @@ class NestedLoopSimpleTest : VerticleTestCase() {
         val stepsExpectedSoFar = currentItem * stepsPerItem
         val stepsForCurrentItem = totalStepsProcessed - stepsExpectedSoFar
         val hasMoreSteps = stepsForCurrentItem < stepsPerItem
-        println("DEBUG: hasMoreStepsInCurrentItem - currentItem=$currentItem, totalStepsProcessed=$totalStepsProcessed, stepsExpectedSoFar=$stepsExpectedSoFar, stepsForCurrentItem=$stepsForCurrentItem, hasMoreSteps=$hasMoreSteps")
+        println(
+            "DEBUG: hasMoreStepsInCurrentItem - currentItem=$currentItem, totalStepsProcessed=$totalStepsProcessed, stepsExpectedSoFar=$stepsExpectedSoFar, stepsForCurrentItem=$stepsForCurrentItem, hasMoreSteps=$hasMoreSteps"
+        )
         hasMoreSteps
     }
 }

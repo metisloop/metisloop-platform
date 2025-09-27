@@ -29,15 +29,10 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
     override fun build() =
         buildFlow()
             .start(nodeId = START_SCENARIO_RUNNER) { commands.startScenarioRunner() }
-            .whileTrue({
-                it.hasMoreObjectivesToProcess()
-            }) { objLoop ->
-
+            .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
                 objLoop.step(nodeId = START_NEXT_OBJECTIVE) { commands.startNextObjective() }
 
-                objLoop.whileTrue({
-                    it.isObjectiveRunning()
-                }) { stepLoop ->
+                objLoop.whileTrue({ it.isObjectiveRunning() }) { stepLoop ->
                     stepLoop.step(nodeId = PROCESS_CURRENT_OBJECTIVE) {
                         commands.processCurrentObjective()
                     }
@@ -54,7 +49,9 @@ internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean {
     val totalObjectives = inputs.objectivesCount
     val currentIndex = progressState.currentObjectiveIndex
     val bool = currentIndex < totalObjectives
-    println("DEBUG: hasMoreObjectivesToProcess - currentIndex=$currentIndex, total=$totalObjectives, result=$bool")
+    println(
+        "DEBUG: hasMoreObjectivesToProcess - currentIndex=$currentIndex, total=$totalObjectives, result=$bool"
+    )
     return bool
 }
 

@@ -21,13 +21,11 @@ class StartNextObjective(
 
         // Start browser agent run for this objective
         val sessionId = aggregate.progressState.browserSessionId
-        val prompt = nodeContext.modelTemplateResolver.resolveTemplate(
-            "persona_run_objective.peb",
-            mapOf(
-                "objective" to objectiveGoal,
-                "assertion" to objectiveAssertion,
-            ),
-        )
+        val prompt =
+            nodeContext.modelTemplateResolver.resolveTemplate(
+                "persona_run_objective.peb",
+                mapOf("objective" to objectiveGoal, "assertion" to objectiveAssertion),
+            )
 
         browserAgentRunner.startRun(sessionId, prompt)
 

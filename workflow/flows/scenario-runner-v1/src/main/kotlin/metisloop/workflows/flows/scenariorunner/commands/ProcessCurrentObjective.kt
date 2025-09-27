@@ -87,7 +87,9 @@ class ProcessCurrentObjective(val browserAgentRunner: BrowserAgentRunner) :
 
                 // Immediately emit objective completed event
                 val currentObj = aggregate.getCurrentObjective()
-                println("DEBUG: ProcessCurrentObjective - emitting ObjectiveCompleted for ${currentObj?.id}")
+                println(
+                    "DEBUG: ProcessCurrentObjective - emitting ObjectiveCompleted for ${currentObj?.id}"
+                )
                 if (currentObj != null) {
                     listOf(
                         scenarioRunnerEvent {
@@ -97,7 +99,9 @@ class ProcessCurrentObjective(val browserAgentRunner: BrowserAgentRunner) :
                                 objectiveAssertion = currentObj.assertion
                                 overallPassed = true // TODO: determine actual pass/fail status
                                 totalSteps = aggregate.progressState.currentStepIndex
-                                passedSteps = aggregate.progressState.currentStepIndex // TODO: track actual passed steps
+                                passedSteps =
+                                    aggregate.progressState
+                                        .currentStepIndex // TODO: track actual passed steps
                             }
                         }
                     )

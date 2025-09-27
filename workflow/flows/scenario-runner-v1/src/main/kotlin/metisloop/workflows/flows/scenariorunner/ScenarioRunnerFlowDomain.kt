@@ -71,10 +71,11 @@ class ScenarioRunnerFlowDomain :
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
         event: ScenarioRunnerEvent.ObjectiveStarted,
-    ): ScenarioRunnerAggregate = aggregate.copy {
-        // Set agent running to true when objective starts
-        this.progressState = aggregate.progressState.copy { this.agentRunning = true }
-    }
+    ): ScenarioRunnerAggregate =
+        aggregate.copy {
+            // Set agent running to true when objective starts
+            this.progressState = aggregate.progressState.copy { this.agentRunning = true }
+        }
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,

@@ -2,8 +2,8 @@ package metisloop.workflow.runtime
 
 import io.vertx.core.Vertx
 import io.vertx.junit5.VertxTestContext
-import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.seconds
 import metisloop.shared.lib.ext.pack
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -23,8 +23,8 @@ import test.metisloop.workflow.flows.testEvent
 import test.metisloop.workflow.flows.testInput
 
 /**
- * Test to reproduce the parallel execution issue in nested loops where
- * a single node sends to multiple destinations simultaneously.
+ * Test to reproduce the parallel execution issue in nested loops where a single node sends to
+ * multiple destinations simultaneously.
  */
 class NestedLoopParallelExecutionTest : VerticleTestCase() {
 
@@ -75,7 +75,9 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
                                 println("DEBUG: process-step executed $executions times")
 
                                 val current = innerCounter.incrementAndGet()
-                                println("DEBUG: Processing step $current for item ${outerCounter.get()}")
+                                println(
+                                    "DEBUG: Processing step $current for item ${outerCounter.get()}"
+                                )
 
                                 // Complete the item after processing required steps
                                 if (current >= (outerCounter.get() + 1) * stepsPerItem) {
@@ -83,10 +85,13 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
                                     outerCounter.incrementAndGet()
                                 }
 
-                                // Check for parallel execution - if this step runs while outer step is also running
+                                // Check for parallel execution - if this step runs while outer step
+                                // is also running
                                 if (outerStepExecutions.get() > innerStepExecutions.get()) {
                                     parallelExecutionDetected.set(true)
-                                    println("ERROR: Parallel execution detected! Inner: ${innerStepExecutions.get()}, Outer: ${outerStepExecutions.get()}")
+                                    println(
+                                        "ERROR: Parallel execution detected! Inner: ${innerStepExecutions.get()}, Outer: ${outerStepExecutions.get()}"
+                                    )
                                 }
 
                                 listOf(testEvent {})
@@ -116,17 +121,28 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
             )
 
         assertWithRetry(15.seconds) {
-            println("DEBUG: Final state - outerCounter=${outerCounter.get()}, innerCounter=${innerCounter.get()}, finishCounter=${finishCounter.get()}")
-            println("DEBUG: Step executions - inner=${innerStepExecutions.get()}, outer=${outerStepExecutions.get()}")
+            println(
+                "DEBUG: Final state - outerCounter=${outerCounter.get()}, innerCounter=${innerCounter.get()}, finishCounter=${finishCounter.get()}"
+            )
+            println(
+                "DEBUG: Step executions - inner=${innerStepExecutions.get()}, outer=${outerStepExecutions.get()}"
+            )
             println("DEBUG: Parallel execution detected: ${parallelExecutionDetected.get()}")
 
             // The test should complete successfully without parallel execution
             assertEquals(totalItems, outerCounter.get(), "Outer counter should reach $totalItems")
-            assertEquals(totalItems * stepsPerItem, innerCounter.get(), "Inner counter should be ${totalItems * stepsPerItem}")
+            assertEquals(
+                totalItems * stepsPerItem,
+                innerCounter.get(),
+                "Inner counter should be ${totalItems * stepsPerItem}",
+            )
             assertEquals(1, finishCounter.get(), "Finish should be called exactly once")
 
             // Most importantly - detect if parallel execution occurred
-            assertFalse(parallelExecutionDetected.get(), "Parallel execution should not occur in nested loops")
+            assertFalse(
+                parallelExecutionDetected.get(),
+                "Parallel execution should not occur in nested loops",
+            )
         }
 
         testCtx.completeNow()
@@ -152,7 +168,9 @@ class NestedLoopParallelExecutionTest : VerticleTestCase() {
         val totalStepsProcessed = innerCounter.get()
         val stepsNeededForCurrentItem = (currentItem + 1) * stepsPerItem
         val hasMoreSteps = totalStepsProcessed < stepsNeededForCurrentItem
-        println("DEBUG: hasMoreStepsInCurrentItem - currentItem=$currentItem, totalStepsProcessed=$totalStepsProcessed, stepsNeededForCurrentItem=$stepsNeededForCurrentItem, hasMoreSteps=$hasMoreSteps")
+        println(
+            "DEBUG: hasMoreStepsInCurrentItem - currentItem=$currentItem, totalStepsProcessed=$totalStepsProcessed, stepsNeededForCurrentItem=$stepsNeededForCurrentItem, hasMoreSteps=$hasMoreSteps"
+        )
         hasMoreSteps
     }
 }

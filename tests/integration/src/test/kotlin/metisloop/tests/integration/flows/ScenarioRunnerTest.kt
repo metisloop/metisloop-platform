@@ -2,6 +2,7 @@ package metisloop.tests.integration.flows
 
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
@@ -12,7 +13,6 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPe
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 import org.junit.jupiter.api.Test
-import kotlin.time.Duration.Companion.seconds
 
 class ScenarioRunnerTest {
 
