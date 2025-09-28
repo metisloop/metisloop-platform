@@ -27,24 +27,6 @@ Focus on web-specific behavioral traits such as:
 Output Format:
 Return a JSON object with a "weights" array containing objects with "name", "description", and "weight" fields.
 
-Example:
-```json
-{
-  "weights": [
-    {
-      "name": "confidence",
-      "description": "High confidence leads to quick, decisive navigation choices",
-      "weight": 85
-    },
-    {
-      "name": "distraction",
-      "description": "Low distraction means focused, linear browsing patterns",
-      "weight": 20
-    }
-  ]
-}
-```
-
 Notes:
 - Weight names must match exactly with the provided weight details.
 - Descriptions should be concise but informative (1-2 sentences).
