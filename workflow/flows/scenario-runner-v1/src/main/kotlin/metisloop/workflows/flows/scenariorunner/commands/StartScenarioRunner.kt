@@ -10,6 +10,11 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenari
 class StartScenarioRunner(private val nodeContext: NodeContext) :
     StartNodeVerticle<ScenarioRunnerInput, ScenarioRunnerEvent>() {
 
+    companion object {
+        private const val PERSONA_SYSTEM_OVERRIDE_TEMPLATE = "persona_system_override.peb"
+        private const val PERSONA_USER_PROMPT_TEMPLATE = "persona_user_prompt.peb"
+    }
+
     override fun onStart(input: ScenarioRunnerInput): List<ScenarioRunnerEvent> = buildList {
         when {
             input.hasScenarioInput() -> {
@@ -19,13 +24,18 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                 val browserService = nodeContext.browserAgentServiceClient.service()
                 val systemOverridePrompt =
                     nodeContext.modelTemplateResolver.resolveTemplate(
-                        "persona_system_override.peb",
+                        PERSONA_SYSTEM_OVERRIDE_TEMPLATE,
                         emptyMap(),
                     )
                 val extendUserPrompt =
                     nodeContext.modelTemplateResolver.resolveTemplate(
-                        "persona_user_prompt.peb",
-                        mapOf("persona_description" to input.scenarioInput.persona.description),
+                        PERSONA_USER_PROMPT_TEMPLATE,
+                        mapOf(
+                            "persona_name" to input.scenarioInput.persona.name,
+                            "persona_description" to input.scenarioInput.persona.description,
+                            "persona_weights" to input.scenarioInput.persona.weightsList,
+                            "persona_attributes" to input.scenarioInput.persona.attributesList,
+                        ),
                     )
 
                 val sessionId =
@@ -73,7 +83,24 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
         persona: ScenarioRunnerInput.InputPersona
     ): ScenarioRunnerEvent.ScenarioPersona =
         ScenarioRunnerEventKt.scenarioPersona {
+            this.name = persona.name
             this.description = persona.description
-            this.traits.addAll(persona.traitsList)
+            this.weights.addAll(
+                persona.weightsList.map { weight ->
+                    ScenarioRunnerEventKt.personaWeight {
+                        this.name = weight.name
+                        this.description = weight.description
+                        this.weight = weight.weight
+                    }
+                }
+            )
+            this.attributes.addAll(
+                persona.attributesList.map { attribute ->
+                    ScenarioRunnerEventKt.attribute {
+                        this.attribute = attribute.attribute
+                        this.weight = attribute.weight
+                    }
+                }
+            )
         }
 }

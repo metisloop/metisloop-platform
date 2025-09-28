@@ -12,6 +12,7 @@ import metisloop.services.scenario.app.ScenarioConst.Config.APP_CONFIG
 import metisloop.services.scenario.app.api.ScenarioService
 import metisloop.services.scenario.app.api.verticles.CreateScenario
 import metisloop.services.scenario.app.api.verticles.GetScenario
+import metisloop.services.scenario.app.api.verticles.GetScenarioRun
 import metisloop.services.scenario.app.api.verticles.ListScenarioRuns
 import metisloop.services.scenario.app.api.verticles.ListScenarios
 import metisloop.services.scenario.app.api.verticles.PreviewObjectives
@@ -68,6 +69,7 @@ class ScenarioServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vert
             addWorker { StreamScenario(scenarioContext) }
             addWorker { RunScenario(scenarioContext) }
             addWorker { ListScenarioRuns(scenarioContext) }
+            addWorker { GetScenarioRun(scenarioContext) }
             addWorker { ListScenarios(scenarioContext) }
             addWorker { GetScenario(scenarioContext) }
             addWorker { PreviewObjectives(scenarioContext) }

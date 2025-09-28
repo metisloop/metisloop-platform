@@ -48,6 +48,13 @@ class ScenarioServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx)
         withHeaders(scenarioService, busHeaders).listScenarioRuns(request)
     }
 
+    fun getScenarioRun(
+        busHeaders: MultiMap,
+        request: GetScenarioRunRequest,
+    ): GetScenarioRunResponse = withBlockingRetry {
+        withHeaders(scenarioService, busHeaders).getScenarioRun(request)
+    }
+
     fun streamScenarioRun(
         busHeaders: MultiMap,
         request: StreamScenarioRunRequest,

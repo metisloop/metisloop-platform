@@ -16,6 +16,10 @@ import metisloop.shared.lib.verticle.MessageHandler
 @Suppress("unused")
 class PreviewObjectives(context: ScenarioContext) : BaseVerticle() {
 
+    companion object {
+        private const val PREVIEW_OBJECTIVES_TEMPLATE = "preview_objectives.peb"
+    }
+
     private val modelServiceClient = context.modelServiceClient
     private val modelTemplateResolver = context.modelTemplateResolver
 
@@ -55,7 +59,7 @@ class PreviewObjectives(context: ScenarioContext) : BaseVerticle() {
     ): List<PreviewObjectivesResponse.PreviewObjective> {
         val prompt =
             modelTemplateResolver.resolveTemplate(
-                "preview_objectives.peb",
+                PREVIEW_OBJECTIVES_TEMPLATE,
                 mapOf("scenarioName" to scenarioName, "scenarioDescription" to scenarioDescription),
             )
         val chatService = modelServiceClient.chatService()

@@ -2,29 +2,90 @@ package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.services.browseragent.api.AgentEvent
 import metisloop.workflow.domain.verticle.StepNodeVerticle
+import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.*
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepCompleted
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveStepStarted
 
-class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
+class ProcessCurrentObjective(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
+    companion object {
+        private const val PERSONA_RUN_OBJECTIVE_TEMPLATE = "persona_run_objective.peb"
+    }
+
+    private val browserAgentService = nodeContext.browserAgentServiceClient.service()
+    private var eventIterator: Iterator<AgentEvent>? = null
+    private var isRunning = false
+
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
-        if (!objectiveRunner.isRunning()) {
-            logError("Objective Runner is not running")
+        // Start browser agent run if not already running
+        if (!isRunning) {
+            startBrowserAgentRun(aggregate)
+        }
+
+        if (!isRunning()) {
+            logError("Browser agent is not running")
             return emptyList()
         }
 
         val event =
-            objectiveRunner.nextEvent()
+            nextEvent()
                 ?: run {
                     logError("Received null event")
                     return emptyList()
                 }
 
         return handleAgentEvent(event, aggregate)
+    }
+
+    private fun startBrowserAgentRun(aggregate: ScenarioRunnerAggregate) {
+        val currentObj = aggregate.getCurrentObjective() ?: return
+        val objectiveGoal = currentObj.goal
+        val objectiveAssertion = currentObj.assertion
+        val sessionId = aggregate.progressState.browserSessionId
+
+        val prompt =
+            nodeContext.modelTemplateResolver.resolveTemplate(
+                PERSONA_RUN_OBJECTIVE_TEMPLATE,
+                mapOf("objective" to objectiveGoal, "assertion" to objectiveAssertion),
+            )
+
+        startRun(sessionId, prompt)
+    }
+
+    private fun startRun(sessionId: String, prompt: String) {
+        eventIterator = browserAgentService.streamRunAgent<String>(sessionId, prompt)
+        isRunning = true
+    }
+
+    private fun isRunning(): Boolean {
+        if (!isRunning) return false
+        return try {
+            eventIterator?.hasNext() == true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            stopRun()
+            false
+        }
+    }
+
+    private fun nextEvent(): AgentEvent? {
+        if (!isRunning) return null
+        return try {
+            eventIterator?.takeIf { it.hasNext() }?.next()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            stopRun()
+            null
+        }
+    }
+
+    private fun stopRun() {
+        eventIterator = null
+        isRunning = false
     }
 
     private fun handleAgentEvent(
@@ -94,7 +155,7 @@ class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
         aggregate: ScenarioRunnerAggregate,
     ): List<ScenarioRunnerEvent> {
         logInfo("Agent run completed - Task completed: ${event.taskCompleted}")
-        objectiveRunner.stopRun()
+        stopRun()
 
         val currentObj = aggregate.getCurrentObjective() ?: return emptyList()
 
@@ -115,7 +176,7 @@ class ProcessCurrentObjective(private val objectiveRunner: ObjectiveRunner) :
 
     private fun handleRunFailed(event: AgentEvent.AgentRunFailed): List<ScenarioRunnerEvent> {
         logError("Agent run failed: ${event.status.errorMessage}")
-        objectiveRunner.stopRun()
+        stopRun()
         return emptyList() // TODO: add error event later
     }
 }

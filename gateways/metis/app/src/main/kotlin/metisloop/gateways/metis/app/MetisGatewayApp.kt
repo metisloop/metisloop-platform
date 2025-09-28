@@ -19,6 +19,7 @@ import metisloop.gateways.metis.app.api.persona.PersonaGateway
 import metisloop.gateways.metis.app.api.persona.PreviewPersonaGateway
 import metisloop.gateways.metis.app.api.scenario.CreateScenarioGateway
 import metisloop.gateways.metis.app.api.scenario.GetScenarioGateway
+import metisloop.gateways.metis.app.api.scenario.GetScenarioRunGateway
 import metisloop.gateways.metis.app.api.scenario.ListScenarioRunsGateway
 import metisloop.gateways.metis.app.api.scenario.ListScenariosGateway
 import metisloop.gateways.metis.app.api.scenario.PreviewObjectivesGateway
@@ -58,6 +59,7 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
             addWorker { PreviewPersonaGateway(context) }
             addWorker { ListScenariosGateway(context) }
             addWorker { ListScenarioRunsGateway(context) }
+            addWorker { GetScenarioRunGateway(context) }
             addWorker { StreamScenarioRunGateway(context) }
             addWorker { CreateScenarioGateway(context) }
             addWorker { RunScenarioGateway(context) }

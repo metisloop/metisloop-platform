@@ -5,6 +5,8 @@ import metisloop.gateways.metis.api.CreateScenarioRequest
 import metisloop.gateways.metis.api.CreateScenarioResponse
 import metisloop.gateways.metis.api.GetScenarioRequest
 import metisloop.gateways.metis.api.GetScenarioResponse
+import metisloop.gateways.metis.api.GetScenarioRunRequest
+import metisloop.gateways.metis.api.GetScenarioRunResponse
 import metisloop.gateways.metis.api.ListScenarioRunsRequest
 import metisloop.gateways.metis.api.ListScenarioRunsResponse
 import metisloop.gateways.metis.api.ListScenariosRequest
@@ -18,6 +20,7 @@ import metisloop.gateways.metis.api.ScenarioRunEvent
 import metisloop.gateways.metis.api.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.createScenarioResponse
 import metisloop.gateways.metis.api.getScenarioResponse
+import metisloop.gateways.metis.api.getScenarioRunResponse
 import metisloop.gateways.metis.api.listScenarioRunsResponse
 import metisloop.gateways.metis.api.listScenariosResponse
 import metisloop.gateways.metis.api.previewObjectivesResponse
@@ -34,6 +37,7 @@ class ScenarioGateway(private val router: ServiceRouter) :
     private val listScenarioRunsAddress = MetisConst.ScenarioAddress.LIST_SCENARIO_RUNS_ADDRESS
     private val streamScenarioRunAddress = MetisConst.ScenarioAddress.STREAM_SCENARIO_RUN_ADDRESS
     private val getScenarioAddress = MetisConst.ScenarioAddress.GET_SCENARIO_ADDRESS
+    private val getScenarioRunAddress = MetisConst.ScenarioAddress.GET_SCENARIO_RUN_ADDRESS
     private val previewObjectivesAddress = MetisConst.ScenarioAddress.PREVIEW_OBJECTIVES_ADDRESS
 
     override suspend fun createScenario(request: CreateScenarioRequest): CreateScenarioResponse =
@@ -71,6 +75,13 @@ class ScenarioGateway(private val router: ServiceRouter) :
             listScenarioRunsAddress,
             request,
             onError = { errorStatus -> listScenarioRunsResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun getScenarioRun(request: GetScenarioRunRequest): GetScenarioRunResponse =
+        router.authRequest(
+            getScenarioRunAddress,
+            request,
+            onError = { errorStatus -> getScenarioRunResponse { this.status = errorStatus } },
         )
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =

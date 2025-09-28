@@ -49,6 +49,18 @@ class FlowService(val client: FlowServiceClient) {
         return response.flowRunList
     }
 
+    fun fetchFlowRunById(flowRunId: String): FlowRun? {
+        val response =
+            client.listFlowRuns(
+                listFlowRunsRequest { this.filter = flowRunsFilter { this.flowRunId = flowRunId } }
+            )
+        require(
+            response.status.isSuccess(),
+            { "Error listing flow runs for flow run id : $flowRunId" },
+        )
+        return response.flowRunList.firstOrNull()
+    }
+
     fun createFlow(flowName: String, input: Message): String {
         val response =
             client.createFlow(

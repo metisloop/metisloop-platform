@@ -17,6 +17,10 @@ import metisloop.shared.lib.verticle.MessageHandler
 @Suppress("unused")
 class PreviewPersona(context: PersonaContext) : BaseVerticle() {
 
+    companion object {
+        private const val PREVIEW_PERSONA_TEMPLATE = "preview_persona.peb"
+    }
+
     private val modelServiceClient = context.modelServiceClient
     private val modelTemplateResolver = context.modelTemplateResolver
 
@@ -62,7 +66,7 @@ class PreviewPersona(context: PersonaContext) : BaseVerticle() {
 
         val prompt =
             modelTemplateResolver.resolveTemplate(
-                "preview_persona.peb",
+                PREVIEW_PERSONA_TEMPLATE,
                 mapOf(
                     "persona_name" to personaName,
                     "persona_description" to personaDescription,

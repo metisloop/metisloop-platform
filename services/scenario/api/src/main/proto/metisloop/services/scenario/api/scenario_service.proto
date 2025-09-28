@@ -21,7 +21,18 @@ service ScenarioService {
 
   rpc StreamScenarioRun(StreamScenarioRunRequest) returns (stream ScenarioRunEvent); // stream historical & real-time events of a scenario run by its run ID
 
+  rpc GetScenarioRun(GetScenarioRunRequest) returns (GetScenarioRunResponse); // fetch a past scenario run by scenario run id
+
   rpc PreviewObjectives(PreviewObjectivesRequest) returns (PreviewObjectivesResponse);
+}
+
+message GetScenarioRunRequest {
+  string scenario_run_id = 1;
+}
+
+message GetScenarioRunResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional ScenarioRun scenario_run = 2;
 }
 
 message PreviewObjectivesRequest {
