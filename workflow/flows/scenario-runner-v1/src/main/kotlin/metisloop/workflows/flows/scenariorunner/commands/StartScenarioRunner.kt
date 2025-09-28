@@ -10,6 +10,11 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenari
 class StartScenarioRunner(private val nodeContext: NodeContext) :
     StartNodeVerticle<ScenarioRunnerInput, ScenarioRunnerEvent>() {
 
+    companion object {
+        private const val PERSONA_SYSTEM_OVERRIDE_TEMPLATE = "persona_system_override.peb"
+        private const val PERSONA_USER_PROMPT_TEMPLATE = "persona_user_prompt.peb"
+    }
+
     override fun onStart(input: ScenarioRunnerInput): List<ScenarioRunnerEvent> = buildList {
         when {
             input.hasScenarioInput() -> {
@@ -19,12 +24,12 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                 val browserService = nodeContext.browserAgentServiceClient.service()
                 val systemOverridePrompt =
                     nodeContext.modelTemplateResolver.resolveTemplate(
-                        "persona_system_override.peb",
+                        PERSONA_SYSTEM_OVERRIDE_TEMPLATE,
                         emptyMap(),
                     )
                 val extendUserPrompt =
                     nodeContext.modelTemplateResolver.resolveTemplate(
-                        "persona_user_prompt.peb",
+                        PERSONA_USER_PROMPT_TEMPLATE,
                         mapOf("persona_description" to input.scenarioInput.persona.description),
                     )
 

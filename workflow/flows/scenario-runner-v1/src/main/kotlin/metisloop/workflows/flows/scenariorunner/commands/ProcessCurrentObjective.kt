@@ -12,6 +12,10 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objecti
 class ProcessCurrentObjective(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
+    companion object {
+        private const val PERSONA_RUN_OBJECTIVE_TEMPLATE = "persona_run_objective.peb"
+    }
+
     private val browserAgentService = nodeContext.browserAgentServiceClient.service()
     private var eventIterator: Iterator<AgentEvent>? = null
     private var isRunning = false
@@ -45,7 +49,7 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
 
         val prompt =
             nodeContext.modelTemplateResolver.resolveTemplate(
-                "persona_run_objective.peb",
+                PERSONA_RUN_OBJECTIVE_TEMPLATE,
                 mapOf("objective" to objectiveGoal, "assertion" to objectiveAssertion),
             )
 
