@@ -24,19 +24,64 @@ fun main() = testSafely { harness ->
         gatewayClient.createPersona(
             createPersonaRequest {
                 this.orgId = "123"
-                this.name = "Test Persona"
-                this.description = "CTO persona for testing"
+                this.name = "Distracted User"
+                this.description = "User with extremely short attention span who gets easily distracted by shopping, ads, and entertainment content. Abandons original tasks when something more interesting appears."
                 this.weights.add(
                     personaWeight {
-                        this.name = "confidence"
-                        this.description = "Confidence level"
-                        this.weight = 75
+                        this.name = "attention_span"
+                        this.description = "Ability to focus on tasks without getting distracted"
+                        this.weight = 15
+                    }
+                )
+                this.weights.add(
+                    personaWeight {
+                        this.name = "impulsivity"
+                        this.description = "Tendency to make quick decisions without thinking"
+                        this.weight = 95
+                    }
+                )
+                this.weights.add(
+                    personaWeight {
+                        this.name = "shopping_attraction"
+                        this.description = "Irresistible draw to shopping content and deals"
+                        this.weight = 90
+                    }
+                )
+                this.weights.add(
+                    personaWeight {
+                        this.name = "task_persistence"
+                        this.description = "Ability to stick with original goals and tasks"
+                        this.weight = 10
                     }
                 )
                 this.attributes.add(
                     attribute {
-                        this.attribute = "curious"
+                        this.attribute = "easily_bored"
+                        this.weight = 95
+                    }
+                )
+                this.attributes.add(
+                    attribute {
+                        this.attribute = "ad_susceptible"
+                        this.weight = 90
+                    }
+                )
+                this.attributes.add(
+                    attribute {
+                        this.attribute = "impulsive_shopper"
+                        this.weight = 95
+                    }
+                )
+                this.attributes.add(
+                    attribute {
+                        this.attribute = "entertainment_seeking"
                         this.weight = 85
+                    }
+                )
+                this.attributes.add(
+                    attribute {
+                        this.attribute = "task_abandoner"
+                        this.weight = 90
                     }
                 )
             }
@@ -50,14 +95,14 @@ fun main() = testSafely { harness ->
         gatewayClient.createScenario(
             createScenarioRequest {
                 this.orgId = "123"
-                this.name = "Navigate Wikipedia"
-                this.initialUrl = "https://www.wikipedia.org/"
+                this.name = "Complete Form Task"
+                this.initialUrl = "https://metis-test-harness.vercel.app/harness/form"
                 this.scenarioType = ScenarioType.SCENARIO_TYPE_EXPLORATORY
-                this.description = "Navigate the Wikipedia site"
+                this.description = "Complete a form with specific information"
                 this.objectives.add(
                     objective {
-                        this.goal = "Find an article on the current president of America"
-                        this.assertion = "An article was displayed for Donald Trump"
+                        this.goal = "Complete the form. You should use full name: Ian Brennan, email: ian@metisloop.com, message: Hello World!. The form should show a success message at the end."
+                        this.assertion = "Form was successfully submitted with the specified information and a success message was displayed"
                     }
                 )
             }
