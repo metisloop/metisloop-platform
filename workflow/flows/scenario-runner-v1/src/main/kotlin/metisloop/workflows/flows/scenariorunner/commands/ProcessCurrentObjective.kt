@@ -13,7 +13,7 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     companion object {
-        private const val PERSONA_RUN_OBJECTIVE_TEMPLATE = "persona_run_objective.peb"
+        private const val PERSONA_RUN_OBJECTIVE_TEMPLATE = "browser_agent_objective_prompt.peb"
     }
 
     private val browserAgentService = nodeContext.browserAgentServiceClient.service()

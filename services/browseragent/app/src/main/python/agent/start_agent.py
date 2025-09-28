@@ -29,7 +29,7 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         # Extract parameters from request
         extend_system_prompt = request.extend_system_prompt if request.HasField('extend_system_prompt') else None
         override_system_prompt = request.override_system_prompt if request.HasField('override_system_prompt') else None
-        extended_user_prompt = request.extended_user_prompt if request.HasField('extended_user_prompt') else None
+        extend_step_prompt = request.extend_step_prompt if request.HasField('extend_step_prompt') else None
         initial_url = request.initial_url if request.HasField('initial_url') else None
         include_assets = request.include_assets if request.HasField('include_assets') else True
         headless_mode = request.headless_mode if request.HasField('headless_mode') else True
@@ -55,7 +55,7 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         agent_state.include_assets = include_assets
         agent_state.extend_system_prompt = extend_system_prompt
         agent_state.override_system_prompt = override_system_prompt
-        agent_state.extended_user_prompt = extended_user_prompt
+        agent_state.extend_step_prompt = extend_step_prompt
         agent_state.sensitive_data = sensitive_data
         agent_state.initial_url = initial_url
         agent_state.record_session = record_session
@@ -64,9 +64,9 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         # Create LLM using factory
         base_llm = LLMFactory.create_llm(model_vendor, model_name)
 
-        # Always wrap with ChatModelWrapper for DB persistence and optional extended_user_prompt
+        # Always wrap with ChatModelWrapper for DB persistence and optional extend_step_prompt
         logger.info(f"Wrapping LLM with ChatModelWrapper")
-        agent_state.llm = ChatModelWrapper(base_llm=base_llm, extended_user_prompt=extended_user_prompt)
+        agent_state.llm = ChatModelWrapper(base_llm=base_llm, extend_step_prompt=extend_step_prompt)
 
         # Create and launch browser separately (with optional video recording)
         record_video_dir = str(agent_state.file_session_dir()) if record_session else None

@@ -15,7 +15,7 @@ fun main() = testSafely { harness ->
                 BrowserAgentService.AgentOptions(
                     initialUrl = "https://metis-test-harness.vercel.app/harness/form",
                     overrideSystemPrompt = PERSONA_SYSTEM_MESSAGE,
-                    extendedUserPrompt = EXTENDED_USER_PROMPT,
+                    extendStepPrompt = EXTENDED_USER_PROMPT,
                     headlessMode = true,
                     recordSession = true,
                     maxRunSteps = 10,
