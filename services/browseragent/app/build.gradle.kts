@@ -111,6 +111,33 @@ val generatePythonGrpc by tasks.registering(Exec::class) {
 }
 
 
+// --- Generate Database Stubs ---
+val generateDbStubs by tasks.registering(GradleBuild::class) {
+    group = "python"
+    description = "Generate database stubs from browseragent db module"
+    dir = projectDir.resolve("../db")
+    tasks = listOf("generateDbStubs")
+}
+
+// --- Copy Database Stubs ---
+val copyDbPythonStubs by tasks.registering(Copy::class) {
+    group = "python"
+    description = "Copy generated database stubs into src/main/python"
+    dependsOn(generateDbStubs)
+
+    val dbStubsDir = file("../db/build/generated/source/main/kotlin")
+    val outputDir = file("src/main/python")
+
+    from(dbStubsDir)
+    into(outputDir)
+
+    doFirst { outputDir.mkdirs() }
+
+    doLast {
+        println("✔ Copied database stubs into src/main/python")
+    }
+}
+
 // --- Copy Generated Stubs into src/main/python ---
 val copyProtoPythonStubs by tasks.registering(Copy::class) {
     group = "python"
@@ -146,11 +173,11 @@ val ensurePythonEnv by tasks.registering {
 
 // --- Hook Python tasks into build ---
 tasks.named("build") {
-    dependsOn(ensurePythonEnv, copyProtoPythonStubs)
+    dependsOn(ensurePythonEnv, copyProtoPythonStubs, copyDbPythonStubs)
 }
 
 // Make sure any task that might be run directly has the environment ready
-tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "runMain", "pythonTest") }.configureEach {
+tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "copyDbPythonStubs", "runMain", "pythonTest") }.configureEach {
     dependsOn(ensurePythonEnv)
 }
 

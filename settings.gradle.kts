@@ -13,6 +13,7 @@ include("gateways:metis:app")
 
 include("services:browseragent:api")
 include("services:browseragent:app")
+include("services:browseragent:db")
 
 include("services:persona:api")
 include("services:persona:app")

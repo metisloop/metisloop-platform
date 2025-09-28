@@ -14,6 +14,7 @@ from agent.start_agent import start_agent
 from agent.run_agent import stream_run_agent
 from agent.stop_agent import stop_agent
 from util.slack_client import SlackClient
+from database.migration_runner import DatabaseValidator
 from metisloop.services.browseragent.api import agent_service_pb2 as pb2
 from metisloop.services.browseragent.api import agent_service_pb2_grpc as pb2_grpc
 
@@ -102,6 +103,20 @@ async def serve():
     # Load configuration
     config = load_config()
     port = config.get("grpc_server", {}).get("port", 8110)
+
+    # Validate database schema before starting the server
+    logger.info("Validating database schema...")
+    db_validator = DatabaseValidator()
+    schema_valid = await db_validator.validate_schema()
+
+    if not schema_valid:
+        logger.error("Database schema validation failed - cannot start server")
+        logger.error("Ensure migrations have been run during the build process")
+        await db_validator.close()
+        raise RuntimeError("Database schema validation failed")
+
+    logger.info("Database schema validation successful")
+    await db_validator.close()
 
     interceptors = [LoggingInterceptor()]
     server = grpc.aio.server(interceptors=interceptors, compression=grpc.Compression.Gzip)
