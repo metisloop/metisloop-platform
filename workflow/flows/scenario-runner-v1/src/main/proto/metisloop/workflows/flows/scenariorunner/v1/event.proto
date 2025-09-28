@@ -18,7 +18,6 @@ message ScenarioRunnerEvent {
     ObjectiveCompleted objective_completed = 6;
     ObjectiveStepStarted step_started = 7;
     ObjectiveStepCompleted step_completed = 8;
-
   }
 
   // === Scenario events ===
@@ -76,7 +75,6 @@ message ScenarioRunnerEvent {
     optional string memory_update = 8;
     optional string next_goal = 9;
   }
-
 
   // === Supporting structures ===
   message ScenarioObjective {

@@ -90,10 +90,9 @@ class QueryExecutionTimeListener : ExecuteListener {
             val start = startTime.get()
             if (start > 0) {
                 val executionTime = System.currentTimeMillis() - start
-                // logger.info("Query executed in $executionTime ms: ${ctx.sql()}")
+                logger.info("Query executed in $executionTime ms: ${ctx.sql()}")
             } else {
-                // logger.warn("Query execution time not measured - start time not set:
-                // ${ctx.sql()}")
+                logger.warn("Query execution time not measured - start time not set: ${ctx.sql()}")
             }
         } catch (e: Exception) {
             logger.error("Failed to log query execution time for query: ${ctx.sql()}", e)

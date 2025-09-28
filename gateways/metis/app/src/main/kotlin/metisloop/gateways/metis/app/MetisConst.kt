@@ -21,6 +21,7 @@ object MetisConst {
         const val CREATE_SCENARIO_ADDRESS = "scenario.create.address"
         const val RUN_SCENARIO_ADDRESS = "scenario.run.address"
         const val GET_SCENARIO_ADDRESS = "scenario.get.address"
+        const val GET_SCENARIO_RUN_ADDRESS = "scenario.get_run.address"
         const val PREVIEW_OBJECTIVES_ADDRESS = "scenario.preview_objectives.address"
     }
 

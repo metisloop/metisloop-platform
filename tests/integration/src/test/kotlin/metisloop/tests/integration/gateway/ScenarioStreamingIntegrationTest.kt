@@ -15,6 +15,7 @@ import metisloop.gateways.metis.api.attribute
 import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.createScenarioRequest
 import metisloop.gateways.metis.api.getScenarioRequest
+import metisloop.gateways.metis.api.getScenarioRunRequest
 import metisloop.gateways.metis.api.listScenarioRunsRequest
 import metisloop.gateways.metis.api.listScenariosRequest
 import metisloop.gateways.metis.api.runScenarioRequest
@@ -372,6 +373,25 @@ class ScenarioStreamingIntegrationTest {
                 }
             }
 
+            // Test GetScenarioRun API - verify we can retrieve the specific scenario run
+            val getScenarioRunResponse =
+                gatewayClient.getScenarioRun(getScenarioRunRequest { this.scenarioRunId = runId })
+            getScenarioRunResponse.status.requireSuccess("Get Scenario Run failed")
+            assertTrue(
+                getScenarioRunResponse.hasScenarioRun(),
+                "Get Scenario Run should return scenario run data",
+            )
+
+            val retrievedScenarioRun = getScenarioRunResponse.scenarioRun
+            assertEquals(runId, retrievedScenarioRun.id)
+            assertEquals(scenarioId, retrievedScenarioRun.scenarioId)
+            assertEquals(personaId, retrievedScenarioRun.personaId)
+            assertTrue(
+                retrievedScenarioRun.hasStartedAt(),
+                "Retrieved scenario run should have started timestamp",
+            )
+            // Note: completedAt may not be available if the run is still in progress
+
             // Test ListScenarioRuns API - verify our run appears in the filtered list
             val listRunsResponse =
                 gatewayClient.listScenarioRuns(
@@ -470,6 +490,27 @@ class ScenarioStreamingIntegrationTest {
                 StatusCode.STATUS_CODE_VALIDATION_ERROR,
                 blankIdResponse.status.code,
                 "Should return VALIDATION_ERROR for blank scenario ID",
+            )
+
+            // Test GetScenarioRun error cases
+            // Test 1: Non-existent scenario run ID should return NOT_FOUND
+            val notFoundRunResponse =
+                gatewayClient.getScenarioRun(
+                    getScenarioRunRequest { this.scenarioRunId = "non-existent-run-id" }
+                )
+            assertEquals(
+                StatusCode.STATUS_CODE_NOT_FOUND,
+                notFoundRunResponse.status.code,
+                "Should return NOT_FOUND for non-existent scenario run",
+            )
+
+            // Test 2: Blank scenario run ID should return VALIDATION_ERROR
+            val blankRunIdResponse =
+                gatewayClient.getScenarioRun(getScenarioRunRequest { this.scenarioRunId = "" })
+            assertEquals(
+                StatusCode.STATUS_CODE_VALIDATION_ERROR,
+                blankRunIdResponse.status.code,
+                "Should return VALIDATION_ERROR for blank scenario run ID",
             )
 
             println("Successfully completed test for scenario type: ${testData.type}")

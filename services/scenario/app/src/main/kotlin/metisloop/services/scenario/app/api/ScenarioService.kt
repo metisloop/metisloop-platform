@@ -5,6 +5,8 @@ import metisloop.services.scenario.api.CreateScenarioRequest
 import metisloop.services.scenario.api.CreateScenarioResponse
 import metisloop.services.scenario.api.GetScenarioRequest
 import metisloop.services.scenario.api.GetScenarioResponse
+import metisloop.services.scenario.api.GetScenarioRunRequest
+import metisloop.services.scenario.api.GetScenarioRunResponse
 import metisloop.services.scenario.api.ListScenarioRunsRequest
 import metisloop.services.scenario.api.ListScenarioRunsResponse
 import metisloop.services.scenario.api.ListScenariosRequest
@@ -18,6 +20,7 @@ import metisloop.services.scenario.api.ScenarioServiceGrpcKt
 import metisloop.services.scenario.api.StreamScenarioRunRequest
 import metisloop.services.scenario.api.createScenarioResponse
 import metisloop.services.scenario.api.getScenarioResponse
+import metisloop.services.scenario.api.getScenarioRunResponse
 import metisloop.services.scenario.api.listScenarioRunsResponse
 import metisloop.services.scenario.api.listScenariosResponse
 import metisloop.services.scenario.api.previewObjectivesResponse
@@ -63,6 +66,13 @@ class ScenarioService(val router: ServiceRouter) :
             ScenarioConst.VerticleAddress.LIST_SCENARIO_RUNS_ADDRESS,
             request,
             onError = { errorStatus -> listScenarioRunsResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun getScenarioRun(request: GetScenarioRunRequest): GetScenarioRunResponse =
+        router.authRequest(
+            ScenarioConst.VerticleAddress.GET_SCENARIO_RUN_ADDRESS,
+            request,
+            onError = { errorStatus -> getScenarioRunResponse { this.status = errorStatus } },
         )
 
     override fun streamScenarioRun(request: StreamScenarioRunRequest): Flow<ScenarioRunEvent> =
