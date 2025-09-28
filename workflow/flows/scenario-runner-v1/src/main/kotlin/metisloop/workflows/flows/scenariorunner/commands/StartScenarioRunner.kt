@@ -45,6 +45,7 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                                 initialUrl = input.scenarioInput.initialUrl,
                                 overrideSystemPrompt = systemOverridePrompt,
                                 extendStepPrompt = extendUserPrompt,
+                                maxRunSteps = 10
                             ),
                         sensitiveCredentials = emptyList(),
                     )
