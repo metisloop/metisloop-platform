@@ -21,7 +21,6 @@ object PersonaMapper {
         this.orgId = record.orgId ?: ""
         this.name = record.name ?: ""
         this.description = record.description ?: ""
-        this.avatarUrl = record.avatarUrl ?: ""
         this.weights.addAll(weights.map { toProtoPersonaWeight(it) })
         this.attributes.addAll(attributes.map { toProtoAttribute(it) })
         record.createdAt?.let { timestamp -> this.createdAt = timestamp.asProtoTimestamp() }

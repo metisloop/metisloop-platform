@@ -35,10 +35,17 @@ class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
             withHeaders(personaService, busHeaders).listPersonas(request)
         }
 
-    fun previewPersona(
+    fun generateAttributes(
         busHeaders: MultiMap,
-        request: PreviewPersonaRequest,
-    ): PreviewPersonaResponse = withBlockingRetry {
-        withHeaders(personaService, busHeaders).previewPersona(request)
+        request: GenerateAttributesRequest,
+    ): GenerateAttributesResponse = withBlockingRetry {
+        withHeaders(personaService, busHeaders).generateAttributes(request)
+    }
+
+    fun generateWeights(
+        busHeaders: MultiMap,
+        request: GenerateWeightsRequest,
+    ): GenerateWeightsResponse = withBlockingRetry {
+        withHeaders(personaService, busHeaders).generateWeights(request)
     }
 }

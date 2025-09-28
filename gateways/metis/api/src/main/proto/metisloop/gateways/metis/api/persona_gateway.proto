@@ -17,16 +17,34 @@ service PersonaGateway {
 
   rpc DeletePersona(DeletePersonaRequest) returns (DeletePersonaResponse);
 
-  rpc PreviewPersona(PreviewPersonaRequest) returns (PreviewPersonaResponse);
+  rpc GenerateAttributes(GenerateAttributesRequest) returns (GenerateAttributesResponse);
+
+  rpc GenerateWeights(GenerateWeightsRequest) returns (GenerateWeightsResponse);
 }
 
-message PreviewPersonaRequest {
+message GenerateWeightsRequest {
+  string name = 1;
+  string description = 2; // free text description, additional context
+  repeated WeightDetail weight_details = 3; // weight details to assign a weight to
+
+  message WeightDetail {
+    string name = 1; // confidence, distraction etc
+    optional string description = 2; // brief description
+  }
+}
+
+message GenerateWeightsResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated PersonaWeight weights = 2;
+}
+
+message GenerateAttributesRequest {
   string name = 1;
   string description = 2; // free text description, additional context
   repeated PersonaWeight weights = 3;
 }
 
-message PreviewPersonaResponse {
+message GenerateAttributesResponse {
   metisloop.shared.api.ResponseStatus status = 1;
   repeated Attribute attributes = 2;
 }
@@ -43,9 +61,8 @@ message CreatePersonaRequest {
   string org_id = 1;
   string name = 2;
   string description = 3;
-  string avatar_url = 4;
-  repeated PersonaWeight weights = 5;
-  repeated Attribute attributes = 6;
+  repeated PersonaWeight weights = 4;
+  repeated Attribute attributes = 5;
 }
 
 message CreatePersonaResponse {
@@ -76,9 +93,8 @@ message Persona {
   string org_id = 2;
   string name = 3;
   string description = 4;
-  string avatar_url = 5;
-  repeated PersonaWeight weights = 6;
-  repeated Attribute attributes = 7;
+  repeated PersonaWeight weights = 5;
+  repeated Attribute attributes = 6;
   google.protobuf.Timestamp created_at = 10;
   google.protobuf.Timestamp updated_at = 11;
 }
