@@ -16,8 +16,8 @@ CREATE TABLE IF NOT EXISTS personas (
     org_id      VARCHAR(40) NOT NULL,
     persona_id  VARCHAR(40) UNIQUE NOT NULL,
     name        VARCHAR(255) NOT NULL,
-    description VARCHAR(1000),
-    avatar_url  VARCHAR(500),
+    description VARCHAR(5000),
+    avatar_url  TEXT,
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
