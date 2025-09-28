@@ -25,7 +25,8 @@ fun main() = testSafely { harness ->
             createPersonaRequest {
                 this.orgId = "123"
                 this.name = "Distracted User"
-                this.description = "User with extremely short attention span who gets easily distracted by shopping, ads, and entertainment content. Abandons original tasks when something more interesting appears."
+                this.description =
+                    "User with extremely short attention span who gets easily distracted by shopping, ads, and entertainment content. Abandons original tasks when something more interesting appears."
                 this.weights.add(
                     personaWeight {
                         this.name = "attention_span"
@@ -101,8 +102,10 @@ fun main() = testSafely { harness ->
                 this.description = "Complete a form with specific information"
                 this.objectives.add(
                     objective {
-                        this.goal = "Complete the form. You should use full name: Ian Brennan, email: ian@metisloop.com, message: Hello World!. The form should show a success message at the end."
-                        this.assertion = "Form was successfully submitted with the specified information and a success message was displayed"
+                        this.goal =
+                            "Complete the form. You should use full name: Ian Brennan, email: ian@metisloop.com, message: Hello World!. The form should show a success message at the end."
+                        this.assertion =
+                            "Form was successfully submitted with the specified information and a success message was displayed"
                     }
                 )
             }
