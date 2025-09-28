@@ -50,7 +50,7 @@ class ModelTemplateResolver(config: JsonObject, private val pathPrefix: String) 
             }
     }
 
-    fun resolveTemplate(templateName: String, parameters: Map<String, String>): String {
+    fun resolveTemplate(templateName: String, parameters: Map<String, Any>): String {
         val fullTemplatePath = "$pathPrefix/$templateName"
         try {
             val templateContent = templateResolver.resolve(fullTemplatePath)

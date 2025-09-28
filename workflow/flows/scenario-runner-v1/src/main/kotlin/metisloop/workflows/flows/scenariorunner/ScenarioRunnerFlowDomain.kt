@@ -53,8 +53,25 @@ class ScenarioRunnerFlowDomain :
                 }
                 this.persona =
                     ScenarioRunnerAggregateKt.ScenarioInputsKt.persona {
+                        this.name = event.persona.name
                         this.description = event.persona.description
-                        this.traits.addAll(event.persona.traitsList)
+                        this.weights.addAll(
+                            event.persona.weightsList.map { weight ->
+                                ScenarioRunnerAggregateKt.ScenarioInputsKt.personaWeight {
+                                    this.name = weight.name
+                                    this.description = weight.description
+                                    this.weight = weight.weight
+                                }
+                            }
+                        )
+                        this.attributes.addAll(
+                            event.persona.attributesList.map { attribute ->
+                                ScenarioRunnerAggregateKt.ScenarioInputsKt.attribute {
+                                    this.attribute = attribute.attribute
+                                    this.weight = attribute.weight
+                                }
+                            }
+                        )
                     }
                 this.initialUrl = event.initialUrl
             }
