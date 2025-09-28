@@ -14,7 +14,6 @@ fun asGatewayPersona(persona: ServicePersona) = persona {
     this.orgId = persona.orgId
     this.name = persona.name
     this.description = persona.description
-    this.avatarUrl = persona.avatarUrl
     this.weights.addAll(persona.weightsList.map { asGatewayPersonaWeight(it) })
     this.attributes.addAll(persona.attributesList.map { asGatewayAttribute(it) })
     this.createdAt = persona.createdAt

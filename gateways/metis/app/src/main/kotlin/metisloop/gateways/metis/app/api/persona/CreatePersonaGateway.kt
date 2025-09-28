@@ -31,7 +31,6 @@ class CreatePersonaGateway(context: MetisContext) : BaseVerticle() {
                     this.orgId = request.orgId
                     this.name = request.name
                     this.description = request.description
-                    this.avatarUrl = request.avatarUrl
                     this.weights.addAll(request.weightsList.map { asServicePersonaWeight(it) })
                     this.attributes.addAll(request.attributesList.map { asServiceAttribute(it) })
                 },

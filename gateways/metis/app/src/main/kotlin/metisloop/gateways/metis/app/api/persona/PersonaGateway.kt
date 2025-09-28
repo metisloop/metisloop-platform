@@ -4,18 +4,21 @@ import metisloop.gateways.metis.api.CreatePersonaRequest
 import metisloop.gateways.metis.api.CreatePersonaResponse
 import metisloop.gateways.metis.api.DeletePersonaRequest
 import metisloop.gateways.metis.api.DeletePersonaResponse
+import metisloop.gateways.metis.api.GenerateAttributesRequest
+import metisloop.gateways.metis.api.GenerateAttributesResponse
+import metisloop.gateways.metis.api.GenerateWeightsRequest
+import metisloop.gateways.metis.api.GenerateWeightsResponse
 import metisloop.gateways.metis.api.GetPersonaRequest
 import metisloop.gateways.metis.api.GetPersonaResponse
 import metisloop.gateways.metis.api.ListPersonasRequest
 import metisloop.gateways.metis.api.ListPersonasResponse
 import metisloop.gateways.metis.api.PersonaGatewayGrpcKt
-import metisloop.gateways.metis.api.PreviewPersonaRequest
-import metisloop.gateways.metis.api.PreviewPersonaResponse
 import metisloop.gateways.metis.api.createPersonaResponse
 import metisloop.gateways.metis.api.deletePersonaResponse
+import metisloop.gateways.metis.api.generateAttributesResponse
+import metisloop.gateways.metis.api.generateWeightsResponse
 import metisloop.gateways.metis.api.getPersonaResponse
 import metisloop.gateways.metis.api.listPersonasResponse
-import metisloop.gateways.metis.api.previewPersonaResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.shared.lib.service.ServiceRouter
 
@@ -26,7 +29,8 @@ class PersonaGateway(private val router: ServiceRouter) :
     private val deletePersonaAddress = MetisConst.PersonaAddress.DELETE_PERSONA_ADDRESS
     private val getPersonaAddress = MetisConst.PersonaAddress.GET_PERSONA_ADDRESS
     private val listPersonasAddress = MetisConst.PersonaAddress.LIST_PERSONAS_ADDRESS
-    private val previewPersonaAddress = MetisConst.PersonaAddress.PREVIEW_PERSONA_ADDRESS
+    private val generateAttributesAddress = MetisConst.PersonaAddress.GENERATE_ATTRIBUTES_ADDRESS
+    private val generateWeightsAddress = MetisConst.PersonaAddress.GENERATE_WEIGHTS_ADDRESS
 
     override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
         router.authRequest(
@@ -56,10 +60,19 @@ class PersonaGateway(private val router: ServiceRouter) :
             onError = { errorStatus -> listPersonasResponse { this.status = errorStatus } },
         )
 
-    override suspend fun previewPersona(request: PreviewPersonaRequest): PreviewPersonaResponse =
+    override suspend fun generateAttributes(
+        request: GenerateAttributesRequest
+    ): GenerateAttributesResponse =
         router.authRequest(
-            previewPersonaAddress,
+            generateAttributesAddress,
             request,
-            onError = { errorStatus -> previewPersonaResponse { this.status = errorStatus } },
+            onError = { errorStatus -> generateAttributesResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun generateWeights(request: GenerateWeightsRequest): GenerateWeightsResponse =
+        router.authRequest(
+            generateWeightsAddress,
+            request,
+            onError = { errorStatus -> generateWeightsResponse { this.status = errorStatus } },
         )
 }

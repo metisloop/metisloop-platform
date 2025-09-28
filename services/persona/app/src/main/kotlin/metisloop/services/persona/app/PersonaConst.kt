@@ -11,6 +11,7 @@ object PersonaConst {
         const val DELETE_PERSONA_ADDRESS = "persona.delete.address"
         const val GET_PERSONA_ADDRESS = "persona.get.address"
         const val LIST_PERSONAS_ADDRESS = "persona.list.address"
-        const val PREVIEW_PERSONA_ADDRESS = "persona.preview.address"
+        const val GENERATE_ATTRIBUTES_ADDRESS = "persona.generate_attributes.address"
+        const val GENERATE_WEIGHTS_ADDRESS = "persona.generate_weights.address"
     }
 }

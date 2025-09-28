@@ -10,10 +10,11 @@ import java.util.Optional
 import metisloop.gateways.metis.api.attribute
 import metisloop.gateways.metis.api.createPersonaRequest
 import metisloop.gateways.metis.api.deletePersonaRequest
+import metisloop.gateways.metis.api.generateAttributesRequest
+import metisloop.gateways.metis.api.generateWeightsRequest
 import metisloop.gateways.metis.api.getPersonaRequest
 import metisloop.gateways.metis.api.listPersonasRequest
 import metisloop.gateways.metis.api.personaWeight
-import metisloop.gateways.metis.api.previewPersonaRequest
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.shared.lib.ext.isSuccess
 import metisloop.shared.lib.ext.requireSuccess
@@ -30,6 +31,10 @@ class PersonaGatewayIntegrationTest {
     data class AttributesList(val attributes: List<AttributeData>)
 
     data class AttributeData(val attribute: String, val weight: Int)
+
+    data class WeightsList(val weights: List<WeightData>)
+
+    data class WeightData(val name: String, val description: String, val weight: Int)
 
     private fun createMockClerk(): Clerk {
         val mockClerk = mockk<Clerk>()
@@ -283,7 +288,7 @@ class PersonaGatewayIntegrationTest {
     }
 
     @Test
-    fun `should successfully preview persona attributes`() = testSafely { testHarness ->
+    fun `should successfully generate persona attributes`() = testSafely { testHarness ->
         // Setup: Start database and services
         val dbCredentials = testHarness.startDatabase()
         val mockClerk = createMockClerk()
@@ -318,10 +323,10 @@ class PersonaGatewayIntegrationTest {
                 .createMetisGatewayClient()
                 .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
 
-        // Test: Preview persona attributes
-        val previewResponse =
-            gatewayClient.previewPersona(
-                previewPersonaRequest {
+        // Test: Generate persona attributes
+        val generateResponse =
+            gatewayClient.generateAttributes(
+                generateAttributesRequest {
                     this.name = "Confused User"
                     this.description =
                         "A user who easily gets overwhelmed by complex interfaces and needs obvious navigation cues"
@@ -343,17 +348,17 @@ class PersonaGatewayIntegrationTest {
             )
 
         // Verify response
-        previewResponse.status.requireSuccess("Preview Persona failed")
-        Assertions.assertTrue(previewResponse.attributesList.isNotEmpty())
+        generateResponse.status.requireSuccess("Generate Attributes failed")
+        Assertions.assertTrue(generateResponse.attributesList.isNotEmpty())
 
         // Should return 5-8 attributes
         Assertions.assertTrue(
-            previewResponse.attributesList.size in 5..8,
-            "Expected 5-8 attributes, got ${previewResponse.attributesList.size}",
+            generateResponse.attributesList.size in 5..8,
+            "Expected 5-8 attributes, got ${generateResponse.attributesList.size}",
         )
 
         // Verify each attribute has valid weight and descriptive name
-        previewResponse.attributesList.forEach { attr ->
+        generateResponse.attributesList.forEach { attr ->
             Assertions.assertTrue(
                 attr.weight in 0..100,
                 "Attribute weight should be 0-100, got ${attr.weight}",
@@ -367,8 +372,129 @@ class PersonaGatewayIntegrationTest {
 
         // Log generated attributes for verification
         println("Generated attributes for 'Confused User':")
-        previewResponse.attributesList.forEach { attr ->
+        generateResponse.attributesList.forEach { attr ->
             println("  - ${attr.attribute}: ${attr.weight}")
+        }
+    }
+
+    @Test
+    fun `should successfully generate persona weights`() = testSafely { testHarness ->
+        // Setup: Start database and services
+        val dbCredentials = testHarness.startDatabase()
+        val mockClerk = createMockClerk()
+
+        testHarness.startAccountService(
+            metisloop.test.shared.ACCOUNT_SERVICE_PORT,
+            mockClerk,
+            createDbConfigStore(dbCredentials),
+        )
+
+        testHarness.startPersonaService(PERSONA_SERVICE_PORT, createDbConfigStore(dbCredentials))
+
+        val mockWeights =
+            WeightsList(
+                weights =
+                    listOf(
+                        WeightData(
+                            "confidence",
+                            "High confidence leads to quick, decisive navigation",
+                            85,
+                        ),
+                        WeightData(
+                            "distraction",
+                            "Low distraction means focused browsing patterns",
+                            20,
+                        ),
+                        WeightData(
+                            "patience",
+                            "Moderate patience with slow-loading interfaces",
+                            65,
+                        ),
+                        WeightData(
+                            "technical_comfort",
+                            "High comfort with complex technical interfaces",
+                            90,
+                        ),
+                    )
+            )
+
+        testHarness.startMockModelService(
+            chatGenerator = { chatResponse { this.jsonResponse = mockWeights.toJsonStruct() } }
+        )
+        testHarness.startMetisGateway()
+
+        val gatewayClient =
+            testHarness
+                .createMetisGatewayClient()
+                .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
+
+        // Test: Generate persona weights
+        val generateResponse =
+            gatewayClient.generateWeights(
+                generateWeightsRequest {
+                    this.name = "Senior Developer"
+                    this.description =
+                        "An experienced software developer with high technical skills and confidence"
+                    this.weightDetails.add(
+                        metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                            .newBuilder()
+                            .setName("confidence")
+                            .setDescription("Level of confidence when navigating interfaces")
+                            .build()
+                    )
+                    this.weightDetails.add(
+                        metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                            .newBuilder()
+                            .setName("distraction")
+                            .setDescription("How easily distracted while browsing")
+                            .build()
+                    )
+                    this.weightDetails.add(
+                        metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                            .newBuilder()
+                            .setName("patience")
+                            .setDescription("Tolerance for slow loading or errors")
+                            .build()
+                    )
+                    this.weightDetails.add(
+                        metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                            .newBuilder()
+                            .setName("technical_comfort")
+                            .setDescription("Comfort level with technical interfaces")
+                            .build()
+                    )
+                }
+            )
+
+        // Verify response
+        generateResponse.status.requireSuccess("Generate Weights failed")
+        Assertions.assertTrue(generateResponse.weightsList.isNotEmpty())
+
+        // Should return the requested number of weights
+        assertEquals(4, generateResponse.weightsList.size)
+
+        // Verify each weight has valid properties
+        generateResponse.weightsList.forEach { weight ->
+            Assertions.assertTrue(
+                weight.weight in 0..100,
+                "Weight value should be 0-100, got ${weight.weight}",
+            )
+            Assertions.assertTrue(weight.name.isNotBlank(), "Weight name should not be blank")
+            Assertions.assertTrue(
+                weight.description.isNotBlank(),
+                "Weight description should not be blank",
+            )
+        }
+
+        // Verify all requested weight names are present
+        val returnedNames = generateResponse.weightsList.map { it.name }.toSet()
+        val expectedNames = setOf("confidence", "distraction", "patience", "technical_comfort")
+        assertEquals(expectedNames, returnedNames, "All requested weight names should be returned")
+
+        // Log generated weights for verification
+        println("Generated weights for 'Senior Developer':")
+        generateResponse.weightsList.forEach { weight ->
+            println("  - ${weight.name}: ${weight.weight} (${weight.description})")
         }
     }
 }

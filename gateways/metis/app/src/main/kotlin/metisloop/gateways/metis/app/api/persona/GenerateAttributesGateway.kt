@@ -2,36 +2,36 @@ package metisloop.gateways.metis.app.api.persona
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.PreviewPersonaRequest
-import metisloop.gateways.metis.api.previewPersonaResponse
+import metisloop.gateways.metis.api.GenerateAttributesRequest
+import metisloop.gateways.metis.api.generateAttributesResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
-import metisloop.services.persona.api.previewPersonaRequest
+import metisloop.services.persona.api.generateAttributesRequest
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class PreviewPersonaGateway(context: MetisContext) : BaseVerticle() {
+class GenerateAttributesGateway(context: MetisContext) : BaseVerticle() {
 
     private val personaClient = context.personaServiceClient
 
     override fun resolveAddresses(config: JsonObject) = buildList {
-        add(MetisConst.PersonaAddress.PREVIEW_PERSONA_ADDRESS)
+        add(MetisConst.PersonaAddress.GENERATE_ATTRIBUTES_ADDRESS)
     }
 
     @MessageHandler
-    suspend fun onPreviewPersonaRequest(message: Message<PreviewPersonaRequest>) {
+    suspend fun onGenerateAttributesRequest(message: Message<GenerateAttributesRequest>) {
         val request = message.body()
-        logInfo("Received request to preview persona: $request")
-        val serviceRequest = previewPersonaRequest {
+        logInfo("Received request to generate attributes for persona: $request")
+        val serviceRequest = generateAttributesRequest {
             this.name = request.name
             this.description = request.description
             this.weights.addAll(request.weightsList.map { asServicePersonaWeight(it) })
         }
 
-        val response = personaClient.previewPersona(message.headers(), serviceRequest)
+        val response = personaClient.generateAttributes(message.headers(), serviceRequest)
         message.reply(
-            previewPersonaResponse {
+            generateAttributesResponse {
                 this.status = response.status
                 this.attributes.addAll(response.attributesList.map { asGatewayAttribute(it) })
             }

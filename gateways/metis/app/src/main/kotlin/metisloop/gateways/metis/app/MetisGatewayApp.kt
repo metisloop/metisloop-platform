@@ -13,10 +13,11 @@ import metisloop.gateways.metis.app.api.account.UpdateOrganizationGateway
 import metisloop.gateways.metis.app.api.account.UpdateUserGateway
 import metisloop.gateways.metis.app.api.persona.CreatePersonaGateway
 import metisloop.gateways.metis.app.api.persona.DeletePersonaGateway
+import metisloop.gateways.metis.app.api.persona.GenerateAttributesGateway
+import metisloop.gateways.metis.app.api.persona.GenerateWeightsGateway
 import metisloop.gateways.metis.app.api.persona.GetPersonaGateway
 import metisloop.gateways.metis.app.api.persona.ListPersonaGateway
 import metisloop.gateways.metis.app.api.persona.PersonaGateway
-import metisloop.gateways.metis.app.api.persona.PreviewPersonaGateway
 import metisloop.gateways.metis.app.api.scenario.CreateScenarioGateway
 import metisloop.gateways.metis.app.api.scenario.GetScenarioGateway
 import metisloop.gateways.metis.app.api.scenario.GetScenarioRunGateway
@@ -56,7 +57,8 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
             addWorker { ListPersonaGateway(context) }
             addWorker { CreatePersonaGateway(context) }
             addWorker { DeletePersonaGateway(context) }
-            addWorker { PreviewPersonaGateway(context) }
+            addWorker { GenerateAttributesGateway(context) }
+            addWorker { GenerateWeightsGateway(context) }
             addWorker { ListScenariosGateway(context) }
             addWorker { ListScenarioRunsGateway(context) }
             addWorker { GetScenarioRunGateway(context) }

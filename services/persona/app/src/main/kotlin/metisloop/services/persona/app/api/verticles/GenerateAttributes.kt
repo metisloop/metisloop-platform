@@ -4,9 +4,9 @@ import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.model.api.client.singleTextMessage
 import metisloop.services.persona.api.Attribute
-import metisloop.services.persona.api.PreviewPersonaRequest
+import metisloop.services.persona.api.GenerateAttributesRequest
 import metisloop.services.persona.api.attribute
-import metisloop.services.persona.api.previewPersonaResponse
+import metisloop.services.persona.api.generateAttributesResponse
 import metisloop.services.persona.app.PersonaConst
 import metisloop.services.persona.app.PersonaContext
 import metisloop.shared.lib.ext.successStatus
@@ -15,37 +15,37 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class PreviewPersona(context: PersonaContext) : BaseVerticle() {
+class GenerateAttributes(context: PersonaContext) : BaseVerticle() {
 
     companion object {
-        private const val PREVIEW_PERSONA_TEMPLATE = "preview_persona.peb"
+        private const val GENERATE_ATTRIBUTES_TEMPLATE = "generate_attributes.peb"
     }
 
     private val modelServiceClient = context.modelServiceClient
     private val modelTemplateResolver = context.modelTemplateResolver
 
     override fun resolveAddresses(config: JsonObject) = buildList {
-        add(PersonaConst.VerticleAddress.PREVIEW_PERSONA_ADDRESS)
+        add(PersonaConst.VerticleAddress.GENERATE_ATTRIBUTES_ADDRESS)
     }
 
     @MessageHandler
-    suspend fun onPreviewPersonaRequest(message: Message<PreviewPersonaRequest>) {
+    suspend fun onGenerateAttributesRequest(message: Message<GenerateAttributesRequest>) {
         val request = message.body()
-        logInfo("Received request to preview persona: $request")
+        logInfo("Received request to generate attributes for persona: $request")
 
         validateRequest(request)
 
         val attributes = generateAttributes(request.name, request.description, request.weightsList)
 
         message.reply(
-            previewPersonaResponse {
+            generateAttributesResponse {
                 this.status = successStatus()
                 this.attributes.addAll(attributes)
             }
         )
     }
 
-    private fun validateRequest(request: PreviewPersonaRequest) {
+    private fun validateRequest(request: GenerateAttributesRequest) {
         if (request.name.isNullOrBlank()) {
             throw ValidationException("Persona name is required")
         }
@@ -66,7 +66,7 @@ class PreviewPersona(context: PersonaContext) : BaseVerticle() {
 
         val prompt =
             modelTemplateResolver.resolveTemplate(
-                PREVIEW_PERSONA_TEMPLATE,
+                GENERATE_ATTRIBUTES_TEMPLATE,
                 mapOf(
                     "persona_name" to personaName,
                     "persona_description" to personaDescription,

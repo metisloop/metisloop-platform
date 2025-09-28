@@ -56,7 +56,6 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
                 orgId = request.orgId,
                 name = request.name,
                 description = request.description,
-                avatarUrl = request.avatarUrl,
                 personaId = personaId,
             )
             if (weights.isNotEmpty()) {

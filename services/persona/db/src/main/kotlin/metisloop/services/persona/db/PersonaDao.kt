@@ -8,23 +8,17 @@ import org.jooq.DSLContext
 
 class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
 
-    fun insert(
-        orgId: String,
-        name: String,
-        description: String?,
-        avatarUrl: String?,
-        personaId: String,
-    ) = withTransactionReturning {
-        it.insertInto(PERSONAS)
-            .set(PERSONAS.ORG_ID, orgId)
-            .set(PERSONAS.PERSONA_ID, personaId)
-            .set(PERSONAS.NAME, name)
-            .set(PERSONAS.DESCRIPTION, description)
-            .set(PERSONAS.AVATAR_URL, avatarUrl)
-            .execute()
+    fun insert(orgId: String, name: String, description: String?, personaId: String) =
+        withTransactionReturning {
+            it.insertInto(PERSONAS)
+                .set(PERSONAS.ORG_ID, orgId)
+                .set(PERSONAS.PERSONA_ID, personaId)
+                .set(PERSONAS.NAME, name)
+                .set(PERSONAS.DESCRIPTION, description)
+                .execute()
 
-        personaId
-    }
+            personaId
+        }
 
     fun findById(id: Int): PersonasRecord? {
         return dslContext.selectFrom(PERSONAS).where(PERSONAS.ID.eq(id)).fetchOne()
@@ -50,35 +44,24 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
-    fun update(
-        id: Int,
-        name: String? = null,
-        description: String? = null,
-        avatarUrl: String? = null,
-    ) = withTransaction {
+    fun update(id: Int, name: String? = null, description: String? = null) = withTransaction {
         val query = it.update(PERSONAS).set(PERSONAS.UPDATED_AT, OffsetDateTime.now())
 
         name?.let { n -> query.set(PERSONAS.NAME, n) }
         description?.let { d -> query.set(PERSONAS.DESCRIPTION, d) }
-        avatarUrl?.let { a -> query.set(PERSONAS.AVATAR_URL, a) }
 
         query.where(PERSONAS.ID.eq(id)).execute()
     }
 
-    fun updateByPersonaId(
-        personaId: String,
-        name: String? = null,
-        description: String? = null,
-        avatarUrl: String? = null,
-    ) = withTransaction {
-        val query = it.update(PERSONAS).set(PERSONAS.UPDATED_AT, OffsetDateTime.now())
+    fun updateByPersonaId(personaId: String, name: String? = null, description: String? = null) =
+        withTransaction {
+            val query = it.update(PERSONAS).set(PERSONAS.UPDATED_AT, OffsetDateTime.now())
 
-        name?.let { n -> query.set(PERSONAS.NAME, n) }
-        description?.let { d -> query.set(PERSONAS.DESCRIPTION, d) }
-        avatarUrl?.let { a -> query.set(PERSONAS.AVATAR_URL, a) }
+            name?.let { n -> query.set(PERSONAS.NAME, n) }
+            description?.let { d -> query.set(PERSONAS.DESCRIPTION, d) }
 
-        query.where(PERSONAS.PERSONA_ID.eq(personaId)).execute()
-    }
+            query.where(PERSONAS.PERSONA_ID.eq(personaId)).execute()
+        }
 
     fun delete(id: Int) = withTransaction {
         it.deleteFrom(PERSONAS).where(PERSONAS.ID.eq(id)).execute()
