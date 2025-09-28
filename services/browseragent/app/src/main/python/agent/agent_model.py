@@ -1,7 +1,7 @@
 """
 Chat Model Wrapper
 This module provides a simple chat model wrapper that optionally appends
-an extended user prompt to messages before passing them to the base LLM.
+an extend step prompt to messages before passing them to the base LLM.
 It maintains compatibility with the browser-use framework.
 """
 
@@ -20,12 +20,12 @@ class ChatModelWrapper(BaseChatModel):
     def __init__(
             self,
             base_llm: BaseChatModel,
-            extended_user_prompt: Optional[str] = None
+            extend_step_prompt: Optional[str] = None
     ):
         self.base_llm = base_llm
-        self.extended_user_prompt = extended_user_prompt
+        self.extend_step_prompt = extend_step_prompt
 
-        logger.info(f"🔍 ChatModelWrapper initialized for {base_llm.model} with extended_user_prompt: {bool(extended_user_prompt)}")
+        logger.info(f"🔍 ChatModelWrapper initialized for {base_llm.model} with extend_step_prompt: {bool(extend_step_prompt)}")
 
     @property
     def model(self) -> str:
@@ -44,10 +44,10 @@ class ChatModelWrapper(BaseChatModel):
             messages: List[BaseMessage],
             output_format=None
     ):
-        # Only append extended user prompt if it's provided
-        if self.extended_user_prompt:
-            messages.append(UserMessage(content=self.extended_user_prompt))
-            logger.info(f"🔍 Appended extended_user_prompt to messages")
+        # Only append extend step prompt if it's provided
+        if self.extend_step_prompt:
+            messages.append(UserMessage(content=self.extend_step_prompt))
+            logger.info(f"🔍 Appended extend_step_prompt to messages")
 
         logger.info(f"🔍 Processing {len(messages)} messages")
 

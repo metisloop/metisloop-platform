@@ -11,8 +11,8 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
     StartNodeVerticle<ScenarioRunnerInput, ScenarioRunnerEvent>() {
 
     companion object {
-        private const val PERSONA_SYSTEM_OVERRIDE_TEMPLATE = "persona_system_override.peb"
-        private const val PERSONA_USER_PROMPT_TEMPLATE = "persona_user_prompt.peb"
+        private const val PERSONA_SYSTEM_OVERRIDE_TEMPLATE = "browser_agent_persona_system.peb"
+        private const val PERSONA_USER_PROMPT_TEMPLATE = "browser_agent_persona_instructions.peb"
     }
 
     override fun onStart(input: ScenarioRunnerInput): List<ScenarioRunnerEvent> = buildList {
@@ -44,7 +44,7 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                             BrowserAgentService.AgentOptions(
                                 initialUrl = input.scenarioInput.initialUrl,
                                 overrideSystemPrompt = systemOverridePrompt,
-                                extendedUserPrompt = extendUserPrompt,
+                                extendStepPrompt = extendUserPrompt,
                             ),
                         sensitiveCredentials = emptyList(),
                     )
