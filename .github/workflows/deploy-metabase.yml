@@ -46,7 +46,7 @@ jobs:
         run: |
           echo "MB_DB_TYPE: \"postgres\"" >> metabase-env.yaml
           echo "MB_DB_HOST: \"${{ vars.MB_DB_HOST }}\"" >> metabase-env.yaml
-          echo "MB_DB_PORT: \"5432" >> metabase-env.yaml
+          echo "MB_DB_PORT: \"5432\"" >> metabase-env.yaml
           echo "MB_DB_DBNAME: \"metabase\"" >> metabase-env.yaml
           echo "MB_DB_USER: \"metabase\"" >> metabase-env.yaml
           echo "JAVA_TIMEZONE: \"UTC\"" >> metabase-env.yaml
