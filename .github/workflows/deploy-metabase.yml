@@ -1,0 +1,111 @@
+name: Deploy Metabase
+
+on:
+  workflow_dispatch:
+
+env:
+  ARTIFACTS_LOCATION: ${{ vars.GCP_REGION }}-docker.pkg.dev
+  ARTIFACTS_BUCKET: ${{ vars.GCP_PROJECT_ID }}/dev-repo
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy_metabase:
+    name: Deploy Metabase to Cloud Run
+    runs-on: ubuntu-latest
+    concurrency: deploy-metabase-dev
+    environment:
+      name: development
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v5
+
+      - name: Set Metabase Docker image
+        id: get_version
+        run: |
+          IMAGE="metabase/metabase:latest"
+          echo "image=$IMAGE" >> $GITHUB_OUTPUT
+          echo "Using Docker image: $IMAGE"
+
+      - name: Authenticate to Google Cloud with Workload Identity Federation
+        uses: google-github-actions/auth@v3
+        with:
+          access_token_lifetime: 900s
+          workload_identity_provider: "projects/${{ vars.GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/dev-gh-pool-1/providers/dev-gh-provider"
+          service_account: "dev-gh@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com"
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Create environment file for Metabase
+        run: |
+          echo "MB_DB_TYPE: \"postgres\"" >> metabase-env.yaml
+          echo "MB_DB_HOST: \"/cloudsql/${{ vars.GCP_PROJECT_ID }}:${{ vars.GCP_REGION }}:dev-db\"" >> metabase-env.yaml
+          echo "MB_DB_DBNAME: \"metabase\"" >> metabase-env.yaml
+          echo "MB_DB_USER: \"metabase\"" >> metabase-env.yaml
+          echo "JAVA_TIMEZONE: \"UTC\"" >> metabase-env.yaml
+
+      - name: Deploy Metabase to Cloud Run
+        run: |
+          gcloud run deploy metabase-dev \
+            --image ${{ steps.get_version.outputs.image }} \
+            --region ${{ vars.GCP_REGION }} \
+            --max-instances 1 \
+            --min-instances 0 \
+            --platform managed \
+            --add-cloudsql-instances ${{ vars.GCP_PROJECT_ID }}:${{ vars.GCP_REGION }}:dev-db \
+            --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
+            --ingress internal-and-cloud-load-balancing \
+            --allow-unauthenticated \
+            --env-vars-file=metabase-env.yaml \
+            --set-secrets=MB_DB_PASS=METABASE_DB_PASSWORD:latest \
+            --port 3000 \
+            --timeout=900 \
+            --memory 2Gi \
+            --cpu 1
+
+      - name: Get service URL
+        id: get_url
+        run: |
+          URL=$(gcloud run services describe metabase-dev \
+            --region ${{ vars.GCP_REGION }} \
+            --format 'value(status.url)')
+          echo "url=$URL" >> $GITHUB_OUTPUT
+          echo "Metabase deployed at: $URL"
+
+      - name: Notify Slack on Success
+        if: success()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: success
+          text: |
+            ✅ Metabase deployment completed successfully!
+
+            🚀 **Service:** metabase-dev
+            🌍 **Environment:** development
+            📦 **Version:** latest
+            🔗 **URL:** ${{ steps.get_url.outputs.url }}
+            🌿 **Triggered by:** ${{ github.actor }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Notify Slack on Failure
+        if: failure()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: failure
+          text: |
+            ❌ Metabase deployment failed!
+
+            📝 **Workflow:** ${{ github.workflow }}
+            🌍 **Environment:** development
+            📦 **Version:** latest
+            🔗 **Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            🌿 **Triggered by:** ${{ github.actor }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

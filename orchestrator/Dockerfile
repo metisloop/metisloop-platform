@@ -1,4 +1,4 @@
-# Orchestrator Service Container - PostgreSQL + Java Orchestrator
+# Orchestrator Service Container - Java Orchestrator
 FROM eclipse-temurin:21-jre
 
 # Essential environment variables
@@ -26,7 +26,7 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Set up application as root
+# Set up application
 
 # Create app directory and copy orchestrator JAR
 WORKDIR /app
