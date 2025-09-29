@@ -48,27 +48,27 @@ grpcurl -plaintext -d '{
 ```
 
 ```shell
-grpcurl \
-  -H "metis-user-id: YOUR_USER_ID" \
-  -d '{
-    "name": "Distracted Elderly User",
-    "description": "An elderly person who types slowly and gets easily distracted",
-    "weights": [
-      {
-        "name": "patience",
-        "description": "Ability to tolerate delays",
-        "weight": 30
-      },
-      {
-        "name": "distraction",
-        "description": "Likelihood to lose focus when browsing",
-        "weight": 80
-      }
-    ]
-  }' \
-  platform-dev.metisloop.com \
-  metisloop.gateways.metis.api.PersonaGateway/PreviewPersona
+grpcurl -H "metis-user-id: 1234" -d '{
+  "name": "Fidgety Felix",
+  "description": "A persona who is easily distracted and often anxious, quickly shifting focus between tasks and worrying about details.",
+  "weight_details": [
+    { "name": "distraction", "description": "Easily loses focus or gets sidetracked" },
+    { "name": "nervousness", "description": "Prone to anxiety and worry" },
+    { "name": "confidence", "description": "Low confidence under pressure" }
+  ]
+}' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.PersonaGateway/GenerateWeights
+```
 
+```shell
+grpcurl -H "metis-user-id: 1234" -d '{
+  "name": "Fidgety Felix",
+  "description": "A persona who is easily distracted and often anxious, quickly shifting focus between tasks and worrying about details.",
+  "weights": [
+    { "name": "distraction", "weight": 85 },
+    { "name": "nervousness", "weight": 90 },
+    { "name": "confidence", "weight": 40 }
+  ]
+}' platform-dev.metisloop.com:443 metisloop.gateways.metis.api.PersonaGateway/GenerateAttributes
 
 ```
 

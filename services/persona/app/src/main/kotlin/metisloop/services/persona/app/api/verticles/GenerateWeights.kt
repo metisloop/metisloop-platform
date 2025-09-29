@@ -2,6 +2,7 @@ package metisloop.services.persona.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import metisloop.services.model.api.client.ModelChatService
 import metisloop.services.model.api.client.singleTextMessage
 import metisloop.services.persona.api.GenerateWeightsRequest
 import metisloop.services.persona.api.PersonaWeight
@@ -67,7 +68,7 @@ class GenerateWeights(context: PersonaContext) : BaseVerticle() {
                 "- ${detail.name}: ${detail.description ?: "No description provided"}"
             }
 
-        val prompt =
+        val (modelSelection, prompt) =
             modelTemplateResolver.resolveTemplate(
                 GENERATE_WEIGHTS_TEMPLATE,
                 mapOf(
@@ -78,7 +79,14 @@ class GenerateWeights(context: PersonaContext) : BaseVerticle() {
             )
         val chatService = modelServiceClient.chatService()
 
-        val response: WeightsList = chatService.runChatRequest(singleTextMessage(prompt))
+        val response: WeightsList =
+            chatService.runChatRequest(
+                singleTextMessage(prompt),
+                ModelChatService.ChatOptions(
+                    modelVendor = modelSelection.vendor,
+                    modelName = modelSelection.name,
+                ),
+            )
 
         return response.weights.map { weightData ->
             personaWeight {

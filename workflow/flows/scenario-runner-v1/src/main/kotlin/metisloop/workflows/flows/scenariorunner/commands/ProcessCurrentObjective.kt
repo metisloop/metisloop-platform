@@ -47,7 +47,7 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
         val objectiveAssertion = currentObj.assertion
         val sessionId = aggregate.progressState.browserSessionId
 
-        val prompt =
+        val (_, prompt) =
             nodeContext.modelTemplateResolver.resolveTemplate(
                 PERSONA_RUN_OBJECTIVE_TEMPLATE,
                 mapOf("objective" to objectiveGoal, "assertion" to objectiveAssertion),

@@ -19,8 +19,8 @@ import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
-import metisloop.shared.lib.client.ModelTemplateResolver
 import metisloop.shared.lib.db.createDslContext
+import metisloop.shared.lib.model.ModelTemplateResolver
 import metisloop.shared.lib.service.ServiceAuthInterceptor
 import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator

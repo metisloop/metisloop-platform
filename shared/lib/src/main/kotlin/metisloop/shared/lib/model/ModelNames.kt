@@ -1,4 +1,4 @@
-package metisloop.shared.lib
+package metisloop.shared.lib.model
 
 /** Model name constants for different vendors and capabilities */
 object ModelNames {

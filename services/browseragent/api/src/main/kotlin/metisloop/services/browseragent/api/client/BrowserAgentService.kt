@@ -6,13 +6,13 @@ import metisloop.services.browseragent.api.runAgentRequest
 import metisloop.services.browseragent.api.sensitiveCredentials
 import metisloop.services.browseragent.api.startAgentRequest
 import metisloop.services.browseragent.api.stopAgentRequest
-import metisloop.shared.lib.ModelNames
 import metisloop.shared.lib.ext.isStringType
 import metisloop.shared.lib.ext.isUnit
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonSchema
 import metisloop.shared.lib.ext.toStruct
 import metisloop.shared.lib.ext.toType
+import metisloop.shared.lib.model.ModelNames
 import metisloop.shared.proto.ModelVendor
 
 class BrowserAgentService(
