@@ -105,7 +105,7 @@ jobs:
             --set-secrets=CLERK_API_KEY=CLERK_API_KEY:latest \
             --set-secrets=SLACK_WEBHOOK_NOTIFICATIONS=SLACK_WEBHOOK_NOTIFICATIONS:latest \
             --set-secrets=SLACK_WEBHOOK_ALERTS=SLACK_WEBHOOK_ALERTS:latest \
-            --set-secrets=JDBC_PASSWORD=JDBC_PASSWORD:latest \
+            --set-secrets=JDBC_PASSWORD=METISLOOP_DB_PASSWORD:latest \
             --port 8080 \
             --timeout=900 \
             --memory 1G \
