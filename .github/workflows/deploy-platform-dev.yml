@@ -108,8 +108,8 @@ jobs:
             --set-secrets=JDBC_PASSWORD=JDBC_PASSWORD:latest \
             --port 8080 \
             --timeout=900 \
-            --memory 2G \
-            --cpu 2
+            --memory 1G \
+            --cpu 1
 
       - name: Notify Slack on Success
         if: success()
