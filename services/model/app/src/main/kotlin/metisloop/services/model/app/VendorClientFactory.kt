@@ -4,19 +4,19 @@ import com.openai.client.OpenAIClient
 import com.openai.client.okhttp.OpenAIOkHttpClient
 import io.vertx.core.json.JsonObject
 import metisloop.services.model.app.ModelServiceConst.VendorBaseUrls
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 
-class VendorClientFactory(private val config: JsonObject) {
+class ProviderClientFactory(private val config: JsonObject) {
 
-    fun createClient(vendor: ModelVendor): OpenAIClient {
-        return when (vendor) {
-            ModelVendor.MODEL_VENDOR_OPENAI ->
+    fun createClient(provider: ModelProvider): OpenAIClient {
+        return when (provider) {
+            ModelProvider.MODEL_PROVIDER_OPENAI ->
                 createClient(VendorBaseUrls.OPENAI, ModelServiceConst.Env.OPENAI_API_KEY)
-            ModelVendor.MODEL_VENDOR_ANTHROPIC ->
+            ModelProvider.MODEL_PROVIDER_ANTHROPIC ->
                 createClient(VendorBaseUrls.ANTHROPIC, ModelServiceConst.Env.ANTHROPIC_API_KEY)
-            ModelVendor.MODEL_VENDOR_GROQ ->
+            ModelProvider.MODEL_PROVIDER_GROQ ->
                 createClient(VendorBaseUrls.GROQ, ModelServiceConst.Env.GROQ_API_KEY)
-            else -> throw IllegalArgumentException("Unsupported vendor: $vendor")
+            else -> throw IllegalArgumentException("Unsupported provider: $provider")
         }
     }
 

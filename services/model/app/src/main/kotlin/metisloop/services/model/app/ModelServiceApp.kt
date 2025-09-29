@@ -16,7 +16,7 @@ import metisloop.shared.lib.app.createEnvConfigStore
 import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.db.createDslContext
 import metisloop.shared.lib.service.ServiceRouter
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 import metisloop.shared.tools.db.DbMigrator
 
 class ModelServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
@@ -37,20 +37,20 @@ class ModelServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
         val daoFactory = ModelDaoFactory(dslContext)
 
         builder.apply {
-            val vendorClientFactory = VendorClientFactory(cfg)
+            val providerClientFactory = ProviderClientFactory(cfg)
 
-            // Create chat verticles for chat-capable vendors
-            chatVendors().forEach { vendor ->
-                val client = vendorClientFactory.createClient(vendor)
-                logger.info("Adding chat verticle for vendor: $vendor")
-                addWorker(2) { ChatGeneration(vendor, client, daoFactory) }
+            // Create chat verticles for chat-capable providers
+            chatProviders().forEach { provider ->
+                val client = providerClientFactory.createClient(provider)
+                logger.info("Adding chat verticle for provider: $provider")
+                addWorker(2) { ChatGeneration(provider, client, daoFactory) }
             }
 
-            // Create image verticles for image-capable vendors
-            imageVendors().forEach { vendor ->
-                val client = vendorClientFactory.createClient(vendor)
-                logger.info("Adding image verticle for vendor: $vendor")
-                addWorker(2) { ImageGeneration(vendor, client) }
+            // Create image verticles for image-capable providers
+            imageProviders().forEach { provider ->
+                val client = providerClientFactory.createClient(provider)
+                logger.info("Adding image verticle for provider: $provider")
+                addWorker(2) { ImageGeneration(provider, client) }
             }
 
             val serviceRouter = ServiceRouter(vertx)
@@ -58,13 +58,13 @@ class ModelServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
         }
     }
 
-    private fun imageVendors(): Set<ModelVendor> = setOf(ModelVendor.MODEL_VENDOR_OPENAI)
+    private fun imageProviders(): Set<ModelProvider> = setOf(ModelProvider.MODEL_PROVIDER_OPENAI)
 
-    private fun chatVendors(): Set<ModelVendor> =
+    private fun chatProviders(): Set<ModelProvider> =
         setOf(
-            ModelVendor.MODEL_VENDOR_OPENAI,
-            ModelVendor.MODEL_VENDOR_GROQ,
-            //            ModelVendor.MODEL_VENDOR_ANTHROPIC,
+            ModelProvider.MODEL_PROVIDER_OPENAI,
+            ModelProvider.MODEL_PROVIDER_GROQ,
+            //            ModelProvider.MODEL_PROVIDER_ANTHROPIC,
         )
 }
 

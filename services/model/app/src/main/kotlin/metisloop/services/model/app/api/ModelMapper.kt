@@ -1,11 +1,11 @@
 package metisloop.services.model.app.api
 
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 
-fun asVendorName(model: ModelVendor) =
+fun asProviderName(model: ModelProvider) =
     when (model) {
-        ModelVendor.MODEL_VENDOR_OPENAI -> "openai"
-        ModelVendor.MODEL_VENDOR_ANTHROPIC -> "anthropic"
-        ModelVendor.MODEL_VENDOR_GROQ -> "groq"
+        ModelProvider.MODEL_PROVIDER_OPENAI -> "openai"
+        ModelProvider.MODEL_PROVIDER_ANTHROPIC -> "anthropic"
+        ModelProvider.MODEL_PROVIDER_GROQ -> "groq"
         else -> "unknown"
     }

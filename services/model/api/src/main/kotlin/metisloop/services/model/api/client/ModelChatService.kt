@@ -19,7 +19,7 @@ import metisloop.shared.lib.ext.toJsonSchema
 import metisloop.shared.lib.ext.toStruct
 import metisloop.shared.lib.ext.toType
 import metisloop.shared.lib.model.ModelNames
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -45,7 +45,7 @@ class ModelChatService(
             val response =
                 client.submitGeneration(
                     SubmitGenerationRequest.newBuilder()
-                        .setVendor(options.modelVendor)
+                        .setVendor(options.modelProvider)
                         .setModel(options.modelName)
                         .setGenerationType(GenerationType.CHAT)
                         .setChatRequest(chatRequest)
@@ -143,7 +143,7 @@ class ModelChatService(
     }
 
     data class ChatOptions(
-        val modelVendor: ModelVendor = ModelVendor.MODEL_VENDOR_GROQ,
+        val modelProvider: ModelProvider = ModelProvider.MODEL_PROVIDER_GROQ,
         val modelName: String = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
         val systemMessage: String? = null,
         val maxTokens: Int? = null,

@@ -50,7 +50,7 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                     browserService.startAgent(
                         agentOptions =
                             BrowserAgentService.AgentOptions(
-                                modelVendor = selectedModelSelection.vendor,
+                                modelProvider = selectedModelSelection.vendor,
                                 modelName = selectedModelSelection.name,
                                 initialUrl = input.scenarioInput.initialUrl,
                                 overrideSystemPrompt = systemOverridePrompt,

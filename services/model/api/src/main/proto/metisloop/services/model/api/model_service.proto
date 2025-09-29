@@ -13,7 +13,7 @@ service ModelService {
 }
 
 message SubmitGenerationRequest {
-  metisloop.shared.proto.ModelVendor vendor = 1;
+  metisloop.shared.proto.ModelProvider vendor = 1;
   string model = 2;
   GenerationType generation_type = 3;
 

@@ -1,6 +1,6 @@
 package metisloop.services.model.app
 
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 
 object ModelServiceConst {
 
@@ -12,11 +12,11 @@ object ModelServiceConst {
         const val CHAT_GENERATION_ADDRESS_PREFIX = "chat_generation_address"
         const val IMAGE_GENERATION_ADDRESS_PREFIX = "image_generation_address"
 
-        fun getChatGenerationAddress(vendor: ModelVendor): String =
-            "${CHAT_GENERATION_ADDRESS_PREFIX}_${vendor.name.lowercase()}"
+        fun getChatGenerationAddress(provider: ModelProvider): String =
+            "${CHAT_GENERATION_ADDRESS_PREFIX}_${provider.name.lowercase()}"
 
-        fun getImageGenerationAddress(vendor: ModelVendor): String =
-            "${IMAGE_GENERATION_ADDRESS_PREFIX}_${vendor.name.lowercase()}"
+        fun getImageGenerationAddress(provider: ModelProvider): String =
+            "${IMAGE_GENERATION_ADDRESS_PREFIX}_${provider.name.lowercase()}"
     }
 
     object Env {

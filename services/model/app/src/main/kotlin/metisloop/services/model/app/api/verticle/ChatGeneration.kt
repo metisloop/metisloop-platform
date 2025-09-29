@@ -13,7 +13,7 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.SubmitGenerationResponseKt
 import metisloop.services.model.app.ModelServiceConst
-import metisloop.services.model.app.api.asVendorName
+import metisloop.services.model.app.api.asProviderName
 import metisloop.services.model.app.api.builder.ChatRequestBuilder
 import metisloop.services.model.app.api.builder.ChatResponseBuilder
 import metisloop.services.model.app.api.builder.ToolRequestBuilder
@@ -24,11 +24,11 @@ import metisloop.services.model.db.enums.ModelCallStatus
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 
 @Suppress("unused")
 class ChatGeneration(
-    private val vendor: ModelVendor,
+    private val provider: ModelProvider,
     private val client: OpenAIClient,
     daoFactory: ModelDaoFactory,
 ) : BaseVerticle() {
@@ -40,7 +40,7 @@ class ChatGeneration(
     private val modelCallsDao: ModelCallsDao = daoFactory.createModelCallsDao()
 
     override fun resolveAddresses(config: JsonObject) =
-        listOf(ModelServiceConst.VerticleAddress.getChatGenerationAddress(vendor))
+        listOf(ModelServiceConst.VerticleAddress.getChatGenerationAddress(provider))
 
     @MessageHandler
     fun onSubmitChatGeneration(message: Message<SubmitGenerationRequest>) {
@@ -60,7 +60,7 @@ class ChatGeneration(
         val modelCallId =
             modelCallsDao.insert(
                 startTime = startTime,
-                modelVendor = asVendorName(request.vendor),
+                modelProvider = asProviderName(request.vendor),
                 modelName = request.model,
                 requestPrompt = requestJson.encode(),
                 status = ModelCallStatus.success,

@@ -13,7 +13,7 @@ class ModelCallsDao(dslContext: DSLContext) : Dao(dslContext) {
         startTime: OffsetDateTime,
         endTime: OffsetDateTime? = null,
         latencyMs: Int? = null,
-        modelVendor: String? = null,
+        modelProvider: String? = null,
         modelName: String? = null,
         requestPrompt: String,
         responseOutput: String? = null,
@@ -27,7 +27,7 @@ class ModelCallsDao(dslContext: DSLContext) : Dao(dslContext) {
             .set(MODEL_CALLS.START_TIME, startTime)
             .set(MODEL_CALLS.END_TIME, endTime)
             .set(MODEL_CALLS.LATENCY_MS, latencyMs)
-            .set(MODEL_CALLS.MODEL_VENDOR, modelVendor)
+            .set(MODEL_CALLS.MODEL_VENDOR, modelProvider)
             .set(MODEL_CALLS.MODEL_NAME, modelName)
             .set(MODEL_CALLS.REQUEST_PROMPT, requestPrompt)
             .set(MODEL_CALLS.RESPONSE_OUTPUT, responseOutput)
@@ -53,10 +53,10 @@ class ModelCallsDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
-    fun findByModelVendor(modelVendor: String): List<ModelCallsRecord> {
+    fun findByModelProvider(modelProvider: String): List<ModelCallsRecord> {
         return dslContext
             .selectFrom(MODEL_CALLS)
-            .where(MODEL_CALLS.MODEL_VENDOR.eq(modelVendor))
+            .where(MODEL_CALLS.MODEL_VENDOR.eq(modelProvider))
             .orderBy(MODEL_CALLS.CREATED_AT.desc())
             .fetch()
     }

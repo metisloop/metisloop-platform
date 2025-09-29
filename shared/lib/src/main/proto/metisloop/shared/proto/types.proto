@@ -8,9 +8,11 @@ message ProtoBytes {
   bytes payload = 1;
 }
 
-enum ModelVendor {
-  MODEL_VENDOR_UNSPECIFIED = 0;
-  MODEL_VENDOR_OPENAI = 1;
-  MODEL_VENDOR_ANTHROPIC = 2;
-  MODEL_VENDOR_GROQ = 3;
+enum ModelProvider {
+  MODEL_PROVIDER_UNSPECIFIED = 0;
+  MODEL_PROVIDER_OPENAI = 1;
+  MODEL_PROVIDER_ANTHROPIC = 2;
+  MODEL_PROVIDER_GROQ = 3;
 }
+
+
