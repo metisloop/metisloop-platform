@@ -2,6 +2,7 @@ package metisloop.services.scenario.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import metisloop.services.model.api.client.ModelChatService
 import metisloop.services.model.api.client.singleTextMessage
 import metisloop.services.scenario.api.PreviewObjectivesRequest
 import metisloop.services.scenario.api.PreviewObjectivesResponse
@@ -57,14 +58,21 @@ class PreviewObjectives(context: ScenarioContext) : BaseVerticle() {
         scenarioName: String,
         scenarioDescription: String,
     ): List<PreviewObjectivesResponse.PreviewObjective> {
-        val prompt =
+        val (modelSelection, prompt) =
             modelTemplateResolver.resolveTemplate(
                 PREVIEW_OBJECTIVES_TEMPLATE,
                 mapOf("scenarioName" to scenarioName, "scenarioDescription" to scenarioDescription),
             )
         val chatService = modelServiceClient.chatService()
 
-        val response: ObjectivesList = chatService.runChatRequest(singleTextMessage(prompt))
+        val response: ObjectivesList =
+            chatService.runChatRequest(
+                singleTextMessage(prompt),
+                ModelChatService.ChatOptions(
+                    modelVendor = modelSelection.vendor,
+                    modelName = modelSelection.name,
+                ),
+            )
 
         return response.objectives.map { objective ->
             PreviewObjectivesResponse.PreviewObjective.newBuilder()

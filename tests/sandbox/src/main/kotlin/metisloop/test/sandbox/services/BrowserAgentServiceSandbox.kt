@@ -2,7 +2,7 @@ package metisloop.test.sandbox.services
 
 import metisloop.services.browseragent.api.client.BrowserAgentService
 import metisloop.services.browseragent.api.client.getTypedResult
-import metisloop.shared.lib.ModelNames
+import metisloop.shared.lib.model.ModelNames
 import metisloop.shared.proto.ModelVendor
 import metisloop.test.shared.testSafely
 

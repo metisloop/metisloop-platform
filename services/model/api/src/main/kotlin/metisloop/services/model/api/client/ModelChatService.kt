@@ -12,13 +12,13 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.services.model.api.SubmitGenerationResponse
 import metisloop.services.model.api.ToolCall
 import metisloop.services.model.api.tools.ToolRegistry
-import metisloop.shared.lib.ModelNames
 import metisloop.shared.lib.ext.isStringType
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toByteString
 import metisloop.shared.lib.ext.toJsonSchema
 import metisloop.shared.lib.ext.toStruct
 import metisloop.shared.lib.ext.toType
+import metisloop.shared.lib.model.ModelNames
 import metisloop.shared.proto.ModelVendor
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory

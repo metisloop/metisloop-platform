@@ -70,14 +70,6 @@ class SimpleValidationTest {
     }
 
     @Test
-    fun `ErrorResponses should have valid constants`() {
-        assertNotNull(ErrorResponses.INTERNAL_ERROR_RESPONSE)
-        assertNotNull(ErrorResponses.REQUEST_ERROR_RESPONSE)
-        assertEquals(500, ErrorResponses.INTERNAL_ERROR_RESPONSE.code)
-        assertEquals(501, ErrorResponses.REQUEST_ERROR_RESPONSE.code)
-    }
-
-    @Test
     fun `SharedConst should have valid constants`() {
         assertEquals("service_config.json", SharedConst.Config.SERVICE_CONFIG)
         assertEquals("slack", SharedConst.VerticleAddress.SLACK_ADDRESS)

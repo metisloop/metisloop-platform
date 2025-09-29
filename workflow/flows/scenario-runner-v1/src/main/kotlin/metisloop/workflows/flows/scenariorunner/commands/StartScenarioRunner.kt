@@ -1,6 +1,7 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.services.browseragent.api.client.BrowserAgentService
+import metisloop.shared.lib.model.ModelSelection
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.v1.*
@@ -22,12 +23,12 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
 
                 // Start browser agent session
                 val browserService = nodeContext.browserAgentServiceClient.service()
-                val systemOverridePrompt =
+                val (systemModelSelection, systemOverridePrompt) =
                     nodeContext.modelTemplateResolver.resolveTemplate(
                         PERSONA_SYSTEM_OVERRIDE_TEMPLATE,
                         emptyMap(),
                     )
-                val extendUserPrompt =
+                val (stepModelSelection, extendUserPrompt) =
                     nodeContext.modelTemplateResolver.resolveTemplate(
                         PERSONA_USER_PROMPT_TEMPLATE,
                         mapOf(
@@ -38,10 +39,19 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                         ),
                     )
 
+                val selectedModelSelection =
+                    when {
+                        systemModelSelection != ModelSelection.DEFAULT -> systemModelSelection
+                        stepModelSelection != ModelSelection.DEFAULT -> stepModelSelection
+                        else -> ModelSelection.DEFAULT
+                    }
+
                 val sessionId =
                     browserService.startAgent(
                         agentOptions =
                             BrowserAgentService.AgentOptions(
+                                modelVendor = selectedModelSelection.vendor,
+                                modelName = selectedModelSelection.name,
                                 initialUrl = input.scenarioInput.initialUrl,
                                 overrideSystemPrompt = systemOverridePrompt,
                                 extendStepPrompt = extendUserPrompt,

@@ -3,9 +3,9 @@ package metisloop.services.model.api.client
 import metisloop.services.model.api.GenerationType
 import metisloop.services.model.api.ImageGenerationRequest
 import metisloop.services.model.api.SubmitGenerationRequest
-import metisloop.shared.lib.ModelNames
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toByteString
+import metisloop.shared.lib.model.ModelNames
 import metisloop.shared.proto.ModelVendor
 
 class ModelImageService(private val client: ModelServiceClient) {
