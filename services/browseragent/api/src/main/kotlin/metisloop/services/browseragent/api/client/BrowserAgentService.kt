@@ -13,7 +13,7 @@ import metisloop.shared.lib.ext.toJsonSchema
 import metisloop.shared.lib.ext.toStruct
 import metisloop.shared.lib.ext.toType
 import metisloop.shared.lib.model.ModelNames
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 
 class BrowserAgentService(
     val client: BrowserAgentServiceClient,
@@ -25,7 +25,7 @@ class BrowserAgentService(
         sensitiveCredentials: List<SensitiveDataCredentials>? = null,
     ): String {
         val request = startAgentRequest {
-            this.modelVendor = agentOptions.modelVendor
+            this.modelVendor = agentOptions.modelProvider
             this.modelName = agentOptions.modelName
             this.includeAssets = agentOptions.includeAssets
             this.headlessMode = agentOptions.headlessMode
@@ -120,7 +120,7 @@ class BrowserAgentService(
     data class SensitiveDataCredentials(val url: String, val credentials: Map<String, String>)
 
     data class AgentOptions(
-        val modelVendor: ModelVendor = ModelVendor.MODEL_VENDOR_GROQ,
+        val modelProvider: ModelProvider = ModelProvider.MODEL_PROVIDER_GROQ,
         val modelName: String = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
         val initialUrl: String? = null,
         val extendSystemPrompt: String? = null,

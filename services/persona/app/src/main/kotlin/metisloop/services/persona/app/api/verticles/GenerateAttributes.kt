@@ -80,7 +80,7 @@ class GenerateAttributes(context: PersonaContext) : BaseVerticle() {
             chatService.runChatRequest(
                 singleTextMessage(prompt),
                 ModelChatService.ChatOptions(
-                    modelVendor = modelSelection.vendor,
+                    modelProvider = modelSelection.vendor,
                     modelName = modelSelection.name,
                 ),
             )

@@ -7,7 +7,7 @@ import io.vertx.core.json.JsonObject
 import java.io.StringWriter
 import java.nio.charset.StandardCharsets
 import metisloop.shared.lib.SharedConst.Env.MODEL_PROMPTS_BUCKET
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 import org.slf4j.LoggerFactory
 
 /**
@@ -89,7 +89,7 @@ private class GcsTemplateResolver(private val bucketName: String) : TemplateReso
         val metadata = blob.metadata
         val modelSelection =
             ModelSelection.fromMetadata(
-                metadata?.get(MODEL_VENDOR_METADATA_KEY),
+                metadata?.get(MODEL_PROVIDER_METADATA_KEY),
                 metadata?.get(MODEL_NAME_METADATA_KEY),
             )
 
@@ -116,10 +116,10 @@ private class ClassPathTemplateResolver : TemplateResolver {
     }
 }
 
-data class ModelSelection(val vendor: ModelVendor, val name: String) {
+data class ModelSelection(val vendor: ModelProvider, val name: String) {
     companion object {
         val DEFAULT =
-            ModelSelection(ModelVendor.MODEL_VENDOR_GROQ, ModelNames.Groq.Chat.LLAMA_4_MAVERICK)
+            ModelSelection(ModelProvider.MODEL_PROVIDER_GROQ, ModelNames.Groq.Chat.LLAMA_4_MAVERICK)
 
         fun fromMetadata(vendorValue: String?, modelName: String?): ModelSelection {
             val vendor = vendorValue?.trim().orEmpty()
@@ -132,13 +132,13 @@ data class ModelSelection(val vendor: ModelVendor, val name: String) {
             return parseVendor(vendor)?.let { ModelSelection(it, name) } ?: DEFAULT
         }
 
-        private fun parseVendor(vendor: String): ModelVendor? {
+        private fun parseVendor(vendor: String): ModelProvider? {
             val normalized = vendor.trim()
             val directMatch =
                 when (normalized.lowercase()) {
-                    "openai" -> ModelVendor.MODEL_VENDOR_OPENAI
-                    "anthropic" -> ModelVendor.MODEL_VENDOR_ANTHROPIC
-                    "groq" -> ModelVendor.MODEL_VENDOR_GROQ
+                    "openai" -> ModelProvider.MODEL_PROVIDER_OPENAI
+                    "anthropic" -> ModelProvider.MODEL_PROVIDER_ANTHROPIC
+                    "groq" -> ModelProvider.MODEL_PROVIDER_GROQ
                     else -> null
                 }
 
@@ -146,8 +146,8 @@ data class ModelSelection(val vendor: ModelVendor, val name: String) {
                 return directMatch
             }
 
-            return ModelVendor.values().firstOrNull {
-                it != ModelVendor.MODEL_VENDOR_UNSPECIFIED &&
+            return ModelProvider.entries.firstOrNull {
+                it != ModelProvider.MODEL_PROVIDER_UNSPECIFIED &&
                     it.name.equals(normalized, ignoreCase = true)
             }
         }
@@ -159,5 +159,5 @@ private data class TemplateResolution(
     val templateContent: String,
 )
 
-private const val MODEL_VENDOR_METADATA_KEY = "model_vendor"
+private const val MODEL_PROVIDER_METADATA_KEY = "model_provider"
 private const val MODEL_NAME_METADATA_KEY = "model_name"

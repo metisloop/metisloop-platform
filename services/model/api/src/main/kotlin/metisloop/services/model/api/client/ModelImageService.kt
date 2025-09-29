@@ -6,13 +6,13 @@ import metisloop.services.model.api.SubmitGenerationRequest
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toByteString
 import metisloop.shared.lib.model.ModelNames
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 
 class ModelImageService(private val client: ModelServiceClient) {
 
     fun submitImageGenerationRequest(
         inputs: ImageInputs,
-        vendor: ModelVendor = ModelVendor.MODEL_VENDOR_OPENAI,
+        vendor: ModelProvider = ModelProvider.MODEL_PROVIDER_OPENAI,
         model: String = ModelNames.OpenAI.Image.GPT_4O,
         options: ImageOptions = ImageOptions(),
     ): ByteArray {

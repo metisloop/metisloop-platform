@@ -17,7 +17,7 @@ service AgentService {
 }
 
 message StartAgentRequest {
-  optional metisloop.shared.proto.ModelVendor model_vendor = 1;
+  optional metisloop.shared.proto.ModelProvider model_vendor = 1;
   optional string model_name = 2;
   repeated SensitiveCredentials sensitive_credentials = 3;
   optional string extend_system_prompt = 4;

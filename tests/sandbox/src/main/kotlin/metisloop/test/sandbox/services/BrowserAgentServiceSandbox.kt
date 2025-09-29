@@ -3,7 +3,7 @@ package metisloop.test.sandbox.services
 import metisloop.services.browseragent.api.client.BrowserAgentService
 import metisloop.services.browseragent.api.client.getTypedResult
 import metisloop.shared.lib.model.ModelNames
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 import metisloop.test.shared.testSafely
 
 fun main() = testSafely { harness ->
@@ -19,7 +19,7 @@ fun main() = testSafely { harness ->
                     headlessMode = true,
                     recordSession = true,
                     maxRunSteps = 10,
-                    modelVendor = ModelVendor.MODEL_VENDOR_GROQ,
+                    modelProvider = ModelProvider.MODEL_PROVIDER_GROQ,
                     modelName = ModelNames.Groq.Chat.LLAMA_4_MAVERICK,
                 )
         )

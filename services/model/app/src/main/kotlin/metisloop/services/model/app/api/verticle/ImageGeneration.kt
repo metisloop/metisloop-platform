@@ -21,10 +21,10 @@ import metisloop.services.model.app.ModelServiceConst
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ModelVendor
+import metisloop.shared.proto.ModelProvider
 
 @Suppress("unused")
-class ImageGeneration(private val vendor: ModelVendor, private val client: OpenAIClient) :
+class ImageGeneration(private val provider: ModelProvider, private val client: OpenAIClient) :
     BaseVerticle() {
 
     companion object {
@@ -32,14 +32,14 @@ class ImageGeneration(private val vendor: ModelVendor, private val client: OpenA
     }
 
     override fun resolveAddresses(config: JsonObject) = buildList {
-        add(ModelServiceConst.VerticleAddress.getImageGenerationAddress(vendor))
+        add(ModelServiceConst.VerticleAddress.getImageGenerationAddress(provider))
     }
 
     @MessageHandler
     fun onSubmitImageGeneration(message: Message<SubmitGenerationRequest>) {
         val request = message.body()
         logInfo(
-            "Received image generation request for vendor: ${request.vendor}, model: ${request.model}"
+            "Received image generation request for provider: ${request.vendor}, model: ${request.model}"
         )
 
         require(request.hasImageRequest()) { "Image request is required for image generation" }
