@@ -45,7 +45,8 @@ jobs:
       - name: Create environment file for Metabase
         run: |
           echo "MB_DB_TYPE: \"postgres\"" >> metabase-env.yaml
-          echo "MB_DB_HOST: \"/cloudsql/${{ vars.GCP_PROJECT_ID }}:${{ vars.GCP_REGION }}:dev-db\"" >> metabase-env.yaml
+          echo "MB_DB_HOST: \"${{ vars.MB_DB_HOST }}\"" >> metabase-env.yaml
+          echo "MB_DB_PORT: \"5432" >> metabase-env.yaml
           echo "MB_DB_DBNAME: \"metabase\"" >> metabase-env.yaml
           echo "MB_DB_USER: \"metabase\"" >> metabase-env.yaml
           echo "JAVA_TIMEZONE: \"UTC\"" >> metabase-env.yaml
@@ -58,16 +59,17 @@ jobs:
             --max-instances 1 \
             --min-instances 0 \
             --platform managed \
+            --vpc-connector dev-vpc-connector \
             --add-cloudsql-instances ${{ vars.GCP_PROJECT_ID }}:${{ vars.GCP_REGION }}:dev-db \
             --service-account dev-cr@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com \
-            --ingress internal-and-cloud-load-balancing \
+            --ingress all \
             --allow-unauthenticated \
             --env-vars-file=metabase-env.yaml \
             --set-secrets=MB_DB_PASS=METABASE_DB_PASSWORD:latest \
             --port 3000 \
             --timeout=900 \
             --memory 2Gi \
-            --cpu 1
+            --cpu 2
 
       - name: Get service URL
         id: get_url
