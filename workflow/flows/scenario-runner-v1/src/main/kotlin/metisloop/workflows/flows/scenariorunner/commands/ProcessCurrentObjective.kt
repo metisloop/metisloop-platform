@@ -1,6 +1,7 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.services.browseragent.api.AgentEvent
+import metisloop.workflow.domain.NodeException
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
@@ -177,6 +178,6 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
     private fun handleRunFailed(event: AgentEvent.AgentRunFailed): List<ScenarioRunnerEvent> {
         logError("Agent run failed: ${event.status.errorMessage}")
         stopRun()
-        return emptyList() // TODO: add error event later
+        throw NodeException("Browser agent failed: ${event.status.errorMessage}")
     }
 }
