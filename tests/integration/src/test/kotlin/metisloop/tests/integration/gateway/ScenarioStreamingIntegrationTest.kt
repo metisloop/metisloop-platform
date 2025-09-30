@@ -80,7 +80,7 @@ class ScenarioStreamingIntegrationTest {
                         timeoutMinutes = 2,
                         expectedObjectiveCount = 2,
                     )
-                ),
+                )
             )
     }
 

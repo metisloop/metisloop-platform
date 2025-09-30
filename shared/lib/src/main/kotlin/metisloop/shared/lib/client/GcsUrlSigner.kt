@@ -2,7 +2,6 @@ package metisloop.shared.lib.client
 
 import com.google.cloud.storage.Storage
 import java.time.Duration
-import java.util.concurrent.TimeUnit
 import org.slf4j.LoggerFactory
 
 class GcsUrlSigner(
@@ -16,14 +15,15 @@ class GcsUrlSigner(
         if (!gcsUrl.startsWith("gs://")) {
             return gcsUrl
         }
-        return try {
-            val (bucket, blobName) = parseGcsUrl(gcsUrl)
-            val blob = storage.get(bucket, blobName) ?: return gcsUrl
-            blob.signUrl(expiration.toMillis(), TimeUnit.MILLISECONDS).toString()
-        } catch (e: Exception) {
-            logger.error("error signing url :$gcsUrl", e)
-            gcsUrl
-        }
+        return gcsUrl
+        //        return try {
+        //            val (bucket, blobName) = parseGcsUrl(gcsUrl)
+        //            val blob = storage.get(bucket, blobName) ?: return gcsUrl
+        //            blob.signUrl(expiration.toMillis(), TimeUnit.MILLISECONDS).toString()
+        //        } catch (e: Exception) {
+        //            logger.error("error signing url :$gcsUrl", e)
+        //            gcsUrl
+        //        }
     }
 
     private fun parseGcsUrl(gcsUrl: String): Pair<String, String> {
