@@ -119,8 +119,8 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
         this.objectiveCompleted = objectiveCompleted {
             objectiveId = event.objectiveId
             successful = event.successful
-            if (event.hasErrorMessage()) {
-                errorMessage = event.errorMessage
+            if (event.hasDetails()) {
+                details = event.details
             }
             completedAt = event.completedAt
         }
@@ -139,8 +139,8 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
             objectiveId = event.objectiveId
             stepNumber = event.stepNumber
             successful = event.successful
-            if (event.hasErrorMessage()) {
-                errorMessage = event.errorMessage
+            if (event.hasDetails()) {
+                details = event.details
             }
             if (event.hasUrlVisited()) {
                 urlVisited = event.urlVisited
@@ -168,8 +168,8 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
         this.scenarioRunCompleted = scenarioRunCompleted {
             runId = event.runId
             successful = event.successful
-            if (event.hasErrorMessage()) {
-                errorMessage = event.errorMessage
+            if (event.hasDetails()) {
+                details = event.details
             }
             completedAt = event.completedAt
         }

@@ -55,6 +55,7 @@ message ScenarioRunnerEvent {
     bool overall_passed = 4;
     int32 total_steps = 5;
     int32 passed_steps = 6;
+    optional string details = 7; // addition details about the task result
   }
 
   message ObjectiveStepStarted {

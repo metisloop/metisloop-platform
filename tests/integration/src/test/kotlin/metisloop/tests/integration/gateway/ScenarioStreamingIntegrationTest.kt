@@ -303,8 +303,8 @@ class ScenarioStreamingIntegrationTest {
                                         successfulSteps++
                                     } else {
                                         failedSteps++
-                                        if (stepEvent.hasErrorMessage()) {
-                                            assertTrue(stepEvent.errorMessage.isNotEmpty())
+                                        if (stepEvent.hasDetails()) {
+                                            assertTrue(stepEvent.details.isNotEmpty())
                                         }
                                     }
                                 }
@@ -315,8 +315,8 @@ class ScenarioStreamingIntegrationTest {
                                     assertNotNull(objEvent.objectiveId)
                                     assertTrue(objEvent.hasCompletedAt())
 
-                                    if (!objEvent.successful && objEvent.hasErrorMessage()) {
-                                        assertTrue(objEvent.errorMessage.isNotEmpty())
+                                    if (!objEvent.successful && objEvent.hasDetails()) {
+                                        assertTrue(objEvent.details.isNotEmpty())
                                     }
                                 }
 
@@ -327,10 +327,9 @@ class ScenarioStreamingIntegrationTest {
                                     assertTrue(completionEvent.hasCompletedAt())
 
                                     if (
-                                        !completionEvent.successful &&
-                                            completionEvent.hasErrorMessage()
+                                        !completionEvent.successful && completionEvent.hasDetails()
                                     ) {
-                                        assertTrue(completionEvent.errorMessage.isNotEmpty())
+                                        assertTrue(completionEvent.details.isNotEmpty())
                                     }
 
                                     break
@@ -824,16 +823,14 @@ class ScenarioStreamingIntegrationTest {
                                     "Scenario should fail when browser agent stream fails",
                                 )
 
-                                if (completionEvent.hasErrorMessage()) {
-                                    println("Actual error message: ${completionEvent.errorMessage}")
+                                if (completionEvent.hasDetails()) {
+                                    println("Actual error message: ${completionEvent.details}")
                                     assertTrue(
-                                        completionEvent.errorMessage.contains(
-                                            "Browser agent failed"
-                                        ) ||
-                                            completionEvent.errorMessage.contains("EventBus") ||
-                                            completionEvent.errorMessage.contains("identifier") ||
-                                            completionEvent.errorMessage.contains("Workflow error"),
-                                        "Error message should relate to browser agent or workflow error. Got: ${completionEvent.errorMessage}",
+                                        completionEvent.details.contains("Browser agent failed") ||
+                                            completionEvent.details.contains("EventBus") ||
+                                            completionEvent.details.contains("identifier") ||
+                                            completionEvent.details.contains("Workflow error"),
+                                        "Error message should relate to browser agent or workflow error. Got: ${completionEvent.details}",
                                     )
                                     errorEventReceived = true
                                 }
