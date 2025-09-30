@@ -85,6 +85,7 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
             logError("Error processing message ${msgClass.simpleName}", e)
             msg.replyAddress()?.let { msg.fail(500, e.message) }
         } finally {
+            sw.stop()
             logInfo("Message ${msgClass.simpleName} processed in ${sw.elapsed().toMillis()} ms")
         }
     }
