@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="WARN">
     <Appenders>
-        <!-- Console Appender Configuration -->
+        <!-- Console Appender for JSON logs -->
         <Console name="Console" target="SYSTEM_OUT">
-            <PatternLayout>
-                <pattern>%d{HH:mm:ss.SSS} [%t] %-5level %highlight{%msg}{FATAL=red blink, ERROR=red, WARN=yellow bold, INFO=green, DEBUG=cyan, TRACE=blue} %n</pattern>
-            </PatternLayout>
+            <JsonLayout
+                    compact="true"
+                    eventEol="true"
+                    properties="true"
+                    objectMessageAsJsonObject="true" />
         </Console>
     </Appenders>
 
