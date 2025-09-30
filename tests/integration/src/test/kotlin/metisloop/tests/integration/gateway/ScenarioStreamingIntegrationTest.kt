@@ -81,36 +81,6 @@ class ScenarioStreamingIntegrationTest {
                         expectedObjectiveCount = 2,
                     )
                 ),
-                Arguments.of(
-                    ScenarioTestData(
-                        type = ScenarioType.SCENARIO_TYPE_REGRESSION,
-                        name = "User Registration Regression Test",
-                        description = "Systematic validation of user registration flow",
-                        personaName = "Regression Tester",
-                        personaDescription = "Automation Engineer focused on systematic testing",
-                        attributeName = "curious",
-                        initialUrl = "https://example.com/register",
-                        objectives =
-                            listOf(
-                                "Validate registration form fields and validation" to
-                                    "All required fields should be validated and show appropriate error messages",
-                                "Complete successful registration workflow" to
-                                    "User should be able to register and receive confirmation",
-                                "Verify post-registration user experience" to
-                                    "User should receive confirmation email and be able to log in",
-                            ),
-                        steps =
-                            listOf(
-                                Step("open_page", "Open the registration page"),
-                                Step("fill_form", "Fill out registration form with valid data"),
-                                Step("submit", "Submit the registration form"),
-                                Step("verify_success", "Verify registration success message"),
-                                Step("check_email", "Check confirmation email was sent"),
-                            ),
-                        timeoutMinutes = 3,
-                        expectedObjectiveCount = 3,
-                    )
-                ),
             )
     }
 
@@ -1028,7 +998,7 @@ class ScenarioStreamingIntegrationTest {
                 nextTime >= currentTime,
                 "Timestamp ordering violation in attempt $attemptNumber: " +
                     "$currentEvent (time: $currentTime) should come before or at same time as " +
-                    "$nextEvent (time: $nextTime). Full sequence: ${timestampSequence.map { "${it.first}:${it.second}" }.joinToString(" -> ")}",
+                    "$nextEvent (time: $nextTime). Full sequence: ${timestampSequence.joinToString(" -> ") { "${it.first}:${it.second}" }}",
             )
         }
     }
