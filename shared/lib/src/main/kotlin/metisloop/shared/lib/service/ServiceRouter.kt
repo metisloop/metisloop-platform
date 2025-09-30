@@ -8,9 +8,12 @@ import io.vertx.kotlin.coroutines.coAwait
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.runBlocking
 import metisloop.shared.api.ResponseStatus
 import metisloop.shared.lib.ResponseStatusError
 import metisloop.shared.lib.SharedConst.AuthHeader
@@ -44,34 +47,63 @@ class ServiceRouter(vertx: Vertx) {
         headers: Map<String, String> = emptyMap(),
     ): Flow<RES> {
         return callbackFlow {
-            val streamAddress = createUUID()
-            logger.info("Creating stream consumer for $streamAddress")
+                val streamAddress = createUUID()
+                logger.info("Creating stream consumer for $streamAddress")
 
-            val consumer: MessageConsumer<RES> =
-                eventBus.consumer(streamAddress) { message -> trySend(message.body()) }
+                val consumer: MessageConsumer<RES> =
+                    eventBus.consumer(streamAddress) { message ->
+                        var retryCount = 0
+                        val maxRetries = 3
+                        var success = false
 
-            val deliveryOption =
-                DeliveryOptions().apply {
-                    addHeader(BusHeader.STREAM_REPLY_ADDRESS, streamAddress)
-                    headers.forEach { addHeader(it.key, it.value) }
-                }
-            eventBus.send(targetAddress, request, deliveryOption)
+                        while (!success && retryCount <= maxRetries) {
+                            val result = trySend(message.body())
+                            if (result.isSuccess) {
+                                success = true
+                            } else {
+                                retryCount++
+                                logger.warn(
+                                    "trySend failed for stream $streamAddress, attempt $retryCount/$maxRetries"
+                                )
+                                if (retryCount <= maxRetries) {
+                                    runBlocking { delay(10) } // Small delay before retry
+                                }
+                            }
+                        }
 
-            awaitClose {
-                logger.info("Unregistering consumer for $streamAddress")
-                consumer.unregister().onComplete { ar ->
-                    if (ar.succeeded()) {
-                        eventBus.publish(
-                            targetAddress,
-                            unsubscribeStream { this.streamAddress = streamAddress },
-                        )
-                        logger.info("Unregistered consumer for $streamAddress")
-                    } else {
-                        logger.warn("Failed to unregister consumer for $streamAddress", ar.cause())
+                        if (!success) {
+                            logger.error(
+                                "Failed to send message to stream $streamAddress after $maxRetries retries"
+                            )
+                        }
+                    }
+
+                val deliveryOption =
+                    DeliveryOptions().apply {
+                        addHeader(BusHeader.STREAM_REPLY_ADDRESS, streamAddress)
+                        headers.forEach { addHeader(it.key, it.value) }
+                    }
+                eventBus.send(targetAddress, request, deliveryOption)
+
+                awaitClose {
+                    logger.info("Unregistering consumer for $streamAddress")
+                    consumer.unregister().onComplete { ar ->
+                        if (ar.succeeded()) {
+                            eventBus.publish(
+                                targetAddress,
+                                unsubscribeStream { this.streamAddress = streamAddress },
+                            )
+                            logger.info("Unregistered consumer for $streamAddress")
+                        } else {
+                            logger.warn(
+                                "Failed to unregister consumer for $streamAddress",
+                                ar.cause(),
+                            )
+                        }
                     }
                 }
             }
-        }
+            .buffer(capacity = 1000)
     }
 
     suspend inline fun <REQ, reified RES> request(
