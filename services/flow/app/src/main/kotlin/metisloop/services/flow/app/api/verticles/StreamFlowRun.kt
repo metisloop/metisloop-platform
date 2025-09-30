@@ -58,7 +58,7 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
         val storedEvents = flowRunEventsDao.findByRunIdWithEvents(runId)
         logInfo("Found ${storedEvents.size} events for run $runId")
 
-        val session = SessionState(streamAddress, 0, isReplay = true)
+        val session = SessionState(streamAddress, 0)
         storedEvents.forEach { record ->
             record.event?.let { bytes ->
                 val controllerEvent = ControllerEvent.parseFrom(bytes)
@@ -116,15 +116,12 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
 
     private fun sendEvent(session: SessionState, controllerEvent: ControllerEvent): Int {
         val seq = controllerEvent.sequenceNumber
-
-        // Only filter duplicates for live streaming, not for replay
-        if (!session.isReplay && seq <= session.lastSentSequenceNumber) {
+        if (seq <= session.lastSentSequenceNumber) {
             logWarn(
                 "Skipping duplicate/out-of-order event seq=$seq (last sent=${session.lastSentSequenceNumber})"
             )
             return session.lastSentSequenceNumber
         }
-
         val flowEvent = asFlowRunEvent(controllerEvent)
         send(session.streamAddress, flowEvent)
         session.lastSentSequenceNumber = seq
@@ -145,8 +142,4 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
     }
 }
 
-data class SessionState(
-    val streamAddress: String,
-    var lastSentSequenceNumber: Int = 0,
-    val isReplay: Boolean = false,
-)
+data class SessionState(val streamAddress: String, var lastSentSequenceNumber: Int = 0)
