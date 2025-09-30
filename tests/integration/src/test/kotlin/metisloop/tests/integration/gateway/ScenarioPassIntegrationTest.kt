@@ -28,13 +28,11 @@ import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.servers.Step
 import metisloop.test.shared.servers.StepsResponse
 import metisloop.test.shared.testSafely
-import org.junit.jupiter.api.Disabled
-import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 
-class ScenarioStreamingIntegrationTest {
+class ScenarioPassIntegrationTest {
 
     data class ScenarioTestData(
         val type: ScenarioType,
@@ -237,7 +235,6 @@ class ScenarioStreamingIntegrationTest {
             var stepsExecuted = 0
             var successfulSteps = 0
             var failedSteps = 0
-            var stepNumber = 0
 
             runBlocking {
                 withTimeout(testData.timeoutMinutes.minutes) {
@@ -263,7 +260,6 @@ class ScenarioStreamingIntegrationTest {
                                 }
 
                                 ScenarioRunEvent.EventCase.OBJECTIVE_STARTED -> {
-                                    stepNumber = 0 // reset steps
                                     objectivesStarted++
                                     val objEvent = event.objectiveStarted
                                     assertNotNull(objEvent.objectiveId)
@@ -442,6 +438,44 @@ class ScenarioStreamingIntegrationTest {
             )
             assertTrue(stepExecutedCount >= 0, "Should have some steps executed")
 
+            // Test re-streaming the completed run to verify event ordering consistency
+            repeat(3) { attempt ->
+                println("Re-streaming attempt ${attempt + 1}/3")
+
+                val reStreamedEvents = mutableListOf<ScenarioRunEvent>()
+
+                runBlocking {
+                    withTimeout(30000) { // 30 second timeout for replay
+                        withContext(Dispatchers.IO) {
+                            val eventIterator =
+                                gatewayClient.streamScenarioRun(
+                                    streamScenarioRunRequest { this.runId = runId }
+                                )
+
+                            for (event in eventIterator) {
+                                reStreamedEvents.add(event)
+
+                                if (
+                                    event.eventCase ==
+                                        ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED
+                                ) {
+                                    break
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Verify events were returned
+                assertTrue(
+                    reStreamedEvents.isNotEmpty(),
+                    "Re-streaming attempt ${attempt + 1} should return events",
+                )
+
+                // Verify event ordering for this attempt
+                verifyEventOrdering(reStreamedEvents, attempt + 1)
+            }
+
             // Test GetScenario error cases
             // Test 1: Non-existent scenario ID should return NOT_FOUND
             val notFoundResponse =
@@ -486,380 +520,6 @@ class ScenarioStreamingIntegrationTest {
 
             println("Successfully completed test for scenario type: ${testData.type}")
         }
-
-    @Test
-    fun `should detect out of order events when re-streaming completed run - exploratory only`() =
-        testSafely { testHarness ->
-            // Use only the exploratory test data to verify our fix works
-            val testData =
-                ScenarioTestData(
-                    type = ScenarioType.SCENARIO_TYPE_EXPLORATORY,
-                    name = "Exploratory Login Test",
-                    description = "Explore login functionality with different approaches",
-                    personaName = "Exploratory Tester",
-                    personaDescription = "QA Engineer experienced in exploratory testing",
-                    attributeName = "tech_savvy",
-                    initialUrl = "https://example.com/login",
-                    objectives =
-                        listOf(
-                            "Explore login page interactions" to
-                                "User should be able to interact with all login elements",
-                            "Test login with different credential combinations" to
-                                "System should handle various input scenarios appropriately",
-                        ),
-                    steps =
-                        listOf(
-                            Step("navigate", "Navigate to login page"),
-                            Step("enter_credentials", "Enter username and password"),
-                            Step("click_login", "Click login button"),
-                            Step("verify_dashboard", "Verify dashboard is displayed"),
-                        ),
-                    timeoutMinutes = 2,
-                    expectedObjectiveCount = 2,
-                )
-            println("Testing re-streaming order for scenario type: ${testData.type}")
-
-            // Setup: Start all required services
-            val dbCredentials = testHarness.startDatabase()
-
-            testHarness.startFlowService(
-                metisloop.test.shared.FLOW_SERVICE_PORT,
-                createDbConfigStore(dbCredentials),
-            )
-
-            testHarness.startPersonaService(
-                metisloop.test.shared.PERSONA_SERVICE_PORT,
-                createDbConfigStore(dbCredentials),
-            )
-
-            testHarness.startScenarioService(
-                metisloop.test.shared.SCENARIO_SERVICE_PORT,
-                createDbConfigStore(dbCredentials),
-            )
-
-            // Setup mock model service with scenario-specific steps
-            testHarness.startMockModelService(
-                chatGenerator = {
-                    chatResponse {
-                        val response = StepsResponse(testData.steps)
-                        this.jsonResponse = response.toJsonStruct()
-                    }
-                }
-            )
-
-            testHarness.startMockBrowserAgentService()
-
-            testHarness.startMetisGateway()
-
-            val gatewayClient =
-                testHarness
-                    .createMetisGatewayClient()
-                    .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
-
-            // Create a persona for the scenario
-            val orgId = "orgId"
-            val personaResponse =
-                gatewayClient.createPersona(
-                    createPersonaRequest {
-                        this.orgId = orgId
-                        this.name = testData.personaName
-                        this.description = testData.personaDescription
-                        this.attributes.add(
-                            attribute {
-                                this.attribute = testData.attributeName
-                                this.weight = 80
-                            }
-                        )
-                    }
-                )
-
-            personaResponse.status.requireSuccess("Create Persona failed")
-            val personaId = personaResponse.persona.id
-
-            // Create scenario with type-specific configuration
-            val createResponse =
-                gatewayClient.createScenario(
-                    createScenarioRequest {
-                        this.orgId = orgId
-                        this.name = testData.name
-                        this.description = testData.description
-                        this.initialUrl = testData.initialUrl
-                        this.scenarioType = testData.type
-                        testData.objectives.forEach { (goal, expectation) ->
-                            this.objectives.add(
-                                metisloop.gateways.metis.api.CreateScenarioRequest.Objective
-                                    .newBuilder()
-                                    .setGoal(goal)
-                                    .setAssertion(expectation)
-                                    .build()
-                            )
-                        }
-                    }
-                )
-
-            createResponse.status.requireSuccess("Create Scenario failed")
-            val scenarioId = createResponse.id
-
-            // Run the scenario and wait for completion
-            val runResponse =
-                gatewayClient.runScenario(
-                    runScenarioRequest {
-                        this.scenarioId = scenarioId
-                        this.personaId = personaId
-                    }
-                )
-            runResponse.status.requireSuccess("Run Scenario failed")
-            val runId = runResponse.id
-
-            // First: Stream scenario run events live to completion
-            val liveEvents = mutableListOf<ScenarioRunEvent>()
-            var scenarioPassed = false
-
-            runBlocking {
-                withTimeout(testData.timeoutMinutes.minutes) {
-                    withContext(Dispatchers.IO) {
-                        val eventIterator =
-                            gatewayClient.streamScenarioRun(
-                                streamScenarioRunRequest { this.runId = runId }
-                            )
-
-                        for (event in eventIterator) {
-                            liveEvents.add(event)
-
-                            if (
-                                event.eventCase == ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED
-                            ) {
-                                scenarioPassed = true
-                                break
-                            }
-                        }
-                    }
-                }
-            }
-
-            assertTrue(scenarioPassed, "Scenario should complete before re-streaming tests")
-            assertTrue(liveEvents.isNotEmpty(), "Should have collected live events")
-
-            // Now test re-streaming the completed run 3 times
-            repeat(3) { attempt ->
-                println("Re-streaming attempt ${attempt + 1}/3")
-
-                val reStreamedEvents = mutableListOf<ScenarioRunEvent>()
-
-                runBlocking {
-                    withTimeout(30000) { // 30 second timeout for replay
-                        withContext(Dispatchers.IO) {
-                            val eventIterator =
-                                gatewayClient.streamScenarioRun(
-                                    streamScenarioRunRequest { this.runId = runId }
-                                )
-
-                            for (event in eventIterator) {
-                                reStreamedEvents.add(event)
-
-                                if (
-                                    event.eventCase ==
-                                        ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED
-                                ) {
-                                    break
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Verify events were returned
-                assertTrue(
-                    reStreamedEvents.isNotEmpty(),
-                    "Re-streaming attempt ${attempt + 1} should return events",
-                )
-
-                // Verify event ordering for this attempt
-                verifyEventOrdering(reStreamedEvents, attempt + 1)
-            }
-
-            println(
-                "Successfully completed re-streaming order test for scenario type: ${testData.type}"
-            )
-        }
-
-    @ParameterizedTest
-    @MethodSource("scenarioTestData")
-    @Disabled
-    fun `should handle browser agent stream failure without infinite loop`(
-        testData: ScenarioTestData
-    ) = testSafely { testHarness ->
-        println("Testing browser agent stream failure for scenario type: ${testData.type}")
-
-        // Setup: Start all required services
-        val dbCredentials = testHarness.startDatabase()
-
-        testHarness.startFlowService(
-            metisloop.test.shared.FLOW_SERVICE_PORT,
-            createDbConfigStore(dbCredentials),
-        )
-
-        testHarness.startPersonaService(
-            metisloop.test.shared.PERSONA_SERVICE_PORT,
-            createDbConfigStore(dbCredentials),
-        )
-
-        testHarness.startScenarioService(
-            metisloop.test.shared.SCENARIO_SERVICE_PORT,
-            createDbConfigStore(dbCredentials),
-        )
-
-        // Setup mock model service with scenario-specific steps
-        testHarness.startMockModelService(
-            chatGenerator = {
-                chatResponse {
-                    val response = StepsResponse(testData.steps)
-                    this.jsonResponse = response.toJsonStruct()
-                }
-            }
-        )
-
-        // Start mock browser agent service with failing stream behavior
-        testHarness.startMockBrowserAgentServiceWithFailingStream()
-
-        testHarness.startMetisGateway()
-
-        val gatewayClient =
-            testHarness
-                .createMetisGatewayClient()
-                .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
-
-        // Create a persona for the scenario
-        val orgId = "orgId"
-        val personaResponse =
-            gatewayClient.createPersona(
-                createPersonaRequest {
-                    this.orgId = orgId
-                    this.name = testData.personaName
-                    this.description = testData.personaDescription
-                    this.attributes.add(
-                        attribute {
-                            this.attribute = testData.attributeName
-                            this.weight = 80
-                        }
-                    )
-                }
-            )
-
-        personaResponse.status.requireSuccess("Create Persona failed")
-        val personaId = personaResponse.persona.id
-
-        // Create scenario
-        val createResponse =
-            gatewayClient.createScenario(
-                createScenarioRequest {
-                    this.orgId = orgId
-                    this.name = testData.name
-                    this.description = testData.description
-                    this.initialUrl = testData.initialUrl
-                    this.scenarioType = testData.type
-                    testData.objectives.forEach { (goal, expectation) ->
-                        this.objectives.add(
-                            metisloop.gateways.metis.api.CreateScenarioRequest.Objective
-                                .newBuilder()
-                                .setGoal(goal)
-                                .setAssertion(expectation)
-                                .build()
-                        )
-                    }
-                }
-            )
-
-        createResponse.status.requireSuccess("Create Scenario failed")
-        val scenarioId = createResponse.id
-
-        // Run the scenario
-        val runResponse =
-            gatewayClient.runScenario(
-                runScenarioRequest {
-                    this.scenarioId = scenarioId
-                    this.personaId = personaId
-                }
-            )
-        runResponse.status.requireSuccess("Run Scenario failed")
-        val runId = runResponse.id
-
-        // Stream scenario run events with shorter timeout to catch infinite loops
-        val collectedEvents = mutableListOf<ScenarioRunEvent>()
-        var scenarioStarted = false
-        var scenarioPassed = false
-        var errorEventReceived = false
-
-        runBlocking {
-            // Use a much shorter timeout (30 seconds) to detect infinite loops quickly
-            withTimeout(30000) {
-                withContext(Dispatchers.IO) {
-                    val eventIterator =
-                        gatewayClient.streamScenarioRun(
-                            streamScenarioRunRequest { this.runId = runId }
-                        )
-
-                    for (event in eventIterator) {
-                        collectedEvents.add(event)
-
-                        when (event.eventCase) {
-                            ScenarioRunEvent.EventCase.SCENARIO_RUN_STARTED -> {
-                                scenarioStarted = true
-                                assertEquals(runId, event.scenarioRunStarted.runId)
-                                assertEquals(scenarioId, event.scenarioRunStarted.scenarioId)
-                                assertTrue(event.scenarioRunStarted.hasStartedAt())
-                            }
-
-                            ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
-                                scenarioPassed = true
-                                val completionEvent = event.scenarioRunCompleted
-                                assertEquals(runId, completionEvent.runId)
-                                assertTrue(completionEvent.hasCompletedAt())
-
-                                // The scenario should complete with failure due to browser agent
-                                // error
-                                assertTrue(
-                                    !completionEvent.successful,
-                                    "Scenario should fail when browser agent stream fails",
-                                )
-
-                                if (completionEvent.hasDetails()) {
-                                    println("Actual error message: ${completionEvent.details}")
-                                    assertTrue(
-                                        completionEvent.details.contains("Browser agent failed") ||
-                                            completionEvent.details.contains("EventBus") ||
-                                            completionEvent.details.contains("identifier") ||
-                                            completionEvent.details.contains("Workflow error"),
-                                        "Error message should relate to browser agent or workflow error. Got: ${completionEvent.details}",
-                                    )
-                                    errorEventReceived = true
-                                }
-
-                                break
-                            }
-
-                            else -> {
-                                // Track other events but don't fail on them
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Verify the scenario handled the failure gracefully
-        assertTrue(scenarioStarted, "Scenario should have started")
-        assertTrue(scenarioPassed, "Scenario should have completed (not hung indefinitely)")
-        assertTrue(collectedEvents.isNotEmpty(), "Should have collected some events")
-
-        // Verify that we didn't get stuck in an infinite loop
-        // If we reach this point, the test passed the 30-second timeout
-        println(
-            "Successfully completed browser agent failure test for scenario type: ${testData.type}"
-        )
-        println("Total events collected: ${collectedEvents.size}")
-        println("Error event received: $errorEventReceived")
-    }
 
     private fun verifyEventOrdering(events: List<ScenarioRunEvent>, attemptNumber: Int) {
         assertTrue(events.isNotEmpty(), "Event list should not be empty for attempt $attemptNumber")
