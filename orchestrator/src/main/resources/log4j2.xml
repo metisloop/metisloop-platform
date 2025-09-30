@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <!-- Console Appender for JSON logs -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <JsonLayout
+                    compact="true"
+                    eventEol="true"
+                    properties="true"
+                    objectMessageAsJsonObject="true" />
+        </Console>
+    </Appenders>
+
+    <Loggers>
+        <Logger name="com.zaxxer.hikari.pool.HikariPool" level="INFO" additivity="false">
+            <AppenderRef ref="Console" />
+        </Logger>
+        <Logger name="com.zaxxer.hikari.HikariConfig" level="INFO" additivity="false">
+            <AppenderRef ref="Console" />
+        </Logger>
+        <!-- Root Logger -->
+        <Root level="INFO">
+            <AppenderRef ref="Console" />
+        </Root>
+    </Loggers>
+</Configuration>
