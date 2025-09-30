@@ -35,6 +35,7 @@ import metisloop.shared.lib.app.createFileConfigStore
 import metisloop.shared.lib.app.createJsonConfigStore
 import metisloop.shared.tools.server.DbServer
 import metisloop.test.shared.servers.ChatGenerator
+import metisloop.test.shared.servers.FailingStreamGenerator
 import metisloop.test.shared.servers.MockBrowserAgentServer
 import metisloop.test.shared.servers.MockModelServer
 import metisloop.test.shared.servers.RunResultGenerator
@@ -75,11 +76,19 @@ class TestHarness : Closeable {
 
     fun startMockBrowserAgentService(
         port: Int = BROWSER_AGENT_SERVICE_PORT,
-        runResultGenerator: RunResultGenerator = { agentRunCompleted { this.taskCompleted = true } },
+        runResultGenerator: RunResultGenerator = {
+            agentRunCompleted { this.taskCompleted = true }
+        },
+        failingStreamBehavior: FailingStreamGenerator? = null,
     ) =
-        MockBrowserAgentServer(port, runResultGenerator)
+        MockBrowserAgentServer(port, runResultGenerator, failingStreamBehavior)
             .also { startedApps.add(it) }
             .apply { start() }
+
+    fun startMockBrowserAgentServiceWithFailingStream(
+        port: Int = BROWSER_AGENT_SERVICE_PORT,
+        runResultGenerator: RunResultGenerator = { agentRunCompleted { this.taskCompleted = true } },
+    ) = startMockBrowserAgentService(port, runResultGenerator, { /* simulate failure */ })
 
     fun startModelService(
         port: Int = MODEL_SERVICE_PORT,

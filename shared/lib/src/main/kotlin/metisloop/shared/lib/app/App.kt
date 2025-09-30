@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.SharedConst.Env
 import metisloop.shared.lib.ext.get
-import metisloop.shared.lib.verticle.SlackVerticle
+import metisloop.shared.lib.verticle.SlackPublisher
 import metisloop.shared.lib.verticle.SystemMonitor
 import okhttp3.OkHttpClient
 import org.slf4j.Logger
@@ -54,7 +54,7 @@ abstract class App(val vertxOptions: VertxOptions) : AutoCloseable {
             val alerts = config.getString(Env.SLACK_WEBHOOK_ALERTS)
             logger.info("Slack notifications enabled")
             val okHttpClient = OkHttpClient.Builder().retryOnConnectionFailure(true).build()
-            builder.addWorker { SlackVerticle(okHttpClient, notifications, alerts) }
+            builder.addWorker { SlackPublisher(okHttpClient, notifications, alerts) }
         }
         builder.addWorker { SystemMonitor() }
 

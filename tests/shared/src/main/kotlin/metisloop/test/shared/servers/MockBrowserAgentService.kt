@@ -7,16 +7,23 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import metisloop.services.browseragent.api.*
+import metisloop.services.browseragent.api.AgentEventKt.agentRunFailed
 import metisloop.services.browseragent.api.AgentEventKt.agentRunStepCompleted
 import metisloop.services.browseragent.api.AgentEventKt.agentRunStepStarted
 import metisloop.services.browseragent.api.agentEvent
+import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.ext.successStatus
 import org.slf4j.LoggerFactory
 
 typealias RunResultGenerator = () -> AgentEvent.AgentRunCompleted
 
-class MockBrowserAgentServer(private val port: Int, private val response: RunResultGenerator) :
-    AutoCloseable {
+typealias FailingStreamGenerator = () -> Unit
+
+class MockBrowserAgentServer(
+    private val port: Int,
+    private val response: RunResultGenerator,
+    private val failingStreamBehavior: FailingStreamGenerator? = null,
+) : AutoCloseable {
 
     private val logger = LoggerFactory.getLogger(MockBrowserAgentServer::class.java)
 
@@ -25,7 +32,7 @@ class MockBrowserAgentServer(private val port: Int, private val response: RunRes
     fun start() {
         server =
             ServerBuilder.forPort(port)
-                .addService(MockBrowserAgentService(response))
+                .addService(MockBrowserAgentService(response, failingStreamBehavior))
                 .build()
                 .start()
         logger.info("Mock Browser Agent gRPC server started on port $port")
@@ -37,8 +44,10 @@ class MockBrowserAgentServer(private val port: Int, private val response: RunRes
     }
 }
 
-private class MockBrowserAgentService(private val result: RunResultGenerator) :
-    AgentServiceGrpcKt.AgentServiceCoroutineImplBase() {
+private class MockBrowserAgentService(
+    private val result: RunResultGenerator,
+    private val failingStreamBehavior: FailingStreamGenerator? = null,
+) : AgentServiceGrpcKt.AgentServiceCoroutineImplBase() {
 
     private val logger = LoggerFactory.getLogger(MockBrowserAgentService::class.java)
 
@@ -56,7 +65,25 @@ private class MockBrowserAgentService(private val result: RunResultGenerator) :
         logger.info("Received stream run agent request for session: ${request.sessionId}")
         logger.info("Prompt: ${request.runPrompt}")
 
-        // Emit first step started event
+        // Check if failing behavior is enabled
+        if (failingStreamBehavior != null) {
+            logger.info("Simulating stream run agent failure")
+
+            // Emit the exact production error
+            emit(
+                agentEvent {
+                    this.runFailed = agentRunFailed {
+                        this.status =
+                            internalErrorStatus(
+                                "EventBus name must be a unique identifier string, got: Agent_0-8d08bf9dd944"
+                            )
+                    }
+                }
+            )
+            return@flow
+        }
+
+        // Normal behavior - emit first step started event
         emit(agentEvent { this.runStepStarted = agentRunStepStarted {} })
 
         kotlinx.coroutines.delay(100) // Small delay to simulate realistic timing
