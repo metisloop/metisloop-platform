@@ -13,4 +13,8 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     fun startNextObjective() = StartNextObjective(nodeContext)
 
     fun processCurrentObjective() = ProcessCurrentObjective(nodeContext)
+
+    fun passScenario() = PassScenario(nodeContext)
+
+    fun failScenario() = FailScenario(nodeContext)
 }

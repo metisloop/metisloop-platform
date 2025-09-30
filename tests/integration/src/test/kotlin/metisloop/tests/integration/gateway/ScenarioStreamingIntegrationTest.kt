@@ -230,7 +230,7 @@ class ScenarioStreamingIntegrationTest {
             // Stream scenario run events with type-specific tracking
             val collectedEvents = mutableListOf<ScenarioRunEvent>()
             var scenarioStarted = false
-            var scenarioCompleted = false
+            var scenarioPassed = false
             var objectivesStarted = 0
             var objectivesCompleted = 0
             var stepsStarted = 0
@@ -321,7 +321,7 @@ class ScenarioStreamingIntegrationTest {
                                 }
 
                                 ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
-                                    scenarioCompleted = true
+                                    scenarioPassed = true
                                     val completionEvent = event.scenarioRunCompleted
                                     assertEquals(runId, completionEvent.runId)
                                     assertTrue(completionEvent.hasCompletedAt())
@@ -383,7 +383,7 @@ class ScenarioStreamingIntegrationTest {
 
             // Verify the expected event flow occurred
             assertTrue(scenarioStarted, "${testData.type} scenario should have started")
-            assertTrue(scenarioCompleted, "${testData.type} scenario should have completed")
+            assertTrue(scenarioPassed, "${testData.type} scenario should have completed")
             assertEquals(
                 testData.expectedObjectiveCount,
                 objectivesStarted,
@@ -613,7 +613,7 @@ class ScenarioStreamingIntegrationTest {
 
             // First: Stream scenario run events live to completion
             val liveEvents = mutableListOf<ScenarioRunEvent>()
-            var scenarioCompleted = false
+            var scenarioPassed = false
 
             runBlocking {
                 withTimeout(testData.timeoutMinutes.minutes) {
@@ -629,7 +629,7 @@ class ScenarioStreamingIntegrationTest {
                             if (
                                 event.eventCase == ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED
                             ) {
-                                scenarioCompleted = true
+                                scenarioPassed = true
                                 break
                             }
                         }
@@ -637,7 +637,7 @@ class ScenarioStreamingIntegrationTest {
                 }
             }
 
-            assertTrue(scenarioCompleted, "Scenario should complete before re-streaming tests")
+            assertTrue(scenarioPassed, "Scenario should complete before re-streaming tests")
             assertTrue(liveEvents.isNotEmpty(), "Should have collected live events")
 
             // Now test re-streaming the completed run 3 times
@@ -787,7 +787,7 @@ class ScenarioStreamingIntegrationTest {
         // Stream scenario run events with shorter timeout to catch infinite loops
         val collectedEvents = mutableListOf<ScenarioRunEvent>()
         var scenarioStarted = false
-        var scenarioCompleted = false
+        var scenarioPassed = false
         var errorEventReceived = false
 
         runBlocking {
@@ -811,7 +811,7 @@ class ScenarioStreamingIntegrationTest {
                             }
 
                             ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
-                                scenarioCompleted = true
+                                scenarioPassed = true
                                 val completionEvent = event.scenarioRunCompleted
                                 assertEquals(runId, completionEvent.runId)
                                 assertTrue(completionEvent.hasCompletedAt())
@@ -849,7 +849,7 @@ class ScenarioStreamingIntegrationTest {
 
         // Verify the scenario handled the failure gracefully
         assertTrue(scenarioStarted, "Scenario should have started")
-        assertTrue(scenarioCompleted, "Scenario should have completed (not hung indefinitely)")
+        assertTrue(scenarioPassed, "Scenario should have completed (not hung indefinitely)")
         assertTrue(collectedEvents.isNotEmpty(), "Should have collected some events")
 
         // Verify that we didn't get stuck in an infinite loop

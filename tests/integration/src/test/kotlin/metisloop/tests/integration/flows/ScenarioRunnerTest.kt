@@ -52,7 +52,7 @@ class ScenarioRunnerTest {
             flowObserver.observe(),
         )
 
-        flowObserver.awaitEvent(15.seconds) { it.hasScenarioCompleted() }
+        flowObserver.awaitEvent(15.seconds) { it.hasScenarioPassed() }
 
         val flowEvents = flowObserver.flowEvents()
 
@@ -62,7 +62,7 @@ class ScenarioRunnerTest {
         // 3-N. StepStarted/StepCompleted pairs from agent progress events
         // N+1. ObjectiveCompleted
         // Repeat for second objective...
-        // Final: ScenarioCompleted
+        // Final: ScenarioPassed
 
         // Note: Event count will vary based on agent progress events
         assertTrue("Should have at least base events") { flowEvents.size >= 6 }
@@ -103,7 +103,7 @@ class ScenarioRunnerTest {
         }
 
         // Final events
-        assertTrue { flowEvents[eventIndex++].hasScenarioCompleted() }
+        assertTrue { flowEvents[eventIndex++].hasScenarioPassed() }
 
         // Should have consumed all events
         assertEquals(flowEvents.size, eventIndex)

@@ -28,13 +28,19 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
     override fun build() =
         buildFlow()
             .start(nodeId = START_SCENARIO_RUNNER) { commands.startScenarioRunner() }
-            .whileTrue({ it.hasMoreObjectivesToProcess() }) { objLoop ->
+            .whileTrue({ it.hasMoreObjectivesToProcess() && !it.hasFailedObjective() }) { objLoop ->
                 objLoop.step(nodeId = START_NEXT_OBJECTIVE) { commands.startNextObjective() }
                 objLoop.whileTrue({ it.isCurrentObjectiveRunning() }) { processLoop ->
                     processLoop.step(nodeId = PROCESS_CURRENT_OBJECTIVE) {
                         commands.processCurrentObjective()
                     }
                 }
+            }
+            .route({ !it.hasMoreObjectivesToProcess() && it.allObjectivesPassed() }) { route ->
+                route.step("pass-scenario") { commands.passScenario() }
+            }
+            .route({ it.anyObjectiveFailed() }) { route ->
+                route.step("fail-scenario") { commands.failScenario() }
             }
             .onError(nodeId = HANDLE_ERROR) { commands.handleScenarioError() }
             .finish(nodeId = FINISH_SCENARIO_RUNNER) { commands.finishScenarioRunner() }
@@ -58,4 +64,21 @@ internal fun ScenarioRunnerAggregate.getCurrentObjective():
     val currentIndex = progressState.currentObjectiveIndex
     val objectives = inputs.objectivesList
     return if (currentIndex < objectives.size) objectives[currentIndex] else null
+}
+
+internal fun ScenarioRunnerAggregate.allObjectivesPassed(): Boolean {
+    // Check if we've processed all objectives and all of them passed
+    val totalObjectives = inputs.objectivesCount
+    val currentIndex = progressState.currentObjectiveIndex
+
+    // Only return true if we've completed all objectives and the last one passed
+    return currentIndex >= totalObjectives && hasLastObjectiveResult() && lastObjectiveResult.passed
+}
+
+internal fun ScenarioRunnerAggregate.anyObjectiveFailed(): Boolean {
+    return hasLastObjectiveResult() && !lastObjectiveResult.passed
+}
+
+internal fun ScenarioRunnerAggregate.hasFailedObjective(): Boolean {
+    return anyObjectiveFailed()
 }
