@@ -3,6 +3,7 @@ package metisloop.shared.lib.client
 import com.google.cloud.storage.Storage
 import com.google.common.base.Stopwatch
 import java.time.Duration
+import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
 import org.slf4j.LoggerFactory
 
@@ -12,16 +13,39 @@ class GcsUrlSigner(
 ) {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
+    private val urlCache = WeakHashMap<String, CacheEntry>()
+
+    private data class CacheEntry(val signedUrl: String, val expiresAt: Long) {
+        fun isExpired(): Boolean = System.currentTimeMillis() > expiresAt
+    }
 
     fun maybeSignUrl(gcsUrl: String, expiration: Duration = defaultExpiration): String {
         if (!gcsUrl.startsWith("gs://")) {
             return gcsUrl
         }
+
+        // Check cache first
+        urlCache[gcsUrl]?.let { cacheEntry ->
+            if (!cacheEntry.isExpired()) {
+                logger.debug("Returning cached signed URL for $gcsUrl")
+                return cacheEntry.signedUrl
+            } else {
+                // Remove expired entry
+                urlCache.remove(gcsUrl)
+            }
+        }
+
         val sw = Stopwatch.createStarted()
         return try {
             val (bucket, blobName) = parseGcsUrl(gcsUrl)
             val blob = storage.get(bucket, blobName) ?: return gcsUrl
-            blob.signUrl(expiration.toMillis(), TimeUnit.MILLISECONDS).toString()
+            val signedUrl = blob.signUrl(expiration.toMillis(), TimeUnit.MILLISECONDS).toString()
+
+            // Cache the signed URL for half the expiration time
+            val cacheExpirationTime = System.currentTimeMillis() + (expiration.toMillis() / 2)
+            urlCache[gcsUrl] = CacheEntry(signedUrl, cacheExpirationTime)
+
+            signedUrl
         } catch (e: Exception) {
             logger.error("error signing url :$gcsUrl", e)
             gcsUrl
