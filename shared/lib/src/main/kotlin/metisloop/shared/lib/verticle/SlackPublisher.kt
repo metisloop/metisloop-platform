@@ -16,7 +16,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.slf4j.LoggerFactory
 
 @Suppress("unused")
-class SlackVerticle(
+class SlackPublisher(
     private val httpClient: OkHttpClient,
     private val notificationsWebHook: String,
     private val alertsWebHook: String,
@@ -52,7 +52,7 @@ class SlackVerticle(
             if (response.isSuccessful) {
                 logInfo("Message sent successfully")
             } else {
-                logError("Failed to send message: ${response.code} ${response.message}")
+                logWarn("Failed to send message: ${response.code} ${response.message}")
             }
         }
     }
