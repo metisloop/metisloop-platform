@@ -62,7 +62,6 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
         storedEvents.forEach { record ->
             record.event?.let { bytes ->
                 val controllerEvent = ControllerEvent.parseFrom(bytes)
-                logInfo("Replaying stored event seq=${controllerEvent.sequenceNumber}")
                 sendEvent(session, controllerEvent)
             }
         }
