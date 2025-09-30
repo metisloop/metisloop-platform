@@ -111,8 +111,8 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                     asScenarioEvent(flowEvent.stepCompleted, metadata)
                 }
 
-                EventCase.SCENARIO_COMPLETED -> {
-                    asScenarioEvent(scenarioRun, flowEvent.scenarioCompleted, metadata)
+                EventCase.SCENARIO_PASSED -> {
+                    asScenarioEvent(scenarioRun, flowEvent.scenarioPassed, metadata)
                 }
 
                 EventCase.SCENARIO_FAILED -> {
@@ -161,7 +161,10 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
         objectiveCompleted =
             ScenarioRunEventKt.objectiveCompleted {
                 objectiveId = event.objectiveId
-                successful = true
+                successful = event.overallPassed
+                if (event.hasDetails()) {
+                    details = event.details
+                }
                 completedAt = metadata.createdAt
             }
     }
@@ -211,7 +214,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
 
     fun asScenarioEvent(
         scenarioRun: ScenarioRunsRecord,
-        event: ScenarioRunnerEvent.ScenarioCompleted,
+        event: ScenarioRunnerEvent.ScenarioPassed,
         metadata: FlowRunEvent.Metadata,
     ) = scenarioRunEvent {
         scenarioRunCompleted =
@@ -231,7 +234,7 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
             ScenarioRunEventKt.scenarioRunCompleted {
                 runId = scenarioRun.scenarioRunId!!
                 successful = false
-                errorMessage = event.errorMessage
+                details = event.errorMessage
                 completedAt = metadata.createdAt
             }
     }

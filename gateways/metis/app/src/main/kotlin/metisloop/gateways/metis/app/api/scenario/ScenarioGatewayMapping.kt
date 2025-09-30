@@ -27,8 +27,7 @@ fun asGatewayScenarioType(scenarioType: ServiceScenarioType) =
     when (scenarioType) {
         ServiceScenarioType.SCENARIO_TYPE_UNSPECIFIED ->
             GatewayScenarioType.SCENARIO_TYPE_UNSPECIFIED
-        ServiceScenarioType.SCENARIO_TYPE_EXPLORATORY ->
-            GatewayScenarioType.SCENARIO_TYPE_EXPLORATORY
+        ServiceScenarioType.SCENARIO_TYPE_DISCOVERY -> GatewayScenarioType.SCENARIO_TYPE_DISCOVERY
         ServiceScenarioType.SCENARIO_TYPE_REGRESSION -> GatewayScenarioType.SCENARIO_TYPE_REGRESSION
         ServiceScenarioType.UNRECOGNIZED -> GatewayScenarioType.UNRECOGNIZED
     }
@@ -37,8 +36,7 @@ fun asServiceScenarioType(scenarioType: GatewayScenarioType) =
     when (scenarioType) {
         GatewayScenarioType.SCENARIO_TYPE_UNSPECIFIED ->
             ServiceScenarioType.SCENARIO_TYPE_UNSPECIFIED
-        GatewayScenarioType.SCENARIO_TYPE_EXPLORATORY ->
-            ServiceScenarioType.SCENARIO_TYPE_EXPLORATORY
+        GatewayScenarioType.SCENARIO_TYPE_DISCOVERY -> ServiceScenarioType.SCENARIO_TYPE_DISCOVERY
         GatewayScenarioType.SCENARIO_TYPE_REGRESSION -> ServiceScenarioType.SCENARIO_TYPE_REGRESSION
         GatewayScenarioType.UNRECOGNIZED -> ServiceScenarioType.UNRECOGNIZED
     }

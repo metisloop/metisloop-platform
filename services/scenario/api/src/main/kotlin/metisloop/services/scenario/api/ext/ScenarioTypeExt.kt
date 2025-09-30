@@ -6,4 +6,4 @@ fun ScenarioType.isUnspecified() = this == ScenarioType.SCENARIO_TYPE_UNSPECIFIE
 
 fun ScenarioType.isRegression() = this == ScenarioType.SCENARIO_TYPE_REGRESSION
 
-fun ScenarioType.isExploratory() = this == ScenarioType.SCENARIO_TYPE_EXPLORATORY
+fun ScenarioType.isDiscovery() = this == ScenarioType.SCENARIO_TYPE_DISCOVERY

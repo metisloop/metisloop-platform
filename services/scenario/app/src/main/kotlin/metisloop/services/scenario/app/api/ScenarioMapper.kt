@@ -26,7 +26,7 @@ object ScenarioMapper {
 
     fun mapScenarioType(scenarioType: DbScenarioType?): ScenarioType {
         return when (scenarioType) {
-            DbScenarioType.exploratory -> ScenarioType.SCENARIO_TYPE_EXPLORATORY
+            DbScenarioType.exploratory -> ScenarioType.SCENARIO_TYPE_DISCOVERY
             DbScenarioType.regression -> ScenarioType.SCENARIO_TYPE_REGRESSION
             null -> ScenarioType.SCENARIO_TYPE_UNSPECIFIED
         }
@@ -34,7 +34,7 @@ object ScenarioMapper {
 
     fun fromProtoScenarioType(scenarioType: ScenarioType): DbScenarioType {
         return when (scenarioType) {
-            ScenarioType.SCENARIO_TYPE_EXPLORATORY -> DbScenarioType.exploratory
+            ScenarioType.SCENARIO_TYPE_DISCOVERY -> DbScenarioType.exploratory
             ScenarioType.SCENARIO_TYPE_REGRESSION -> DbScenarioType.regression
             else -> throw IllegalArgumentException("SCENARIO_TYPE_UNSPECIFIED is not allowed")
         }

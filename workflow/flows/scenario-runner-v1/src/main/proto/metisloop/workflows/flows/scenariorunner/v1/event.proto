@@ -11,7 +11,7 @@ message ScenarioRunnerEvent {
     // Scenario events
     ScenarioStarted scenario_started = 2;
     ScenarioFailed scenario_failed = 3;
-    ScenarioCompleted scenario_completed = 4;
+    ScenarioPassed scenario_passed = 4;
 
     // Objective events
     ObjectiveStarted objective_started = 5;
@@ -34,7 +34,7 @@ message ScenarioRunnerEvent {
     string stack_trace = 3;
   }
 
-  message ScenarioCompleted {
+  message ScenarioPassed {
     int32 total_objectives = 1;
     int32 passed_objectives = 2;
     int32 total_steps = 3;
@@ -55,6 +55,7 @@ message ScenarioRunnerEvent {
     bool overall_passed = 4;
     int32 total_steps = 5;
     int32 passed_steps = 6;
+    optional string details = 7; // addition details about the task result
   }
 
   message ObjectiveStepStarted {

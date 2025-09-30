@@ -1,6 +1,7 @@
 package metisloop.workflows.flows.scenariorunner.commands
 
 import metisloop.services.browseragent.api.AgentEvent
+import metisloop.services.browseragent.api.client.getTypedResult
 import metisloop.workflow.domain.NodeException
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
@@ -32,12 +33,12 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
             return emptyList()
         }
 
-        val event =
-            nextEvent()
-                ?: run {
-                    logError("Received null event")
-                    return emptyList()
-                }
+        val event = nextEvent()
+
+        if (event == null) {
+            logError("Received null event")
+            return emptyList()
+        }
 
         return handleAgentEvent(event, aggregate)
     }
@@ -54,11 +55,7 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
                 mapOf("objective" to objectiveGoal, "assertion" to objectiveAssertion),
             )
 
-        startRun(sessionId, prompt)
-    }
-
-    private fun startRun(sessionId: String, prompt: String) {
-        eventIterator = browserAgentService.streamRunAgent<String>(sessionId, prompt)
+        eventIterator = browserAgentService.streamRunAgent<ResultDetails>(sessionId, prompt)
         isRunning = true
     }
 
@@ -160,6 +157,8 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
 
         val currentObj = aggregate.getCurrentObjective() ?: return emptyList()
 
+        //        val summary = event.getTypedResult<ResultSummary>()?.resultSummary ?: ""
+
         return listOf(
             scenarioRunnerEvent {
                 objectiveCompleted = objectiveCompleted {
@@ -168,8 +167,8 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
                     objectiveAssertion = currentObj.assertion
                     overallPassed = event.taskCompleted
                     totalSteps = aggregate.progressState.currentStepIndex
-                    passedSteps =
-                        aggregate.progressState.currentStepIndex // TODO: track actual passed steps
+                    passedSteps = aggregate.progressState.currentStepIndex
+                    event.getTypedResult<ResultDetails>()?.let { this.details = it.resultDetails }
                 }
             }
         )
@@ -180,4 +179,6 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
         stopRun()
         throw NodeException("Browser agent failed: ${event.status.errorMessage}")
     }
+
+    private data class ResultDetails(val resultDetails: String)
 }

@@ -30,7 +30,7 @@ class ScenarioRunnerFlowDomain :
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
             event.hasObjectiveCompleted() -> apply(aggregate, event.objectiveCompleted)
-            event.hasScenarioCompleted() -> apply(aggregate, event.scenarioCompleted)
+            event.hasScenarioPassed() -> apply(aggregate, event.scenarioPassed)
             event.hasScenarioFailed() -> apply(aggregate, event.scenarioFailed)
             else -> aggregate
         }
@@ -139,7 +139,7 @@ class ScenarioRunnerFlowDomain :
 
     private fun apply(
         aggregate: ScenarioRunnerAggregate,
-        event: ScenarioRunnerEvent.ScenarioCompleted,
+        event: ScenarioRunnerEvent.ScenarioPassed,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
             this.progressState = aggregate.progressState.copy { this.runnerComplete = true }
