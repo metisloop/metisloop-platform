@@ -50,7 +50,7 @@ class ScenarioFailIntegrationTest {
             Stream.of(
                 Arguments.of(
                     FailScenarioTestData(
-                        type = ScenarioType.SCENARIO_TYPE_EXPLORATORY,
+                        type = ScenarioType.SCENARIO_TYPE_DISCOVERY,
                         name = "Failing Login Test",
                         description = "Test scenario that fails on the first objective",
                         personaName = "Test User",

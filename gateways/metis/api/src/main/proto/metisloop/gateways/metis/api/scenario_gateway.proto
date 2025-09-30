@@ -139,7 +139,6 @@ message ScenarioRunEvent {
     google.protobuf.Timestamp completed_at = 11; // timestamp when the step was executed
   }
 
-  // TODO: Add persona analysis
   message ScenarioRunCompleted {
     string run_id = 1; // UUID of the scenario run
     bool successful = 2; // whether the entire scenario run was successful
@@ -217,6 +216,6 @@ message ScenarioRun {
 
 enum ScenarioType {
   SCENARIO_TYPE_UNSPECIFIED = 0;
-  SCENARIO_TYPE_EXPLORATORY = 1;
+  SCENARIO_TYPE_DISCOVERY = 1;
   SCENARIO_TYPE_REGRESSION = 2;
 }

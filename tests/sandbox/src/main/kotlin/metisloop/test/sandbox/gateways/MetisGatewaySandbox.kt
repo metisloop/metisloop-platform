@@ -98,7 +98,7 @@ fun main() = testSafely { harness ->
                 this.orgId = "123"
                 this.name = "Complete Form Task"
                 this.initialUrl = "https://metis-test-harness.vercel.app/harness/form"
-                this.scenarioType = ScenarioType.SCENARIO_TYPE_EXPLORATORY
+                this.scenarioType = ScenarioType.SCENARIO_TYPE_DISCOVERY
                 this.description = "Complete a form with specific information"
                 this.objectives.add(
                     objective {

@@ -162,7 +162,7 @@ message CreateScenarioRequest {
   string org_id = 1;
   string name = 2; // e.g., "Test login flow"
   string description = 3; // e.g., "A user tries to log in with valid credentials"
-  ScenarioType scenario_type = 4; // Type of the scenario (e.g., exploratory, regression)
+  ScenarioType scenario_type = 4; // Type of the scenario (e.g., discovery, regression)
   string initial_url = 5; // initial URL to start the scenario
   repeated Objective objectives = 6; // List of objectives for the scenario
 
@@ -217,6 +217,6 @@ message ScenarioRun {
 
 enum ScenarioType {
   SCENARIO_TYPE_UNSPECIFIED = 0;
-  SCENARIO_TYPE_EXPLORATORY = 1;
+  SCENARIO_TYPE_DISCOVERY = 1;
   SCENARIO_TYPE_REGRESSION = 2;
 }

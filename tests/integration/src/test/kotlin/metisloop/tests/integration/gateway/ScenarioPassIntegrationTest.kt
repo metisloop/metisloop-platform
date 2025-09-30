@@ -54,16 +54,16 @@ class ScenarioPassIntegrationTest {
             Stream.of(
                 Arguments.of(
                     ScenarioTestData(
-                        type = ScenarioType.SCENARIO_TYPE_EXPLORATORY,
-                        name = "Exploratory Login Test",
-                        description = "Explore login functionality with different approaches",
-                        personaName = "Exploratory Tester",
-                        personaDescription = "QA Engineer experienced in exploratory testing",
+                        type = ScenarioType.SCENARIO_TYPE_DISCOVERY,
+                        name = "Discovery Login Test",
+                        description = "Discover login functionality with different approaches",
+                        personaName = "Discovery Tester",
+                        personaDescription = "QA Engineer experienced in discovery testing",
                         attributeName = "tech_savvy",
                         initialUrl = "https://example.com/login",
                         objectives =
                             listOf(
-                                "Explore login page interactions" to
+                                "Discover login page interactions" to
                                     "User should be able to interact with all login elements",
                                 "Test login with different credential combinations" to
                                     "System should handle various input scenarios appropriately",
