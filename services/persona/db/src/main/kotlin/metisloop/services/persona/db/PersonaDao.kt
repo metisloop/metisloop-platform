@@ -53,15 +53,20 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
         query.where(PERSONAS.ID.eq(id)).execute()
     }
 
-    fun updateByPersonaId(personaId: String, name: String? = null, description: String? = null) =
-        withTransaction {
-            val query = it.update(PERSONAS).set(PERSONAS.UPDATED_AT, OffsetDateTime.now())
+    fun updateByPersonaId(
+        personaId: String,
+        name: String? = null,
+        description: String? = null,
+        status: metisloop.services.persona.db.enums.PersonaStatusType? = null,
+    ) = withTransaction {
+        val query = it.update(PERSONAS).set(PERSONAS.UPDATED_AT, OffsetDateTime.now())
 
-            name?.let { n -> query.set(PERSONAS.NAME, n) }
-            description?.let { d -> query.set(PERSONAS.DESCRIPTION, d) }
+        name?.let { n -> query.set(PERSONAS.NAME, n) }
+        description?.let { d -> query.set(PERSONAS.DESCRIPTION, d) }
+        status?.let { s -> query.set(PERSONAS.STATUS, s) }
 
-            query.where(PERSONAS.PERSONA_ID.eq(personaId)).execute()
-        }
+        query.where(PERSONAS.PERSONA_ID.eq(personaId)).execute()
+    }
 
     fun delete(id: Int) = withTransaction {
         it.deleteFrom(PERSONAS).where(PERSONAS.ID.eq(id)).execute()
