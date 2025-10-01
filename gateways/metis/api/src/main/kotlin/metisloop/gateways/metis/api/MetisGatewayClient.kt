@@ -30,6 +30,9 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private var baseInterviewGateway: InterviewGatewayGrpc.InterviewGatewayBlockingStub =
         InterviewGatewayGrpc.newBlockingStub(channel)
 
+    private var asyncInterviewGateway: InterviewGatewayGrpc.InterviewGatewayStub =
+        InterviewGatewayGrpc.newStub(channel)
+
     fun withUserId(userId: String): MetisGatewayClient {
         this.basePersonaGateway =
             basePersonaGateway.withInterceptors(
@@ -47,6 +50,10 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
             baseInterviewGateway.withInterceptors(
                 newAttachHeadersInterceptor(createMetadata(AuthHeader.GATEWAY_USER_HEADER, userId))
             )
+        this.asyncInterviewGateway =
+            asyncInterviewGateway.withInterceptors(
+                newAttachHeadersInterceptor(createMetadata(AuthHeader.GATEWAY_USER_HEADER, userId))
+            )
         return this
     }
 
@@ -57,6 +64,8 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     fun account(): AccountGatewayGrpc.AccountGatewayBlockingStub = baseAccountGateway
 
     fun interview(): InterviewGatewayGrpc.InterviewGatewayBlockingStub = baseInterviewGateway
+
+    fun interviewAsync(): InterviewGatewayGrpc.InterviewGatewayStub = asyncInterviewGateway
 
     fun updatePersona(request: UpdatePersonaRequest): UpdatePersonaResponse =
         basePersonaGateway.updatePersona(request)

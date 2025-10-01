@@ -138,11 +138,10 @@ class StreamSession(private val context: InterviewContext) : BaseVerticle() {
         event: InterviewSessionEvent.SessionStarted,
         metadata: FlowRunEvent.Metadata,
     ) = sessionEvent {
-        sessionStarted =
-            SessionEventKt.sessionStarted {
-                sessionId = session.sessionId!!
-                orgId = session.orgId!!
-                createdAt = metadata.createdAt
+        interviewerAdded =
+            SessionEventKt.interviewerAdded {
+                userId = event.moderatorId
+                role = metisloop.services.interview.api.InterviewerRole.INTERVIEWER_ROLE_MODERATOR
             }
     }
 

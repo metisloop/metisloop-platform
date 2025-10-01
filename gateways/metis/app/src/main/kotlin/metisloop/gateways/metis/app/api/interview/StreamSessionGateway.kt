@@ -41,9 +41,6 @@ class StreamSessionGateway(context: MetisContext) : BaseVerticle() {
                 onNext = onNext@{ serviceEvent ->
                         val gatewayEvent =
                             when (serviceEvent.eventCase) {
-                                SessionEvent.EventCase.SESSION_STARTED -> {
-                                    asGatewayEvent(serviceEvent.sessionStarted)
-                                }
                                 SessionEvent.EventCase.INTERVIEWER_ADDED -> {
                                     asGatewayEvent(serviceEvent.interviewerAdded)
                                 }
@@ -59,11 +56,10 @@ class StreamSessionGateway(context: MetisContext) : BaseVerticle() {
                                 SessionEvent.EventCase.PERSONA_MESSAGE -> {
                                     asGatewayEvent(serviceEvent.personaMessage)
                                 }
-                                SessionEvent.EventCase.SESSION_ENDED -> {
-                                    asGatewayEvent(serviceEvent.sessionEnded)
-                                }
+                                SessionEvent.EventCase.SESSION_STARTED,
+                                SessionEvent.EventCase.SESSION_ENDED,
                                 SessionEvent.EventCase.EVENT_NOT_SET -> {
-                                    logWarn("Received empty event, skipping")
+                                    logInfo("Skipping internal event: ${serviceEvent.eventCase}")
                                     return@onNext
                                 }
                             }
@@ -93,14 +89,6 @@ class StreamSessionGateway(context: MetisContext) : BaseVerticle() {
                 ?: return logWarn("No observers found for stream address $streamAddress")
         logInfo("Cancelling observer for stream address : $streamAddress")
         observer.cancel()
-    }
-
-    private fun asGatewayEvent(event: SessionEvent.SessionStarted) = sessionEvent {
-        this.interviewerAdded =
-            SessionEventKt.interviewerAdded {
-                userId = event.sessionId // Placeholder - should be actual moderator
-                role = metisloop.gateways.metis.api.InterviewerRole.INTERVIEWER_ROLE_MODERATOR
-            }
     }
 
     private fun asGatewayEvent(event: SessionEvent.InterviewerAdded) = sessionEvent {
@@ -138,14 +126,6 @@ class StreamSessionGateway(context: MetisContext) : BaseVerticle() {
                 personaId = event.personaId
                 message = event.message
                 sentAt = event.sentAt
-            }
-    }
-
-    private fun asGatewayEvent(event: SessionEvent.SessionEnded) = sessionEvent {
-        this.interviewerAdded =
-            SessionEventKt.interviewerAdded {
-                userId = event.sessionId // Placeholder
-                role = metisloop.gateways.metis.api.InterviewerRole.INTERVIEWER_ROLE_MODERATOR
             }
     }
 }
