@@ -19,15 +19,16 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
 
     private val logger = LoggerFactory.getLogger(this::class.java)
     private val workflowFinished = AtomicBoolean(false)
-    private val flowEvents = CopyOnWriteArrayList<E>()
-    private val lifecycleEvents = CopyOnWriteArrayList<LifecycleEvent>()
+    private val allFlowEvents = CopyOnWriteArrayList<E>()
+    private val polledFlowEvents = CopyOnWriteArrayList<E>()
+    private val polledLifecycleEvents = CopyOnWriteArrayList<LifecycleEvent>()
     private lateinit var observer: CancellableObserver<Any, FlowRunEvent>
 
     fun observe(onFlowEvent: (E) -> Unit = {}) =
         observe<FlowRunEvent>(
                 onNext = { streamEvent ->
                     if (streamEvent.hasLifecycleEvent()) {
-                        lifecycleEvents.add(streamEvent.lifecycleEvent)
+                        polledLifecycleEvents.add(streamEvent.lifecycleEvent)
                         val lifecycleEvent = streamEvent.lifecycleEvent
                         if (lifecycleEvent.hasFlowCompleted() || lifecycleEvent.hasFlowFailed()) {
                             workflowFinished.set(true)
@@ -35,7 +36,8 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
                     }
                     if (streamEvent.hasFlowEvent()) {
                         val event = streamEvent.flowEvent.unpack(parser)
-                        flowEvents.add(event)
+                        polledFlowEvents.add(event)
+                        allFlowEvents.add(event)
                         onFlowEvent(event)
                     }
                 },
@@ -58,7 +60,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
         val start = System.currentTimeMillis()
         var foundEvent: E?
         while (true) {
-            foundEvent = flowEvents.firstOrNull(predicate)
+            foundEvent = polledFlowEvents.firstOrNull(predicate)
             if (foundEvent != null) {
                 logger.info("Matched event: $foundEvent")
                 break
@@ -76,9 +78,9 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
         val start = System.currentTimeMillis()
         var matched: E? = null
         while (true) {
-            val nextEvent = flowEvents.firstOrNull()
+            val nextEvent = polledFlowEvents.firstOrNull()
             if (nextEvent != null) {
-                flowEvents.remove(nextEvent) // discard
+                polledFlowEvents.remove(nextEvent) // discard
                 if (predicate(nextEvent)) {
                     matched = nextEvent
                     logger.info("Matched event via pollUntil: $matched")
@@ -105,9 +107,9 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
         val start = System.currentTimeMillis()
         var matched: LifecycleEvent? = null
         while (true) {
-            val nextEvent = lifecycleEvents.firstOrNull()
+            val nextEvent = polledLifecycleEvents.firstOrNull()
             if (nextEvent != null) {
-                lifecycleEvents.remove(nextEvent) // discard
+                polledLifecycleEvents.remove(nextEvent) // discard
                 if (predicate(nextEvent)) {
                     matched = nextEvent
                     logger.info("Matched lifecycle event via pollLifecycleUntil: $matched")
@@ -134,7 +136,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
 
     fun isFinished() = workflowFinished.get()
 
-    fun flowEvents() = flowEvents.toList()
+    fun flowEvents() = allFlowEvents.toList()
 
-    fun lifecycleEvents() = lifecycleEvents.toList()
+    fun lifecycleEvents() = polledLifecycleEvents.toList()
 }

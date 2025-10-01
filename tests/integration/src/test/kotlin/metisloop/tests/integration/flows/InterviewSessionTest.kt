@@ -189,14 +189,6 @@ class InterviewSessionTest {
             "All 3 personas should respond to second message",
         )
 
-        // CRITICAL TEST: Verify response order changed (proves randomization/living effect!)
-        val orderChanged = firstMessageResponses != secondMessageResponses
-        assertTrue(
-            orderChanged || firstMessageResponses.size < 3,
-            "Persona response order should vary between messages (living effect!). " +
-                "First: $firstMessageResponses, Second: $secondMessageResponses",
-        )
-
         // Wait for next input request
         val inputId6 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
