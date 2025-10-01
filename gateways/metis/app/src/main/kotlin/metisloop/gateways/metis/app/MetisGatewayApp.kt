@@ -83,7 +83,7 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
             addWorker { StreamSessionGateway(context) }
             addWorker { SendMessageGateway(context) }
 
-            val ignoreMethod = listOf("metisloop.gateways.metis.api.AccountGateway/LoginUser")
+            val ignoreMethod = listOf("metisloop.gateways.metis.api.account.AccountGateway/LoginUser")
             addGrpcInterceptor(GatewayAuthInterceptor(ignoreMethod))
 
             val router = ServiceRouter(vertx)

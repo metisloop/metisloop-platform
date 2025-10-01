@@ -97,7 +97,7 @@ class AccountGatewayIntegrationTest {
             testHarness.startMetisGateway()
 
             val newUserSubId = "auth0|new_user_12345"
-            val gatewayClient = testHarness.createMetisGatewayClient()
+            val gatewayClient = testHarness.createMetisGatewayClient().withUserId("test-user-123")
 
             // Test 1: Login with new user (should create new user and organization)
 
@@ -263,7 +263,7 @@ class AccountGatewayIntegrationTest {
 
         testHarness.startMetisGateway()
 
-        val gatewayClient = testHarness.createMetisGatewayClient()
+        val gatewayClient = testHarness.createMetisGatewayClient().withUserId("test-user-123")
 
         // First login to get a user ID for authentication
         val testUserSubId = "auth0|new_user_12345"
@@ -368,7 +368,7 @@ class AccountGatewayIntegrationTest {
 
         testHarness.startMetisGateway()
 
-        val gatewayClient = testHarness.createMetisGatewayClient()
+        val gatewayClient = testHarness.createMetisGatewayClient().withUserId("test-user-123")
 
         // Test: Login with empty subId should fail (empty IDs are invalid)
         val loginEmptySubIdResponse =
