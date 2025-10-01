@@ -7,15 +7,15 @@ import com.clerk.backend_api.models.operations.GetUserResponse
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Optional
-import metisloop.gateways.metis.api.PersonaStatus
-import metisloop.gateways.metis.api.attribute
-import metisloop.gateways.metis.api.createPersonaRequest
-import metisloop.gateways.metis.api.generateAttributesRequest
-import metisloop.gateways.metis.api.generateWeightsRequest
-import metisloop.gateways.metis.api.getPersonaRequest
-import metisloop.gateways.metis.api.listPersonasRequest
-import metisloop.gateways.metis.api.personaWeight
-import metisloop.gateways.metis.api.updatePersonaRequest
+import metisloop.gateways.metis.api.persona.PersonaStatus
+import metisloop.gateways.metis.api.persona.attribute
+import metisloop.gateways.metis.api.persona.createPersonaRequest
+import metisloop.gateways.metis.api.persona.generateAttributesRequest
+import metisloop.gateways.metis.api.persona.generateWeightsRequest
+import metisloop.gateways.metis.api.persona.getPersonaRequest
+import metisloop.gateways.metis.api.persona.listPersonasRequest
+import metisloop.gateways.metis.api.persona.personaWeight
+import metisloop.gateways.metis.api.persona.updatePersonaRequest
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonStruct
@@ -79,7 +79,7 @@ class PersonaGatewayIntegrationTest {
             // Test 1: Create a persona
             val orgId = "orgId"
             val createResponse =
-                gatewayClient.createPersona(
+                gatewayClient.persona().createPersona(
                     createPersonaRequest {
                         this.orgId = orgId
                         this.name = "Test User"
@@ -118,7 +118,7 @@ class PersonaGatewayIntegrationTest {
 
             // Test 2: Create a second persona for list testing
             val createResponse2 =
-                gatewayClient.createPersona(
+                gatewayClient.persona().createPersona(
                     createPersonaRequest {
                         this.orgId = orgId
                         this.name = "Test Manager"
@@ -136,7 +136,7 @@ class PersonaGatewayIntegrationTest {
             val personaId2 = createResponse2.persona.id
 
             // Test 3: Get the first persona by ID
-            val getResponse = gatewayClient.getPersona(getPersonaRequest { this.id = personaId })
+            val getResponse = gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId })
 
             getResponse.status.requireSuccess("Get Persona failed")
             assertEquals(personaId, getResponse.persona.id)
@@ -149,7 +149,7 @@ class PersonaGatewayIntegrationTest {
 
             // Test 4: List all personas
             val listResponse =
-                gatewayClient.listPersonas(listPersonasRequest { this.orgId = orgId })
+                gatewayClient.persona().listPersonas(listPersonasRequest { this.orgId = orgId })
 
             listResponse.status.requireSuccess("List Personas failed")
             assertEquals(2, listResponse.personasList.size as Any)
@@ -178,7 +178,7 @@ class PersonaGatewayIntegrationTest {
                     updatePersonaRequest {
                         this.id = personaId
                         this.updates =
-                            metisloop.gateways.metis.api.UpdatePersonaRequest.PersonaUpdates
+                            metisloop.gateways.metis.api.persona.UpdatePersonaRequest.PersonaUpdates
                                 .newBuilder()
                                 .setStatus(PersonaStatus.PERSONA_STATUS_DEACTIVATED)
                                 .build()
@@ -189,7 +189,7 @@ class PersonaGatewayIntegrationTest {
 
             // Test 6: Verify the persona status was updated
             val getUpdatedResponse =
-                gatewayClient.getPersona(getPersonaRequest { this.id = personaId })
+                gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId })
 
             getUpdatedResponse.status.requireSuccess("Get updated Persona failed")
             assertEquals(
@@ -204,7 +204,7 @@ class PersonaGatewayIntegrationTest {
                     updatePersonaRequest {
                         this.id = personaId
                         this.updates =
-                            metisloop.gateways.metis.api.UpdatePersonaRequest.PersonaUpdates
+                            metisloop.gateways.metis.api.persona.UpdatePersonaRequest.PersonaUpdates
                                 .newBuilder()
                                 .setName("Updated Test User")
                                 .build()
@@ -215,7 +215,7 @@ class PersonaGatewayIntegrationTest {
 
             // Test 8: Verify the persona name was updated
             val getUpdatedNameResponse =
-                gatewayClient.getPersona(getPersonaRequest { this.id = personaId })
+                gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId })
 
             getUpdatedNameResponse.status.requireSuccess("Get persona with updated name failed")
             assertEquals("Updated Test User", getUpdatedNameResponse.persona.name)
@@ -230,7 +230,7 @@ class PersonaGatewayIntegrationTest {
                     updatePersonaRequest {
                         this.id = personaId2
                         this.updates =
-                            metisloop.gateways.metis.api.UpdatePersonaRequest.PersonaUpdates
+                            metisloop.gateways.metis.api.persona.UpdatePersonaRequest.PersonaUpdates
                                 .newBuilder()
                                 .setName("Updated Manager")
                                 .setStatus(PersonaStatus.PERSONA_STATUS_ACTIVATED)
@@ -266,7 +266,7 @@ class PersonaGatewayIntegrationTest {
 
         // Test: Try to list personas without authentication header
         try {
-            unauthenticatedClient.listPersonas(listPersonasRequest {})
+            unauthenticatedClient.persona().listPersonas(listPersonasRequest {})
             Assertions.fail<String>("Expected authentication to fail, but request succeeded")
         } catch (e: Exception) {
             // Expected - should get UNAUTHENTICATED status
@@ -278,7 +278,7 @@ class PersonaGatewayIntegrationTest {
 
         // Test: Try to create persona without authentication header
         try {
-            unauthenticatedClient.createPersona(
+            unauthenticatedClient.persona().createPersona(
                 createPersonaRequest {
                     this.name = "Test User"
                     this.description = "Software Engineer"
@@ -319,7 +319,7 @@ class PersonaGatewayIntegrationTest {
 
         // Test: LoginUser should work without authentication header
         val loginResponse =
-            unauthenticatedClient.loginUser(
+            unauthenticatedClient.account().loginUser(
                 metisloop.gateways.metis.api.loginUserRequest {
                     this.subId = "auth0|test_user_login"
                 }
@@ -369,7 +369,7 @@ class PersonaGatewayIntegrationTest {
 
         // Test: Generate persona attributes
         val generateResponse =
-            gatewayClient.generateAttributes(
+            gatewayClient.persona().generateAttributes(
                 generateAttributesRequest {
                     this.name = "Confused User"
                     this.description =
@@ -474,7 +474,7 @@ class PersonaGatewayIntegrationTest {
 
         // Test: Generate persona weights
         val generateResponse =
-            gatewayClient.generateWeights(
+            gatewayClient.persona().generateWeights(
                 generateWeightsRequest {
                     this.name = "Senior Developer"
                     this.description =

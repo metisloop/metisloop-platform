@@ -38,7 +38,9 @@ class InterviewGatewayIntegrationTest {
             // Test 1: Create an interview session
             val orgId = "test-org-456"
             val createResponse =
-                gatewayClient.createSession(createSessionRequest { this.orgId = orgId })
+                gatewayClient.interview().createSession(
+                    createSessionRequest { this.orgId = orgId }
+                )
 
             createResponse.status.requireSuccess("Create Session failed")
             assertTrue(createResponse.session.id.isNotEmpty())
@@ -50,7 +52,7 @@ class InterviewGatewayIntegrationTest {
 
             // Test 2: Add first persona
             val addPersona1Response =
-                gatewayClient.addPersona(
+                gatewayClient.interview().addPersona(
                     addPersonaRequest {
                         this.sessionId = sessionId
                         this.personaId = "persona-tech-lead"
@@ -63,7 +65,7 @@ class InterviewGatewayIntegrationTest {
 
             // Test 3: Add second persona
             val addPersona2Response =
-                gatewayClient.addPersona(
+                gatewayClient.interview().addPersona(
                     addPersonaRequest {
                         this.sessionId = sessionId
                         this.personaId = "persona-product-manager"
@@ -76,7 +78,7 @@ class InterviewGatewayIntegrationTest {
 
             // Test 4: Send a chat message
             val sendMessageResponse =
-                gatewayClient.sendMessage(
+                gatewayClient.interview().sendMessage(
                     sendMessageRequest {
                         this.sessionId = sessionId
                         this.message = "What are your thoughts on the new feature?"

@@ -21,7 +21,7 @@ fun main() = testSafely { harness ->
         harness.createMetisGatewayClient("platform-dev.metisloop.com", 443).withUserId("ABC123")
 
     val pResponse =
-        gatewayClient.createPersona(
+        gatewayClient.persona().createPersona(
             createPersonaRequest {
                 this.orgId = "123"
                 this.name = "Distracted User"
@@ -93,7 +93,7 @@ fun main() = testSafely { harness ->
     val personaId = pResponse.persona.id
 
     val csResponse =
-        gatewayClient.createScenario(
+        gatewayClient.scenario().createScenario(
             createScenarioRequest {
                 this.orgId = "123"
                 this.name = "Complete Form Task"
@@ -114,7 +114,7 @@ fun main() = testSafely { harness ->
     csResponse.status.requireSuccess("Failed to create scenario")
 
     val rsResult =
-        gatewayClient.runScenario(
+        gatewayClient.scenario().runScenario(
             runScenarioRequest {
                 this.scenarioId = csResponse.id
                 this.personaId = personaId
@@ -127,7 +127,7 @@ fun main() = testSafely { harness ->
         withTimeout(5.minutes) {
             withContext(Dispatchers.IO) {
                 val eventIterator =
-                    gatewayClient.streamScenarioRun(
+                    gatewayClient.scenario().streamScenarioRun(
                         streamScenarioRunRequest { this.runId = rsResult.id }
                     )
 

@@ -137,7 +137,7 @@ class ScenarioFailIntegrationTest {
         // Create a persona for the scenario
         val orgId = "orgId"
         val personaResponse =
-            gatewayClient.createPersona(
+            gatewayClient.persona().createPersona(
                 createPersonaRequest {
                     this.orgId = orgId
                     this.name = testData.personaName
@@ -156,7 +156,7 @@ class ScenarioFailIntegrationTest {
 
         // Create scenario
         val createResponse =
-            gatewayClient.createScenario(
+            gatewayClient.scenario().createScenario(
                 createScenarioRequest {
                     this.orgId = orgId
                     this.name = testData.name
@@ -180,7 +180,7 @@ class ScenarioFailIntegrationTest {
 
         // Run the scenario
         val runResponse =
-            gatewayClient.runScenario(
+            gatewayClient.scenario().runScenario(
                 runScenarioRequest {
                     this.scenarioId = scenarioId
                     this.personaId = personaId
@@ -202,7 +202,7 @@ class ScenarioFailIntegrationTest {
             withTimeout(15.seconds) {
                 withContext(Dispatchers.IO) {
                     val eventIterator =
-                        gatewayClient.streamScenarioRun(
+                        gatewayClient.scenario().streamScenarioRun(
                             streamScenarioRunRequest { this.runId = runId }
                         )
 

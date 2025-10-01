@@ -102,7 +102,7 @@ class AccountGatewayIntegrationTest {
             // Test 1: Login with new user (should create new user and organization)
 
             val loginResponse1 =
-                gatewayClient.loginUser(loginUserRequest { this.subId = newUserSubId })
+                gatewayClient.account().loginUser(loginUserRequest { this.subId = newUserSubId })
 
             loginResponse1.status.requireSuccess("LoginUser for new user failed")
             assertTrue(loginResponse1.hasUser())
@@ -133,7 +133,7 @@ class AccountGatewayIntegrationTest {
 
             // Test 2: Login with same user again (should return existing user)
             val loginResponse2 =
-                gatewayClient.loginUser(loginUserRequest { this.subId = newUserSubId })
+                gatewayClient.account().loginUser(loginUserRequest { this.subId = newUserSubId })
 
             loginResponse2.status.requireSuccess("LoginUser for existing user failed")
             assertTrue(loginResponse2.hasUser())
@@ -145,7 +145,8 @@ class AccountGatewayIntegrationTest {
             assertEquals(newUserSubId, loginResponse2.user.subId)
 
             // Test 3: Get user by ID
-            val getUserResponse = authenticatedClient.getUser(getUserRequest { this.id = userId })
+            val getUserResponse =
+                authenticatedClient.account().getUser(getUserRequest { this.id = userId })
 
             getUserResponse.status.requireSuccess("GetUser failed")
             assertTrue(getUserResponse.hasUser())
@@ -154,7 +155,7 @@ class AccountGatewayIntegrationTest {
 
             // Test 4: Update user role
             val updateUserResponse =
-                authenticatedClient.updateUser(
+                authenticatedClient.account().updateUser(
                     updateUserRequest {
                         this.userId = userId
                         this.updates =
@@ -171,7 +172,7 @@ class AccountGatewayIntegrationTest {
 
             // Test 5: Get organization by ID
             val getOrgResponse =
-                authenticatedClient.getOrganization(
+                authenticatedClient.account().getOrganization(
                     getOrganizationRequest { this.id = organizationId }
                 )
 
@@ -183,7 +184,7 @@ class AccountGatewayIntegrationTest {
             val newOrgName = "Updated Test Organization"
             val newOrgDomain = "updated-test.com"
             val updateOrgResponse =
-                authenticatedClient.updateOrganization(
+                authenticatedClient.account().updateOrganization(
                     updateOrganizationRequest {
                         this.organizationId = organizationId
                         this.updates =
@@ -209,7 +210,7 @@ class AccountGatewayIntegrationTest {
             // Test 7: Create a second user in the same organization
             val secondUserSubId = "auth0|second_user_67890"
             val loginResponse3 =
-                gatewayClient.loginUser(loginUserRequest { this.subId = secondUserSubId })
+                gatewayClient.account().loginUser(loginUserRequest { this.subId = secondUserSubId })
 
             loginResponse3.status.requireSuccess("LoginUser for second new user failed")
             val secondUserId = loginResponse3.user.id
@@ -221,7 +222,7 @@ class AccountGatewayIntegrationTest {
 
             // Test 8: List organization users (should show only one user per org)
             val listUsersResponse1 =
-                authenticatedClient.listOrganizationUsers(
+                authenticatedClient.account().listOrganizationUsers(
                     listOrganizationUsersRequest { this.organizationId = organizationId }
                 )
 
@@ -231,7 +232,7 @@ class AccountGatewayIntegrationTest {
 
             val secondUserAuthClient = gatewayClient.withUserId(secondUserId)
             val listUsersResponse2 =
-                secondUserAuthClient.listOrganizationUsers(
+                secondUserAuthClient.account().listOrganizationUsers(
                     listOrganizationUsersRequest { this.organizationId = secondUserOrgId }
                 )
 
@@ -258,19 +259,22 @@ class AccountGatewayIntegrationTest {
 
         // First login to get a user ID for authentication
         val testUserSubId = "auth0|new_user_12345"
-        val loginResponse = gatewayClient.loginUser(loginUserRequest { this.subId = testUserSubId })
+        val loginResponse =
+            gatewayClient.account().loginUser(loginUserRequest { this.subId = testUserSubId })
         loginResponse.status.requireSuccess("LoginUser failed")
         val authenticatedClient = gatewayClient.withUserId(loginResponse.user.id)
 
         // Test 1: Get non-existent user
         val getNonExistentUserResponse =
-            authenticatedClient.getUser(getUserRequest { this.id = "non-existent-user-id" })
+            authenticatedClient.account().getUser(
+                getUserRequest { this.id = "non-existent-user-id" }
+            )
 
         assertFalse(getNonExistentUserResponse.status.isSuccess())
 
         // Test 2: Update non-existent user
         val updateNonExistentUserResponse =
-            authenticatedClient.updateUser(
+            authenticatedClient.account().updateUser(
                 updateUserRequest {
                     this.userId = "non-existent-user-id"
                     this.updates =
@@ -282,7 +286,7 @@ class AccountGatewayIntegrationTest {
 
         // Test 3: Get non-existent organization
         val getNonExistentOrgResponse =
-            authenticatedClient.getOrganization(
+            authenticatedClient.account().getOrganization(
                 getOrganizationRequest { this.id = "non-existent-org-id" }
             )
 
@@ -290,7 +294,7 @@ class AccountGatewayIntegrationTest {
 
         // Test 4: Update non-existent organization
         val updateNonExistentOrgResponse =
-            authenticatedClient.updateOrganization(
+            authenticatedClient.account().updateOrganization(
                 updateOrganizationRequest {
                     this.organizationId = "non-existent-org-id"
                     this.updates = this.updates.toBuilder().apply { name = "New Name" }.build()
@@ -301,7 +305,7 @@ class AccountGatewayIntegrationTest {
 
         // Test 5: List users for non-existent organization
         val listUsersNonExistentOrgResponse =
-            authenticatedClient.listOrganizationUsers(
+            authenticatedClient.account().listOrganizationUsers(
                 listOrganizationUsersRequest { this.organizationId = "non-existent-org-id" }
             )
 
@@ -318,7 +322,7 @@ class AccountGatewayIntegrationTest {
 
         // First call with invalid subject ID should fail and add to sin bin
         val invalidLoginResponse1 =
-            gatewayClient.loginUser(loginUserRequest { this.subId = invalidSubjectId })
+            gatewayClient.account().loginUser(loginUserRequest { this.subId = invalidSubjectId })
         assertFalse(
             invalidLoginResponse1.status.isSuccess(),
             "Login with invalid subject ID should fail",
@@ -326,7 +330,7 @@ class AccountGatewayIntegrationTest {
 
         // Second call with same invalid subject ID should fail immediately (sin bin)
         val invalidLoginResponse2 =
-            gatewayClient.loginUser(loginUserRequest { this.subId = invalidSubjectId })
+            gatewayClient.account().loginUser(loginUserRequest { this.subId = invalidSubjectId })
         assertFalse(
             invalidLoginResponse2.status.isSuccess(),
             "Second login with invalid subject ID should fail immediately due to sin bin",
@@ -350,7 +354,8 @@ class AccountGatewayIntegrationTest {
         val gatewayClient = testHarness.createMetisGatewayClient()
 
         // Test: Login with empty subId should fail (empty IDs are invalid)
-        val loginEmptySubIdResponse = gatewayClient.loginUser(loginUserRequest { this.subId = "" })
+        val loginEmptySubIdResponse =
+            gatewayClient.account().loginUser(loginUserRequest { this.subId = "" })
 
         // Should fail because empty sub_id is invalid
         assertFalse(loginEmptySubIdResponse.status.isSuccess())

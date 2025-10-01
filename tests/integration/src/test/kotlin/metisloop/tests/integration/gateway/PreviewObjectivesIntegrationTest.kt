@@ -60,7 +60,7 @@ class PreviewObjectivesIntegrationTest {
 
         // Test: Preview objectives for a login scenario
         val previewResponse =
-            gatewayClient.previewObjectives(
+            gatewayClient.scenario().previewObjectives(
                 previewObjectivesRequest {
                     this.scenarioName = "User Login Flow Test"
                     this.scenarioDescription =
