@@ -15,7 +15,7 @@ service InterviewGateway {
 
   rpc AddPersona(AddPersonaRequest) returns (AddPersonaResponse);
 
-  rpc removePersona(RemovePersonaRequest) returns (RemovePersonaResponse);
+  rpc RemovePersona(RemovePersonaRequest) returns (RemovePersonaResponse);
 
   rpc SteamSession(SteamSessionRequest) returns (stream SessionEvent);
 
