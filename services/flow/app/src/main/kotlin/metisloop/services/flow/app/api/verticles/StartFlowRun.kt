@@ -65,6 +65,7 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
             flowRunDao.insert(
                 flowId = flowId,
                 flowRunId = runId,
+                flowName = flowName,
                 startedAt = OffsetDateTime.now(),
                 ref = ref,
             )

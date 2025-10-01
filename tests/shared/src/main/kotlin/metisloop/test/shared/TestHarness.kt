@@ -20,6 +20,9 @@ import metisloop.services.browseragent.api.client.BrowserAgentServiceClient
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowServiceApp
+import metisloop.services.interview.api.InterviewServiceClient
+import metisloop.services.interview.app.InterviewConst
+import metisloop.services.interview.app.InterviewServiceApp
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.services.model.app.ModelServiceApp
@@ -49,6 +52,7 @@ const val FLOW_SERVICE_PORT = 8090
 const val MODEL_SERVICE_PORT = 8095
 const val SCENARIO_SERVICE_PORT = 8100
 const val BROWSER_AGENT_SERVICE_PORT = 8110
+const val INTERVIEW_SERVICE_PORT = 8115
 
 class TestHarness : Closeable {
 
@@ -167,6 +171,20 @@ class TestHarness : Closeable {
                 *additionalStores,
             )
 
+    fun startInterviewService(
+        port: Int = INTERVIEW_SERVICE_PORT,
+        vararg additionalStores: ConfigStoreOptions,
+    ) =
+        InterviewServiceApp()
+            .also { startedApps.add(it) }
+            .start(
+                createDotEnvConfigStore(),
+                createFileConfigStore(InterviewConst.Config.APP_CONFIG),
+                createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
+                serviceConfigStore(),
+                *additionalStores,
+            )
+
     fun startMetisGateway(port: Int = METIS_GATEWAY_PORT) =
         MetisGatewayApp()
             .also { startedApps.add(it) }
@@ -209,6 +227,11 @@ class TestHarness : Closeable {
         return ScenarioServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
+    fun createInterviewServiceClient(port: Int = INTERVIEW_SERVICE_PORT): InterviewServiceClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "interview", port))
+        return InterviewServiceClient(vertx, config).also { createdClients.add(it) }
+    }
+
     fun createMetisGatewayClient(
         host: String = "localhost",
         port: Int = METIS_GATEWAY_PORT,
@@ -227,7 +250,8 @@ class TestHarness : Closeable {
                       "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT },
                       "model": { "host": "localhost", "port": $MODEL_SERVICE_PORT },
                       "scenario": { "host": "localhost", "port": $SCENARIO_SERVICE_PORT },
-                      "browseragent": { "host": "localhost", "port": $BROWSER_AGENT_SERVICE_PORT }
+                      "browseragent": { "host": "localhost", "port": $BROWSER_AGENT_SERVICE_PORT },
+                      "interview": { "host": "localhost", "port": $INTERVIEW_SERVICE_PORT }
                },
                "gateways": {
                       "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT }

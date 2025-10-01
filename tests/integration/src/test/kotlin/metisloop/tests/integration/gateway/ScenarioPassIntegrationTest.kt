@@ -9,17 +9,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import metisloop.gateways.metis.api.ScenarioRunEvent
-import metisloop.gateways.metis.api.ScenarioType
-import metisloop.gateways.metis.api.attribute
-import metisloop.gateways.metis.api.createPersonaRequest
-import metisloop.gateways.metis.api.createScenarioRequest
-import metisloop.gateways.metis.api.getScenarioRequest
-import metisloop.gateways.metis.api.getScenarioRunRequest
-import metisloop.gateways.metis.api.listScenarioRunsRequest
-import metisloop.gateways.metis.api.listScenariosRequest
-import metisloop.gateways.metis.api.runScenarioRequest
-import metisloop.gateways.metis.api.streamScenarioRunRequest
+import metisloop.gateways.metis.api.persona.attribute
+import metisloop.gateways.metis.api.persona.createPersonaRequest
+import metisloop.gateways.metis.api.scenario.ScenarioRunEvent
+import metisloop.gateways.metis.api.scenario.ScenarioType
+import metisloop.gateways.metis.api.scenario.createScenarioRequest
+import metisloop.gateways.metis.api.scenario.getScenarioRequest
+import metisloop.gateways.metis.api.scenario.getScenarioRunRequest
+import metisloop.gateways.metis.api.scenario.listScenarioRunsRequest
+import metisloop.gateways.metis.api.scenario.listScenariosRequest
+import metisloop.gateways.metis.api.scenario.runScenarioRequest
+import metisloop.gateways.metis.api.scenario.streamScenarioRunRequest
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.shared.api.ResponseStatus.StatusCode
 import metisloop.shared.lib.ext.requireSuccess
@@ -128,50 +128,57 @@ class ScenarioPassIntegrationTest {
             // Create a persona for the scenario
             val orgId = "orgId"
             val personaResponse =
-                gatewayClient.createPersona(
-                    createPersonaRequest {
-                        this.orgId = orgId
-                        this.name = testData.personaName
-                        this.description = testData.personaDescription
-                        this.attributes.add(
-                            attribute {
-                                this.attribute = testData.attributeName
-                                this.weight = 80
-                            }
-                        )
-                    }
-                )
+                gatewayClient
+                    .persona()
+                    .createPersona(
+                        createPersonaRequest {
+                            this.orgId = orgId
+                            this.name = testData.personaName
+                            this.description = testData.personaDescription
+                            this.attributes.add(
+                                attribute {
+                                    this.attribute = testData.attributeName
+                                    this.weight = 80
+                                }
+                            )
+                        }
+                    )
 
             personaResponse.status.requireSuccess("Create Persona failed")
             val personaId = personaResponse.persona.id
 
             // Create scenario with type-specific configuration
             val createResponse =
-                gatewayClient.createScenario(
-                    createScenarioRequest {
-                        this.orgId = orgId
-                        this.name = testData.name
-                        this.description = testData.description
-                        this.initialUrl = testData.initialUrl
-                        this.scenarioType = testData.type
-                        testData.objectives.forEach { (goal, expectation) ->
-                            this.objectives.add(
-                                metisloop.gateways.metis.api.CreateScenarioRequest.Objective
-                                    .newBuilder()
-                                    .setGoal(goal)
-                                    .setAssertion(expectation)
-                                    .build()
-                            )
+                gatewayClient
+                    .scenario()
+                    .createScenario(
+                        createScenarioRequest {
+                            this.orgId = orgId
+                            this.name = testData.name
+                            this.description = testData.description
+                            this.initialUrl = testData.initialUrl
+                            this.scenarioType = testData.type
+                            testData.objectives.forEach { (goal, expectation) ->
+                                this.objectives.add(
+                                    metisloop.gateways.metis.api.scenario.CreateScenarioRequest
+                                        .Objective
+                                        .newBuilder()
+                                        .setGoal(goal)
+                                        .setAssertion(expectation)
+                                        .build()
+                                )
+                            }
                         }
-                    }
-                )
+                    )
 
             createResponse.status.requireSuccess("Create Scenario failed")
             val scenarioId = createResponse.id
 
             // Test GetScenario API - verify we can retrieve the created scenario
             val getScenarioResponse =
-                gatewayClient.getScenario(getScenarioRequest { this.scenarioId = scenarioId })
+                gatewayClient
+                    .scenario()
+                    .getScenario(getScenarioRequest { this.scenarioId = scenarioId })
             getScenarioResponse.status.requireSuccess("Get Scenario failed")
             assertTrue(
                 getScenarioResponse.hasScenarios(),
@@ -204,7 +211,7 @@ class ScenarioPassIntegrationTest {
 
             // Test ListScenarios API - verify our scenario appears in the list
             val listScenariosResponse =
-                gatewayClient.listScenarios(listScenariosRequest { this.orgId = orgId })
+                gatewayClient.scenario().listScenarios(listScenariosRequest { this.orgId = orgId })
             listScenariosResponse.status.requireSuccess("List Scenarios failed")
 
             val createdScenario = listScenariosResponse.scenariosList.find { it.id == scenarioId }
@@ -216,12 +223,14 @@ class ScenarioPassIntegrationTest {
 
             // Run the scenario
             val runResponse =
-                gatewayClient.runScenario(
-                    runScenarioRequest {
-                        this.scenarioId = scenarioId
-                        this.personaId = personaId
-                    }
-                )
+                gatewayClient
+                    .scenario()
+                    .runScenario(
+                        runScenarioRequest {
+                            this.scenarioId = scenarioId
+                            this.personaId = personaId
+                        }
+                    )
             runResponse.status.requireSuccess("Run Scenario failed")
             val runId = runResponse.id
 
@@ -240,9 +249,9 @@ class ScenarioPassIntegrationTest {
                 withTimeout(testData.timeoutMinutes.minutes) {
                     withContext(Dispatchers.IO) {
                         val eventIterator =
-                            gatewayClient.streamScenarioRun(
-                                streamScenarioRunRequest { this.runId = runId }
-                            )
+                            gatewayClient
+                                .scenario()
+                                .streamScenarioRun(streamScenarioRunRequest { this.runId = runId })
 
                         for (event in eventIterator) {
                             collectedEvents.add(event)
@@ -342,7 +351,9 @@ class ScenarioPassIntegrationTest {
 
             // Test GetScenarioRun API - verify we can retrieve the specific scenario run
             val getScenarioRunResponse =
-                gatewayClient.getScenarioRun(getScenarioRunRequest { this.scenarioRunId = runId })
+                gatewayClient
+                    .scenario()
+                    .getScenarioRun(getScenarioRunRequest { this.scenarioRunId = runId })
             getScenarioRunResponse.status.requireSuccess("Get Scenario Run failed")
             assertTrue(
                 getScenarioRunResponse.hasScenarioRun(),
@@ -361,14 +372,15 @@ class ScenarioPassIntegrationTest {
 
             // Test ListScenarioRuns API - verify our run appears in the filtered list
             val listRunsResponse =
-                gatewayClient.listScenarioRuns(
-                    listScenarioRunsRequest {
-                        this.filter =
-                            metisloop.gateways.metis.api.ListScenarioRunsRequestKt.filter {
-                                this.scenarioId = scenarioId
-                            }
-                    }
-                )
+                gatewayClient
+                    .scenario()
+                    .listScenarioRuns(
+                        listScenarioRunsRequest {
+                            this.filter =
+                                metisloop.gateways.metis.api.scenario.ListScenarioRunsRequestKt
+                                    .filter { this.scenarioId = scenarioId }
+                        }
+                    )
             listRunsResponse.status.requireSuccess("List Scenario Runs failed")
 
             val scenarioRun = listRunsResponse.scenarioRunsList.find { it.id == runId }
@@ -448,9 +460,11 @@ class ScenarioPassIntegrationTest {
                     withTimeout(30000) { // 30 second timeout for replay
                         withContext(Dispatchers.IO) {
                             val eventIterator =
-                                gatewayClient.streamScenarioRun(
-                                    streamScenarioRunRequest { this.runId = runId }
-                                )
+                                gatewayClient
+                                    .scenario()
+                                    .streamScenarioRun(
+                                        streamScenarioRunRequest { this.runId = runId }
+                                    )
 
                             for (event in eventIterator) {
                                 reStreamedEvents.add(event)
@@ -479,9 +493,9 @@ class ScenarioPassIntegrationTest {
             // Test GetScenario error cases
             // Test 1: Non-existent scenario ID should return NOT_FOUND
             val notFoundResponse =
-                gatewayClient.getScenario(
-                    getScenarioRequest { this.scenarioId = "non-existent-id" }
-                )
+                gatewayClient
+                    .scenario()
+                    .getScenario(getScenarioRequest { this.scenarioId = "non-existent-id" })
             assertEquals(
                 StatusCode.STATUS_CODE_NOT_FOUND,
                 notFoundResponse.status.code,
@@ -490,7 +504,7 @@ class ScenarioPassIntegrationTest {
 
             // Test 2: Blank scenario ID should return VALIDATION_ERROR
             val blankIdResponse =
-                gatewayClient.getScenario(getScenarioRequest { this.scenarioId = "" })
+                gatewayClient.scenario().getScenario(getScenarioRequest { this.scenarioId = "" })
             assertEquals(
                 StatusCode.STATUS_CODE_VALIDATION_ERROR,
                 blankIdResponse.status.code,
@@ -500,9 +514,11 @@ class ScenarioPassIntegrationTest {
             // Test GetScenarioRun error cases
             // Test 1: Non-existent scenario run ID should return NOT_FOUND
             val notFoundRunResponse =
-                gatewayClient.getScenarioRun(
-                    getScenarioRunRequest { this.scenarioRunId = "non-existent-run-id" }
-                )
+                gatewayClient
+                    .scenario()
+                    .getScenarioRun(
+                        getScenarioRunRequest { this.scenarioRunId = "non-existent-run-id" }
+                    )
             assertEquals(
                 StatusCode.STATUS_CODE_NOT_FOUND,
                 notFoundRunResponse.status.code,
@@ -511,7 +527,9 @@ class ScenarioPassIntegrationTest {
 
             // Test 2: Blank scenario run ID should return VALIDATION_ERROR
             val blankRunIdResponse =
-                gatewayClient.getScenarioRun(getScenarioRunRequest { this.scenarioRunId = "" })
+                gatewayClient
+                    .scenario()
+                    .getScenarioRun(getScenarioRunRequest { this.scenarioRunId = "" })
             assertEquals(
                 StatusCode.STATUS_CODE_VALIDATION_ERROR,
                 blankRunIdResponse.status.code,

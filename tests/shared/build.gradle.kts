@@ -15,6 +15,7 @@ dependencies {
     api(project(":services:flow:app"))
     api(project(":services:model:app"))
     api(project(":services:scenario:app"))
+    api(project(":services:interview:app"))
     api(project(":services:browseragent:api"))
 
     // flows

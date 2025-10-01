@@ -1,11 +1,11 @@
 package metisloop.gateways.metis.app.api.persona
 
-import metisloop.gateways.metis.api.Attribute
-import metisloop.gateways.metis.api.PersonaStatus
-import metisloop.gateways.metis.api.PersonaWeight
-import metisloop.gateways.metis.api.attribute
-import metisloop.gateways.metis.api.persona
-import metisloop.gateways.metis.api.personaWeight
+import metisloop.gateways.metis.api.persona.Attribute
+import metisloop.gateways.metis.api.persona.PersonaStatus
+import metisloop.gateways.metis.api.persona.PersonaWeight
+import metisloop.gateways.metis.api.persona.attribute
+import metisloop.gateways.metis.api.persona.persona
+import metisloop.gateways.metis.api.persona.personaWeight
 import metisloop.services.persona.api.Attribute as ServiceAttribute
 import metisloop.services.persona.api.Persona as ServicePersona
 import metisloop.services.persona.api.PersonaStatus as ServicePersonaStatus

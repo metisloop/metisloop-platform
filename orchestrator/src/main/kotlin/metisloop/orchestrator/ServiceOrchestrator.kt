@@ -10,6 +10,8 @@ import metisloop.services.account.app.AccountConst
 import metisloop.services.account.app.AccountServiceApp
 import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowServiceApp
+import metisloop.services.interview.app.InterviewConst
+import metisloop.services.interview.app.InterviewServiceApp
 import metisloop.services.model.app.ModelServiceApp
 import metisloop.services.model.app.ModelServiceConst
 import metisloop.services.persona.app.PersonaConst
@@ -54,6 +56,15 @@ object ServiceOrchestrator {
                         createEnvConfigStore(),
                         createFileConfigStore(FlowConst.Config.APP_CONFIG),
                         createAppName("services/flow/app"),
+                    )
+            }
+
+            startService("Interview") {
+                InterviewServiceApp()
+                    .start(
+                        createEnvConfigStore(),
+                        createFileConfigStore(InterviewConst.Config.APP_CONFIG),
+                        createAppName("services/interview/app"),
                     )
             }
 

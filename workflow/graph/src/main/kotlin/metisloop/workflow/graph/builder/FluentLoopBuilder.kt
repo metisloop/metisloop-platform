@@ -8,6 +8,25 @@ import metisloop.workflow.graph.EdgeType
 import metisloop.workflow.graph.Node
 
 /**
+ * Tracks all possible exit points from a loop construct. Separates loop-specific exit semantics
+ * from general node convergence.
+ */
+internal data class LoopExitPoints<
+    INPUT : GeneratedMessage,
+    AGGREGATE : GeneratedMessage,
+    EVENT : GeneratedMessage,
+>(
+    /** Nodes that are exits when the loop executes and completes normally */
+    val normalExits: MutableList<Node<INPUT, AGGREGATE, EVENT>> = mutableListOf(),
+
+    /** Nodes that serve as bypasses when the loop never executes (condition false from start) */
+    val bypassExits: MutableList<Node<INPUT, AGGREGATE, EVENT>> = mutableListOf(),
+
+    /** The exit condition for this loop (!continueCondition) */
+    val exitCondition: (AGGREGATE) -> Boolean,
+)
+
+/**
  * Fluent builder for loop constructs in workflows.
  *
  * Provides a fluent interface for defining repeating workflow structures with conditional exit.
@@ -26,7 +45,7 @@ class FluentLoopBuilder<
     internal val pendingRouteEndNodes = mutableListOf<Node<INPUT, AGGREGATE, EVENT>>()
     private var routeSourceNode: Node<INPUT, AGGREGATE, EVENT>? = null
 
-    internal var pendingNestedLoopBuilder: FluentLoopBuilder<INPUT, AGGREGATE, EVENT>? = null
+    internal var loopExitPoints: LoopExitPoints<INPUT, AGGREGATE, EVENT>? = null
 
     /**
      * Defines a processing step within the loop body.
@@ -48,7 +67,7 @@ class FluentLoopBuilder<
         if (startNode == null) {
             startNode = node
         } else {
-            // Connect all pending route end nodes to this step (for route convergence)
+            // Handle route convergence
             if (pendingRouteEndNodes.isNotEmpty()) {
                 pendingRouteEndNodes.forEach { routeEndNode ->
                     routeEndNode.children += Edge(node, joinFromAny = true)
@@ -56,13 +75,29 @@ class FluentLoopBuilder<
                 pendingRouteEndNodes.clear()
                 routeSourceNode = null
             }
-            if (pendingNestedLoopBuilder != null) {
-                val nestedLoopBuilder = pendingNestedLoopBuilder!!
-                nestedLoopBuilder.lastNode!!.children +=
-                    Edge(node, condition = nestedLoopBuilder.exitCondition, joinFromAny = true)
-                pendingNestedLoopBuilder = null
-            } else {
-                // Normal connection from lastNode to this step
+            // Handle nested loop exits
+            else if (loopExitPoints != null) {
+                val exitPoints = loopExitPoints!!
+
+                // Connect all normal exits (loop completed)
+                exitPoints.normalExits.forEach { exitNode ->
+                    exitNode.children +=
+                        Edge(node, condition = exitPoints.exitCondition, joinFromAny = true)
+                }
+
+                // Connect bypass exits (loop never executed)
+                // Only if not already in normal exits (prevents duplicate edges)
+                exitPoints.bypassExits.forEach { bypassNode ->
+                    if (!exitPoints.normalExits.contains(bypassNode)) {
+                        bypassNode.children +=
+                            Edge(node, condition = exitPoints.exitCondition, joinFromAny = true)
+                    }
+                }
+
+                loopExitPoints = null
+            }
+            // Normal sequential connection
+            else {
                 lastNode?.let { last -> last.children += Edge(node) }
             }
         }
@@ -87,15 +122,29 @@ class FluentLoopBuilder<
         if (startNode == null) {
             startNode = node
         } else {
-            // Connect all pending route end nodes to this step (for route convergence)
             if (pendingRouteEndNodes.isNotEmpty()) {
                 pendingRouteEndNodes.forEach { routeEndNode ->
                     routeEndNode.children += Edge(node, joinFromAny = true)
                 }
                 pendingRouteEndNodes.clear()
                 routeSourceNode = null
+            } else if (loopExitPoints != null) {
+                val exitPoints = loopExitPoints!!
+
+                exitPoints.normalExits.forEach { exitNode ->
+                    exitNode.children +=
+                        Edge(node, condition = exitPoints.exitCondition, joinFromAny = true)
+                }
+
+                exitPoints.bypassExits.forEach { bypassNode ->
+                    if (!exitPoints.normalExits.contains(bypassNode)) {
+                        bypassNode.children +=
+                            Edge(node, condition = exitPoints.exitCondition, joinFromAny = true)
+                    }
+                }
+
+                loopExitPoints = null
             } else {
-                // Normal connection from lastNode to this step
                 lastNode?.let { last -> last.children += Edge(node) }
             }
         }
@@ -178,7 +227,7 @@ class FluentLoopBuilder<
                             start,
                             stopLoopIf = exitCondition,
                             joinFromAny = true,
-                            edgeType = EdgeType.LOOP_CONTROL,
+                            edgeType = EdgeType.LOOP_BACK,
                         )
                 }
             }
@@ -189,7 +238,6 @@ class FluentLoopBuilder<
             if (startNode == null) {
                 startNode = nestedLoopBuilder.startNode
             } else {
-                // Connect all pending route end nodes to nested loop start
                 if (pendingRouteEndNodes.isNotEmpty()) {
                     pendingRouteEndNodes.forEach { routeEndNode ->
                         routeEndNode.children +=
@@ -198,23 +246,34 @@ class FluentLoopBuilder<
                     pendingRouteEndNodes.clear()
                     routeSourceNode = null
                 } else {
-                    // Normal connection from lastNode to nested loop
-                    lastNode?.let { last -> last.children += Edge(nestedLoopBuilder.startNode!!) }
+                    // Add condition check before entering nested loop
+                    lastNode?.let { last ->
+                        last.children +=
+                            Edge(
+                                nestedLoopBuilder.startNode!!,
+                                condition = continueCondition,
+                                edgeType = EdgeType.CONDITIONAL_ENTRY,
+                            )
+
+                        // Create exit points structure
+                        val exitPoints =
+                            LoopExitPoints<INPUT, AGGREGATE, EVENT>(exitCondition = exitCondition)
+
+                        // Normal exits: from nested loop completion
+                        nestedLoopBuilder.lastNode?.let { exitPoints.normalExits.add(it) }
+                        exitPoints.normalExits.addAll(nestedLoopBuilder.pendingRouteEndNodes)
+
+                        // Bypass exit: from pre-loop node when condition is false from start
+                        exitPoints.bypassExits.add(last)
+
+                        // Store for next step or parent loop-back to handle
+                        this.loopExitPoints = exitPoints
+                    }
                 }
             }
 
-            // Propagate nested exits to outer for proper loop-back coverage
-            nestedLoopBuilder.pendingRouteEndNodes.forEach { pendingRouteEndNodes.add(it) }
-            lastNode =
-                if (nestedLoopBuilder.lastNode != null) {
-                    // If no pending routes, treat nested last as outer last
-                    nestedLoopBuilder.lastNode
-                } else {
-                    // If nested ends with unresolved routes, don't set lastNode (use pending for
-                    // convergence)
-                    null
-                }
-            this.pendingNestedLoopBuilder = nestedLoopBuilder
+            // Clear lastNode since we're using loopExitPoints
+            lastNode = null
         }
 
         return this

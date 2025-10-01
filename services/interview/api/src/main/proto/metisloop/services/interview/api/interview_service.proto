@@ -1,0 +1,150 @@
+syntax = "proto3";
+
+package metisloop.services.interview.api;
+
+import "google/protobuf/timestamp.proto";
+import "metisloop/shared/api/types.proto";
+
+option java_multiple_files = true;
+
+service InterviewService {
+  rpc CreateSession(CreateSessionRequest) returns (CreateSessionResponse);
+  rpc GetSession(GetSessionRequest) returns (GetSessionResponse);
+  rpc AddPersona(AddPersonaRequest) returns (AddPersonaResponse);
+  rpc RemovePersona(RemovePersonaRequest) returns (RemovePersonaResponse);
+  rpc StreamSession(StreamSessionRequest) returns (stream SessionEvent);
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+}
+
+message SendMessageRequest {
+  string session_id = 1;
+  string user_id = 2;
+  string message = 3;
+}
+
+message SendMessageResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional InterviewSession session = 2;
+}
+
+message StreamSessionRequest {
+  string session_id = 1;
+}
+
+message SessionEvent {
+  oneof event {
+    SessionStarted session_started = 1;
+    InterviewerAdded interviewer_added = 2;
+    PersonaAdded persona_added = 3;
+    PersonaRemoved persona_removed = 4;
+    InterviewerMessage interviewer_message = 5;
+    PersonaMessage persona_message = 6;
+    SessionEnded session_ended = 7;
+  }
+
+  message SessionStarted {
+    string session_id = 1;
+    string org_id = 2;
+    google.protobuf.Timestamp created_at = 10;
+  }
+
+  message InterviewerAdded {
+    string user_id = 1;
+    InterviewerRole role = 2;
+  }
+
+  message PersonaAdded {
+    string persona_id = 1;
+    PersonaContext context = 2;
+  }
+
+  message PersonaRemoved {
+    string persona_id = 1;
+  }
+
+  message InterviewerMessage {
+    string user_id = 1;
+    string message = 2;
+    google.protobuf.Timestamp sent_at = 10;
+  }
+
+  message PersonaMessage {
+    string persona_id = 1;
+    string message = 2;
+    google.protobuf.Timestamp sent_at = 3;
+  }
+
+  message SessionEnded {
+    string session_id = 1;
+    google.protobuf.Timestamp ended_at = 10;
+  }
+}
+
+message RemovePersonaRequest {
+  string session_id = 1;
+  string persona_id = 2;
+}
+
+message RemovePersonaResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional InterviewSession session = 2;
+}
+
+message AddPersonaRequest {
+  string session_id = 1;
+  string persona_id = 2;
+  PersonaContext context = 3;
+}
+
+message AddPersonaResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional InterviewSession session = 2;
+}
+
+message GetSessionRequest {
+  string session_id = 1;
+}
+
+message GetSessionResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional InterviewSession session = 2;
+}
+
+message CreateSessionRequest {
+  string org_id = 1;
+  string moderator_id = 2;
+}
+
+message CreateSessionResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional InterviewSession session = 2;
+}
+
+message InterviewSession {
+  string id = 1;
+  string org_id = 2;
+  repeated Interviewer interviewers = 3;
+  repeated Persona personas = 4;
+
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+
+  message Interviewer {
+    string user_id = 1;
+    InterviewerRole role = 2;
+  }
+
+  message Persona {
+    string persona_id = 1;
+    PersonaContext context = 2;
+  }
+}
+
+message PersonaContext {
+  repeated string scenario_run_ids = 1;
+}
+
+enum InterviewerRole {
+  INTERVIEWER_ROLE_UNSPECIFIED = 0;
+  INTERVIEWER_ROLE_MODERATOR = 1;
+}

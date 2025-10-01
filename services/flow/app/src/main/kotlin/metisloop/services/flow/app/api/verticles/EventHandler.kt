@@ -6,6 +6,7 @@ import kotlin.math.min
 import kotlinx.coroutines.delay
 import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowContext
+import metisloop.services.flow.db.enums.EventType
 import metisloop.shared.lib.ext.toOffsetDateTime
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
@@ -38,8 +39,20 @@ class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
         var attempt = 1
         while (true) {
             try {
+                // Extract individual event and type
+                val (eventData, eventType) =
+                    when {
+                        event.hasLifecycleEvent() ->
+                            event.lifecycleEvent.toByteArray() to EventType.lifecycle
+                        event.hasFlowEvent() -> event.flowEvent.toByteArray() to EventType.flow
+                        else -> {
+                            logWarn("Event has no lifecycle or flow event, skipping persistence")
+                            return
+                        }
+                    }
+
                 transactionManager.withDaos(flowRunsDao, flowRunEventsDao) {
-                    flowRunEventsDao.insert(runId, sequenceNumber, event.toByteArray())
+                    flowRunEventsDao.insert(runId, sequenceNumber, eventData, eventType)
                     val timestamp = event.timestamp.toOffsetDateTime()
                     flowRunsDao.updateByFlowRunId(runId, timestamp)
                     if (event.hasLifecycleEvent()) {
@@ -58,7 +71,7 @@ class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
                     }
                 }
                 logInfo(
-                    "Persisted controller event for run $runId with sequence $sequenceNumber (attempt $attempt)"
+                    "Persisted ${eventType?.name ?: "unknown"} event for run $runId with sequence $sequenceNumber (attempt $attempt)"
                 )
                 return
             } catch (e: Exception) {

@@ -2,7 +2,7 @@ package metisloop.tests.integration.gateway
 
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import metisloop.gateways.metis.api.previewObjectivesRequest
+import metisloop.gateways.metis.api.scenario.previewObjectivesRequest
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonStruct
@@ -60,13 +60,15 @@ class PreviewObjectivesIntegrationTest {
 
         // Test: Preview objectives for a login scenario
         val previewResponse =
-            gatewayClient.previewObjectives(
-                previewObjectivesRequest {
-                    this.scenarioName = "User Login Flow Test"
-                    this.scenarioDescription =
-                        "Test the complete user login process including form validation and successful authentication"
-                }
-            )
+            gatewayClient
+                .scenario()
+                .previewObjectives(
+                    previewObjectivesRequest {
+                        this.scenarioName = "User Login Flow Test"
+                        this.scenarioDescription =
+                            "Test the complete user login process including form validation and successful authentication"
+                    }
+                )
 
         // Verify response
         previewResponse.status.requireSuccess("Preview Objectives failed")

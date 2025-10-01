@@ -8,6 +8,7 @@ dependencies{
     api(project(":services:persona:api"))
     api(project(":services:scenario:api"))
     api(project(":services:account:api"))
+    api(project(":services:interview:api"))
     api(project(":gateways:metis:api"))
 }
 

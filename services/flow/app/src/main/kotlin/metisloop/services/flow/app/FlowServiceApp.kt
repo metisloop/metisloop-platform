@@ -10,6 +10,7 @@ import metisloop.services.flow.app.api.verticles.CancelFlowRun
 import metisloop.services.flow.app.api.verticles.CreateFlow
 import metisloop.services.flow.app.api.verticles.EventHandler
 import metisloop.services.flow.app.api.verticles.GetFlow
+import metisloop.services.flow.app.api.verticles.GetLastFlowRunEvent
 import metisloop.services.flow.app.api.verticles.ListFlowRuns
 import metisloop.services.flow.app.api.verticles.StartFlowRun
 import metisloop.services.flow.app.api.verticles.StreamFlowRun
@@ -27,6 +28,8 @@ import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator
 import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.flows.shared.NodeContext
+import metisloop.workflows.flows.interviewsession.InterviewSessionFlowBuilder
+import metisloop.workflows.flows.interviewsession.InterviewSessionFlowDomain
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowBuilder
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowDomain
 
@@ -51,6 +54,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val flowRegistry =
             FlowRegistry().apply {
                 register(ScenarioRunnerFlowBuilder(nodeContext), ScenarioRunnerFlowDomain())
+                register(InterviewSessionFlowBuilder(nodeContext), InterviewSessionFlowDomain())
             }
 
         val flowContext = FlowContext(modelServiceClient, flowRegistry, daoFactory)
@@ -62,6 +66,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
             addWorker { StartFlowRun(flowContext) }
             addWorker { CancelFlowRun(flowContext) }
             addWorker { SubmitFlowRunInput(flowContext) }
+            addWorker { GetLastFlowRunEvent(flowContext) }
             addWorker { EventHandler(flowContext) }
             addWorker { StreamFlowRun(flowRegistry, flowContext) }
 

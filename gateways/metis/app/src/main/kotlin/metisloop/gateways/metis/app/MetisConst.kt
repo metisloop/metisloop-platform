@@ -34,4 +34,13 @@ object MetisConst {
         const val UPDATE_ORGANIZATION_ADDRESS = "account.updateOrganization.address"
         const val LIST_ORGANIZATION_USERS_ADDRESS = "account.listOrganizationUsers.address"
     }
+
+    object InterviewAddress {
+        const val CREATE_SESSION_ADDRESS = "interview.create_session.address"
+        const val GET_SESSION_ADDRESS = "interview.get_session.address"
+        const val ADD_PERSONA_ADDRESS = "interview.add_persona.address"
+        const val REMOVE_PERSONA_ADDRESS = "interview.remove_persona.address"
+        const val STREAM_SESSION_ADDRESS = "interview.stream_session.address"
+        const val SEND_MESSAGE_ADDRESS = "interview.send_message.address"
+    }
 }

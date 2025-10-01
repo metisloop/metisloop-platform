@@ -34,11 +34,16 @@ include("services:scenario:api")
 include("services:scenario:app")
 include("services:scenario:db")
 
+include("services:interview:api")
+include("services:interview:app")
+include("services:interview:db")
+
 include("workflow:domain")
 include("workflow:graph")
 include("workflow:controller")
 include("workflow:flows:shared")
 include("workflow:flows:scenario-runner-v1")
+include("workflow:flows:interview-session-v1")
 
 include("orchestrator")
 

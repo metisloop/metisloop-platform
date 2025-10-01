@@ -49,7 +49,7 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext
             .selectFrom(FLOW_RUN_EVENTS)
             .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
-            .and(FLOW_RUN_EVENTS.EVENT.isNotNull)
+            .and(FLOW_RUN_EVENTS.EVENT_DATA.isNotNull)
             .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.asc())
             .fetch()
     }
@@ -58,9 +58,19 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
         return dslContext
             .selectFrom(FLOW_RUN_EVENTS)
             .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
-            .and(FLOW_RUN_EVENTS.EVENT.isNull)
+            .and(FLOW_RUN_EVENTS.EVENT_DATA.isNull)
             .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.asc())
             .fetch()
+    }
+
+    fun findLastEventByRunId(runId: String): FlowRunEventsRecord? {
+        return dslContext
+            .selectFrom(FLOW_RUN_EVENTS)
+            .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
+            .and(FLOW_RUN_EVENTS.EVENT_DATA.isNotNull)
+            .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.desc())
+            .limit(1)
+            .fetchOne()
     }
 
     fun findByRunIdAfterSequence(runId: String, afterSequence: Int): List<FlowRunEventsRecord> {
@@ -83,13 +93,15 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
     fun insert(
         runId: String,
         sequenceNumber: Int,
-        event: ByteArray? = null,
+        eventData: ByteArray,
+        eventType: metisloop.services.flow.db.enums.EventType,
         createdAt: OffsetDateTime = OffsetDateTime.now(),
     ) = withTransaction {
         it.insertInto(FLOW_RUN_EVENTS)
             .set(FLOW_RUN_EVENTS.RUN_ID, runId)
             .set(FLOW_RUN_EVENTS.SEQUENCE_NUMBER, sequenceNumber)
-            .set(FLOW_RUN_EVENTS.EVENT, event)
+            .set(FLOW_RUN_EVENTS.EVENT_DATA, eventData)
+            .set(FLOW_RUN_EVENTS.EVENT_TYPE, eventType)
             .set(FLOW_RUN_EVENTS.CREATED_AT, createdAt)
             .execute()
     }
@@ -97,30 +109,32 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
     fun insertAndReturnId(
         runId: String,
         sequenceNumber: Int,
-        event: ByteArray? = null,
+        eventData: ByteArray,
+        eventType: metisloop.services.flow.db.enums.EventType,
         createdAt: OffsetDateTime = OffsetDateTime.now(),
     ): Int? {
         return dslContext
             .insertInto(FLOW_RUN_EVENTS)
             .set(FLOW_RUN_EVENTS.RUN_ID, runId)
             .set(FLOW_RUN_EVENTS.SEQUENCE_NUMBER, sequenceNumber)
-            .set(FLOW_RUN_EVENTS.EVENT, event)
+            .set(FLOW_RUN_EVENTS.EVENT_DATA, eventData)
+            .set(FLOW_RUN_EVENTS.EVENT_TYPE, eventType)
             .set(FLOW_RUN_EVENTS.CREATED_AT, createdAt)
             .returning(FLOW_RUN_EVENTS.ID)
             .fetchOne()
             ?.id
     }
 
-    fun updateEvent(id: Int, event: ByteArray?) = withTransaction {
+    fun updateEvent(id: Int, eventData: ByteArray?) = withTransaction {
         it.update(FLOW_RUN_EVENTS)
-            .set(FLOW_RUN_EVENTS.EVENT, event)
+            .set(FLOW_RUN_EVENTS.EVENT_DATA, eventData)
             .where(FLOW_RUN_EVENTS.ID.eq(id))
             .execute()
     }
 
-    fun updateEventByRunId(runId: String, event: ByteArray?) = withTransaction {
+    fun updateEventByRunId(runId: String, eventData: ByteArray?) = withTransaction {
         it.update(FLOW_RUN_EVENTS)
-            .set(FLOW_RUN_EVENTS.EVENT, event)
+            .set(FLOW_RUN_EVENTS.EVENT_DATA, eventData)
             .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
             .execute()
     }

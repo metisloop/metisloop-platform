@@ -20,6 +20,7 @@ service FlowService {
   rpc StreamFlowRun(StreamFlowRunRequest) returns (stream FlowRunEvent);
   rpc SubmitFlowRunInput(SubmitFlowRunInputRequest) returns (SubmitFlowRunInputResponse);
   rpc CancelFlowRun(CancelFlowRunRequest) returns (CancelFlowRunResponse);
+  rpc GetLastFlowRunEvent(GetLastFlowRunEventRequest) returns (GetLastFlowRunEventResponse);
 }
 message SubmitFlowRunInputRequest {
   string run_id = 1;
@@ -91,6 +92,15 @@ message CancelFlowRunResponse {
 
 message StreamFlowRunRequest {
   string run_id = 1;
+}
+
+message GetLastFlowRunEventRequest {
+  string run_id = 1;
+}
+
+message GetLastFlowRunEventResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional FlowRunEvent event = 2;
 }
 
 message Flow {

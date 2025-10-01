@@ -4,11 +4,12 @@
     "flow": { "host": "localhost", "port": 8090 },
     "model": { "host": "localhost", "port": 8095 },
     "scenario": { "host": "localhost", "port": 9000 },
+    "account": { "host": "localhost", "port": 8087 },
+    "interview": { "host": "localhost", "port": 9100 },
     "browseragent": {
       "host": "metis-browseragent-355377125.europe-west2.run.app",
       "port": 443
-    },
-    "account": { "host": "localhost", "port": 8087 }
+    }
   },
   "gateways": {
     "metis": { "host": "localhost", "port": 8080 }

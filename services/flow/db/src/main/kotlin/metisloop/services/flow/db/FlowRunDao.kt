@@ -75,6 +75,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
     fun insert(
         flowId: String,
         flowRunId: String,
+        flowName: String,
         status: FlowRunStatus = FlowRunStatus.queued,
         startedAt: OffsetDateTime = OffsetDateTime.now(),
         ref: String? = null,
@@ -82,6 +83,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
         it.insertInto(FLOW_RUNS)
             .set(FLOW_RUNS.FLOW_ID, flowId)
             .set(FLOW_RUNS.FLOW_RUN_ID, flowRunId)
+            .set(FLOW_RUNS.FLOW_NAME, flowName)
             .set(FLOW_RUNS.STATUS, status)
             .set(FLOW_RUNS.STARTED_AT, startedAt)
             .set(FLOW_RUNS.REF, ref)

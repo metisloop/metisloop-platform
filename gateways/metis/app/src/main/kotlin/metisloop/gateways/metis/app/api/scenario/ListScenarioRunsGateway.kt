@@ -2,8 +2,8 @@ package metisloop.gateways.metis.app.api.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.ListScenarioRunsRequest
-import metisloop.gateways.metis.api.listScenarioRunsResponse
+import metisloop.gateways.metis.api.scenario.ListScenarioRunsRequest
+import metisloop.gateways.metis.api.scenario.listScenarioRunsResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.ListScenarioRunsRequestKt.filter

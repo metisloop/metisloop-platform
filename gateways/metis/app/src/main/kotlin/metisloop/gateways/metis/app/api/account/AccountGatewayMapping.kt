@@ -1,10 +1,10 @@
 package metisloop.gateways.metis.app.api.account
 
-import metisloop.gateways.metis.api.Organization
-import metisloop.gateways.metis.api.User
-import metisloop.gateways.metis.api.UserRole
-import metisloop.gateways.metis.api.organization
-import metisloop.gateways.metis.api.user
+import metisloop.gateways.metis.api.account.Organization
+import metisloop.gateways.metis.api.account.User
+import metisloop.gateways.metis.api.account.UserRole
+import metisloop.gateways.metis.api.account.organization
+import metisloop.gateways.metis.api.account.user
 import metisloop.services.account.api.Organization as ServiceOrganization
 import metisloop.services.account.api.User as ServiceUser
 import metisloop.services.account.api.UserRole as ServiceUserRole

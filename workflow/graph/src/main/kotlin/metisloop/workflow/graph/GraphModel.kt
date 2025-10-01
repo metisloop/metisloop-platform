@@ -12,8 +12,10 @@ enum class EdgeType {
     SEQUENTIAL,
     /** Parallel execution - multiple destinations simultaneously */
     PARALLEL,
-    /** Loop control - prioritized evaluation for nested loops */
-    LOOP_CONTROL,
+    /** Loop back - return to loop start (lowest priority) */
+    LOOP_BACK,
+    /** Conditional entry - enter nested loop or branch (highest priority) */
+    CONDITIONAL_ENTRY,
 }
 
 data class Node<INPUT : GeneratedMessage, AGGREGATE : GeneratedMessage, EVENT : GeneratedMessage>(

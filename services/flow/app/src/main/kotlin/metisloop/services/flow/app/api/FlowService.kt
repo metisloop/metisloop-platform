@@ -9,6 +9,8 @@ import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.FlowServiceGrpcKt
 import metisloop.services.flow.api.GetFlowRequest
 import metisloop.services.flow.api.GetFlowResponse
+import metisloop.services.flow.api.GetLastFlowRunEventRequest
+import metisloop.services.flow.api.GetLastFlowRunEventResponse
 import metisloop.services.flow.api.ListFlowRunsRequest
 import metisloop.services.flow.api.ListFlowRunsResponse
 import metisloop.services.flow.api.StartFlowRunRequest
@@ -19,11 +21,11 @@ import metisloop.services.flow.api.SubmitFlowRunInputResponse
 import metisloop.services.flow.api.cancelFlowRunResponse
 import metisloop.services.flow.api.createFlowResponse
 import metisloop.services.flow.api.getFlowResponse
+import metisloop.services.flow.api.getLastFlowRunEventResponse
 import metisloop.services.flow.api.listFlowRunsResponse
 import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
-import metisloop.shared.lib.ext.internalErrorStatus
 import metisloop.shared.lib.service.ServiceRouter
 
 class FlowService(val serviceRouter: ServiceRouter) :
@@ -33,35 +35,35 @@ class FlowService(val serviceRouter: ServiceRouter) :
         serviceRouter.request(
             address = VerticleAddress.CREATE_FLOW_ADDRESS,
             request = request,
-            onError = { _ -> createFlowResponse { this.status = internalErrorStatus() } },
+            onError = { error -> createFlowResponse { this.status = error } },
         )
 
     override suspend fun getFlow(request: GetFlowRequest): GetFlowResponse =
         serviceRouter.request(
             address = VerticleAddress.GET_FLOW_ADDRESS,
             request = request,
-            onError = { _ -> getFlowResponse { this.status = internalErrorStatus() } },
+            onError = { error -> getFlowResponse { this.status = error } },
         )
 
     override suspend fun listFlowRuns(request: ListFlowRunsRequest): ListFlowRunsResponse =
         serviceRouter.request(
             address = VerticleAddress.LIST_FLOW_RUNS_ADDRESS,
             request = request,
-            onError = { _ -> listFlowRunsResponse { this.status = internalErrorStatus() } },
+            onError = { error -> listFlowRunsResponse { this.status = error } },
         )
 
     override suspend fun startFlowRun(request: StartFlowRunRequest): StartFlowRunResponse =
         serviceRouter.request(
             address = VerticleAddress.START_FLOW_RUN_ADDRESS,
             request = request,
-            onError = { _ -> startFlowRunResponse { this.status = internalErrorStatus() } },
+            onError = { error -> startFlowRunResponse { this.status = error } },
         )
 
     override suspend fun cancelFlowRun(request: CancelFlowRunRequest): CancelFlowRunResponse =
         serviceRouter.request(
             address = VerticleAddress.CANCEL_FLOW_RUN_ADDRESS,
             request = request,
-            onError = { _ -> cancelFlowRunResponse { this.status = internalErrorStatus() } },
+            onError = { error -> cancelFlowRunResponse { this.status = error } },
         )
 
     override suspend fun submitFlowRunInput(
@@ -70,12 +72,21 @@ class FlowService(val serviceRouter: ServiceRouter) :
         serviceRouter.request(
             address = VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS,
             request = request,
-            onError = { _ -> submitFlowRunInputResponse { this.status = internalErrorStatus() } },
+            onError = { error -> submitFlowRunInputResponse { this.status = error } },
         )
 
     override fun streamFlowRun(request: StreamFlowRunRequest): Flow<FlowRunEvent> =
         serviceRouter.stream(
             targetAddress = VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS,
             request = request,
+        )
+
+    override suspend fun getLastFlowRunEvent(
+        request: GetLastFlowRunEventRequest
+    ): GetLastFlowRunEventResponse =
+        serviceRouter.request(
+            address = VerticleAddress.GET_LAST_FLOW_RUN_EVENT_ADDRESS,
+            request = request,
+            onError = { error -> getLastFlowRunEventResponse { this.status = error } },
         )
 }

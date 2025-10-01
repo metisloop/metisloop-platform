@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package metisloop.gateways.metis.api;
+package metisloop.gateways.metis.api.scenario;
 
 import "google/protobuf/timestamp.proto";
 import "metisloop/shared/api/types.proto";

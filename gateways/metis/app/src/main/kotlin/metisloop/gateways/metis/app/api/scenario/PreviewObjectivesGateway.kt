@@ -2,8 +2,8 @@ package metisloop.gateways.metis.app.api.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.PreviewObjectivesRequest
-import metisloop.gateways.metis.api.previewObjectivesResponse
+import metisloop.gateways.metis.api.scenario.PreviewObjectivesRequest
+import metisloop.gateways.metis.api.scenario.previewObjectivesResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.previewObjectivesRequest
@@ -38,7 +38,8 @@ class PreviewObjectivesGateway(context: MetisContext) : BaseVerticle() {
                 this.status = response.status
                 this.objectives.addAll(
                     response.objectivesList.map { serviceObjective ->
-                        metisloop.gateways.metis.api.PreviewObjectivesResponse.PreviewObjective
+                        metisloop.gateways.metis.api.scenario.PreviewObjectivesResponse
+                            .PreviewObjective
                             .newBuilder()
                             .setGoal(serviceObjective.goal)
                             .setAssertion(serviceObjective.assertion)
