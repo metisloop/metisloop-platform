@@ -27,6 +27,8 @@ import metisloop.shared.lib.service.ServiceRouter
 import metisloop.shared.tools.db.DbMigrator
 import metisloop.workflow.flows.shared.FlowRegistry
 import metisloop.workflow.flows.shared.NodeContext
+import metisloop.workflows.flows.interviewsession.InterviewSessionFlowBuilder
+import metisloop.workflows.flows.interviewsession.InterviewSessionFlowDomain
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowBuilder
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowDomain
 
@@ -51,6 +53,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
         val flowRegistry =
             FlowRegistry().apply {
                 register(ScenarioRunnerFlowBuilder(nodeContext), ScenarioRunnerFlowDomain())
+                register(InterviewSessionFlowBuilder(nodeContext), InterviewSessionFlowDomain())
             }
 
         val flowContext = FlowContext(modelServiceClient, flowRegistry, daoFactory)

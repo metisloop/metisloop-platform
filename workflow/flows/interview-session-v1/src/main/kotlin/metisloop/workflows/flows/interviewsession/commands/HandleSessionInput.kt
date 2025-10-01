@@ -9,7 +9,12 @@ import metisloop.workflows.flows.interviewsession.v1.*
 class HandleSessionInput(private val nodeContext: NodeContext) :
     PromptNodeVerticle<InterviewSessionInput, InterviewSessionAggregate, InterviewSessionEvent>() {
 
+    // Store aggregate for use in handlePromptResponse
+    private var currentAggregate: InterviewSessionAggregate? = null
+
     override fun buildPromptEvent(aggregate: InterviewSessionAggregate): InterviewSessionEvent {
+        // Store aggregate so we can access active personas in handlePromptResponse
+        currentAggregate = aggregate
         // This is a placeholder event to signal that we're waiting for input
         // The actual input will be handled in handlePromptResponse
         return interviewSessionEvent {}
@@ -66,15 +71,17 @@ class HandleSessionInput(private val nodeContext: NodeContext) :
     private fun handleSendMessage(
         sendMessage: InterviewSessionInput.SendMessageInput
     ): InterviewSessionEvent {
-        // Emit the user message event
-        // The shuffling of personas will happen in the next step (ShufflePersonaResponses)
+        // Get active persona IDs in natural order
+        val personaIds = currentAggregate?.activePersonasList?.map { it.personaId } ?: emptyList()
+
+        // Emit the user message event with persona IDs in natural order
         return interviewSessionEvent {
             userMessageReceived =
                 InterviewSessionEventKt.userMessageReceived {
                     this.userId = sendMessage.userId
                     this.message = sendMessage.message
                     this.receivedAt = OffsetDateTime.now().asProtoTimestamp()
-                    // shuffled_persona_ids will be populated by ShufflePersonaResponses step
+                    this.shuffledPersonaIds.addAll(personaIds)
                 }
         }
     }

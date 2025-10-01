@@ -18,7 +18,6 @@ class InterviewSessionFlowBuilder(nodeContext: NodeContext) :
         // Node IDs for workflow steps
         private const val START_INTERVIEW_SESSION = "start-interview-session"
         private const val HANDLE_SESSION_INPUT = "handle-session-input"
-        private const val SHUFFLE_PERSONA_RESPONSES = "shuffle-persona-responses"
         private const val GENERATE_NEXT_PERSONA_RESPONSE = "generate-next-persona-response"
         private const val FINISH_INTERVIEW_SESSION = "finish-interview-session"
     }
@@ -31,14 +30,10 @@ class InterviewSessionFlowBuilder(nodeContext: NodeContext) :
             .whileTrue({ it.sessionState.sessionActive }) { sessionLoop ->
                 sessionLoop
                     .prompt(nodeId = HANDLE_SESSION_INPUT) { commands.handleSessionInput() }
-                    // After receiving input, check if we need to shuffle personas for responses
-                    .step(nodeId = SHUFFLE_PERSONA_RESPONSES) { commands.shufflePersonaResponses() }
-                    // Check if we need to generate persona responses (after SendMessage)
-                    .route({ it.hasPendingPersonaResponses() }) { messageRoute ->
-                        messageRoute.whileTrue({ it.hasPendingPersonaResponses() }) { personaLoop ->
-                            personaLoop.step(nodeId = GENERATE_NEXT_PERSONA_RESPONSE) {
-                                commands.generateNextPersonaResponse()
-                            }
+                    // Generate responses from all personas (if any pending)
+                    .whileTrue({ it.hasPendingPersonaResponses() }) { personaLoop ->
+                        personaLoop.step(nodeId = GENERATE_NEXT_PERSONA_RESPONSE) {
+                            commands.generateNextPersonaResponse()
                         }
                     }
             }
@@ -47,6 +42,10 @@ class InterviewSessionFlowBuilder(nodeContext: NodeContext) :
 }
 
 // Aggregate extension functions
+
+internal fun InterviewSessionAggregate.hasMessageToProcess(): Boolean {
+    return sessionState.currentMessageBeingProcessed.isNotEmpty()
+}
 
 internal fun InterviewSessionAggregate.hasPendingPersonaResponses(): Boolean {
     return sessionState.pendingPersonaResponsesCount > 0

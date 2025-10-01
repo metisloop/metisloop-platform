@@ -8,8 +8,6 @@ class InterviewSessionCommands(private val nodeContext: NodeContext) {
 
     fun handleSessionInput() = HandleSessionInput(nodeContext)
 
-    fun shufflePersonaResponses() = ShufflePersonaResponses(nodeContext)
-
     fun generateNextPersonaResponse() = GenerateNextPersonaResponse(nodeContext)
 
     fun finishInterviewSession() = FinishInterviewSession(nodeContext)

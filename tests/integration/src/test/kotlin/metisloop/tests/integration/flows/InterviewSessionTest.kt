@@ -71,9 +71,7 @@ class InterviewSessionTest {
         )
 
         // Wait for persona added event
-        flowObserver.pollFlowUntil(5.seconds) {
-            it.hasPersonaAdded()
-        }
+        flowObserver.pollFlowUntil(5.seconds) { it.hasPersonaAdded() }
 
         // Wait for next input request
         val inputId2 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
@@ -94,9 +92,7 @@ class InterviewSessionTest {
             },
         )
 
-        flowObserver.pollFlowUntil(5.seconds) {
-            it.hasPersonaAdded()
-        }
+        flowObserver.pollFlowUntil(5.seconds) { it.hasPersonaAdded() }
 
         // Wait for next input request
         val inputId3 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
@@ -117,9 +113,7 @@ class InterviewSessionTest {
             },
         )
 
-        flowObserver.pollFlowUntil(5.seconds) {
-            it.hasPersonaAdded()
-        }
+        flowObserver.pollFlowUntil(5.seconds) { it.hasPersonaAdded() }
 
         // Wait for next input request
         val inputId4 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
@@ -201,9 +195,7 @@ class InterviewSessionTest {
             },
         )
 
-        flowObserver.pollFlowUntil(5.seconds) {
-            it.hasPersonaRemoved()
-        }
+        flowObserver.pollFlowUntil(5.seconds) { it.hasPersonaRemoved() }
 
         // Wait for next input request
         val inputId7 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }

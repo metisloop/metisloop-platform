@@ -12,6 +12,7 @@ dependencies {
     // workflow infra
     api(project(":workflow:controller"))
     api(project(":workflow:flows:scenario-runner-v1"))
+    api(project(":workflow:flows:interview-session-v1"))
 }
 
 shadowJarConfig {

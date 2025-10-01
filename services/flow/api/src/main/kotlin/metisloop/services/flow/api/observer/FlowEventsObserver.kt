@@ -6,6 +6,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import metisloop.services.flow.api.FlowRunEvent
 import metisloop.shared.lib.ext.unpack
@@ -13,7 +14,6 @@ import metisloop.shared.lib.patterns.CancellableObserver
 import metisloop.shared.lib.patterns.observe
 import metisloop.workflow.domain.LifecycleEvent
 import org.slf4j.LoggerFactory
-import kotlin.time.Duration.Companion.seconds
 
 class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoCloseable {
 
@@ -102,7 +102,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
 
     suspend fun pollLifecycleUntil(
         timeout: Duration = 10.seconds,
-        predicate: (LifecycleEvent) -> Boolean
+        predicate: (LifecycleEvent) -> Boolean,
     ): LifecycleEvent = run {
         val start = System.currentTimeMillis()
         var matched: LifecycleEvent? = null
