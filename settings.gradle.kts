@@ -34,6 +34,10 @@ include("services:scenario:api")
 include("services:scenario:app")
 include("services:scenario:db")
 
+include("services:interview:api")
+include("services:interview:app")
+include("services:interview:db")
+
 include("workflow:domain")
 include("workflow:graph")
 include("workflow:controller")

@@ -49,6 +49,7 @@ const val FLOW_SERVICE_PORT = 8090
 const val MODEL_SERVICE_PORT = 8095
 const val SCENARIO_SERVICE_PORT = 8100
 const val BROWSER_AGENT_SERVICE_PORT = 8110
+const val INTERVIEW_SERVICE_PORT = 8115
 
 class TestHarness : Closeable {
 
@@ -227,7 +228,8 @@ class TestHarness : Closeable {
                       "flow": { "host": "localhost", "port": $FLOW_SERVICE_PORT },
                       "model": { "host": "localhost", "port": $MODEL_SERVICE_PORT },
                       "scenario": { "host": "localhost", "port": $SCENARIO_SERVICE_PORT },
-                      "browseragent": { "host": "localhost", "port": $BROWSER_AGENT_SERVICE_PORT }
+                      "browseragent": { "host": "localhost", "port": $BROWSER_AGENT_SERVICE_PORT },
+                      "interview": { "host": "localhost", "port": $INTERVIEW_SERVICE_PORT }
                },
                "gateways": {
                       "metis": { "host": "localhost", "port": $METIS_GATEWAY_PORT }
