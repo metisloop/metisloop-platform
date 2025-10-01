@@ -2,8 +2,8 @@ package metisloop.gateways.metis.app.api.persona
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.UpdatePersonaRequest
-import metisloop.gateways.metis.api.updatePersonaResponse
+import metisloop.gateways.metis.api.persona.UpdatePersonaRequest
+import metisloop.gateways.metis.api.persona.updatePersonaResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.persona.api.updatePersonaRequest
