@@ -13,6 +13,7 @@ import metisloop.shared.lib.patterns.CancellableObserver
 import metisloop.shared.lib.patterns.observe
 import metisloop.workflow.domain.LifecycleEvent
 import org.slf4j.LoggerFactory
+import kotlin.time.Duration.Companion.seconds
 
 class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoCloseable {
 
@@ -69,6 +70,61 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
             }
         }
         foundEvent
+    }
+
+    suspend fun pollFlowUntil(timeout: Duration = 10.seconds, predicate: (E) -> Boolean): E = run {
+        val start = System.currentTimeMillis()
+        var matched: E? = null
+        while (true) {
+            val nextEvent = flowEvents.firstOrNull()
+            if (nextEvent != null) {
+                flowEvents.remove(nextEvent) // discard
+                if (predicate(nextEvent)) {
+                    matched = nextEvent
+                    logger.info("Matched event via pollUntil: $matched")
+                    break
+                } else {
+                    logger.debug("Discarded event: $nextEvent")
+                }
+            } else {
+                delay(10) // wait for new events
+            }
+
+            if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {
+                logger.warn("pollUntil timeout after ${timeout.inWholeMilliseconds} ms")
+                break
+            }
+        }
+        matched ?: throw IllegalStateException("No matching flow event found within $timeout")
+    }
+
+    suspend fun pollLifecycleUntil(
+        timeout: Duration = 10.seconds,
+        predicate: (LifecycleEvent) -> Boolean
+    ): LifecycleEvent = run {
+        val start = System.currentTimeMillis()
+        var matched: LifecycleEvent? = null
+        while (true) {
+            val nextEvent = lifecycleEvents.firstOrNull()
+            if (nextEvent != null) {
+                lifecycleEvents.remove(nextEvent) // discard
+                if (predicate(nextEvent)) {
+                    matched = nextEvent
+                    logger.info("Matched lifecycle event via pollLifecycleUntil: $matched")
+                    break
+                } else {
+                    logger.debug("Discarded lifecycle event: $nextEvent")
+                }
+            } else {
+                delay(10) // wait for new lifecycle events
+            }
+
+            if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {
+                logger.warn("pollLifecycleUntil timeout after ${timeout.inWholeMilliseconds} ms")
+                break
+            }
+        }
+        matched ?: throw IllegalStateException("No matching lifecycle event found within $timeout")
     }
 
     override fun close() {
