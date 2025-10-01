@@ -30,7 +30,6 @@ class InterviewSessionFlowBuilder(nodeContext: NodeContext) :
             .whileTrue({ it.sessionState.sessionActive }) { sessionLoop ->
                 sessionLoop
                     .prompt(nodeId = HANDLE_SESSION_INPUT) { commands.handleSessionInput() }
-                    // Generate responses from all personas (if any pending)
                     .whileTrue({ it.hasPendingPersonaResponses() }) { personaLoop ->
                         personaLoop.step(nodeId = GENERATE_NEXT_PERSONA_RESPONSE) {
                             commands.generateNextPersonaResponse()

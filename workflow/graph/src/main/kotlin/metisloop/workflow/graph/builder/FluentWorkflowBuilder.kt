@@ -287,25 +287,36 @@ class FluentWorkflowBuilder<
             pendingLoopExitNodes.add(last)
         }
 
-        // Handle loop exit nodes
-        val allEndNodes = listOfNotNull(loopBuilder.lastNode) + loopBuilder.pendingRouteEndNodes
+        // Collect all exit nodes for loop-back
+        val allEndNodes = mutableListOf<Node<INPUT, AGGREGATE, EVENT>>()
 
+        // Add the loop builder's last node if not null
+        loopBuilder.lastNode?.let { allEndNodes.add(it) }
+
+        // Add any pending route end nodes
+        allEndNodes.addAll(loopBuilder.pendingRouteEndNodes)
+
+        // CRITICAL: If there's a nested loop at the end (loopExitPoints still set),
+        // add all its exit points so the parent loop can loop back from them
+        loopBuilder.loopExitPoints?.let { nestedExits ->
+            allEndNodes.addAll(nestedExits.normalExits)
+            allEndNodes.addAll(nestedExits.bypassExits)
+        }
+
+        // Create loop-backs from ALL exit nodes
         allEndNodes.forEach { endNode ->
-            // Create the loop back edge (stop when exit condition is true, i.e., when continue
-            // condition is false)
             loopBuilder.startNode?.let { start ->
                 endNode.children +=
                     Edge(
                         start,
                         stopLoopIf = exitCondition,
                         joinFromAny = true,
-                        edgeType = EdgeType.LOOP_CONTROL,
+                        edgeType = EdgeType.LOOP_BACK,
                     )
             }
         }
 
-        // Add loop end nodes to the pending exit nodes list so the next step
-        // in the parent workflow will connect to ALL of them (including the bypass path)
+        // Add all exit nodes to pending for next step after parent loop
         pendingLoopExitNodes.addAll(allEndNodes)
         this.exitCondition = exitCondition
 

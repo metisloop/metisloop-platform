@@ -13,7 +13,6 @@ message InterviewSessionEvent {
     PersonaRemoved persona_removed = 3;
     UserMessageReceived user_message_received = 4;
     PersonaResponseGenerated persona_response_generated = 5;
-    AllPersonasResponded all_personas_responded = 6;
     SessionEnded session_ended = 7;
   }
 
@@ -49,12 +48,6 @@ message InterviewSessionEvent {
     string persona_id = 1;
     string message = 2;
     google.protobuf.Timestamp generated_at = 10;
-  }
-
-  message AllPersonasResponded {
-    string original_message = 1;
-    int32 total_responses = 2;
-    google.protobuf.Timestamp completed_at = 10;
   }
 
   message SessionEnded {

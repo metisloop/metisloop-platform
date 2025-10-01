@@ -30,7 +30,6 @@ class InterviewSessionFlowDomain :
             event.hasPersonaRemoved() -> apply(aggregate, event.personaRemoved)
             event.hasUserMessageReceived() -> apply(aggregate, event.userMessageReceived)
             event.hasPersonaResponseGenerated() -> apply(aggregate, event.personaResponseGenerated)
-            event.hasAllPersonasResponded() -> apply(aggregate, event.allPersonasResponded)
             event.hasSessionEnded() -> apply(aggregate, event.sessionEnded)
             else -> aggregate
         }
@@ -133,24 +132,17 @@ class InterviewSessionFlowDomain :
             // Remove this persona from pending responses
             this.sessionState =
                 aggregate.sessionState.copy {
-                    this.pendingPersonaResponses.clear()
-                    this.pendingPersonaResponses.addAll(
+                    val remainingPersonas =
                         aggregate.sessionState.pendingPersonaResponsesList.filter {
                             it != event.personaId
                         }
-                    )
-                }
-        }
-
-    private fun apply(
-        aggregate: InterviewSessionAggregate,
-        event: InterviewSessionEvent.AllPersonasResponded,
-    ): InterviewSessionAggregate =
-        aggregate.copy {
-            this.sessionState =
-                aggregate.sessionState.copy {
                     this.pendingPersonaResponses.clear()
-                    this.currentMessageBeingProcessed = ""
+                    this.pendingPersonaResponses.addAll(remainingPersonas)
+
+                    // Clear current message when all personas have responded
+                    if (remainingPersonas.isEmpty()) {
+                        this.currentMessageBeingProcessed = ""
+                    }
                 }
         }
 

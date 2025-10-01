@@ -136,12 +136,19 @@ class InterviewSessionTest {
         // Collect persona responses for first message
         val firstMessageResponses = mutableListOf<String>()
         repeat(3) {
+            println(
+                """
+                
+                COLLECTED RESPONSES SO FAR: $firstMessageResponses
+                
+                
+            """
+                    .trimIndent()
+            )
+
             val event = flowObserver.pollFlowUntil(10.seconds) { it.hasPersonaResponseGenerated() }
             firstMessageResponses.add(event!!.personaResponseGenerated.personaId)
         }
-
-        // Wait for all personas responded event
-        flowObserver.pollFlowUntil(5.seconds) { it.hasAllPersonasResponded() }
 
         // Verify all 3 personas responded
         assertEquals(3, firstMessageResponses.size, "All 3 personas should respond")
@@ -173,8 +180,6 @@ class InterviewSessionTest {
             val event = flowObserver.pollFlowUntil(10.seconds) { it.hasPersonaResponseGenerated() }
             secondMessageResponses.add(event!!.personaResponseGenerated.personaId)
         }
-
-        flowObserver.pollFlowUntil(5.seconds) { it.hasAllPersonasResponded() }
 
         // Verify all 3 personas responded again
         assertEquals(
@@ -221,8 +226,6 @@ class InterviewSessionTest {
             thirdMessageResponses.add(event!!.personaResponseGenerated.personaId)
         }
 
-        flowObserver.pollFlowUntil(5.seconds) { it.hasAllPersonasResponded() }
-
         // Verify only 2 personas responded after removal
         assertEquals(2, thirdMessageResponses.size, "Only 2 personas should respond after removal")
         assertTrue(
@@ -236,7 +239,7 @@ class InterviewSessionTest {
 
         // Verify complete event flow
         val allEvents = flowObserver.flowEvents()
-        assertTrue(allEvents.size >= 15, "Should have sufficient events for complete session")
+        assertTrue(allEvents.size >= 12, "Should have sufficient events for complete session")
 
         // Verify event sequence
         assertTrue(allEvents.first().hasSessionStarted(), "Should start with SessionStarted")
@@ -254,11 +257,6 @@ class InterviewSessionTest {
             8,
             allEvents.count { it.hasPersonaResponseGenerated() },
             "Should have 8 total persona responses (3+3+2)",
-        )
-        assertEquals(
-            3,
-            allEvents.count { it.hasAllPersonasResponded() },
-            "Should have 3 AllPersonasResponded events",
         )
         assertEquals(
             1,

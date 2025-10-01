@@ -6,7 +6,6 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.interviewsession.v1.InterviewSessionAggregate
 import metisloop.workflows.flows.interviewsession.v1.InterviewSessionEvent
-import metisloop.workflows.flows.interviewsession.v1.InterviewSessionEventKt.allPersonasResponded
 import metisloop.workflows.flows.interviewsession.v1.InterviewSessionEventKt.personaResponseGenerated
 import metisloop.workflows.flows.interviewsession.v1.interviewSessionEvent
 
@@ -61,25 +60,6 @@ class GenerateNextPersonaResponse(private val nodeContext: NodeContext) :
                 "Persona ${persona.name} (${nextPersonaId}) responded: " +
                     "${personaResponse.take(50)}..."
             )
-
-            // Check if this was the last persona - emit AllPersonasResponded event
-            if (aggregate.sessionState.pendingPersonaResponsesCount == 1) {
-                add(
-                    interviewSessionEvent {
-                        this.allPersonasResponded = allPersonasResponded {
-                            this.originalMessage =
-                                aggregate.sessionState.currentMessageBeingProcessed
-                            this.totalResponses = aggregate.activePersonasCount
-                            this.completedAt = OffsetDateTime.now().asProtoTimestamp()
-                        }
-                    }
-                )
-
-                logInfo(
-                    "All ${aggregate.activePersonasCount} personas have responded to: " +
-                        "'${aggregate.sessionState.currentMessageBeingProcessed}'"
-                )
-            }
         }
 
     private fun generatePlaceholderResponse(

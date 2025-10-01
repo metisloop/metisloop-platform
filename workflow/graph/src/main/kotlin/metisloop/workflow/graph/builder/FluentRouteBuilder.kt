@@ -137,7 +137,7 @@ class FluentRouteBuilder<
                             start,
                             stopLoopIf = exitCondition,
                             joinFromAny = true,
-                            edgeType = EdgeType.LOOP_CONTROL,
+                            edgeType = EdgeType.LOOP_BACK,
                         )
                 }
             }
@@ -148,8 +148,15 @@ class FluentRouteBuilder<
             if (startNode == null) {
                 startNode = nestedLoopBuilder.startNode
             } else {
-                // Normal connection from lastNode to nested loop
-                lastNode?.let { last -> last.children += Edge(nestedLoopBuilder.startNode!!) }
+                // Conditional connection from lastNode to nested loop
+                lastNode?.let { last ->
+                    last.children +=
+                        Edge(
+                            nestedLoopBuilder.startNode!!,
+                            condition = continueCondition,
+                            edgeType = EdgeType.CONDITIONAL_ENTRY,
+                        )
+                }
             }
 
             // Update lastNode to the nested loop's last node for continued chaining

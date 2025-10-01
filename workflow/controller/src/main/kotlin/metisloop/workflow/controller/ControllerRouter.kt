@@ -135,12 +135,13 @@ class ControllerRouter<
         )
 
         // Detect edge types to determine routing strategy
-        val hasLoopControlEdges = node.children.any { it.edgeType == EdgeType.LOOP_CONTROL }
+        val hasLoopBackEdges = node.children.any { it.edgeType == EdgeType.LOOP_BACK }
         val hasParallelEdges = node.children.any { it.edgeType == EdgeType.PARALLEL }
 
         when {
-            hasLoopControlEdges -> {
-                // Loop control scenario: Use edge prioritization to ensure only one path executes
+            hasLoopBackEdges -> {
+                // Loop back scenario: Use edge prioritization to ensure conditional entries fire
+                // before loop-backs
                 logger.info("🔄 Loop control detected: Using edge prioritization")
                 evaluateEdgesWithPrioritization(node, aggregate, state)
             }
@@ -162,20 +163,50 @@ class ControllerRouter<
         aggregate: AGGREGATE,
         state: ControllerState<AGGREGATE>,
     ) {
-        // Sort edges by priority: loop control edges first, then others
+        // Check if there are any conditional entry edges (nested loops/branches)
+        val hasConditionalEntry = node.children.any { it.edgeType == EdgeType.CONDITIONAL_ENTRY }
+
+        // Sort edges by priority:
+        // If CONDITIONAL_ENTRY edges exist:
+        //   1. CONDITIONAL_ENTRY (highest) - enter nested loops/branches
+        //   2. SEQUENTIAL/PARALLEL (middle) - normal flow
+        //   3. LOOP_BACK (lowest) - return to loop start
+        // If NO CONDITIONAL_ENTRY edges:
+        //   1. LOOP_BACK (highest) - continue looping
+        //   2. SEQUENTIAL/PARALLEL (middle) - exit loop
         val sortedEdges =
             node.children.sortedWith { edge1, edge2 ->
                 val priority1 =
-                    when (edge1.edgeType) {
-                        EdgeType.LOOP_CONTROL -> 0
-                        EdgeType.SEQUENTIAL -> 1
-                        EdgeType.PARALLEL -> 1
+                    if (hasConditionalEntry) {
+                        when (edge1.edgeType) {
+                            EdgeType.CONDITIONAL_ENTRY -> 0
+                            EdgeType.SEQUENTIAL -> 1
+                            EdgeType.PARALLEL -> 1
+                            EdgeType.LOOP_BACK -> 2
+                        }
+                    } else {
+                        when (edge1.edgeType) {
+                            EdgeType.LOOP_BACK -> 0
+                            EdgeType.SEQUENTIAL -> 1
+                            EdgeType.PARALLEL -> 1
+                            EdgeType.CONDITIONAL_ENTRY -> 0 // Shouldn't happen
+                        }
                     }
                 val priority2 =
-                    when (edge2.edgeType) {
-                        EdgeType.LOOP_CONTROL -> 0
-                        EdgeType.SEQUENTIAL -> 1
-                        EdgeType.PARALLEL -> 1
+                    if (hasConditionalEntry) {
+                        when (edge2.edgeType) {
+                            EdgeType.CONDITIONAL_ENTRY -> 0
+                            EdgeType.SEQUENTIAL -> 1
+                            EdgeType.PARALLEL -> 1
+                            EdgeType.LOOP_BACK -> 2
+                        }
+                    } else {
+                        when (edge2.edgeType) {
+                            EdgeType.LOOP_BACK -> 0
+                            EdgeType.SEQUENTIAL -> 1
+                            EdgeType.PARALLEL -> 1
+                            EdgeType.CONDITIONAL_ENTRY -> 0
+                        }
                     }
                 when {
                     priority1 != priority2 -> priority1.compareTo(priority2)

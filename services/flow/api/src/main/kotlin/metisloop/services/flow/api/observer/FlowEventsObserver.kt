@@ -56,7 +56,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
         }
     }
 
-    suspend fun awaitEvent(timeout: Duration = 10.minutes, predicate: (E) -> Boolean): E? = run {
+    fun awaitEvent(timeout: Duration = 10.minutes, predicate: (E) -> Boolean): E? = run {
         val start = System.currentTimeMillis()
         var foundEvent: E?
         while (true) {
@@ -65,7 +65,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
                 logger.info("Matched event: $foundEvent")
                 break
             }
-            delay(10)
+            Thread.sleep(10)
             if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {
                 logger.warn("Event not found after ${timeout.inWholeMilliseconds} milliseconds")
                 break
@@ -74,7 +74,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
         foundEvent
     }
 
-    suspend fun pollFlowUntil(timeout: Duration = 10.seconds, predicate: (E) -> Boolean): E = run {
+    fun pollFlowUntil(timeout: Duration = 10.seconds, predicate: (E) -> Boolean): E = run {
         val start = System.currentTimeMillis()
         var matched: E? = null
         while (true) {
@@ -89,7 +89,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
                     logger.debug("Discarded event: $nextEvent")
                 }
             } else {
-                delay(10) // wait for new events
+                Thread.sleep(10) // wait for new events
             }
 
             if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {
