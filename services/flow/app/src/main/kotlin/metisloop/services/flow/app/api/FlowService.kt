@@ -9,6 +9,8 @@ import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.FlowServiceGrpcKt
 import metisloop.services.flow.api.GetFlowRequest
 import metisloop.services.flow.api.GetFlowResponse
+import metisloop.services.flow.api.GetLastFlowRunEventRequest
+import metisloop.services.flow.api.GetLastFlowRunEventResponse
 import metisloop.services.flow.api.ListFlowRunsRequest
 import metisloop.services.flow.api.ListFlowRunsResponse
 import metisloop.services.flow.api.StartFlowRunRequest
@@ -19,6 +21,7 @@ import metisloop.services.flow.api.SubmitFlowRunInputResponse
 import metisloop.services.flow.api.cancelFlowRunResponse
 import metisloop.services.flow.api.createFlowResponse
 import metisloop.services.flow.api.getFlowResponse
+import metisloop.services.flow.api.getLastFlowRunEventResponse
 import metisloop.services.flow.api.listFlowRunsResponse
 import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
@@ -77,5 +80,14 @@ class FlowService(val serviceRouter: ServiceRouter) :
         serviceRouter.stream(
             targetAddress = VerticleAddress.STREAM_FLOW_EVENTS_ADDRESS,
             request = request,
+        )
+
+    override suspend fun getLastFlowRunEvent(
+        request: GetLastFlowRunEventRequest
+    ): GetLastFlowRunEventResponse =
+        serviceRouter.request(
+            address = VerticleAddress.GET_LAST_FLOW_RUN_EVENT_ADDRESS,
+            request = request,
+            onError = { _ -> getLastFlowRunEventResponse { this.status = internalErrorStatus() } },
         )
 }

@@ -10,6 +10,7 @@ import metisloop.services.flow.app.api.verticles.CancelFlowRun
 import metisloop.services.flow.app.api.verticles.CreateFlow
 import metisloop.services.flow.app.api.verticles.EventHandler
 import metisloop.services.flow.app.api.verticles.GetFlow
+import metisloop.services.flow.app.api.verticles.GetLastFlowRunEvent
 import metisloop.services.flow.app.api.verticles.ListFlowRuns
 import metisloop.services.flow.app.api.verticles.StartFlowRun
 import metisloop.services.flow.app.api.verticles.StreamFlowRun
@@ -65,6 +66,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
             addWorker { StartFlowRun(flowContext) }
             addWorker { CancelFlowRun(flowContext) }
             addWorker { SubmitFlowRunInput(flowContext) }
+            addWorker { GetLastFlowRunEvent(flowContext) }
             addWorker { EventHandler(flowContext) }
             addWorker { StreamFlowRun(flowRegistry, flowContext) }
 

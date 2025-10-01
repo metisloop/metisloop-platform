@@ -4,9 +4,11 @@ import com.google.protobuf.Message
 import io.grpc.stub.StreamObserver
 import metisloop.services.flow.api.FlowRun
 import metisloop.services.flow.api.FlowRunEvent
+import metisloop.services.flow.api.GetLastFlowRunEventResponse
 import metisloop.services.flow.api.ListFlowRunsRequestKt.FlowRunsFilterKt.flowIds
 import metisloop.services.flow.api.ListFlowRunsRequestKt.flowRunsFilter
 import metisloop.services.flow.api.createFlowRequest
+import metisloop.services.flow.api.getLastFlowRunEventRequest
 import metisloop.services.flow.api.listFlowRunsRequest
 import metisloop.services.flow.api.startFlowRunRequest
 import metisloop.services.flow.api.streamFlowRunRequest
@@ -98,5 +100,11 @@ class FlowService(val client: FlowServiceClient) {
                 }
             )
         require(response.status.isSuccess(), { "Error Submitting Flow Input" })
+    }
+
+    fun getLastFlowRunEvent(runId: String): GetLastFlowRunEventResponse {
+        val response = client.getLastFlowRunEvent(getLastFlowRunEventRequest { this.runId = runId })
+        require(response.status.isSuccess(), { "Error getting last flow run event" })
+        return response
     }
 }

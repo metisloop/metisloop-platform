@@ -2,9 +2,8 @@ package metisloop.services.interview.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
-import metisloop.services.flow.api.observer.FlowEventsObserver
+import metisloop.services.flow.api.poller.FlowInputPoller
 import metisloop.services.interview.api.SendMessageRequest
 import metisloop.services.interview.api.interviewSession
 import metisloop.services.interview.api.sendMessageResponse
@@ -15,7 +14,6 @@ import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.workflows.flows.interviewsession.v1.InterviewSessionEvent
 import metisloop.workflows.flows.interviewsession.v1.InterviewSessionInputKt.sendMessageInput
 import metisloop.workflows.flows.interviewsession.v1.interviewSessionInput
 
@@ -50,35 +48,19 @@ class SendMessage(context: InterviewContext) : BaseVerticle() {
 
         val messageText = request.message
 
-        // Stream flow to check if we can accept input
+        // Poll for the latest lifecycle event to check if flow is ready for input
         runBlocking {
-            val flowObserver = FlowEventsObserver(InterviewSessionEvent.parser())
-            flowService.streamFlow(flowRunId, flowObserver.observe())
+            val poller = FlowInputPoller(flowService)
+            val result = poller.pollForInputReadiness(flowRunId)
 
-            // Poll through all existing lifecycle events to find the last one
-            val lifecycleEvents = mutableListOf<metisloop.workflow.domain.LifecycleEvent>()
-            var keepPolling = true
-
-            try {
-                while (keepPolling) {
-                    val lifecycleEvent = flowObserver.pollLifecycleUntil(1.seconds) { true }
-                    lifecycleEvents.add(lifecycleEvent)
+            val inputId =
+                when (result) {
+                    is FlowInputPoller.InputReadyResult.Ready -> result.inputId
+                    is FlowInputPoller.InputReadyResult.NotReady ->
+                        throw ValidationException(
+                            "Session is not ready to accept messages: ${result.reason}"
+                        )
                 }
-            } catch (e: IllegalStateException) {
-                // No more lifecycle events - this is expected
-                logInfo("Finished polling lifecycle events, found ${lifecycleEvents.size} events")
-            }
-
-            // Check if the last lifecycle event is hasNodeInputRequested
-            val lastLifecycleEvent = lifecycleEvents.lastOrNull()
-
-            if (lastLifecycleEvent == null || !lastLifecycleEvent.hasNodeInputRequested()) {
-                flowObserver.close()
-                throw ValidationException("Session is not ready to accept messages")
-            }
-
-            // Get the input ID and submit the message
-            val inputId = lastLifecycleEvent.nodeInputRequested.inputId
 
             // Store message in database
             messageDao.insert(
@@ -100,8 +82,6 @@ class SendMessage(context: InterviewContext) : BaseVerticle() {
                     }
                 },
             )
-
-            flowObserver.close()
 
             logInfo("Sent message from user ${request.userId} to session ${request.sessionId}")
         }

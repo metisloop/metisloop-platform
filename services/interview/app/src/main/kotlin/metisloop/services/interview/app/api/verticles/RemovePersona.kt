@@ -2,9 +2,8 @@ package metisloop.services.interview.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
-import metisloop.services.flow.api.observer.FlowEventsObserver
+import metisloop.services.flow.api.poller.FlowInputPoller
 import metisloop.services.interview.api.RemovePersonaRequest
 import metisloop.services.interview.api.interviewSession
 import metisloop.services.interview.api.removePersonaResponse
@@ -15,7 +14,6 @@ import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.workflows.flows.interviewsession.v1.InterviewSessionEvent
 import metisloop.workflows.flows.interviewsession.v1.InterviewSessionInputKt.removePersonaInput
 import metisloop.workflows.flows.interviewsession.v1.interviewSessionInput
 
@@ -48,35 +46,19 @@ class RemovePersona(context: InterviewContext) : BaseVerticle() {
         val flowRunId =
             session.flowRunId ?: throw ValidationException("Interview session has no active flow")
 
-        // Stream flow to check if we can accept input
+        // Poll for the latest lifecycle event to check if flow is ready for input
         runBlocking {
-            val flowObserver = FlowEventsObserver(InterviewSessionEvent.parser())
-            flowService.streamFlow(flowRunId, flowObserver.observe())
+            val poller = FlowInputPoller(flowService)
+            val result = poller.pollForInputReadiness(flowRunId)
 
-            // Poll through all existing lifecycle events to find the last one
-            val lifecycleEvents = mutableListOf<metisloop.workflow.domain.LifecycleEvent>()
-            var keepPolling = true
-
-            try {
-                while (keepPolling) {
-                    val lifecycleEvent = flowObserver.pollLifecycleUntil(1.seconds) { true }
-                    lifecycleEvents.add(lifecycleEvent)
+            val inputId =
+                when (result) {
+                    is FlowInputPoller.InputReadyResult.Ready -> result.inputId
+                    is FlowInputPoller.InputReadyResult.NotReady ->
+                        throw ValidationException(
+                            "Session is not ready to accept persona removal: ${result.reason}"
+                        )
                 }
-            } catch (e: IllegalStateException) {
-                // No more lifecycle events - this is expected
-                logInfo("Finished polling lifecycle events, found ${lifecycleEvents.size} events")
-            }
-
-            // Check if the last lifecycle event is hasNodeInputRequested
-            val lastLifecycleEvent = lifecycleEvents.lastOrNull()
-
-            if (lastLifecycleEvent == null || !lastLifecycleEvent.hasNodeInputRequested()) {
-                flowObserver.close()
-                throw ValidationException("Session is not ready to accept persona removal")
-            }
-
-            // Get the input ID and submit the remove persona input
-            val inputId = lastLifecycleEvent.nodeInputRequested.inputId
 
             // Remove persona association from database
             personaDao.deleteBySessionIdAndPersonaId(request.sessionId, request.personaId)
@@ -89,8 +71,6 @@ class RemovePersona(context: InterviewContext) : BaseVerticle() {
                     this.removePersona = removePersonaInput { this.personaId = request.personaId }
                 },
             )
-
-            flowObserver.close()
 
             logInfo("Removed persona ${request.personaId} from session ${request.sessionId}")
         }

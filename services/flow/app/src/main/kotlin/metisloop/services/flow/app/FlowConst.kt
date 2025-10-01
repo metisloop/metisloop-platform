@@ -16,5 +16,6 @@ object FlowConst {
         const val START_FLOW_RUN_ADDRESS = "flow.start_flow_run.address"
         const val CANCEL_FLOW_RUN_ADDRESS = "flow.cancel_flow_run.address"
         const val SUBMIT_FLOW_RUN_INPUT_ADDRESS = "flow.submit_flow_run_input.address"
+        const val GET_LAST_FLOW_RUN_EVENT_ADDRESS = "flow.get_last_flow_run_event.address"
     }
 }

@@ -63,6 +63,16 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
+    fun findLastEventByRunId(runId: String): FlowRunEventsRecord? {
+        return dslContext
+            .selectFrom(FLOW_RUN_EVENTS)
+            .where(FLOW_RUN_EVENTS.RUN_ID.eq(runId))
+            .and(FLOW_RUN_EVENTS.EVENT.isNotNull)
+            .orderBy(FLOW_RUN_EVENTS.SEQUENCE_NUMBER.desc())
+            .limit(1)
+            .fetchOne()
+    }
+
     fun findByRunIdAfterSequence(runId: String, afterSequence: Int): List<FlowRunEventsRecord> {
         return dslContext
             .selectFrom(FLOW_RUN_EVENTS)
