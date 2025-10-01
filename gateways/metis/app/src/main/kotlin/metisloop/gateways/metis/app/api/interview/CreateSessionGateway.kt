@@ -6,6 +6,8 @@ import metisloop.gateways.metis.api.CreateSessionRequest
 import metisloop.gateways.metis.api.createSessionResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
+import metisloop.shared.lib.ext.getUserId
+import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
@@ -23,7 +25,7 @@ class CreateSessionGateway(context: MetisContext) : BaseVerticle() {
         val request = message.body()
         logInfo("Received request to create interview session: $request")
 
-        val userId = message.headers().get(metisloop.shared.lib.SharedConst.BusHeader.USER_ID)
+        val userId = message.headers().getUserId() ?: throw NotFoundException("User ID not found")
 
         val response =
             interviewClient.createSession(

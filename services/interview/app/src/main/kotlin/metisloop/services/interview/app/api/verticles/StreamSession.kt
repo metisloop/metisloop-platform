@@ -10,8 +10,8 @@ import metisloop.services.interview.api.sessionEvent
 import metisloop.services.interview.app.InterviewConst
 import metisloop.services.interview.app.InterviewContext
 import metisloop.services.interview.db.tables.records.InterviewSessionsRecord
-import metisloop.shared.lib.SharedConst.BusHeader
 import metisloop.shared.lib.UnsubscribeStream
+import metisloop.shared.lib.ext.getStreamReplyAddress
 import metisloop.shared.lib.ext.toOffsetDateTime
 import metisloop.shared.lib.ext.unpack
 import metisloop.shared.lib.lang.NotFoundException
@@ -40,7 +40,9 @@ class StreamSession(private val context: InterviewContext) : BaseVerticle() {
     fun onStreamSessionRequest(message: Message<StreamSessionRequest>) {
         val request = message.body()
 
-        val streamAddress = message.headers()[BusHeader.STREAM_REPLY_ADDRESS]
+        val streamAddress =
+            message.headers().getStreamReplyAddress()
+                ?: throw NotFoundException("Stream reply address not found in message headers")
 
         logInfo("Received request to stream session: $request with reply address $streamAddress")
 
