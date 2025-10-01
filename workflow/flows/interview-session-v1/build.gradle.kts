@@ -1,0 +1,8 @@
+plugins {
+    id("metisloop.enable-protobuf")
+    id("metisloop.enable-tests")
+}
+
+dependencies {
+    api(project(":workflow:flows:shared"))
+}

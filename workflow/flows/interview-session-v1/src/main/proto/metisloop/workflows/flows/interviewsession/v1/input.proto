@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.interviewsession.v1;
+
+option java_multiple_files = true;
+
+message InterviewSessionInput {
+  oneof input {
+    InitialInput initial = 1;
+    AddPersonaInput add_persona = 2;
+    RemovePersonaInput remove_persona = 3;
+    SendMessageInput send_message = 4;
+  }
+
+  message InitialInput {
+    string org_id = 1;
+    string moderator_id = 2;
+  }
+
+  message AddPersonaInput {
+    string persona_id = 1;
+    PersonaContext context = 2;
+  }
+
+  message RemovePersonaInput {
+    string persona_id = 1;
+  }
+
+  message SendMessageInput {
+    string user_id = 1;
+    string message = 2;
+  }
+
+  message PersonaContext {
+    string name = 1;
+    string description = 2;
+    repeated PersonaWeight weights = 3;
+    repeated Attribute attributes = 4;
+    repeated string scenario_run_ids = 5; // References to past scenario runs for context
+  }
+
+  message PersonaWeight {
+    string name = 1;
+    optional string description = 2;
+    int32 weight = 3; // 0 to 100
+  }
+
+  message Attribute {
+    string attribute = 1;
+    int32 weight = 2; // 0 to 100
+  }
+}

@@ -39,6 +39,7 @@ include("workflow:graph")
 include("workflow:controller")
 include("workflow:flows:shared")
 include("workflow:flows:scenario-runner-v1")
+include("workflow:flows:interview-session-v1")
 
 include("orchestrator")
 

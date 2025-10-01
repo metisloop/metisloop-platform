@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.interviewsession.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+
+message InterviewSessionEvent {
+  oneof event {
+    SessionStarted session_started = 1;
+    PersonaAdded persona_added = 2;
+    PersonaRemoved persona_removed = 3;
+    UserMessageReceived user_message_received = 4;
+    PersonaResponseGenerated persona_response_generated = 5;
+    AllPersonasResponded all_personas_responded = 6;
+    SessionEnded session_ended = 7;
+  }
+
+  message SessionStarted {
+    string session_id = 1;
+    string org_id = 2;
+    string moderator_id = 3;
+    google.protobuf.Timestamp created_at = 10;
+  }
+
+  message PersonaAdded {
+    string persona_id = 1;
+    string name = 2;
+    string description = 3;
+    repeated PersonaWeight weights = 4;
+    repeated Attribute attributes = 5;
+    repeated string scenario_run_ids = 6;
+  }
+
+  message PersonaRemoved {
+    string persona_id = 1;
+    string reason = 2; // Optional reason for removal
+  }
+
+  message UserMessageReceived {
+    string user_id = 1;
+    string message = 2;
+    repeated string shuffled_persona_ids = 3; // Randomized order for responses
+    google.protobuf.Timestamp received_at = 10;
+  }
+
+  message PersonaResponseGenerated {
+    string persona_id = 1;
+    string message = 2;
+    google.protobuf.Timestamp generated_at = 10;
+  }
+
+  message AllPersonasResponded {
+    string original_message = 1;
+    int32 total_responses = 2;
+    google.protobuf.Timestamp completed_at = 10;
+  }
+
+  message SessionEnded {
+    string session_id = 1;
+    int32 total_messages = 2;
+    int32 total_persona_responses = 3;
+    google.protobuf.Timestamp ended_at = 10;
+  }
+
+  // Supporting structures
+  message PersonaWeight {
+    string name = 1;
+    optional string description = 2;
+    int32 weight = 3;
+  }
+
+  message Attribute {
+    string attribute = 1;
+    int32 weight = 2;
+  }
+}

@@ -4,6 +4,7 @@ import com.google.protobuf.GeneratedMessage
 import metisloop.workflow.domain.verticle.PromptNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
+import metisloop.workflow.graph.EdgeType
 import metisloop.workflow.graph.Node
 
 /**
@@ -97,6 +98,64 @@ class FluentRouteBuilder<
         }
 
         // Finish steps are terminal - they don't update lastNode for route convergence
+        return this
+    }
+
+    /**
+     * Defines a nested loop within this route that continues while a condition is true.
+     *
+     * @param continueCondition Function that evaluates the aggregate to determine if the nested
+     *   loop should continue
+     * @param build Fluent builder function that defines the nested loop body
+     * @return This route builder for method chaining
+     */
+    fun whileTrue(
+        continueCondition: (AGGREGATE) -> Boolean,
+        build:
+            (FluentLoopBuilder<INPUT, AGGREGATE, EVENT>) -> FluentLoopBuilder<
+                    INPUT,
+                    AGGREGATE,
+                    EVENT,
+                >,
+    ): FluentRouteBuilder<INPUT, AGGREGATE, EVENT> {
+        // Convert continueCondition to exitCondition for internal use
+        val exitCondition: (AGGREGATE) -> Boolean = { !continueCondition(it) }
+
+        val nestedLoopBuilder = FluentLoopBuilder(parentBuilder, exitCondition)
+        build(nestedLoopBuilder)
+
+        // First, create the internal loop-back edges for the nested loop
+        if (nestedLoopBuilder.startNode != null) {
+            val allEndNodes =
+                listOfNotNull(nestedLoopBuilder.lastNode) + nestedLoopBuilder.pendingRouteEndNodes
+            allEndNodes.forEach { endNode ->
+                // Create the loop back edge (stop when exit condition is true, i.e., when continue
+                // condition is false)
+                nestedLoopBuilder.startNode?.let { start ->
+                    endNode.children +=
+                        Edge(
+                            start,
+                            stopLoopIf = exitCondition,
+                            joinFromAny = true,
+                            edgeType = EdgeType.LOOP_CONTROL,
+                        )
+                }
+            }
+        }
+
+        // Connect the nested loop's start node to this route
+        if (nestedLoopBuilder.startNode != null) {
+            if (startNode == null) {
+                startNode = nestedLoopBuilder.startNode
+            } else {
+                // Normal connection from lastNode to nested loop
+                lastNode?.let { last -> last.children += Edge(nestedLoopBuilder.startNode!!) }
+            }
+
+            // Update lastNode to the nested loop's last node for continued chaining
+            lastNode = nestedLoopBuilder.lastNode
+        }
+
         return this
     }
 }

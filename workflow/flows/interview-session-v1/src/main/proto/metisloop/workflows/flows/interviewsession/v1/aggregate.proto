@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package metisloop.workflows.flows.interviewsession.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+
+message InterviewSessionAggregate {
+  SessionInfo session_info = 1;
+  repeated ActivePersona active_personas = 2;
+  repeated ChatMessage chat_history = 3;
+  SessionState session_state = 4;
+
+  message SessionInfo {
+    string session_id = 1;
+    string org_id = 2;
+    string moderator_id = 3;
+    google.protobuf.Timestamp created_at = 10;
+  }
+
+  message ActivePersona {
+    string persona_id = 1;
+    string name = 2;
+    string description = 3;
+    repeated PersonaWeight weights = 4;
+    repeated Attribute attributes = 5;
+    repeated string scenario_run_ids = 6;
+  }
+
+  message PersonaWeight {
+    string name = 1;
+    optional string description = 2;
+    int32 weight = 3;
+  }
+
+  message Attribute {
+    string attribute = 1;
+    int32 weight = 2;
+  }
+
+  message ChatMessage {
+    oneof sender {
+      string user_id = 1;
+      string persona_id = 2;
+    }
+    string message = 3;
+    google.protobuf.Timestamp sent_at = 4;
+  }
+
+  message SessionState {
+    bool session_active = 1;
+    repeated string pending_persona_responses = 2; // Shuffled list of persona IDs to respond
+    optional string current_message_being_processed = 3;
+  }
+}
