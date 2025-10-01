@@ -247,7 +247,7 @@ class PersonaGatewayIntegrationTest {
 
             // Test 10: Verify both fields were updated
             val getBothUpdatedResponse =
-                gatewayClient.getPersona(getPersonaRequest { this.id = personaId2 })
+                gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId2 })
 
             getBothUpdatedResponse.status.requireSuccess("Get persona with both updates failed")
             assertEquals("Updated Manager", getBothUpdatedResponse.persona.name)
