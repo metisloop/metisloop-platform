@@ -63,7 +63,7 @@ jobs:
       # Python environment setup is now handled by updated Gradle plugin configuration
 
       - name: Build shadowJar
-        run: ./gradlew orchestrator:shadowJar
+        run: ./gradlew orchestrator:shadowJar --no-daemon
 
       - name: Build Orchestrator Docker image
         run: |

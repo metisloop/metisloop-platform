@@ -2,8 +2,8 @@ package metisloop.gateways.metis.app.api.interview
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.RemovePersonaRequest
-import metisloop.gateways.metis.api.removePersonaResponse
+import metisloop.gateways.metis.api.interview.RemovePersonaRequest
+import metisloop.gateways.metis.api.interview.removePersonaResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.shared.lib.verticle.BaseVerticle

@@ -2,8 +2,8 @@ package metisloop.gateways.metis.app.api.account
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.UpdateUserRequest
-import metisloop.gateways.metis.api.updateUserResponse
+import metisloop.gateways.metis.api.account.UpdateUserRequest
+import metisloop.gateways.metis.api.account.updateUserResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.account.api.updateUserRequest

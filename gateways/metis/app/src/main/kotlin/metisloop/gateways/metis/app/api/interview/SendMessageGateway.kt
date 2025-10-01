@@ -2,8 +2,8 @@ package metisloop.gateways.metis.app.api.interview
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.SendMessageRequest
-import metisloop.gateways.metis.api.sendMessageResponse
+import metisloop.gateways.metis.api.interview.SendMessageRequest
+import metisloop.gateways.metis.api.interview.sendMessageResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.shared.lib.SharedConst

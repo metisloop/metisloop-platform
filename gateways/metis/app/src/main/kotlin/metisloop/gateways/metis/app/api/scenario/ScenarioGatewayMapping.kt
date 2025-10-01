@@ -1,10 +1,10 @@
 package metisloop.gateways.metis.app.api.scenario
 
-import metisloop.gateways.metis.api.ScenarioKt.objective
-import metisloop.gateways.metis.api.ScenarioRun.RunStatus as GatewayRunStatus
-import metisloop.gateways.metis.api.ScenarioType as GatewayScenarioType
-import metisloop.gateways.metis.api.scenario
-import metisloop.gateways.metis.api.scenarioRun
+import metisloop.gateways.metis.api.scenario.ScenarioKt.objective
+import metisloop.gateways.metis.api.scenario.ScenarioRun.RunStatus as GatewayRunStatus
+import metisloop.gateways.metis.api.scenario.ScenarioType as GatewayScenarioType
+import metisloop.gateways.metis.api.scenario.scenario
+import metisloop.gateways.metis.api.scenario.scenarioRun
 import metisloop.services.scenario.api.Scenario
 import metisloop.services.scenario.api.ScenarioRun as ServiceScenarioRun
 import metisloop.services.scenario.api.ScenarioRun.RunStatus as ServiceRunStatus

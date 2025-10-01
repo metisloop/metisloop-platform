@@ -2,10 +2,10 @@ package metisloop.gateways.metis.app.api.interview
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.SessionEventKt
-import metisloop.gateways.metis.api.StreamSessionRequest
-import metisloop.gateways.metis.api.personaContext
-import metisloop.gateways.metis.api.sessionEvent
+import metisloop.gateways.metis.api.interview.SessionEventKt
+import metisloop.gateways.metis.api.interview.StreamSessionRequest
+import metisloop.gateways.metis.api.interview.personaContext
+import metisloop.gateways.metis.api.interview.sessionEvent
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.interview.api.SessionEvent
@@ -95,7 +95,10 @@ class StreamSessionGateway(context: MetisContext) : BaseVerticle() {
         this.interviewerAdded =
             SessionEventKt.interviewerAdded {
                 userId = event.userId
-                role = metisloop.gateways.metis.api.InterviewerRole.forNumber(event.role.number)!!
+                role =
+                    metisloop.gateways.metis.api.interview.InterviewerRole.forNumber(
+                        event.role.number
+                    )!!
             }
     }
 

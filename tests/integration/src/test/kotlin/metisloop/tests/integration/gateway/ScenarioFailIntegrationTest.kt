@@ -9,13 +9,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import metisloop.gateways.metis.api.ScenarioRunEvent
-import metisloop.gateways.metis.api.ScenarioType
-import metisloop.gateways.metis.api.attribute
-import metisloop.gateways.metis.api.createPersonaRequest
-import metisloop.gateways.metis.api.createScenarioRequest
-import metisloop.gateways.metis.api.runScenarioRequest
-import metisloop.gateways.metis.api.streamScenarioRunRequest
+import metisloop.gateways.metis.api.persona.attribute
+import metisloop.gateways.metis.api.persona.createPersonaRequest
+import metisloop.gateways.metis.api.scenario.ScenarioRunEvent
+import metisloop.gateways.metis.api.scenario.ScenarioType
+import metisloop.gateways.metis.api.scenario.createScenarioRequest
+import metisloop.gateways.metis.api.scenario.runScenarioRequest
+import metisloop.gateways.metis.api.scenario.streamScenarioRunRequest
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonStruct
@@ -169,7 +169,8 @@ class ScenarioFailIntegrationTest {
                         this.scenarioType = testData.type
                         testData.objectives.forEach { (goal, expectation) ->
                             this.objectives.add(
-                                metisloop.gateways.metis.api.CreateScenarioRequest.Objective
+                                metisloop.gateways.metis.api.scenario.CreateScenarioRequest
+                                    .Objective
                                     .newBuilder()
                                     .setGoal(goal)
                                     .setAssertion(expectation)

@@ -1,10 +1,10 @@
 package metisloop.gateways.metis.app.api.interview
 
-import metisloop.gateways.metis.api.InterviewSessionKt.interviewer
-import metisloop.gateways.metis.api.InterviewSessionKt.persona
-import metisloop.gateways.metis.api.InterviewerRole as GatewayInterviewerRole
-import metisloop.gateways.metis.api.interviewSession
-import metisloop.gateways.metis.api.personaContext
+import metisloop.gateways.metis.api.interview.InterviewSessionKt.interviewer
+import metisloop.gateways.metis.api.interview.InterviewSessionKt.persona
+import metisloop.gateways.metis.api.interview.InterviewerRole as GatewayInterviewerRole
+import metisloop.gateways.metis.api.interview.interviewSession
+import metisloop.gateways.metis.api.interview.personaContext
 import metisloop.services.interview.api.InterviewSession as ServiceInterviewSession
 import metisloop.services.interview.api.InterviewerRole as ServiceInterviewerRole
 

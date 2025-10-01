@@ -2,14 +2,14 @@ package metisloop.gateways.metis.app.api.scenario
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveCompleted
-import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStarted
-import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStepCompleted
-import metisloop.gateways.metis.api.ScenarioRunEventKt.objectiveStepStarted
-import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunCompleted
-import metisloop.gateways.metis.api.ScenarioRunEventKt.scenarioRunStarted
-import metisloop.gateways.metis.api.StreamScenarioRunRequest
-import metisloop.gateways.metis.api.scenarioRunEvent
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveCompleted
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveStarted
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveStepCompleted
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveStepStarted
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.scenarioRunCompleted
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.scenarioRunStarted
+import metisloop.gateways.metis.api.scenario.StreamScenarioRunRequest
+import metisloop.gateways.metis.api.scenario.scenarioRunEvent
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.scenario.api.ScenarioRunEvent

@@ -5,14 +5,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import metisloop.gateways.metis.api.CreateScenarioRequestKt.objective
-import metisloop.gateways.metis.api.ScenarioType
-import metisloop.gateways.metis.api.attribute
-import metisloop.gateways.metis.api.createPersonaRequest
-import metisloop.gateways.metis.api.createScenarioRequest
-import metisloop.gateways.metis.api.personaWeight
-import metisloop.gateways.metis.api.runScenarioRequest
-import metisloop.gateways.metis.api.streamScenarioRunRequest
+import metisloop.gateways.metis.api.persona.attribute
+import metisloop.gateways.metis.api.persona.createPersonaRequest
+import metisloop.gateways.metis.api.persona.personaWeight
+import metisloop.gateways.metis.api.scenario.CreateScenarioRequestKt.objective
+import metisloop.gateways.metis.api.scenario.ScenarioType
+import metisloop.gateways.metis.api.scenario.createScenarioRequest
+import metisloop.gateways.metis.api.scenario.runScenarioRequest
+import metisloop.gateways.metis.api.scenario.streamScenarioRunRequest
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.test.shared.testSafely
 

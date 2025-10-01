@@ -2,8 +2,8 @@ package metisloop.gateways.metis.app.api.persona
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.GenerateWeightsRequest
-import metisloop.gateways.metis.api.generateWeightsResponse
+import metisloop.gateways.metis.api.persona.GenerateWeightsRequest
+import metisloop.gateways.metis.api.persona.generateWeightsResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.services.persona.api.generateWeightsRequest

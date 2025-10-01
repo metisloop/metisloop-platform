@@ -329,7 +329,7 @@ class PersonaGatewayIntegrationTest {
             unauthenticatedClient
                 .account()
                 .loginUser(
-                    metisloop.gateways.metis.api.loginUserRequest {
+                    metisloop.gateways.metis.api.account.loginUserRequest {
                         this.subId = "auth0|test_user_login"
                     }
                 )
@@ -493,28 +493,28 @@ class PersonaGatewayIntegrationTest {
                         this.description =
                             "An experienced software developer with high technical skills and confidence"
                         this.weightDetails.add(
-                            metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                            metisloop.gateways.metis.api.persona.GenerateWeightsRequest.WeightDetail
                                 .newBuilder()
                                 .setName("confidence")
                                 .setDescription("Level of confidence when navigating interfaces")
                                 .build()
                         )
                         this.weightDetails.add(
-                            metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                            metisloop.gateways.metis.api.persona.GenerateWeightsRequest.WeightDetail
                                 .newBuilder()
                                 .setName("distraction")
                                 .setDescription("How easily distracted while browsing")
                                 .build()
                         )
                         this.weightDetails.add(
-                            metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                            metisloop.gateways.metis.api.persona.GenerateWeightsRequest.WeightDetail
                                 .newBuilder()
                                 .setName("patience")
                                 .setDescription("Tolerance for slow loading or errors")
                                 .build()
                         )
                         this.weightDetails.add(
-                            metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                            metisloop.gateways.metis.api.persona.GenerateWeightsRequest.WeightDetail
                                 .newBuilder()
                                 .setName("technical_comfort")
                                 .setDescription("Comfort level with technical interfaces")

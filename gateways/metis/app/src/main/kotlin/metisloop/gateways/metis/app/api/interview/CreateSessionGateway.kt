@@ -2,8 +2,8 @@ package metisloop.gateways.metis.app.api.interview
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
-import metisloop.gateways.metis.api.CreateSessionRequest
-import metisloop.gateways.metis.api.createSessionResponse
+import metisloop.gateways.metis.api.interview.CreateSessionRequest
+import metisloop.gateways.metis.api.interview.createSessionResponse
 import metisloop.gateways.metis.app.MetisConst
 import metisloop.gateways.metis.app.MetisContext
 import metisloop.shared.lib.ext.getUserId
