@@ -73,6 +73,10 @@ class RemovePersona(context: InterviewContext) : BaseVerticle() {
             )
 
             logInfo("Removed persona ${request.personaId} from session ${request.sessionId}")
+            notifySlack(
+                "Persona ${request.personaId} removed from session ${request.sessionId}",
+                ":heavy_minus_sign:",
+            )
         }
 
         message.reply(

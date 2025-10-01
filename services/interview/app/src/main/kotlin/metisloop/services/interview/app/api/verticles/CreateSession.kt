@@ -62,6 +62,7 @@ class CreateSession(context: InterviewContext) : BaseVerticle() {
         )
 
         logInfo("Created interview session $sessionId with flow run $flowRunId")
+        notifySlack("Interview Session Created: $sessionId", ":busts_in_silhouette:")
 
         message.reply(
             createSessionResponse {

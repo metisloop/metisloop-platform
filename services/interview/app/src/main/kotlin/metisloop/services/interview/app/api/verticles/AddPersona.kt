@@ -83,6 +83,10 @@ class AddPersona(context: InterviewContext) : BaseVerticle() {
         )
 
         logInfo("Added persona ${request.personaId} to session ${request.sessionId}")
+        notifySlack(
+            "Persona ${request.personaId} added to session ${request.sessionId}",
+            ":heavy_plus_sign:",
+        )
 
         message.reply(
             addPersonaResponse {
