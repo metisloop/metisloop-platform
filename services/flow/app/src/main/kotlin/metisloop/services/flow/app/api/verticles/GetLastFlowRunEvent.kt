@@ -8,15 +8,11 @@ import metisloop.services.flow.api.flowRunEvent
 import metisloop.services.flow.api.getLastFlowRunEventResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
-import metisloop.services.flow.db.enums.EventType
-import metisloop.shared.lib.ext.asProtoTimestamp
+import metisloop.services.flow.app.api.asControllerEvent
 import metisloop.shared.lib.ext.notFoundStatus
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ProtoBytes
-import metisloop.workflow.controller.controllerEvent
-import metisloop.workflow.domain.LifecycleEvent
 
 @Suppress("unused")
 class GetLastFlowRunEvent(context: FlowContext) : BaseVerticle() {
@@ -51,25 +47,7 @@ class GetLastFlowRunEvent(context: FlowContext) : BaseVerticle() {
         }
 
         // Reconstruct ControllerEvent from individual event data
-        val controllerEvent = controllerEvent {
-            this.flowName = flowRun.flowName ?: ""
-            this.flowId = flowRun.flowId ?: ""
-            this.runId = runId
-            this.sequenceNumber = eventRecord.sequenceNumber!!
-            this.timestamp = eventRecord.createdAt!!.asProtoTimestamp()
-
-            when (eventRecord.eventType) {
-                EventType.lifecycle -> {
-                    this.lifecycleEvent = LifecycleEvent.parseFrom(eventRecord.eventData)
-                }
-                EventType.flow -> {
-                    this.flowEvent = ProtoBytes.parseFrom(eventRecord.eventData)
-                }
-                null -> {
-                    // Should not happen with non-nullable constraint
-                }
-            }
-        }
+        val controllerEvent = asControllerEvent(eventRecord, flowRun)
 
         val flowRunEvent = flowRunEvent {
             this.metadata =

@@ -8,17 +8,13 @@ import metisloop.services.flow.api.StreamFlowRunRequest
 import metisloop.services.flow.api.flowRunEvent
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
-import metisloop.services.flow.db.enums.EventType
+import metisloop.services.flow.app.api.asControllerEvent
 import metisloop.services.flow.db.tables.records.FlowRunEventsRecord
 import metisloop.shared.lib.SharedConst.BusHeader
 import metisloop.shared.lib.UnsubscribeStream
-import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
-import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.controller.controllerEvent
-import metisloop.workflow.domain.LifecycleEvent
 import metisloop.workflow.flows.shared.FlowRegistry
 
 @Suppress("unused")
@@ -133,7 +129,8 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
             )
             return session.lastSentSequenceNumber
         }
-        val controllerEvent = reconstructControllerEvent(record, session)
+        val controllerEvent =
+            asControllerEvent(record, session.flowName, session.flowId, session.runId)
         val flowEvent = asFlowRunEvent(controllerEvent)
         send(session.streamAddress, flowEvent)
         session.lastSentSequenceNumber = seq
@@ -155,29 +152,6 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
         send(session.streamAddress, flowEvent)
         session.lastSentSequenceNumber = seq
         return seq
-    }
-
-    private fun reconstructControllerEvent(
-        record: FlowRunEventsRecord,
-        session: SessionState,
-    ): ControllerEvent = controllerEvent {
-        this.flowName = session.flowName
-        this.flowId = session.flowId
-        this.runId = session.runId
-        this.sequenceNumber = record.sequenceNumber!!
-        this.timestamp = record.createdAt!!.asProtoTimestamp()
-
-        when (record.eventType) {
-            EventType.lifecycle -> {
-                this.lifecycleEvent = LifecycleEvent.parseFrom(record.eventData)
-            }
-            EventType.flow -> {
-                this.flowEvent = ProtoBytes.parseFrom(record.eventData)
-            }
-            null -> {
-                // Should not happen with non-nullable constraint
-            }
-        }
     }
 
     private fun asFlowRunEvent(controllerEvent: ControllerEvent): FlowRunEvent = flowRunEvent {
