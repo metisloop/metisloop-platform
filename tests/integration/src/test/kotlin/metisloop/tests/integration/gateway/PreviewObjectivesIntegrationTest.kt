@@ -60,13 +60,15 @@ class PreviewObjectivesIntegrationTest {
 
         // Test: Preview objectives for a login scenario
         val previewResponse =
-            gatewayClient.scenario().previewObjectives(
-                previewObjectivesRequest {
-                    this.scenarioName = "User Login Flow Test"
-                    this.scenarioDescription =
-                        "Test the complete user login process including form validation and successful authentication"
-                }
-            )
+            gatewayClient
+                .scenario()
+                .previewObjectives(
+                    previewObjectivesRequest {
+                        this.scenarioName = "User Login Flow Test"
+                        this.scenarioDescription =
+                            "Test the complete user login process including form validation and successful authentication"
+                    }
+                )
 
         // Verify response
         previewResponse.status.requireSuccess("Preview Objectives failed")

@@ -155,16 +155,18 @@ class AccountGatewayIntegrationTest {
 
             // Test 4: Update user role
             val updateUserResponse =
-                authenticatedClient.account().updateUser(
-                    updateUserRequest {
-                        this.userId = userId
-                        this.updates =
-                            this.updates
-                                .toBuilder()
-                                .apply { role = UserRole.USER_ROLE_MEMBER }
-                                .build()
-                    }
-                )
+                authenticatedClient
+                    .account()
+                    .updateUser(
+                        updateUserRequest {
+                            this.userId = userId
+                            this.updates =
+                                this.updates
+                                    .toBuilder()
+                                    .apply { role = UserRole.USER_ROLE_MEMBER }
+                                    .build()
+                        }
+                    )
 
             updateUserResponse.status.requireSuccess("UpdateUser failed")
             assertTrue(updateUserResponse.hasUser())
@@ -172,9 +174,9 @@ class AccountGatewayIntegrationTest {
 
             // Test 5: Get organization by ID
             val getOrgResponse =
-                authenticatedClient.account().getOrganization(
-                    getOrganizationRequest { this.id = organizationId }
-                )
+                authenticatedClient
+                    .account()
+                    .getOrganization(getOrganizationRequest { this.id = organizationId })
 
             getOrgResponse.status.requireSuccess("GetOrganization failed")
             assertTrue(getOrgResponse.hasOrganization())
@@ -184,19 +186,21 @@ class AccountGatewayIntegrationTest {
             val newOrgName = "Updated Test Organization"
             val newOrgDomain = "updated-test.com"
             val updateOrgResponse =
-                authenticatedClient.account().updateOrganization(
-                    updateOrganizationRequest {
-                        this.organizationId = organizationId
-                        this.updates =
-                            this.updates
-                                .toBuilder()
-                                .apply {
-                                    name = newOrgName
-                                    domain = newOrgDomain
-                                }
-                                .build()
-                    }
-                )
+                authenticatedClient
+                    .account()
+                    .updateOrganization(
+                        updateOrganizationRequest {
+                            this.organizationId = organizationId
+                            this.updates =
+                                this.updates
+                                    .toBuilder()
+                                    .apply {
+                                        name = newOrgName
+                                        domain = newOrgDomain
+                                    }
+                                    .build()
+                        }
+                    )
 
             updateOrgResponse.status.requireSuccess("UpdateOrganization failed")
             assertTrue(updateOrgResponse.hasOrganization())
@@ -222,9 +226,11 @@ class AccountGatewayIntegrationTest {
 
             // Test 8: List organization users (should show only one user per org)
             val listUsersResponse1 =
-                authenticatedClient.account().listOrganizationUsers(
-                    listOrganizationUsersRequest { this.organizationId = organizationId }
-                )
+                authenticatedClient
+                    .account()
+                    .listOrganizationUsers(
+                        listOrganizationUsersRequest { this.organizationId = organizationId }
+                    )
 
             listUsersResponse1.status.requireSuccess("ListOrganizationUsers for first org failed")
             assertEquals(1, listUsersResponse1.usersList.size)
@@ -232,9 +238,11 @@ class AccountGatewayIntegrationTest {
 
             val secondUserAuthClient = gatewayClient.withUserId(secondUserId)
             val listUsersResponse2 =
-                secondUserAuthClient.account().listOrganizationUsers(
-                    listOrganizationUsersRequest { this.organizationId = secondUserOrgId }
-                )
+                secondUserAuthClient
+                    .account()
+                    .listOrganizationUsers(
+                        listOrganizationUsersRequest { this.organizationId = secondUserOrgId }
+                    )
 
             listUsersResponse2.status.requireSuccess("ListOrganizationUsers for second org failed")
             assertEquals(1, listUsersResponse2.usersList.size)
@@ -266,48 +274,57 @@ class AccountGatewayIntegrationTest {
 
         // Test 1: Get non-existent user
         val getNonExistentUserResponse =
-            authenticatedClient.account().getUser(
-                getUserRequest { this.id = "non-existent-user-id" }
-            )
+            authenticatedClient
+                .account()
+                .getUser(getUserRequest { this.id = "non-existent-user-id" })
 
         assertFalse(getNonExistentUserResponse.status.isSuccess())
 
         // Test 2: Update non-existent user
         val updateNonExistentUserResponse =
-            authenticatedClient.account().updateUser(
-                updateUserRequest {
-                    this.userId = "non-existent-user-id"
-                    this.updates =
-                        this.updates.toBuilder().apply { role = UserRole.USER_ROLE_MEMBER }.build()
-                }
-            )
+            authenticatedClient
+                .account()
+                .updateUser(
+                    updateUserRequest {
+                        this.userId = "non-existent-user-id"
+                        this.updates =
+                            this.updates
+                                .toBuilder()
+                                .apply { role = UserRole.USER_ROLE_MEMBER }
+                                .build()
+                    }
+                )
 
         assertFalse(updateNonExistentUserResponse.status.isSuccess())
 
         // Test 3: Get non-existent organization
         val getNonExistentOrgResponse =
-            authenticatedClient.account().getOrganization(
-                getOrganizationRequest { this.id = "non-existent-org-id" }
-            )
+            authenticatedClient
+                .account()
+                .getOrganization(getOrganizationRequest { this.id = "non-existent-org-id" })
 
         assertFalse(getNonExistentOrgResponse.status.isSuccess())
 
         // Test 4: Update non-existent organization
         val updateNonExistentOrgResponse =
-            authenticatedClient.account().updateOrganization(
-                updateOrganizationRequest {
-                    this.organizationId = "non-existent-org-id"
-                    this.updates = this.updates.toBuilder().apply { name = "New Name" }.build()
-                }
-            )
+            authenticatedClient
+                .account()
+                .updateOrganization(
+                    updateOrganizationRequest {
+                        this.organizationId = "non-existent-org-id"
+                        this.updates = this.updates.toBuilder().apply { name = "New Name" }.build()
+                    }
+                )
 
         assertFalse(updateNonExistentOrgResponse.status.isSuccess())
 
         // Test 5: List users for non-existent organization
         val listUsersNonExistentOrgResponse =
-            authenticatedClient.account().listOrganizationUsers(
-                listOrganizationUsersRequest { this.organizationId = "non-existent-org-id" }
-            )
+            authenticatedClient
+                .account()
+                .listOrganizationUsers(
+                    listOrganizationUsersRequest { this.organizationId = "non-existent-org-id" }
+                )
 
         // This might succeed but return empty list, or fail depending on implementation
         // Check that we handle it gracefully

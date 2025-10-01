@@ -1,6 +1,5 @@
 package metisloop.tests.integration.gateway
 
-
 import metisloop.gateways.metis.api.addPersonaRequest
 import metisloop.gateways.metis.api.createSessionRequest
 import metisloop.gateways.metis.api.personaContext
@@ -38,9 +37,7 @@ class InterviewGatewayIntegrationTest {
             // Test 1: Create an interview session
             val orgId = "test-org-456"
             val createResponse =
-                gatewayClient.interview().createSession(
-                    createSessionRequest { this.orgId = orgId }
-                )
+                gatewayClient.interview().createSession(createSessionRequest { this.orgId = orgId })
 
             createResponse.status.requireSuccess("Create Session failed")
             assertTrue(createResponse.session.id.isNotEmpty())
@@ -52,38 +49,48 @@ class InterviewGatewayIntegrationTest {
 
             // Test 2: Add first persona
             val addPersona1Response =
-                gatewayClient.interview().addPersona(
-                    addPersonaRequest {
-                        this.sessionId = sessionId
-                        this.personaId = "persona-tech-lead"
-                        this.context = personaContext { this.scenarioRunIds.add("scenario-run-1") }
-                    }
-                )
+                gatewayClient
+                    .interview()
+                    .addPersona(
+                        addPersonaRequest {
+                            this.sessionId = sessionId
+                            this.personaId = "persona-tech-lead"
+                            this.context = personaContext {
+                                this.scenarioRunIds.add("scenario-run-1")
+                            }
+                        }
+                    )
 
             addPersona1Response.status.requireSuccess("Add first persona failed")
             assertEquals(sessionId, addPersona1Response.session.id)
 
             // Test 3: Add second persona
             val addPersona2Response =
-                gatewayClient.interview().addPersona(
-                    addPersonaRequest {
-                        this.sessionId = sessionId
-                        this.personaId = "persona-product-manager"
-                        this.context = personaContext { this.scenarioRunIds.add("scenario-run-2") }
-                    }
-                )
+                gatewayClient
+                    .interview()
+                    .addPersona(
+                        addPersonaRequest {
+                            this.sessionId = sessionId
+                            this.personaId = "persona-product-manager"
+                            this.context = personaContext {
+                                this.scenarioRunIds.add("scenario-run-2")
+                            }
+                        }
+                    )
 
             addPersona2Response.status.requireSuccess("Add second persona failed")
             assertEquals(sessionId, addPersona2Response.session.id)
 
             // Test 4: Send a chat message
             val sendMessageResponse =
-                gatewayClient.interview().sendMessage(
-                    sendMessageRequest {
-                        this.sessionId = sessionId
-                        this.message = "What are your thoughts on the new feature?"
-                    }
-                )
+                gatewayClient
+                    .interview()
+                    .sendMessage(
+                        sendMessageRequest {
+                            this.sessionId = sessionId
+                            this.message = "What are your thoughts on the new feature?"
+                        }
+                    )
 
             sendMessageResponse.status.requireSuccess("Send message failed")
             assertEquals(sessionId, sendMessageResponse.session.id)

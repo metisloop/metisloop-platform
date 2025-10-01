@@ -2,9 +2,10 @@ package metisloop.services.interview.db
 
 import metisloop.services.interview.db.tables.records.InterviewSessionsRecord
 import metisloop.services.interview.db.tables.references.INTERVIEW_SESSIONS
+import metisloop.shared.lib.db.Dao
 import org.jooq.DSLContext
 
-class InterviewSessionDao(private val dslContext: DSLContext) {
+class InterviewSessionDao(dslContext: DSLContext) : Dao(dslContext) {
 
     fun insert(
         orgId: String,
@@ -12,9 +13,8 @@ class InterviewSessionDao(private val dslContext: DSLContext) {
         flowId: String,
         flowRunId: String,
         moderatorId: String,
-    ): InterviewSessionsRecord {
-        return dslContext
-            .insertInto(INTERVIEW_SESSIONS)
+    ): InterviewSessionsRecord = withTransactionReturning {
+        it.insertInto(INTERVIEW_SESSIONS)
             .set(INTERVIEW_SESSIONS.ORG_ID, orgId)
             .set(INTERVIEW_SESSIONS.SESSION_ID, sessionId)
             .set(INTERVIEW_SESSIONS.FLOW_ID, flowId)

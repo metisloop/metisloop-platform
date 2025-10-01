@@ -137,55 +137,61 @@ class ScenarioFailIntegrationTest {
         // Create a persona for the scenario
         val orgId = "orgId"
         val personaResponse =
-            gatewayClient.persona().createPersona(
-                createPersonaRequest {
-                    this.orgId = orgId
-                    this.name = testData.personaName
-                    this.description = testData.personaDescription
-                    this.attributes.add(
-                        attribute {
-                            this.attribute = testData.attributeName
-                            this.weight = 80
-                        }
-                    )
-                }
-            )
+            gatewayClient
+                .persona()
+                .createPersona(
+                    createPersonaRequest {
+                        this.orgId = orgId
+                        this.name = testData.personaName
+                        this.description = testData.personaDescription
+                        this.attributes.add(
+                            attribute {
+                                this.attribute = testData.attributeName
+                                this.weight = 80
+                            }
+                        )
+                    }
+                )
 
         personaResponse.status.requireSuccess("Create Persona failed")
         val personaId = personaResponse.persona.id
 
         // Create scenario
         val createResponse =
-            gatewayClient.scenario().createScenario(
-                createScenarioRequest {
-                    this.orgId = orgId
-                    this.name = testData.name
-                    this.description = testData.description
-                    this.initialUrl = testData.initialUrl
-                    this.scenarioType = testData.type
-                    testData.objectives.forEach { (goal, expectation) ->
-                        this.objectives.add(
-                            metisloop.gateways.metis.api.CreateScenarioRequest.Objective
-                                .newBuilder()
-                                .setGoal(goal)
-                                .setAssertion(expectation)
-                                .build()
-                        )
+            gatewayClient
+                .scenario()
+                .createScenario(
+                    createScenarioRequest {
+                        this.orgId = orgId
+                        this.name = testData.name
+                        this.description = testData.description
+                        this.initialUrl = testData.initialUrl
+                        this.scenarioType = testData.type
+                        testData.objectives.forEach { (goal, expectation) ->
+                            this.objectives.add(
+                                metisloop.gateways.metis.api.CreateScenarioRequest.Objective
+                                    .newBuilder()
+                                    .setGoal(goal)
+                                    .setAssertion(expectation)
+                                    .build()
+                            )
+                        }
                     }
-                }
-            )
+                )
 
         createResponse.status.requireSuccess("Create Scenario failed")
         val scenarioId = createResponse.id
 
         // Run the scenario
         val runResponse =
-            gatewayClient.scenario().runScenario(
-                runScenarioRequest {
-                    this.scenarioId = scenarioId
-                    this.personaId = personaId
-                }
-            )
+            gatewayClient
+                .scenario()
+                .runScenario(
+                    runScenarioRequest {
+                        this.scenarioId = scenarioId
+                        this.personaId = personaId
+                    }
+                )
         runResponse.status.requireSuccess("Run Scenario failed")
         val runId = runResponse.id
 
@@ -202,9 +208,9 @@ class ScenarioFailIntegrationTest {
             withTimeout(15.seconds) {
                 withContext(Dispatchers.IO) {
                     val eventIterator =
-                        gatewayClient.scenario().streamScenarioRun(
-                            streamScenarioRunRequest { this.runId = runId }
-                        )
+                        gatewayClient
+                            .scenario()
+                            .streamScenarioRun(streamScenarioRunRequest { this.runId = runId })
 
                     for (event in eventIterator) {
                         collectedEvents.add(event)

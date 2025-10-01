@@ -79,32 +79,34 @@ class PersonaGatewayIntegrationTest {
             // Test 1: Create a persona
             val orgId = "orgId"
             val createResponse =
-                gatewayClient.persona().createPersona(
-                    createPersonaRequest {
-                        this.orgId = orgId
-                        this.name = "Test User"
-                        this.description = "Software Engineer persona"
-                        this.weights.add(
-                            personaWeight {
-                                this.name = "experience"
-                                this.description = "Level of experience"
-                                this.weight = 75
-                            }
-                        )
-                        this.attributes.add(
-                            attribute {
-                                this.attribute = "tech_savvy"
-                                this.weight = 85
-                            }
-                        )
-                        this.attributes.add(
-                            attribute {
-                                this.attribute = "curious"
-                                this.weight = 90
-                            }
-                        )
-                    }
-                )
+                gatewayClient
+                    .persona()
+                    .createPersona(
+                        createPersonaRequest {
+                            this.orgId = orgId
+                            this.name = "Test User"
+                            this.description = "Software Engineer persona"
+                            this.weights.add(
+                                personaWeight {
+                                    this.name = "experience"
+                                    this.description = "Level of experience"
+                                    this.weight = 75
+                                }
+                            )
+                            this.attributes.add(
+                                attribute {
+                                    this.attribute = "tech_savvy"
+                                    this.weight = 85
+                                }
+                            )
+                            this.attributes.add(
+                                attribute {
+                                    this.attribute = "curious"
+                                    this.weight = 90
+                                }
+                            )
+                        }
+                    )
 
             createResponse.status.requireSuccess("Create Persona failed")
             Assertions.assertTrue(createResponse.persona.id.isNotEmpty())
@@ -118,25 +120,28 @@ class PersonaGatewayIntegrationTest {
 
             // Test 2: Create a second persona for list testing
             val createResponse2 =
-                gatewayClient.persona().createPersona(
-                    createPersonaRequest {
-                        this.orgId = orgId
-                        this.name = "Test Manager"
-                        this.description = "Project Manager persona"
-                        this.attributes.add(
-                            attribute {
-                                this.attribute = "novice"
-                                this.weight = 30
-                            }
-                        )
-                    }
-                )
+                gatewayClient
+                    .persona()
+                    .createPersona(
+                        createPersonaRequest {
+                            this.orgId = orgId
+                            this.name = "Test Manager"
+                            this.description = "Project Manager persona"
+                            this.attributes.add(
+                                attribute {
+                                    this.attribute = "novice"
+                                    this.weight = 30
+                                }
+                            )
+                        }
+                    )
 
             createResponse2.status.requireSuccess("Create second Persona failed")
             val personaId2 = createResponse2.persona.id
 
             // Test 3: Get the first persona by ID
-            val getResponse = gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId })
+            val getResponse =
+                gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId })
 
             getResponse.status.requireSuccess("Get Persona failed")
             assertEquals(personaId, getResponse.persona.id)
@@ -278,18 +283,20 @@ class PersonaGatewayIntegrationTest {
 
         // Test: Try to create persona without authentication header
         try {
-            unauthenticatedClient.persona().createPersona(
-                createPersonaRequest {
-                    this.name = "Test User"
-                    this.description = "Software Engineer"
-                    this.attributes.add(
-                        attribute {
-                            this.attribute = "tech_savvy"
-                            this.weight = 85
-                        }
-                    )
-                }
-            )
+            unauthenticatedClient
+                .persona()
+                .createPersona(
+                    createPersonaRequest {
+                        this.name = "Test User"
+                        this.description = "Software Engineer"
+                        this.attributes.add(
+                            attribute {
+                                this.attribute = "tech_savvy"
+                                this.weight = 85
+                            }
+                        )
+                    }
+                )
             Assertions.fail<String>("Expected authentication to fail, but request succeeded")
         } catch (e: Exception) {
             // Expected - should get UNAUTHENTICATED status
@@ -319,11 +326,13 @@ class PersonaGatewayIntegrationTest {
 
         // Test: LoginUser should work without authentication header
         val loginResponse =
-            unauthenticatedClient.account().loginUser(
-                metisloop.gateways.metis.api.loginUserRequest {
-                    this.subId = "auth0|test_user_login"
-                }
-            )
+            unauthenticatedClient
+                .account()
+                .loginUser(
+                    metisloop.gateways.metis.api.loginUserRequest {
+                        this.subId = "auth0|test_user_login"
+                    }
+                )
 
         // Should succeed
         loginResponse.status.requireSuccess("LoginUser should work without authentication")
@@ -369,27 +378,29 @@ class PersonaGatewayIntegrationTest {
 
         // Test: Generate persona attributes
         val generateResponse =
-            gatewayClient.persona().generateAttributes(
-                generateAttributesRequest {
-                    this.name = "Confused User"
-                    this.description =
-                        "A user who easily gets overwhelmed by complex interfaces and needs obvious navigation cues"
-                    this.weights.add(
-                        personaWeight {
-                            this.name = "confusion_level"
-                            this.description = "How easily the user gets confused"
-                            this.weight = 85
-                        }
-                    )
-                    this.weights.add(
-                        personaWeight {
-                            this.name = "patience"
-                            this.description = "User's patience level"
-                            this.weight = 60
-                        }
-                    )
-                }
-            )
+            gatewayClient
+                .persona()
+                .generateAttributes(
+                    generateAttributesRequest {
+                        this.name = "Confused User"
+                        this.description =
+                            "A user who easily gets overwhelmed by complex interfaces and needs obvious navigation cues"
+                        this.weights.add(
+                            personaWeight {
+                                this.name = "confusion_level"
+                                this.description = "How easily the user gets confused"
+                                this.weight = 85
+                            }
+                        )
+                        this.weights.add(
+                            personaWeight {
+                                this.name = "patience"
+                                this.description = "User's patience level"
+                                this.weight = 60
+                            }
+                        )
+                    }
+                )
 
         // Verify response
         generateResponse.status.requireSuccess("Generate Attributes failed")
@@ -474,41 +485,43 @@ class PersonaGatewayIntegrationTest {
 
         // Test: Generate persona weights
         val generateResponse =
-            gatewayClient.persona().generateWeights(
-                generateWeightsRequest {
-                    this.name = "Senior Developer"
-                    this.description =
-                        "An experienced software developer with high technical skills and confidence"
-                    this.weightDetails.add(
-                        metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
-                            .newBuilder()
-                            .setName("confidence")
-                            .setDescription("Level of confidence when navigating interfaces")
-                            .build()
-                    )
-                    this.weightDetails.add(
-                        metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
-                            .newBuilder()
-                            .setName("distraction")
-                            .setDescription("How easily distracted while browsing")
-                            .build()
-                    )
-                    this.weightDetails.add(
-                        metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
-                            .newBuilder()
-                            .setName("patience")
-                            .setDescription("Tolerance for slow loading or errors")
-                            .build()
-                    )
-                    this.weightDetails.add(
-                        metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
-                            .newBuilder()
-                            .setName("technical_comfort")
-                            .setDescription("Comfort level with technical interfaces")
-                            .build()
-                    )
-                }
-            )
+            gatewayClient
+                .persona()
+                .generateWeights(
+                    generateWeightsRequest {
+                        this.name = "Senior Developer"
+                        this.description =
+                            "An experienced software developer with high technical skills and confidence"
+                        this.weightDetails.add(
+                            metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                                .newBuilder()
+                                .setName("confidence")
+                                .setDescription("Level of confidence when navigating interfaces")
+                                .build()
+                        )
+                        this.weightDetails.add(
+                            metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                                .newBuilder()
+                                .setName("distraction")
+                                .setDescription("How easily distracted while browsing")
+                                .build()
+                        )
+                        this.weightDetails.add(
+                            metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                                .newBuilder()
+                                .setName("patience")
+                                .setDescription("Tolerance for slow loading or errors")
+                                .build()
+                        )
+                        this.weightDetails.add(
+                            metisloop.gateways.metis.api.GenerateWeightsRequest.WeightDetail
+                                .newBuilder()
+                                .setName("technical_comfort")
+                                .setDescription("Comfort level with technical interfaces")
+                                .build()
+                        )
+                    }
+                )
 
         // Verify response
         generateResponse.status.requireSuccess("Generate Weights failed")
