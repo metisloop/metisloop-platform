@@ -17,7 +17,7 @@ service InterviewGateway {
 
   rpc RemovePersona(RemovePersonaRequest) returns (RemovePersonaResponse);
 
-  rpc SteamSession(SteamSessionRequest) returns (stream SessionEvent);
+  rpc StreamSession(StreamSessionRequest) returns (stream SessionEvent);
 
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
 }
@@ -33,7 +33,7 @@ message SendMessageResponse {
   optional InterviewSession session = 2;
 }
 
-message SteamSessionRequest {
+message StreamSessionRequest {
   string session_id = 1;
 }
 
