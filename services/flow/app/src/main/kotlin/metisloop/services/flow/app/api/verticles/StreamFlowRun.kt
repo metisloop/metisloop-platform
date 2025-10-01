@@ -8,17 +8,24 @@ import metisloop.services.flow.api.StreamFlowRunRequest
 import metisloop.services.flow.api.flowRunEvent
 import metisloop.services.flow.app.FlowConst.VerticleAddress
 import metisloop.services.flow.app.FlowContext
+import metisloop.services.flow.db.enums.EventType
+import metisloop.services.flow.db.tables.records.FlowRunEventsRecord
 import metisloop.shared.lib.SharedConst.BusHeader
 import metisloop.shared.lib.UnsubscribeStream
+import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
+import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.controller.ControllerEvent
+import metisloop.workflow.controller.controllerEvent
+import metisloop.workflow.domain.LifecycleEvent
 import metisloop.workflow.flows.shared.FlowRegistry
 
 @Suppress("unused")
 class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
+    private val flowRunsDao = flowContext.daoFactory.createFlowRunsDao()
     private val openSessions = mutableMapOf<String, MutableList<SessionState>>()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
@@ -42,7 +49,7 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
                     missingEvents.forEach { sendEvent(session, it) }
                     expected = session.lastSentSequenceNumber + 1
                 }
-                sendEvent(session, event)
+                sendEventFromController(session, event)
             }
         }
     }
@@ -55,16 +62,21 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
 
         logInfo("Received request to stream run $runId → $streamAddress")
 
+        // Load flow_runs record once to get metadata
+        val flowRun = flowRunsDao.findByFlowRunId(runId)
+        if (flowRun == null) {
+            logError("Flow run not found: $runId")
+            return
+        }
+
+        val flowName = flowRun.flowName ?: ""
+        val flowId = flowRun.flowId ?: ""
+
         val storedEvents = flowRunEventsDao.findByRunIdWithEvents(runId)
         logInfo("Found ${storedEvents.size} events for run $runId")
 
-        val session = SessionState(streamAddress, 0)
-        storedEvents.forEach { record ->
-            record.event?.let { bytes ->
-                val controllerEvent = ControllerEvent.parseFrom(bytes)
-                sendEvent(session, controllerEvent)
-            }
-        }
+        val session = SessionState(streamAddress, 0, flowName, flowId, runId)
+        storedEvents.forEach { record -> sendEvent(session, record) }
 
         openSessions.computeIfAbsent(runId) { mutableListOf() }.add(session)
 
@@ -104,17 +116,34 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
         }
     }
 
-    private fun fetchMissingEvents(runId: String, from: Int, to: Int): List<ControllerEvent> {
+    private fun fetchMissingEvents(runId: String, from: Int, to: Int): List<FlowRunEventsRecord> {
         logInfo("Fetching missing events for run $runId: $from..$to")
         return flowRunEventsDao
             .findByRunIdAfterSequence(runId, from - 1)
             .filter { it.sequenceNumber!! in from..to }
             .sortedBy { it.sequenceNumber }
-            .mapNotNull { record -> ControllerEvent.parseFrom(record.event) }
             .also { logInfo("Fetched ${it.size} missing events for run $runId") }
     }
 
-    private fun sendEvent(session: SessionState, controllerEvent: ControllerEvent): Int {
+    private fun sendEvent(session: SessionState, record: FlowRunEventsRecord): Int {
+        val seq = record.sequenceNumber!!
+        if (seq <= session.lastSentSequenceNumber) {
+            logWarn(
+                "Skipping duplicate/out-of-order event seq=$seq (last sent=${session.lastSentSequenceNumber})"
+            )
+            return session.lastSentSequenceNumber
+        }
+        val controllerEvent = reconstructControllerEvent(record, session)
+        val flowEvent = asFlowRunEvent(controllerEvent)
+        send(session.streamAddress, flowEvent)
+        session.lastSentSequenceNumber = seq
+        return seq
+    }
+
+    private fun sendEventFromController(
+        session: SessionState,
+        controllerEvent: ControllerEvent,
+    ): Int {
         val seq = controllerEvent.sequenceNumber
         if (seq <= session.lastSentSequenceNumber) {
             logWarn(
@@ -126,6 +155,29 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
         send(session.streamAddress, flowEvent)
         session.lastSentSequenceNumber = seq
         return seq
+    }
+
+    private fun reconstructControllerEvent(
+        record: FlowRunEventsRecord,
+        session: SessionState,
+    ): ControllerEvent = controllerEvent {
+        this.flowName = session.flowName
+        this.flowId = session.flowId
+        this.runId = session.runId
+        this.sequenceNumber = record.sequenceNumber!!
+        this.timestamp = record.createdAt!!.asProtoTimestamp()
+
+        when (record.eventType) {
+            EventType.lifecycle -> {
+                this.lifecycleEvent = LifecycleEvent.parseFrom(record.eventData)
+            }
+            EventType.flow -> {
+                this.flowEvent = ProtoBytes.parseFrom(record.eventData)
+            }
+            null -> {
+                // Should not happen with non-nullable constraint
+            }
+        }
     }
 
     private fun asFlowRunEvent(controllerEvent: ControllerEvent): FlowRunEvent = flowRunEvent {
@@ -142,4 +194,10 @@ class StreamFlowRun(val flowRegistry: FlowRegistry, flowContext: FlowContext) : 
     }
 }
 
-data class SessionState(val streamAddress: String, var lastSentSequenceNumber: Int = 0)
+data class SessionState(
+    val streamAddress: String,
+    var lastSentSequenceNumber: Int = 0,
+    val flowName: String,
+    val flowId: String,
+    val runId: String,
+)
