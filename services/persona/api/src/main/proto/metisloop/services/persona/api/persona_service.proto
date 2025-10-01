@@ -15,7 +15,7 @@ service PersonaService {
 
   rpc CreatePersona(CreatePersonaRequest) returns (CreatePersonaResponse);
 
-  rpc DeletePersona(DeletePersonaRequest) returns (DeletePersonaResponse);
+  rpc UpdatePersona(UpdatePersonaRequest) returns (UpdatePersonaResponse);
 
   rpc GenerateAttributes(GenerateAttributesRequest) returns (GenerateAttributesResponse);
 
@@ -49,11 +49,17 @@ message GenerateAttributesResponse {
   repeated Attribute attributes = 2;
 }
 
-message DeletePersonaRequest {
+message UpdatePersonaRequest {
   string id = 1;
+  PersonaUpdates updates = 2;
+
+  message PersonaUpdates {
+    optional string name = 1;
+    optional PersonaStatus status = 2;
+  }
 }
 
-message DeletePersonaResponse {
+message UpdatePersonaResponse {
   metisloop.shared.api.ResponseStatus status = 1;
 }
 
@@ -95,6 +101,7 @@ message Persona {
   string description = 4;
   repeated PersonaWeight weights = 5;
   repeated Attribute attributes = 6;
+  PersonaStatus status = 7;
   google.protobuf.Timestamp created_at = 10;
   google.protobuf.Timestamp updated_at = 11;
 }
@@ -114,4 +121,10 @@ message Attribute {
     CREATED_BY_SYSTEM = 1;
     CREATED_BY_USER = 2;
   }
+}
+
+enum PersonaStatus {
+  PERSONA_STATUS_UNSPECIFIED = 0;
+  PERSONA_STATUS_ACTIVATED = 1;
+  PERSONA_STATUS_DEACTIVATED = 2;
 }

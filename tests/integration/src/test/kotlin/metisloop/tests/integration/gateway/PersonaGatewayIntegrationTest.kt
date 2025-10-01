@@ -7,16 +7,16 @@ import com.clerk.backend_api.models.operations.GetUserResponse
 import io.mockk.every
 import io.mockk.mockk
 import java.util.Optional
+import metisloop.gateways.metis.api.PersonaStatus
 import metisloop.gateways.metis.api.attribute
 import metisloop.gateways.metis.api.createPersonaRequest
-import metisloop.gateways.metis.api.deletePersonaRequest
 import metisloop.gateways.metis.api.generateAttributesRequest
 import metisloop.gateways.metis.api.generateWeightsRequest
 import metisloop.gateways.metis.api.getPersonaRequest
 import metisloop.gateways.metis.api.listPersonasRequest
 import metisloop.gateways.metis.api.personaWeight
+import metisloop.gateways.metis.api.updatePersonaRequest
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
-import metisloop.shared.lib.ext.isSuccess
 import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.test.shared.PERSONA_SERVICE_PORT
@@ -59,7 +59,7 @@ class PersonaGatewayIntegrationTest {
     }
 
     @Test
-    fun `should successfully create, get, list, and delete persona through gateway`() =
+    fun `should successfully create, get, list, and update persona through gateway`() =
         testSafely { testHarness ->
             // Setup: Start database and services
             val dbCredentials = testHarness.startDatabase()
@@ -172,40 +172,84 @@ class PersonaGatewayIntegrationTest {
             assertEquals(0, secondPersona.weightsList.size)
             assertEquals(1, secondPersona.attributesList.size)
 
-            // Test 5: Delete the first persona
-            val deleteResponse =
-                gatewayClient.deletePersona(deletePersonaRequest { this.id = personaId })
+            // Test 5: Update the first persona's status to DEACTIVATED
+            val updateResponse =
+                gatewayClient.updatePersona(
+                    updatePersonaRequest {
+                        this.id = personaId
+                        this.updates =
+                            metisloop.gateways.metis.api.UpdatePersonaRequest.PersonaUpdates
+                                .newBuilder()
+                                .setStatus(PersonaStatus.PERSONA_STATUS_DEACTIVATED)
+                                .build()
+                    }
+                )
 
-            deleteResponse.status.requireSuccess("Delete Persona failed")
+            updateResponse.status.requireSuccess("Update Persona status failed")
 
-            // Test 6: Verify the persona was deleted by trying to get it
-            val getDeletedResponse =
+            // Test 6: Verify the persona status was updated
+            val getUpdatedResponse =
                 gatewayClient.getPersona(getPersonaRequest { this.id = personaId })
 
-            // Should fail since persona no longer exists
-            Assertions.assertFalse(getDeletedResponse.status.isSuccess())
+            getUpdatedResponse.status.requireSuccess("Get updated Persona failed")
+            assertEquals(
+                PersonaStatus.PERSONA_STATUS_DEACTIVATED,
+                getUpdatedResponse.persona.status,
+            )
+            assertEquals("Test User", getUpdatedResponse.persona.name) // Name should be unchanged
 
-            // Test 7: Verify list now only shows one persona
-            val listAfterDeleteResponse =
-                gatewayClient.listPersonas(listPersonasRequest { this.orgId = orgId })
+            // Test 7: Update the persona's name
+            val updateNameResponse =
+                gatewayClient.updatePersona(
+                    updatePersonaRequest {
+                        this.id = personaId
+                        this.updates =
+                            metisloop.gateways.metis.api.UpdatePersonaRequest.PersonaUpdates
+                                .newBuilder()
+                                .setName("Updated Test User")
+                                .build()
+                    }
+                )
 
-            listAfterDeleteResponse.status.requireSuccess("List Personas after delete failed")
-            assertEquals(1, listAfterDeleteResponse.personasList.size as Any)
-            assertEquals(personaId2, listAfterDeleteResponse.personasList[0].id)
-            assertEquals("Test Manager", listAfterDeleteResponse.personasList[0].name)
+            updateNameResponse.status.requireSuccess("Update Persona name failed")
 
-            // Test 8: Delete the second persona
-            val deleteResponse2 =
-                gatewayClient.deletePersona(deletePersonaRequest { this.id = personaId2 })
+            // Test 8: Verify the persona name was updated
+            val getUpdatedNameResponse =
+                gatewayClient.getPersona(getPersonaRequest { this.id = personaId })
 
-            deleteResponse2.status.requireSuccess("Delete second Persona failed")
+            getUpdatedNameResponse.status.requireSuccess("Get persona with updated name failed")
+            assertEquals("Updated Test User", getUpdatedNameResponse.persona.name)
+            assertEquals(
+                PersonaStatus.PERSONA_STATUS_DEACTIVATED,
+                getUpdatedNameResponse.persona.status,
+            ) // Status should be unchanged
 
-            // Test 9: Verify list is now empty
-            val finalListResponse =
-                gatewayClient.listPersonas(listPersonasRequest { this.orgId = orgId })
+            // Test 9: Update both name and status together
+            val updateBothResponse =
+                gatewayClient.updatePersona(
+                    updatePersonaRequest {
+                        this.id = personaId2
+                        this.updates =
+                            metisloop.gateways.metis.api.UpdatePersonaRequest.PersonaUpdates
+                                .newBuilder()
+                                .setName("Updated Manager")
+                                .setStatus(PersonaStatus.PERSONA_STATUS_ACTIVATED)
+                                .build()
+                    }
+                )
 
-            finalListResponse.status.requireSuccess("Final List Personas failed")
-            Assertions.assertTrue(finalListResponse.personasList.isEmpty())
+            updateBothResponse.status.requireSuccess("Update Persona name and status failed")
+
+            // Test 10: Verify both fields were updated
+            val getBothUpdatedResponse =
+                gatewayClient.getPersona(getPersonaRequest { this.id = personaId2 })
+
+            getBothUpdatedResponse.status.requireSuccess("Get persona with both updates failed")
+            assertEquals("Updated Manager", getBothUpdatedResponse.persona.name)
+            assertEquals(
+                PersonaStatus.PERSONA_STATUS_ACTIVATED,
+                getBothUpdatedResponse.persona.status,
+            )
         }
 
     @Test

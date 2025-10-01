@@ -25,9 +25,9 @@ class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
             withHeaders(personaService, busHeaders).getPersona(request)
         }
 
-    fun deletePersona(busHeaders: MultiMap, request: DeletePersonaRequest): DeletePersonaResponse =
+    fun updatePersona(busHeaders: MultiMap, request: UpdatePersonaRequest): UpdatePersonaResponse =
         withBlockingRetry {
-            withHeaders(personaService, busHeaders).deletePersona(request)
+            withHeaders(personaService, busHeaders).updatePersona(request)
         }
 
     fun listPersonas(busHeaders: MultiMap, request: ListPersonasRequest): ListPersonasResponse =
