@@ -20,6 +20,9 @@ import metisloop.services.browseragent.api.client.BrowserAgentServiceClient
 import metisloop.services.flow.api.client.FlowServiceClient
 import metisloop.services.flow.app.FlowConst
 import metisloop.services.flow.app.FlowServiceApp
+import metisloop.services.interview.api.InterviewServiceClient
+import metisloop.services.interview.app.InterviewConst
+import metisloop.services.interview.app.InterviewServiceApp
 import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
 import metisloop.services.model.api.client.ModelServiceClient
 import metisloop.services.model.app.ModelServiceApp
@@ -168,6 +171,20 @@ class TestHarness : Closeable {
                 *additionalStores,
             )
 
+    fun startInterviewService(
+        port: Int = INTERVIEW_SERVICE_PORT,
+        vararg additionalStores: ConfigStoreOptions,
+    ) =
+        InterviewServiceApp()
+            .also { startedApps.add(it) }
+            .start(
+                createDotEnvConfigStore(),
+                createFileConfigStore(InterviewConst.Config.APP_CONFIG),
+                createJsonConfigStore("""{ "grpc_server": {"port": $port }}"""),
+                serviceConfigStore(),
+                *additionalStores,
+            )
+
     fun startMetisGateway(port: Int = METIS_GATEWAY_PORT) =
         MetisGatewayApp()
             .also { startedApps.add(it) }
@@ -208,6 +225,11 @@ class TestHarness : Closeable {
     fun createScenarioServiceClient(port: Int = SCENARIO_SERVICE_PORT): ScenarioServiceClient {
         val (vertx, config) = setupClientVertx(serviceConfigStore("services", "scenario", port))
         return ScenarioServiceClient(vertx, config).also { createdClients.add(it) }
+    }
+
+    fun createInterviewServiceClient(port: Int = INTERVIEW_SERVICE_PORT): InterviewServiceClient {
+        val (vertx, config) = setupClientVertx(serviceConfigStore("services", "interview", port))
+        return InterviewServiceClient(vertx, config).also { createdClients.add(it) }
     }
 
     fun createMetisGatewayClient(

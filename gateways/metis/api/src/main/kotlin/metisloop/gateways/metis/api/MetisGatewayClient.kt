@@ -21,6 +21,9 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     private var baseAccountGateway: AccountGatewayGrpc.AccountGatewayBlockingStub =
         AccountGatewayGrpc.newBlockingStub(channel)
 
+    private var baseInterviewGateway: InterviewGatewayGrpc.InterviewGatewayBlockingStub =
+        InterviewGatewayGrpc.newBlockingStub(channel)
+
     fun withUserId(userId: String): MetisGatewayClient {
         this.basePersonaGateway =
             basePersonaGateway.withInterceptors(
@@ -32,6 +35,10 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
             )
         this.baseAccountGateway =
             baseAccountGateway.withInterceptors(
+                newAttachHeadersInterceptor(createMetadata(AuthHeader.GATEWAY_USER_HEADER, userId))
+            )
+        this.baseInterviewGateway =
+            baseInterviewGateway.withInterceptors(
                 newAttachHeadersInterceptor(createMetadata(AuthHeader.GATEWAY_USER_HEADER, userId))
             )
         return this
@@ -96,4 +103,22 @@ class MetisGatewayClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
     fun listOrganizationUsers(
         request: ListOrganizationUsersRequest
     ): ListOrganizationUsersResponse = baseAccountGateway.listOrganizationUsers(request)
+
+    fun createSession(request: CreateSessionRequest): CreateSessionResponse =
+        baseInterviewGateway.createSession(request)
+
+    fun getSession(request: GetSessionRequest): GetSessionResponse =
+        baseInterviewGateway.getSession(request)
+
+    fun addPersona(request: AddPersonaRequest): AddPersonaResponse =
+        baseInterviewGateway.addPersona(request)
+
+    fun removePersona(request: RemovePersonaRequest): RemovePersonaResponse =
+        baseInterviewGateway.removePersona(request)
+
+    fun streamSession(request: StreamSessionRequest): Iterator<SessionEvent> =
+        baseInterviewGateway.streamSession(request)
+
+    fun sendMessage(request: SendMessageRequest): SendMessageResponse =
+        baseInterviewGateway.sendMessage(request)
 }
