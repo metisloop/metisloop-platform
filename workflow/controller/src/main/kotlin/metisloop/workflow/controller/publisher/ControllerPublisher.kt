@@ -2,11 +2,11 @@ package metisloop.workflow.controller.publisher
 
 import com.google.protobuf.GeneratedMessage
 import java.time.OffsetDateTime
-import java.util.concurrent.atomic.AtomicInteger
 import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
+import metisloop.workflow.controller.ControllerState
 import metisloop.workflow.domain.LifecycleEvent
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.flowCancelled
@@ -20,14 +20,15 @@ import metisloop.workflow.domain.nodeFailed
 import metisloop.workflow.domain.nodeInputReceived
 import metisloop.workflow.domain.nodeInputRequested
 import metisloop.workflow.domain.nodeStarted
+import org.slf4j.LoggerFactory
 
 class ControllerPublisher(
     private val context: ControllerContext<*, *, *>,
+    private val state: ControllerState<*>,
     private val publish: (String, GeneratedMessage) -> Unit,
 ) {
 
-    private val stepCounter = AtomicInteger(0)
-    private val sequencerNumber = AtomicInteger(0)
+    private val logger = LoggerFactory.getLogger(this::class.java)
 
     fun publishWorkflowStartedEvent() = publishLifecycleEvent { it.flowStarted = flowStarted {} }
 
@@ -60,27 +61,27 @@ class ControllerPublisher(
     fun publishNodeCompletedEvent(nodeId: String) = publishLifecycleEvent {
         it.nodeCompleted = nodeCompleted {
             this.nodeId = nodeId
-            this.stepNumber = stepCounter.incrementAndGet()
+            this.stepNumber = state.nodeStepNumber.incrementAndGet()
         }
     }
 
     fun publishNodeFailedEvent(nodeId: String, errorMessage: String) = publishLifecycleEvent {
         it.nodeFailed = nodeFailed {
             this.nodeId = nodeId
-            this.stepNumber = stepCounter.incrementAndGet()
+            this.stepNumber = state.nodeStepNumber.incrementAndGet()
             this.errorMessage = errorMessage
         }
     }
 
     fun publishWorkflowCompletedEvent() = publishLifecycleEvent {
-        it.flowCompleted = flowCompleted { this.totalSteps = stepCounter.get() }
+        it.flowCompleted = flowCompleted { this.totalSteps = state.nodeStepNumber.get() }
     }
 
     fun publishWorkflowFailedEvent(failedNodeId: String, error: NodeResult.NodeError) =
         publishLifecycleEvent {
             it.flowFailed = flowFailed {
                 this.failedNodeId = failedNodeId
-                this.stepNumber = stepCounter.get()
+                this.stepNumber = state.nodeStepNumber.get()
                 this.errorMessage = error.errorMessage
             }
         }
@@ -91,7 +92,7 @@ class ControllerPublisher(
         cancelledNodeId: String? = null,
     ) = publishLifecycleEvent {
         it.flowCancelled = flowCancelled {
-            this.stepNumber = stepCounter.get()
+            this.stepNumber = state.nodeStepNumber.get()
             this.reason = reason
             this.forced = forced
             cancelledNodeId?.let { this.cancelledNodeId = it }
@@ -120,9 +121,11 @@ class ControllerPublisher(
                 .setFlowName(context.flowName)
                 .setFlowId(context.flowId)
                 .setRunId(context.runId)
-                .setSequenceNumber(sequencerNumber.incrementAndGet())
+                .setSequenceNumber(state.eventSequenceNumber.incrementAndGet())
                 .setTimestamp(OffsetDateTime.now().asProtoTimestamp())
         enrich(builder)
-        publish(context.eventAddress, builder.build())
+        val controllerEvent = builder.build()
+        publish(context.eventAddress, controllerEvent)
+        logger.info("Published event with sequence number ${controllerEvent.sequenceNumber}")
     }
 }

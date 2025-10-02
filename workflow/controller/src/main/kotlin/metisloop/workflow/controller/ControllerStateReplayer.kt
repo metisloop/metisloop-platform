@@ -19,6 +19,8 @@ class ControllerStateReplayer<
     fun replay(controllerEvent: ControllerEvent) {
         logger.info("🔄 Rebuilding controller state")
 
+        currentState.eventSequenceNumber.set(controllerEvent.sequenceNumber)
+
         var currentAggregate = currentState.latestAggregate ?: domain.createEmptyAggregate()
 
         when {
@@ -34,7 +36,6 @@ class ControllerStateReplayer<
                     lifecycleEvent.hasNodeStarted() -> {
                         val nodeId = lifecycleEvent.nodeStarted.nodeId
                         logger.debug("Replaying: NodeStarted [$nodeId]")
-                        // Note: currentRunningNodes intentionally empty after replay
                     }
 
                     lifecycleEvent.hasNodeInputRequested() -> {
@@ -66,15 +67,19 @@ class ControllerStateReplayer<
                     }
 
                     lifecycleEvent.hasNodeCompleted() -> {
-                        val nodeId = lifecycleEvent.nodeCompleted.nodeId
+                        val nodeCompleted = lifecycleEvent.nodeCompleted
+                        val nodeId = nodeCompleted.nodeId
                         logger.debug("Replaying: NodeCompleted [$nodeId]")
                         // Track terminal nodes
                         currentState.terminalDone.add(nodeId)
+                        currentState.nodeStepNumber.set(nodeCompleted.stepNumber)
                     }
 
                     lifecycleEvent.hasNodeFailed() -> {
-                        val nodeId = lifecycleEvent.nodeFailed.nodeId
+                        val nodeFailed = lifecycleEvent.nodeFailed
+                        val nodeId = nodeFailed.nodeId
                         logger.debug("Replaying: NodeFailed [$nodeId]")
+                        currentState.nodeStepNumber.set(nodeFailed.stepNumber)
                     }
 
                     lifecycleEvent.hasFlowCompleted() -> {

@@ -2,6 +2,7 @@ package metisloop.services.flow.api.observer
 
 import com.google.protobuf.Message
 import com.google.protobuf.Parser
+import java.lang.Thread.sleep
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration
@@ -65,7 +66,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
                 logger.info("Matched event: $foundEvent")
                 break
             }
-            Thread.sleep(10)
+            sleep(10)
             if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {
                 logger.warn("Event not found after ${timeout.inWholeMilliseconds} milliseconds")
                 break
@@ -89,7 +90,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
                     logger.debug("Discarded event: $nextEvent")
                 }
             } else {
-                Thread.sleep(10) // wait for new events
+                sleep(10) // wait for new events
             }
 
             if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {
@@ -100,7 +101,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
         matched ?: throw IllegalStateException("No matching flow event found within $timeout")
     }
 
-    suspend fun pollLifecycleUntil(
+    fun pollLifecycleUntil(
         timeout: Duration = 10.seconds,
         predicate: (LifecycleEvent) -> Boolean,
     ): LifecycleEvent = run {
@@ -118,7 +119,7 @@ class FlowEventsObserver<E : Message>(private val parser: Parser<E>) : AutoClose
                     logger.debug("Discarded lifecycle event: $nextEvent")
                 }
             } else {
-                delay(10) // wait for new lifecycle events
+                sleep(10) // wait for new lifecycle events
             }
 
             if (System.currentTimeMillis() - start > timeout.inWholeMilliseconds) {

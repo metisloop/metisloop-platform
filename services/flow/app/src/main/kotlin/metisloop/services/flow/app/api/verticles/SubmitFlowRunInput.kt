@@ -10,6 +10,8 @@ import metisloop.services.flow.app.FlowContext
 import metisloop.services.flow.app.api.ControllerDeployer
 import metisloop.services.flow.app.api.ControllerDeploymentParams
 import metisloop.services.flow.app.api.asControllerEvent
+import metisloop.services.flow.db.tables.records.FlowRunEventsRecord
+import metisloop.services.flow.db.tables.records.FlowRunsRecord
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.verticle.BaseVerticle
@@ -46,11 +48,8 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
         logInfo("Submitting Response Input Request for run $runId")
 
         // Check if flow run exists in database
-        val flowRunRecord = flowRunDao.findByFlowRunId(runId)
-        if (flowRunRecord == null) {
-            logError("Flow run not found in database: $runId")
-            throw NotFoundException("Flow run not found")
-        }
+        val flowRunRecord =
+            flowRunDao.findByFlowRunId(runId) ?: throw NotFoundException("Flow run not found")
 
         val enableHibernation = flowRunRecord.enableHibernation ?: false
 
@@ -113,12 +112,8 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
         logInfo("Controller deployed at $controllerAddress with deployment ID: $deploymentId")
 
         // Step 5: Load all events from database
-        val eventRecords = flowRunEventsDao.findByRunId(runId)
-        logInfo("Loaded ${eventRecords.size} events for run $runId")
 
-        // Step 6: Convert to ControllerEvents and batch them
-        val controllerEvents =
-            eventRecords.map { eventRecord -> asControllerEvent(eventRecord, flowRunRecord) }
+        var controllerEvents = loadControllerEvents(runId, flowRunRecord)
 
         val batches = batchEvents(controllerEvents)
         logInfo("Split ${controllerEvents.size} events into ${batches.size} batch(es)")
@@ -153,6 +148,49 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
 
         // Step 8: Send the input to the controller
         sendInputToController(runId, body, message)
+    }
+
+    private fun loadControllerEvents(
+        runId: String,
+        flowRunRecord: FlowRunsRecord,
+    ): List<ControllerEvent> {
+        val maxAttempts = 5
+        var eventRecords: List<FlowRunEventsRecord> = emptyList()
+        var lastEvent: FlowRunEventsRecord? = null
+        var controllerEvent: ControllerEvent? = null
+        var isSuspended = false
+
+        repeat(maxAttempts) { attempt ->
+            eventRecords = flowRunEventsDao.findByRunId(runId)
+            lastEvent =
+                eventRecords.lastOrNull()
+                    ?: throw IllegalStateException(
+                        "No events found for flow run $runId (attempt $attempt)"
+                    )
+
+            controllerEvent = asControllerEvent(lastEvent, flowRunRecord)
+            isSuspended =
+                controllerEvent.hasLifecycleEvent() &&
+                    controllerEvent.lifecycleEvent.hasFlowSuspended()
+
+            if (isSuspended) {
+                logInfo("Suspended event found after $attempt attempt(s)")
+                return eventRecords.map { eventRecord ->
+                    asControllerEvent(eventRecord, flowRunRecord)
+                }
+            }
+
+            logInfo(
+                "Suspended event not found yet, retrying... (attempt ${attempt + 1}/$maxAttempts)"
+            )
+            if (attempt < maxAttempts - 1) {
+                Thread.sleep(250) // delay 100ms before retry
+            }
+        }
+
+        throw IllegalStateException(
+            "Flow run $runId did not reach suspended state after $maxAttempts attempts"
+        )
     }
 
     private fun batchEvents(events: List<ControllerEvent>): List<List<ControllerEvent>> {

@@ -66,7 +66,7 @@ class ControllerVerticle<
     suspend fun onReplayControllerEventsRequest(msg: Message<ReplayControllerEventsRequest>) {
         val request = msg.body()
         logInfo(
-            "🔄 State recovery started - ready to process ${request.controllerEventsList} controller events"
+            "🔄 State recovery started - ready to process ${request.controllerEventsList.size} controller events"
         )
         request.controllerEventsList.forEach { stateReplayer.replay(it) }
 
@@ -119,7 +119,8 @@ class ControllerVerticle<
         logInfo("🔧 Setting up controller components...")
 
         deployment = ControllerDeployment(workflowGraph, context, vertx, config)
-        publisher = ControllerPublisher(context) { address, message -> publish(address, message) }
+        publisher =
+            ControllerPublisher(context, state) { address, message -> publish(address, message) }
 
         router =
             ControllerRouter(

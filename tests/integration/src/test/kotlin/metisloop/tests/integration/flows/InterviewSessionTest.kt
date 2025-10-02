@@ -58,6 +58,8 @@ class InterviewSessionTest {
         // Wait for first input request and get the input ID
         val inputId1 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
+        flowObserver.pollLifecycleUntil(5.seconds) { it.hasFlowSuspended() }
+
         // Add first persona
         flowService.submitInput(
             runId,
@@ -74,6 +76,8 @@ class InterviewSessionTest {
             },
         )
 
+        flowObserver.pollLifecycleUntil(5.seconds) { it.hasFlowResumed() }
+
         // Wait for persona added event
         flowObserver.pollFlowUntil(5.seconds) { it.hasPersonaAdded() }
 
@@ -81,6 +85,8 @@ class InterviewSessionTest {
 
         // Wait for next input request
         val inputId2 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
+
+        flowObserver.pollLifecycleUntil(5.seconds) { it.hasFlowSuspended() }
 
         // Add second persona
         flowService.submitInput(
@@ -105,6 +111,8 @@ class InterviewSessionTest {
         // Wait for next input request
         val inputId3 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
+        flowObserver.pollLifecycleUntil(5.seconds) { it.hasFlowSuspended() }
+
         // Add third persona
         flowService.submitInput(
             runId,
@@ -128,6 +136,8 @@ class InterviewSessionTest {
         // Wait for next input request
         val inputId4 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
+        flowObserver.pollLifecycleUntil(5.seconds) { it.hasFlowSuspended() }
+
         // Send first user message
         flowService.submitInput(
             runId,
@@ -146,16 +156,6 @@ class InterviewSessionTest {
         // Collect persona responses for first message
         val firstMessageResponses = mutableListOf<String>()
         repeat(3) {
-            println(
-                """
-                
-                COLLECTED RESPONSES SO FAR: $firstMessageResponses
-                
-                
-            """
-                    .trimIndent()
-            )
-
             val event = flowObserver.pollFlowUntil(10.seconds) { it.hasPersonaResponseGenerated() }
             firstMessageResponses.add(event!!.personaResponseGenerated.personaId)
         }
@@ -171,6 +171,8 @@ class InterviewSessionTest {
 
         // Wait for next input request
         val inputId5 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
+
+        flowObserver.pollLifecycleUntil(5.seconds) { it.hasFlowSuspended() }
 
         // Send second user message
         flowService.submitInput(
@@ -205,6 +207,8 @@ class InterviewSessionTest {
         // Wait for next input request
         val inputId6 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
+        flowObserver.pollLifecycleUntil(5.seconds) { it.hasFlowSuspended() }
+
         // Remove one persona
         flowService.submitInput(
             runId,
@@ -218,6 +222,8 @@ class InterviewSessionTest {
 
         // Wait for next input request
         val inputId7 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
+
+        flowObserver.pollLifecycleUntil(5.seconds) { it.hasFlowSuspended() }
 
         // Send third message (should only get 2 responses now)
         flowService.submitInput(
