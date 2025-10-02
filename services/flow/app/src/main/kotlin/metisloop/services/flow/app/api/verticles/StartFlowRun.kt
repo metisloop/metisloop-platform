@@ -60,6 +60,14 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
 
             val runId = UUID.randomUUID().toString()
 
+            // Extract hibernation flag from request options
+            val enableHibernation =
+                if (request.hasOptions() && request.options.hasEnableHibernation()) {
+                    request.options.enableHibernation
+                } else {
+                    false
+                }
+
             // Persist the flow run in the database. Initial state is queued.
             val ref = if (request.hasRef()) request.ref else null
             flowRunDao.insert(
@@ -68,6 +76,7 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
                 flowName = flowName,
                 startedAt = OffsetDateTime.now(),
                 ref = ref,
+                enableHibernation = enableHibernation,
             )
 
             val controller =
@@ -78,6 +87,7 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
                         flowName,
                         VerticleAddress.FLOW_EVENTS_ADDRESS,
                         flowDomain,
+                        hibernateEnabled = enableHibernation,
                     )
                 )
 

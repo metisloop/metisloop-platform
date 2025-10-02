@@ -75,6 +75,11 @@ message CreateFlowResponse {
 message StartFlowRunRequest {
   string flow_id = 1;
   optional string ref = 2;
+  optional FlowRunOptions options = 3;
+
+  message FlowRunOptions {
+    optional bool enable_hibernation = 1; // if true, flow can hibernate when request for input is made
+  }
 }
 
 message StartFlowRunResponse {

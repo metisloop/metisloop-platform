@@ -33,6 +33,7 @@ data class ControllerContext<
             workflowName: String,
             eventAddress: String,
             domain: Domain<INPUT, AGGREGATE, EVENT>,
+            hibernateEnabled: Boolean = false,
         ): ControllerContext<INPUT, AGGREGATE, EVENT> {
             return ControllerContext(
                 flowId = workflowId,
@@ -41,6 +42,7 @@ data class ControllerContext<
                 controllerAddress = createControllerAddress(runId),
                 eventAddress = eventAddress,
                 domain = domain,
+                hibernateEnabled = hibernateEnabled,
             )
         }
     }
