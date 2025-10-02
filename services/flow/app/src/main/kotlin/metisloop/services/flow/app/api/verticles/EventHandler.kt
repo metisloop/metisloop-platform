@@ -78,7 +78,7 @@ class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
                                 flowRunInputsDao.updateInputReceived(
                                     flowRunId = runId,
                                     inputId = inputRcv.inputId,
-                                    input = eventData,
+                                    responseEvent = inputRcv.inputReceived.payload.toByteArray(),
                                     updatedAt = timestamp,
                                 )
                             }

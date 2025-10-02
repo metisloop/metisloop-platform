@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS flow_run_inputs (
     input_id        VARCHAR(255) NOT NULL,
     node_id         VARCHAR(255) NOT NULL,
     pending         BOOLEAN NOT NULL DEFAULT TRUE,
-    input           BYTEA,
+    response_event  BYTEA,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

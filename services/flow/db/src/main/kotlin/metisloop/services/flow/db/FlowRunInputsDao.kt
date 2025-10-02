@@ -84,12 +84,12 @@ class FlowRunInputsDao(dslContext: DSLContext) : Dao(dslContext) {
     fun updateInputReceived(
         flowRunId: String,
         inputId: String,
-        input: ByteArray,
+        responseEvent: ByteArray,
         updatedAt: OffsetDateTime = OffsetDateTime.now(),
     ) = withTransaction {
         it.update(FLOW_RUN_INPUTS)
             .set(FLOW_RUN_INPUTS.PENDING, false)
-            .set(FLOW_RUN_INPUTS.INPUT, input)
+            .set(FLOW_RUN_INPUTS.RESPONSE_EVENT, responseEvent)
             .set(FLOW_RUN_INPUTS.UPDATED_AT, updatedAt)
             .where(FLOW_RUN_INPUTS.FLOW_RUN_ID.eq(flowRunId))
             .and(FLOW_RUN_INPUTS.INPUT_ID.eq(inputId))
