@@ -73,7 +73,9 @@ class ControllerResultHandler<
         controllerPublisher.publishNodeInputRequested(node.nodeId, eventId, result.eventsList)
 
         if (context.hibernateEnabled) {
-            logger.info("💤 Entering hibernation - shutting down controller and nodes until input is received")
+            logger.info(
+                "💤 Entering hibernation - shutting down controller and nodes until input is received"
+            )
             tidyUp()
         } else {
             logger.info("⏸️  Input requested - hibernation disabled, controller remains active")
