@@ -2,6 +2,7 @@ package metisloop.workflow.controller
 
 import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
+import metisloop.shared.lib.ext.pack
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.graph.Edge
 import metisloop.workflow.graph.EdgeType
@@ -118,7 +119,13 @@ class ControllerRouter<
                 )
         val input = context.domain.unpackInput(request.input)
         logger.info("Submitting input to address: $inputAddress")
-        send(inputAddress, input) // we need to publis both the aggregate and the input event
+
+        val payload =
+            metisloop.workflow.domain.inputNodePayload {
+                this.aggregate = state.latestAggregate!!.pack()
+                this.input = input.pack()
+            }
+        send(inputAddress, payload)
 
         controllerPublisher.publishNodeInputReceived("blag", request.inputId, request.input)
 

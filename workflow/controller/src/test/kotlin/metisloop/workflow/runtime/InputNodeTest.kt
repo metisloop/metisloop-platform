@@ -70,7 +70,10 @@ class InputNodeTest : VerticleTestCase() {
                             }
                         }
 
-                        override fun handleInputResponse(input: TestInput): TestEvent {
+                        override fun handleInputResponse(
+                            aggregate: TestAggregate,
+                            input: TestInput,
+                        ): TestEvent {
                             return testEvent {
                                 this.inputReceived = inputReceived {
                                     this.response =

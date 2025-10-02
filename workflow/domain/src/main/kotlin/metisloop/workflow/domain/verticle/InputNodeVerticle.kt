@@ -7,15 +7,22 @@ import metisloop.shared.lib.ext.asProtoTimestamp
 import metisloop.shared.lib.ext.pack
 import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.domain.Domain
+import metisloop.workflow.domain.InputNodePayload
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.nodeResult
 
-@Suppress("unused")
+@Suppress("UNUSED", "UNCHECKED_CAST")
 abstract class InputNodeVerticle<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
 > : BaseNodeVerticle() {
+
+    private lateinit var domain: Domain<INPUT, AGGREGATE, EVENT>
+
+    fun setDomain(domain: Domain<INPUT, AGGREGATE, EVENT>) {
+        this.domain = domain
+    }
 
     @MessageHandler
     fun onRequestInput(msg: Message<AGGREGATE>) = doSafely {
@@ -31,8 +38,12 @@ abstract class InputNodeVerticle<
     }
 
     @MessageHandler
-    fun onResponseInput(msg: Message<INPUT>) = doSafely {
-        val event = handleInputResponse(msg.body())
+    fun onResponseInput(msg: Message<InputNodePayload>) = doSafely {
+        val payload = msg.body()
+        val aggregate = domain.unpackAggregate(payload.aggregate)
+        val input = domain.unpackInput(payload.input)
+
+        val event = handleInputResponse(aggregate, input)
         val nodeResult = nodeResult {
             this.nodeId = nodeConfig.nodeId
             this.nodeResultType = NodeResult.NodeResultType.NODE_RESULT_PROCESSED
@@ -45,5 +56,5 @@ abstract class InputNodeVerticle<
 
     abstract fun buildInputEvent(aggregate: AGGREGATE): EVENT
 
-    abstract fun handleInputResponse(input: INPUT): EVENT
+    abstract fun handleInputResponse(aggregate: AGGREGATE, input: INPUT): EVENT
 }
