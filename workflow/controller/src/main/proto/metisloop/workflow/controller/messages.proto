@@ -41,3 +41,11 @@ message SubmitInputControllerResponse {
   bool success = 1;
   optional string error_message = 2;
 }
+
+// controller state recovery
+message ControllerStateRecoveryStarted {
+}
+
+
+message ControllerStateRecoveryCompleted{
+}

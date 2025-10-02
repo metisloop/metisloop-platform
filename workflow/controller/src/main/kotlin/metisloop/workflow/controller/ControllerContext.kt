@@ -14,6 +14,7 @@ data class ControllerContext<
     val controllerAddress: String,
     val eventAddress: String,
     val domain: Domain<INPUT, AGGREGATE, EVENT>,
+    val enableStateRecovery: Boolean = false,
 ) {
 
     fun inputNodeAddress(nodeId: String): String = "workflow.$flowName.$flowId.input.$nodeId"

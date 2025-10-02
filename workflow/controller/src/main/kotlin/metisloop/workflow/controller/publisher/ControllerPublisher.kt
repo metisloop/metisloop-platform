@@ -12,6 +12,7 @@ import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.flowCancelled
 import metisloop.workflow.domain.flowCompleted
 import metisloop.workflow.domain.flowFailed
+import metisloop.workflow.domain.flowRecovered
 import metisloop.workflow.domain.flowStarted
 import metisloop.workflow.domain.nodeCompleted
 import metisloop.workflow.domain.nodeFailed
@@ -95,6 +96,8 @@ class ControllerPublisher(
             cancelledNodeId?.let { this.cancelledNodeId = it }
         }
     }
+
+    fun publishFlowRecoveredEvent() = publishLifecycleEvent { it.flowRecovered = flowRecovered {} }
 
     private fun publishFlowEvent(flowEvent: ProtoBytes) = publishControllerEvent {
         it.flowEvent = flowEvent

@@ -65,7 +65,7 @@ abstract class BaseVerticle(private val verticleCtx: VerticleContext = VerticleC
     }
 
     protected fun subscribeVerticleAddress(address: String) {
-        eventBus.localConsumer<GeneratedMessage>(address) { msg -> launch { processMessage(msg) } }
+        eventBus.localConsumer(address) { msg -> launch { processMessage(msg) } }
         logInfo("Registered verticle address: $address")
     }
 
