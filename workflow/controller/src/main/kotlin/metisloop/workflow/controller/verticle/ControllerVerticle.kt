@@ -18,6 +18,7 @@ import metisloop.workflow.controller.ControllerStateRecoveryStarted
 import metisloop.workflow.controller.ControllerStateReplayer
 import metisloop.workflow.controller.StartControllerRequest
 import metisloop.workflow.controller.SubmitInputControllerRequest
+import metisloop.workflow.controller.controllerEvent
 import metisloop.workflow.controller.publisher.ControllerPublisher
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.graph.WorkflowGraph
@@ -46,54 +47,73 @@ class ControllerVerticle<
     override fun resolveAddresses(config: JsonObject) = buildList { add(context.controllerAddress) }
 
     override suspend fun onStarted(config: JsonObject) {
+        logInfo(
+            "🚀 Starting Controller for workflow '${context.flowName}' (flowId: ${context.flowId}, runId: ${context.runId})"
+        )
         logInfo(WorkflowPrinter.printWorkflow(workflowGraph))
+        logInfo("📋 Controller listening on address: ${context.controllerAddress}")
+
         state = ControllerState()
         if (context.enableStateRecovery) {
             stateReplayer = ControllerStateReplayer(context.domain, context, state)
             return logInfo(
-                "Recovering state for Controller ${context.flowName} and flow ${context.flowId} ..."
+                "🔄 State recovery enabled - waiting for events to rebuild state (flow: ${context.flowName}, flowId: ${context.flowId})"
             )
         }
 
-        logInfo("✅ State Recovery is disabled, starting fresh")
+        logInfo("✅ State recovery disabled - starting with fresh state")
         setupController(state)
     }
 
     @MessageHandler
     fun onStateRecoveryStarted(msg: Message<ControllerStateRecoveryStarted>) {
-        logInfo("Starting to recover state ...")
+        logInfo("🔄 State recovery started - ready to process controller events")
     }
 
     @MessageHandler
     fun onControllerEvent(msg: Message<ControllerEvent>) {
-        logInfo("Starting to recover state ...")
         val controllerEvent = msg.body()
+        logInfo(
+            "🔄 Replaying event #${controllerEvent.sequenceNumber}: ${controllerEvent.eventCase }}"
+        )
         stateReplayer.replay(controllerEvent)
     }
 
     @MessageHandler
     suspend fun onStateRecoveryCompleted(msg: Message<ControllerStateRecoveryCompleted>) {
-        logInfo("Finished recovering state ...")
+        logInfo(
+            "✅ State recovery completed - ${state.pendingInputEvents.size} pending input(s), ${state.terminalDone.size} completed node(s)"
+        )
+        if (state.pendingInputEvents.isNotEmpty()) {
+            logInfo("⏳ Pending inputs: ${state.pendingInputEvents.keys.joinToString(", ")}")
+        }
         setupController(state, publishRecoveryEvent = true)
     }
 
     @MessageHandler
     fun onStartControllerRequest(msg: Message<StartControllerRequest>) {
+        logInfo("▶️  Received start request for workflow '${context.flowName}'")
         router.handleStartRequest(msg)
     }
 
     @MessageHandler
     fun onCancelControllerRequest(msg: Message<CancelControllerRequest>) {
+        val request = msg.body()
+        logInfo("⏹️  Received cancel request (forced: ${request.force}, reason: ${request.reason})")
         router.handleCancelRequest(msg, ::tidyUp)
     }
 
     @MessageHandler
     fun onNodeResult(msg: Message<NodeResult>) {
+        val result = msg.body()
+        logInfo("📨 Received node result from '${result.nodeId}'")
         resultHandler.handle(msg, ::tidyUp)
     }
 
     @MessageHandler
     fun onSubmitInputControllerRequest(msg: Message<SubmitInputControllerRequest>) {
+        val request = msg.body()
+        logInfo("📥 Received input submission for inputId: ${request.inputId}")
         router.handleInputSubmission(msg)
     }
 
@@ -101,6 +121,8 @@ class ControllerVerticle<
         state: ControllerState<AGGREGATE>,
         publishRecoveryEvent: Boolean = false,
     ) {
+        logInfo("🔧 Setting up controller components...")
+
         deployment = ControllerDeployment(workflowGraph, context, vertx, config)
         publisher = ControllerPublisher(context) { address, message -> publish(address, message) }
 
@@ -123,23 +145,29 @@ class ControllerVerticle<
                 { address, message -> send(address, message) },
             )
 
-        logInfo("Deploying Workflow Nodes ...")
+        logInfo("🚀 Deploying ${nodes.size} workflow node(s)...")
         val deployedCount = deployment.deployAll()
-        logInfo("✅ Deployed $deployedCount nodes")
+        logInfo("✅ Successfully deployed $deployedCount node(s)")
+
+        logInfo("🔌 Setting up routing for deployed nodes...")
         router.setupRouting(::subscribeVerticleAddress)
+        logInfo("✅ Routing setup complete")
 
         if (publishRecoveryEvent) {
+            logInfo("📢 Publishing FlowRecovered event")
             publisher.publishFlowRecoveredEvent()
         }
+
+        logInfo("🎯 Controller ready - workflow '${context.flowName}' is now operational")
     }
 
     private fun tidyUp() {
-        logInfo(
-            "🎉 Workflow ${context.flowName} (execution ${context.flowId}) complete. Cleaning up…"
-        )
+        logInfo("🎉 Workflow '${context.flowName}' completed (flowId: ${context.flowId})")
+        logInfo("🧹 Cleaning up - undeploying ${nodes.size} node(s) and controller...")
         launch {
             deployment.unDeploy()
             vertx.undeploy(deploymentID)
+            logInfo("✅ Cleanup complete - all resources released")
         }
     }
 }
