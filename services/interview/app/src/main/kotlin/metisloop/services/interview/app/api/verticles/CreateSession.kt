@@ -51,7 +51,14 @@ class CreateSession(context: InterviewContext) : BaseVerticle() {
 
         // Create and run flow
         val flowId = flowService.createFlow(FlowName.INTERVIEW_SESSION_V1, flowInput)
-        val flowRunId = flowService.runFlow(flowId, flowRunOptions { this.ref = sessionId })
+        val flowRunId =
+            flowService.runFlow(
+                flowId,
+                flowRunOptions {
+                    this.ref = sessionId
+                    this.enableHibernation = true
+                },
+            )
 
         // Store session in database
         sessionDao.insert(

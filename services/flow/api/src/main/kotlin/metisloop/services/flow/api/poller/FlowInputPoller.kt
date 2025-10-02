@@ -11,22 +11,16 @@ class FlowInputPoller(
 
     suspend fun pollForInputReadiness(flowRunId: String): InputReadyResult {
         var attempts = 0
-        var lastEventResponse: metisloop.services.flow.api.GetLastFlowRunEventResponse? = null
-
         while (attempts < maxAttempts) {
-            lastEventResponse = flowService.getLastFlowRunEvent(flowRunId)
-            if (lastEventResponse.hasEvent() && lastEventResponse.event.hasLifecycleEvent()) {
-                val lifecycleEvent = lastEventResponse.event.lifecycleEvent
-                if (lifecycleEvent.hasNodeInputRequested()) {
-                    return InputReadyResult.Ready(lifecycleEvent.nodeInputRequested.inputId)
-                }
+            val pendingInputIds = flowService.fetchPendingFlowRunInputs(flowRunId)
+            if (pendingInputIds.isNotEmpty()) {
+                return InputReadyResult.Ready(pendingInputIds.first())
             }
             attempts++
             if (attempts < maxAttempts) {
                 delay(delayMillis)
             }
         }
-
         return InputReadyResult.NotReady(
             "Flow is not ready to accept input after $maxAttempts attempts"
         )

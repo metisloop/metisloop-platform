@@ -12,6 +12,7 @@ import metisloop.services.flow.app.api.verticles.EventHandler
 import metisloop.services.flow.app.api.verticles.GetFlow
 import metisloop.services.flow.app.api.verticles.GetLastFlowRunEvent
 import metisloop.services.flow.app.api.verticles.ListFlowRuns
+import metisloop.services.flow.app.api.verticles.ListPendingFlowRunInputs
 import metisloop.services.flow.app.api.verticles.StartFlowRun
 import metisloop.services.flow.app.api.verticles.StreamFlowRun
 import metisloop.services.flow.app.api.verticles.SubmitFlowRunInput
@@ -69,6 +70,7 @@ class FlowServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOpt
             addWorker { GetLastFlowRunEvent(flowContext) }
             addWorker { EventHandler(flowContext) }
             addWorker { StreamFlowRun(flowRegistry, flowContext) }
+            addWorker { ListPendingFlowRunInputs(flowContext) }
 
             val serviceRouter = ServiceRouter(vertx)
             addGrpcService(FlowService(serviceRouter))
