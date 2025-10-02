@@ -50,7 +50,6 @@ class ControllerVerticle<
         )
         logInfo(WorkflowPrinter.printWorkflow(workflowGraph))
         logInfo("📋 Controller listening on address: ${context.controllerAddress}")
-
         state = ControllerState()
         if (context.enableStateRecovery) {
             stateReplayer = ControllerStateReplayer(context.domain, context, state)
@@ -71,17 +70,19 @@ class ControllerVerticle<
         )
         request.controllerEventsList.forEach { stateReplayer.replay(it) }
 
-        msg.reply(replayControllerEventsResponse { this.success = true })
-
-        if (request.isFinalEvent) {
-            logInfo(
-                "✅ State recovery completed - ${state.pendingInputEvents.size} pending input(s), ${state.terminalDone.size} completed node(s)"
-            )
-            if (state.pendingInputEvents.isNotEmpty()) {
-                logInfo("⏳ Pending inputs: ${state.pendingInputEvents.keys.joinToString(", ")}")
-            }
-            setupController(state, publishRecoveryEvent = true)
+        if (!request.isFinalEvent) {
+            return msg.reply(replayControllerEventsResponse { this.success = true })
         }
+
+        logInfo(
+            "✅ State recovery completed - ${state.pendingInputEvents.size} pending input(s), ${state.terminalDone.size} completed node(s)"
+        )
+        if (state.pendingInputEvents.isNotEmpty()) {
+            logInfo("⏳ Pending inputs: ${state.pendingInputEvents.keys.joinToString(", ")}")
+        }
+        setupController(state, publishRecoveryEvent = true)
+
+        return msg.reply(replayControllerEventsResponse { this.success = true })
     }
 
     @MessageHandler
