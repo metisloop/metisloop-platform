@@ -118,7 +118,7 @@ class ControllerRouter<
                 )
         val input = context.domain.unpackInput(request.input)
         logger.info("Submitting input to address: $inputAddress")
-        send(inputAddress, input)
+        send(inputAddress, input) // we need to publis both the aggregate and the input event
 
         controllerPublisher.publishNodeInputReceived("blag", request.inputId, request.input)
 
@@ -231,7 +231,7 @@ class ControllerRouter<
             }
         }
 
-        logger.info("🔍 No eligible edges found for [${node.nodeId}]")
+        logger.error("🔍 No eligible edges found for [${node.nodeId}]")
     }
 
     private fun evaluateAllEligibleEdges(

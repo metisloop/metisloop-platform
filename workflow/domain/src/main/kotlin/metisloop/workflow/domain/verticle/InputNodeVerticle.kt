@@ -10,7 +10,7 @@ import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.nodeResult
 
 @Suppress("unused")
-abstract class PromptNodeVerticle<
+abstract class InputNodeVerticle<
     INPUT : GeneratedMessage,
     AGGREGATE : GeneratedMessage,
     EVENT : GeneratedMessage,
@@ -18,7 +18,7 @@ abstract class PromptNodeVerticle<
 
     @MessageHandler
     fun onRequestInput(msg: Message<AGGREGATE>) = doSafely {
-        val requestInputEvent = buildPromptEvent(msg.body())
+        val requestInputEvent = buildInputEvent(msg.body())
         val nodeResult = nodeResult {
             this.nodeId = nodeConfig.nodeId
             this.nodeResultType = NodeResult.NodeResultType.NODE_RESULT_INPUT_REQUESTED
@@ -31,7 +31,7 @@ abstract class PromptNodeVerticle<
 
     @MessageHandler
     fun onResponseInput(msg: Message<INPUT>) = doSafely {
-        val event = handlePromptResponse(msg.body())
+        val event = handleInputResponse(msg.body())
         val nodeResult = nodeResult {
             this.nodeId = nodeConfig.nodeId
             this.nodeResultType = NodeResult.NodeResultType.NODE_RESULT_PROCESSED
@@ -42,7 +42,7 @@ abstract class PromptNodeVerticle<
         logInfo("processed – published to ${nodeConfig.resultAddress}")
     }
 
-    abstract fun buildPromptEvent(aggregate: AGGREGATE): EVENT
+    abstract fun buildInputEvent(aggregate: AGGREGATE): EVENT
 
-    abstract fun handlePromptResponse(input: INPUT): EVENT
+    abstract fun handleInputResponse(input: INPUT): EVENT
 }

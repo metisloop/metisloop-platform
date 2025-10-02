@@ -29,7 +29,7 @@ class InterviewSessionFlowBuilder(nodeContext: NodeContext) :
             .start(nodeId = START_INTERVIEW_SESSION) { commands.startInterviewSession() }
             .whileTrue({ it.sessionState.sessionActive }) { sessionLoop ->
                 sessionLoop
-                    .prompt(nodeId = HANDLE_SESSION_INPUT) { commands.handleSessionInput() }
+                    .input(nodeId = HANDLE_SESSION_INPUT) { commands.handleSessionInput() }
                     .whileTrue({ it.hasPendingPersonaResponses() }) { personaLoop ->
                         personaLoop.step(nodeId = GENERATE_NEXT_PERSONA_RESPONSE) {
                             commands.generateNextPersonaResponse()

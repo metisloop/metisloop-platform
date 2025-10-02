@@ -4,7 +4,6 @@ import com.google.protobuf.GeneratedMessage
 import io.vertx.core.eventbus.Message
 import java.util.*
 import metisloop.workflow.controller.publisher.ControllerPublisher
-import metisloop.workflow.domain.Domain
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.NodeResult.NodeError
 import metisloop.workflow.graph.Node
@@ -50,11 +49,11 @@ class ControllerResultHandler<
 
         when (result.nodeResultType) {
             NodeResult.NodeResultType.NODE_RESULT_PROCESSED -> {
-                handleNodeProcessed(node, result, domain, state, router, tidyUp)
+                handleNodeProcessed(node, result, state, router, tidyUp)
             }
 
             NodeResult.NodeResultType.NODE_RESULT_INPUT_REQUESTED -> {
-                handleNodeInputRequested(node, result, domain, state)
+                handleNodeInputRequested(node, result, state)
             }
             else -> {
                 error("Unknown node result type: ${result.nodeResultType}")
@@ -65,7 +64,6 @@ class ControllerResultHandler<
     private fun handleNodeInputRequested(
         node: Node<INPUT, AGGREGATE, EVENT>,
         result: NodeResult,
-        codec: Domain<INPUT, AGGREGATE, EVENT>,
         state: ControllerState<AGGREGATE>,
     ) {
         val eventId = UUID.randomUUID().toString()
@@ -77,7 +75,6 @@ class ControllerResultHandler<
     private fun handleNodeProcessed(
         node: Node<INPUT, AGGREGATE, EVENT>,
         result: NodeResult,
-        codec: Domain<INPUT, AGGREGATE, EVENT>,
         state: ControllerState<AGGREGATE>,
         router: ControllerRouter<INPUT, AGGREGATE, EVENT>,
         tidyUp: () -> Unit,

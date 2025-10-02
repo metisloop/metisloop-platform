@@ -2,17 +2,17 @@ package metisloop.workflows.flows.interviewsession.commands
 
 import java.time.OffsetDateTime
 import metisloop.shared.lib.ext.asProtoTimestamp
-import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.InputNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.interviewsession.v1.*
 
 class HandleSessionInput(private val nodeContext: NodeContext) :
-    PromptNodeVerticle<InterviewSessionInput, InterviewSessionAggregate, InterviewSessionEvent>() {
+    InputNodeVerticle<InterviewSessionInput, InterviewSessionAggregate, InterviewSessionEvent>() {
 
     // Store aggregate for use in handlePromptResponse
     private var currentAggregate: InterviewSessionAggregate? = null
 
-    override fun buildPromptEvent(aggregate: InterviewSessionAggregate): InterviewSessionEvent {
+    override fun buildInputEvent(aggregate: InterviewSessionAggregate): InterviewSessionEvent {
         // Store aggregate so we can access active personas in handlePromptResponse
         currentAggregate = aggregate
         // This is a placeholder event to signal that we're waiting for input
@@ -20,7 +20,7 @@ class HandleSessionInput(private val nodeContext: NodeContext) :
         return interviewSessionEvent {}
     }
 
-    override fun handlePromptResponse(input: InterviewSessionInput): InterviewSessionEvent {
+    override fun handleInputResponse(input: InterviewSessionInput): InterviewSessionEvent {
         return when {
             input.hasAddPersona() -> handleAddPersona(input.addPersona)
             input.hasRemovePersona() -> handleRemovePersona(input.removePersona)

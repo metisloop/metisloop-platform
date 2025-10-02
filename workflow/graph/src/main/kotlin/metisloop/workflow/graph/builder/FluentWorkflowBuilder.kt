@@ -1,7 +1,7 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
-import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.InputNodeVerticle
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
@@ -192,7 +192,7 @@ class FluentWorkflowBuilder<
      */
     override fun prompt(
         nodeId: String,
-        action: () -> PromptNodeVerticle<INPUT, AGGREGATE, EVENT>,
+        action: () -> InputNodeVerticle<INPUT, AGGREGATE, EVENT>,
     ): WorkflowBuilderActive<INPUT, AGGREGATE, EVENT> {
         require(isInitialized) {
             "Workflow must be started first. Call start() before adding input steps."
