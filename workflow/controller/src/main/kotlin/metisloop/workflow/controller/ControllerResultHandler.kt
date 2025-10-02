@@ -53,7 +53,7 @@ class ControllerResultHandler<
             }
 
             NodeResult.NodeResultType.NODE_RESULT_INPUT_REQUESTED -> {
-                handleNodeInputRequested(node, result, state)
+                handleNodeInputRequested(node, result, state, tidyUp)
             }
             else -> {
                 error("Unknown node result type: ${result.nodeResultType}")
@@ -65,11 +65,19 @@ class ControllerResultHandler<
         node: Node<INPUT, AGGREGATE, EVENT>,
         result: NodeResult,
         state: ControllerState<AGGREGATE>,
+        tidyUp: () -> Unit,
     ) {
         val eventId = UUID.randomUUID().toString()
         state.pendingInputEvents[eventId] = context.inputNodeAddress(node.nodeId)
         logger.info("📬 Input Requested from [${node.nodeId}] with event id: [$eventId]")
         controllerPublisher.publishNodeInputRequested(node.nodeId, eventId, result.eventsList)
+
+        if (context.hibernateEnabled) {
+            logger.info("💤 Entering hibernation - shutting down controller and nodes until input is received")
+            tidyUp()
+        } else {
+            logger.info("⏸️  Input requested - hibernation disabled, controller remains active")
+        }
     }
 
     private fun handleNodeProcessed(

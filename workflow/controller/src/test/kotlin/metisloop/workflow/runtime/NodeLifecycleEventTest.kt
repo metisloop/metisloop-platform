@@ -44,12 +44,15 @@ class NodeLifecycleEventTest : VerticleTestCase() {
     private val workflowCompleted = AtomicBoolean(false)
 
     val ctrContext =
-        ControllerContext.create(
-            workflowName = workflowId,
+        ControllerContext(
+            flowName = workflowId,
             runId = runId,
-            workflowId = executionId,
+            flowId = executionId,
+            controllerAddress = "workflow.controller.$runId",
             eventAddress = eventAddress,
             domain = createDomain(),
+            enableStateRecovery = false,
+            hibernateEnabled = false,
         )
 
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
