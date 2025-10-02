@@ -3,6 +3,7 @@ package metisloop.tests.integration.flows
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import metisloop.services.flow.api.StartFlowRunRequestKt.flowRunOptions
 import metisloop.services.flow.api.observer.FlowEventsObserver
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
@@ -46,6 +47,7 @@ class InterviewSessionTest {
                     }
                 },
                 flowObserver.observe(),
+                flowRunOptions { this.enableHibernation = true },
             )
 
         // Wait for session to start

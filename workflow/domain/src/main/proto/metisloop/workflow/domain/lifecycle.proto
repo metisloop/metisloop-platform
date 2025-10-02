@@ -19,7 +19,8 @@ message LifecycleEvent {
     FlowCompleted flow_completed = 16;
     FlowFailed flow_failed = 17;
     FlowCancelled flow_cancelled = 18;
-    FlowRecovered flow_recovered = 19;
+    FlowSuspended flow_suspended = 19;
+    FlowResumed flow_resumed = 20;
   }
 }
 
@@ -69,6 +70,9 @@ message FlowCancelled {
   string cancelled_node_id = 4;
 }
 
-message FlowRecovered {
+message FlowSuspended {
+  string reason = 1;
+}
 
+message FlowResumed {
 }

@@ -121,7 +121,7 @@ class StateRecoveryWithInputTest : VerticleTestCase() {
         vertx.eventBus().consumer<ControllerEvent>(eventAddress) { message ->
             val event = message.body()
             when {
-                event.lifecycleEvent.hasFlowRecovered() -> {
+                event.lifecycleEvent.hasFlowResumed() -> {
                     flowRecoveredReceived.set(true)
                     println("✅ FlowRecovered event received")
 

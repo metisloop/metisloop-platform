@@ -12,8 +12,9 @@ import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.domain.flowCancelled
 import metisloop.workflow.domain.flowCompleted
 import metisloop.workflow.domain.flowFailed
-import metisloop.workflow.domain.flowRecovered
+import metisloop.workflow.domain.flowResumed
 import metisloop.workflow.domain.flowStarted
+import metisloop.workflow.domain.flowSuspended
 import metisloop.workflow.domain.nodeCompleted
 import metisloop.workflow.domain.nodeFailed
 import metisloop.workflow.domain.nodeInputReceived
@@ -97,7 +98,11 @@ class ControllerPublisher(
         }
     }
 
-    fun publishFlowRecoveredEvent() = publishLifecycleEvent { it.flowRecovered = flowRecovered {} }
+    fun publishFlowResumedEvent() = publishLifecycleEvent { it.flowResumed = flowResumed {} }
+
+    fun publishFlowSuspendedEvent(reason: String) = publishLifecycleEvent {
+        it.flowSuspended = flowSuspended { this.reason = reason }
+    }
 
     private fun publishFlowEvent(flowEvent: ProtoBytes) = publishControllerEvent {
         it.flowEvent = flowEvent

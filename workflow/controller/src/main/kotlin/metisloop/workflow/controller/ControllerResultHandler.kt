@@ -76,6 +76,9 @@ class ControllerResultHandler<
             logger.info(
                 "💤 Entering hibernation - shutting down controller and nodes until input is received"
             )
+            controllerPublisher.publishFlowSuspendedEvent(
+                "Input requested from node ${node.nodeId}"
+            )
             tidyUp()
         } else {
             logger.info("⏸️  Input requested - hibernation disabled, controller remains active")

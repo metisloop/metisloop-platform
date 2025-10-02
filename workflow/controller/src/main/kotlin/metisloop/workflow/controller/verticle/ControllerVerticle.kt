@@ -99,17 +99,17 @@ class ControllerVerticle<
     }
 
     @MessageHandler
-    fun onNodeResult(msg: Message<NodeResult>) {
-        val result = msg.body()
-        logInfo("📨 Received node result from '${result.nodeId}'")
-        resultHandler.handle(msg, ::tidyUp)
-    }
-
-    @MessageHandler
     fun onSubmitInputControllerRequest(msg: Message<SubmitInputControllerRequest>) {
         val request = msg.body()
         logInfo("📥 Received input submission for inputId: ${request.inputId}")
         router.handleInputSubmission(msg)
+    }
+
+    @MessageHandler
+    fun onNodeResult(msg: Message<NodeResult>) {
+        val result = msg.body()
+        logInfo("📨 Received node result from '${result.nodeId}'")
+        resultHandler.handle(msg, ::tidyUp)
     }
 
     private suspend fun setupController(
@@ -150,7 +150,7 @@ class ControllerVerticle<
 
         if (publishRecoveryEvent) {
             logInfo("📢 Publishing FlowRecovered event")
-            publisher.publishFlowRecoveredEvent()
+            publisher.publishFlowResumedEvent()
         }
 
         logInfo("🎯 Controller ready - workflow '${context.flowName}' is now operational")

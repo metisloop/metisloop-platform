@@ -7,6 +7,8 @@ import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.GetLastFlowRunEventResponse
 import metisloop.services.flow.api.ListFlowRunsRequestKt.FlowRunsFilterKt.flowIds
 import metisloop.services.flow.api.ListFlowRunsRequestKt.flowRunsFilter
+import metisloop.services.flow.api.StartFlowRunRequest
+import metisloop.services.flow.api.StartFlowRunRequestKt.flowRunOptions
 import metisloop.services.flow.api.createFlowRequest
 import metisloop.services.flow.api.getLastFlowRunEventRequest
 import metisloop.services.flow.api.listFlowRunsRequest
@@ -22,6 +24,7 @@ class FlowService(val client: FlowServiceClient) {
         flowName: String,
         input: Message,
         observer: StreamObserver<FlowRunEvent>,
+        options: StartFlowRunRequest.FlowRunOptions = flowRunOptions {},
     ): String {
         val workflowId = createFlow(flowName, input)
         val runId = runFlow(workflowId)
@@ -75,12 +78,17 @@ class FlowService(val client: FlowServiceClient) {
         return response.flowId
     }
 
-    fun runFlow(flowId: String, ref: String? = null): String {
+    fun runFlow(
+        flowId: String,
+        ref: String? = null,
+        options: StartFlowRunRequest.FlowRunOptions = flowRunOptions {},
+    ): String {
         val response =
             client.startFlowRun(
                 startFlowRunRequest {
                     this.flowId = flowId
                     ref?.let { this.ref = it }
+                    this.options = options
                 }
             )
         require(response.status.isSuccess(), { "Error running flow" })
