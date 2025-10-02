@@ -10,9 +10,12 @@ class HandleSessionInput(private val nodeContext: NodeContext) :
     InputNodeVerticle<InterviewSessionInput, InterviewSessionAggregate, InterviewSessionEvent>() {
 
     override fun buildInputEvent(aggregate: InterviewSessionAggregate): InterviewSessionEvent {
-        // This is a placeholder event to signal that we're waiting for input
-        // The actual input will be handled in handleInputResponse
-        return interviewSessionEvent {}
+        return interviewSessionEvent {
+            awaitingInput =
+                InterviewSessionEventKt.awaitingInput {
+                    this.sessionId = aggregate.sessionInfo.sessionId
+                }
+        }
     }
 
     override fun handleInputResponse(
