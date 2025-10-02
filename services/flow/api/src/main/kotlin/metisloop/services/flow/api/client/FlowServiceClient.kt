@@ -13,6 +13,8 @@ import metisloop.services.flow.api.GetLastFlowRunEventRequest
 import metisloop.services.flow.api.GetLastFlowRunEventResponse
 import metisloop.services.flow.api.ListFlowRunsRequest
 import metisloop.services.flow.api.ListFlowRunsResponse
+import metisloop.services.flow.api.ListPendingFlowRunInputsRequest
+import metisloop.services.flow.api.ListPendingFlowRunInputsResponse
 import metisloop.services.flow.api.StartFlowRunRequest
 import metisloop.services.flow.api.StartFlowRunResponse
 import metisloop.services.flow.api.StreamFlowRunRequest
@@ -62,6 +64,12 @@ class FlowServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) {
         withBlockingRetry {
             flowService.getLastFlowRunEvent(request)
         }
+
+    fun listPendingFlowRunInputs(
+        request: ListPendingFlowRunInputsRequest
+    ): ListPendingFlowRunInputsResponse = withBlockingRetry {
+        flowService.listPendingFlowRunInputs(request)
+    }
 
     fun service() = FlowService(this)
 }

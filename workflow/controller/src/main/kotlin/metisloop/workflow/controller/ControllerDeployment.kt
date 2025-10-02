@@ -5,6 +5,8 @@ import io.vertx.core.Vertx
 import io.vertx.core.json.JsonObject
 import metisloop.shared.lib.verticle.VerticleDeployer
 import metisloop.workflow.domain.NodeConst
+import metisloop.workflow.domain.verticle.BaseNodeVerticle
+import metisloop.workflow.domain.verticle.InputNodeVerticle
 import metisloop.workflow.graph.WorkflowGraph
 import org.slf4j.LoggerFactory
 
@@ -43,7 +45,15 @@ class ControllerDeployment<
                         put(NodeConst.RETRIES, node.retries)
                     }
 
-                deployer.addWorker(instances = 1, config = nodeCfg, factory = { node.verticle() })
+                deployer.addWorker(
+                    instances = 1,
+                    config = nodeCfg,
+                    factory = {
+                        val verticle = node.verticle()
+                        injectInputNode(verticle)
+                        verticle
+                    },
+                )
                 logger.info(
                     "✅ Queued deployment for [${node.nodeId}]${if (node == errorNode) " (ERROR NODE)" else ""}"
                 )
@@ -53,6 +63,13 @@ class ControllerDeployment<
         }
         deployedVerticles = deployer.deployAll()
         return deployedVerticles!!.deployedIds().size
+    }
+
+    private fun injectInputNode(verticle: BaseNodeVerticle) {
+        if (verticle is InputNodeVerticle<*, *, *>) {
+            @Suppress("UNCHECKED_CAST")
+            (verticle as InputNodeVerticle<INPUT, AGGREGATE, EVENT>).setDomain(context.domain)
+        }
     }
 
     suspend fun unDeploy() {

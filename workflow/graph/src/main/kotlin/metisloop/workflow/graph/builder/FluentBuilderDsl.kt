@@ -1,7 +1,7 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
-import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.InputNodeVerticle
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.WorkflowGraph
@@ -62,7 +62,7 @@ sealed interface WorkflowBuilderActive<
     /** Defines a prompt step that can request user input during workflow execution. */
     fun prompt(
         nodeId: String,
-        action: () -> PromptNodeVerticle<INPUT, AGGREGATE, EVENT>,
+        action: () -> InputNodeVerticle<INPUT, AGGREGATE, EVENT>,
     ): WorkflowBuilderActive<INPUT, AGGREGATE, EVENT>
 
     /** Creates a loop that repeats a sequence of steps while a specified condition is true. */

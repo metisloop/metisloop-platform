@@ -58,7 +58,7 @@ class ConcurrencyStressTest : VerticleTestCase() {
                 runId = runId,
                 workflowId = executionId,
                 eventAddress = eventAddress,
-                codec = createDomain(),
+                domain = createDomain(),
             )
 
         val workflow =
@@ -136,7 +136,7 @@ class ConcurrencyStressTest : VerticleTestCase() {
                 runId = "$runId-parallel",
                 workflowId = "$executionId-parallel",
                 eventAddress = eventAddress,
-                codec = createDomain(),
+                domain = createDomain(),
             )
 
         val workflow =
@@ -212,7 +212,7 @@ class ConcurrencyStressTest : VerticleTestCase() {
                                 runId = "$runId-$i",
                                 workflowId = "$executionId-$i",
                                 eventAddress = eventAddress,
-                                codec = createDomain(),
+                                domain = createDomain(),
                             )
 
                         val workflow =

@@ -48,7 +48,7 @@ class ParallelExecutionTest : VerticleTestCase() {
             runId = runId,
             workflowId = executionId,
             eventAddress = eventAddress,
-            codec = createDomain(),
+            domain = createDomain(),
         )
 
     override fun createVerticle(context: VertxTestContext): BaseVerticle {

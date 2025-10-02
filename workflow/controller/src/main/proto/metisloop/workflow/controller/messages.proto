@@ -6,6 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "metisloop/shared/api/types.proto";
 import "metisloop/shared/proto/types.proto";
 import "metisloop/workflow/domain/lifecycle.proto";
+import "metisloop/workflow/controller/event.proto";
 
 option java_multiple_files = true;
 
@@ -41,3 +42,15 @@ message SubmitInputControllerResponse {
   bool success = 1;
   optional string error_message = 2;
 }
+
+// controller state recovery
+message ReplayControllerEventsRequest {
+  repeated metisloop.workflow.controller.ControllerEvent controller_events = 2;
+  bool is_final_event = 3;
+}
+
+message ReplayControllerEventsResponse  {
+  bool success = 1;
+  optional string error_message = 2;
+}
+

@@ -17,6 +17,7 @@ class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
 
     private val flowRunEventsDao = flowContext.daoFactory.createFlowRunEventsDao()
     private val flowRunsDao = flowContext.daoFactory.createFlowRunsDao()
+    private val flowRunInputsDao = flowContext.daoFactory.createFlowRunInputsDao()
     private val transactionManager = flowContext.daoFactory.createTransactionManager()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
@@ -35,23 +36,15 @@ class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
         runId: String,
         sequenceNumber: Int,
         event: ControllerEvent,
+        maxAttempts: Int = 5,
     ) {
         var attempt = 1
-        while (true) {
+        while (attempt <= maxAttempts) {
             try {
                 // Extract individual event and type
-                val (eventData, eventType) =
-                    when {
-                        event.hasLifecycleEvent() ->
-                            event.lifecycleEvent.toByteArray() to EventType.lifecycle
-                        event.hasFlowEvent() -> event.flowEvent.toByteArray() to EventType.flow
-                        else -> {
-                            logWarn("Event has no lifecycle or flow event, skipping persistence")
-                            return
-                        }
-                    }
+                val (eventData, eventType) = parseEvent(event)
 
-                transactionManager.withDaos(flowRunsDao, flowRunEventsDao) {
+                transactionManager.withDaos(flowRunsDao, flowRunEventsDao, flowRunInputsDao) {
                     flowRunEventsDao.insert(runId, sequenceNumber, eventData, eventType)
                     val timestamp = event.timestamp.toOffsetDateTime()
                     flowRunsDao.updateByFlowRunId(runId, timestamp)
@@ -66,6 +59,28 @@ class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
                             }
                             lifecycleEvent.hasFlowFailed() -> {
                                 flowRunsDao.markFailed(runId, timestamp)
+                            }
+                            lifecycleEvent.hasNodeInputRequested() -> {
+                                logInfo("Persisting input request for run $runId")
+                                val inputReq = lifecycleEvent.nodeInputRequested
+                                flowRunInputsDao.insert(
+                                    flowName = event.flowName,
+                                    flowId = event.flowId,
+                                    flowRunId = runId,
+                                    inputId = inputReq.inputId,
+                                    nodeId = inputReq.nodeId,
+                                    createdAt = timestamp,
+                                )
+                            }
+                            lifecycleEvent.hasNodeInputReceived() -> {
+                                logInfo("Persisting input received for run $runId")
+                                val inputRcv = lifecycleEvent.nodeInputReceived
+                                flowRunInputsDao.updateInputReceived(
+                                    flowRunId = runId,
+                                    inputId = inputRcv.inputId,
+                                    responseEvent = inputRcv.inputReceived.payload.toByteArray(),
+                                    updatedAt = timestamp,
+                                )
                             }
                         }
                     }
@@ -86,6 +101,17 @@ class EventHandler(private val flowContext: FlowContext) : BaseVerticle() {
             }
         }
     }
+
+    private fun parseEvent(event: ControllerEvent): Pair<ByteArray, EventType> =
+        when (event.eventCase) {
+            ControllerEvent.EventCase.LIFECYCLE_EVENT -> {
+                event.lifecycleEvent.toByteArray() to EventType.lifecycle
+            }
+            ControllerEvent.EventCase.FLOW_EVENT -> {
+                event.flowEvent.toByteArray() to EventType.flow
+            }
+            else -> throw IllegalStateException("Unknown event type $event")
+        }
 
     private fun notify(event: ControllerEvent) {
         if (!event.hasLifecycleEvent()) {

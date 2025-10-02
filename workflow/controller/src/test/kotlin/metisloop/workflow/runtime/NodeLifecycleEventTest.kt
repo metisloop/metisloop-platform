@@ -14,7 +14,7 @@ import metisloop.workflow.controller.ext.buildController
 import metisloop.workflow.controller.startControllerRequest
 import metisloop.workflow.controller.submitInputControllerRequest
 import metisloop.workflow.domain.lambda
-import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.InputNodeVerticle
 import metisloop.workflow.domain.verticle.StartNodeVerticle
 import metisloop.workflow.graph.builder.FluentWorkflowBuilder
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -44,12 +44,15 @@ class NodeLifecycleEventTest : VerticleTestCase() {
     private val workflowCompleted = AtomicBoolean(false)
 
     val ctrContext =
-        ControllerContext.create(
-            workflowName = workflowId,
+        ControllerContext(
+            flowName = workflowId,
             runId = runId,
-            workflowId = executionId,
+            flowId = executionId,
+            controllerAddress = "workflow.controller.$runId",
             eventAddress = eventAddress,
-            codec = createDomain(),
+            domain = createDomain(),
+            enableStateRecovery = false,
+            hibernateEnabled = false,
         )
 
     override fun createVerticle(context: VertxTestContext): BaseVerticle {
@@ -64,8 +67,8 @@ class NodeLifecycleEventTest : VerticleTestCase() {
                     }
                 }
                 .prompt("prompt-node") {
-                    object : PromptNodeVerticle<TestInput, TestAggregate, TestEvent>() {
-                        override fun buildPromptEvent(aggregate: TestAggregate): TestEvent {
+                    object : InputNodeVerticle<TestInput, TestAggregate, TestEvent>() {
+                        override fun buildInputEvent(aggregate: TestAggregate): TestEvent {
                             return testEvent {
                                 this.inputRequested = inputRequested {
                                     this.prompt = "Please provide input for ${aggregate.userName}"
@@ -73,7 +76,10 @@ class NodeLifecycleEventTest : VerticleTestCase() {
                             }
                         }
 
-                        override fun handlePromptResponse(input: TestInput): TestEvent {
+                        override fun handleInputResponse(
+                            aggregate: TestAggregate,
+                            input: TestInput,
+                        ): TestEvent {
                             return testEvent {
                                 this.inputReceived = inputReceived {
                                     this.response =

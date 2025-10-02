@@ -73,7 +73,7 @@ class RoutingBehaviorTest : VerticleTestCase() {
                 runId = "run-123",
                 workflowId = "routing-123",
                 eventAddress = "routing.events",
-                codec = createDomain(),
+                domain = createDomain(),
             )
 
         return routingWorkflow.buildController(ctrCtx)
@@ -87,7 +87,7 @@ class RoutingBehaviorTest : VerticleTestCase() {
                 runId = "run-123",
                 workflowId = "routing-123",
                 eventAddress = "routing.events",
-                codec = createDomain(),
+                domain = createDomain(),
             )
 
         vertx

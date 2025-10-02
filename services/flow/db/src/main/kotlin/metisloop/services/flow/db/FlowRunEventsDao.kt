@@ -1,6 +1,7 @@
 package metisloop.services.flow.db
 
 import java.time.OffsetDateTime
+import metisloop.services.flow.db.enums.EventType
 import metisloop.services.flow.db.tables.records.FlowRunEventsRecord
 import metisloop.services.flow.db.tables.references.FLOW_RUN_EVENTS
 import metisloop.shared.lib.db.Dao
@@ -94,7 +95,7 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
         runId: String,
         sequenceNumber: Int,
         eventData: ByteArray,
-        eventType: metisloop.services.flow.db.enums.EventType,
+        eventType: EventType,
         createdAt: OffsetDateTime = OffsetDateTime.now(),
     ) = withTransaction {
         it.insertInto(FLOW_RUN_EVENTS)
@@ -110,7 +111,7 @@ class FlowRunEventsDao(dslContext: DSLContext) : Dao(dslContext) {
         runId: String,
         sequenceNumber: Int,
         eventData: ByteArray,
-        eventType: metisloop.services.flow.db.enums.EventType,
+        eventType: EventType,
         createdAt: OffsetDateTime = OffsetDateTime.now(),
     ): Int? {
         return dslContext

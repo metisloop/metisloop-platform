@@ -7,9 +7,12 @@ import metisloop.services.flow.api.FlowRunEvent
 import metisloop.services.flow.api.GetLastFlowRunEventResponse
 import metisloop.services.flow.api.ListFlowRunsRequestKt.FlowRunsFilterKt.flowIds
 import metisloop.services.flow.api.ListFlowRunsRequestKt.flowRunsFilter
+import metisloop.services.flow.api.StartFlowRunRequest
+import metisloop.services.flow.api.StartFlowRunRequestKt.flowRunOptions
 import metisloop.services.flow.api.createFlowRequest
 import metisloop.services.flow.api.getLastFlowRunEventRequest
 import metisloop.services.flow.api.listFlowRunsRequest
+import metisloop.services.flow.api.listPendingFlowRunInputsRequest
 import metisloop.services.flow.api.startFlowRunRequest
 import metisloop.services.flow.api.streamFlowRunRequest
 import metisloop.services.flow.api.submitFlowRunInputRequest
@@ -22,9 +25,10 @@ class FlowService(val client: FlowServiceClient) {
         flowName: String,
         input: Message,
         observer: StreamObserver<FlowRunEvent>,
+        options: StartFlowRunRequest.FlowRunOptions = flowRunOptions {},
     ): String {
         val workflowId = createFlow(flowName, input)
-        val runId = runFlow(workflowId)
+        val runId = runFlow(workflowId, options)
         streamFlow(runId, observer)
         return runId
     }
@@ -75,12 +79,15 @@ class FlowService(val client: FlowServiceClient) {
         return response.flowId
     }
 
-    fun runFlow(flowId: String, ref: String? = null): String {
+    fun runFlow(
+        flowId: String,
+        options: StartFlowRunRequest.FlowRunOptions = flowRunOptions {},
+    ): String {
         val response =
             client.startFlowRun(
                 startFlowRunRequest {
                     this.flowId = flowId
-                    ref?.let { this.ref = it }
+                    this.options = options
                 }
             )
         require(response.status.isSuccess(), { "Error running flow" })
@@ -106,5 +113,17 @@ class FlowService(val client: FlowServiceClient) {
         val response = client.getLastFlowRunEvent(getLastFlowRunEventRequest { this.runId = runId })
         require(response.status.isSuccess(), { "Error getting last flow run event" })
         return response
+    }
+
+    fun fetchPendingFlowRunInputs(flowRunId: String): List<String> {
+        val response =
+            client.listPendingFlowRunInputs(
+                listPendingFlowRunInputsRequest { this.runId = flowRunId }
+            )
+        require(
+            response.status.isSuccess(),
+            { "Error fetching pending flow run inputs for run id: $flowRunId" },
+        )
+        return response.inputsList.map { it.inputId }
     }
 }

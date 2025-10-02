@@ -2,6 +2,7 @@ package metisloop.services.interview.app.api.verticles
 
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
+import metisloop.services.flow.api.StartFlowRunRequestKt.flowRunOptions
 import metisloop.services.interview.api.CreateSessionRequest
 import metisloop.services.interview.api.InterviewSessionKt.interviewer
 import metisloop.services.interview.api.InterviewerRole
@@ -50,7 +51,14 @@ class CreateSession(context: InterviewContext) : BaseVerticle() {
 
         // Create and run flow
         val flowId = flowService.createFlow(FlowName.INTERVIEW_SESSION_V1, flowInput)
-        val flowRunId = flowService.runFlow(flowId, ref = sessionId)
+        val flowRunId =
+            flowService.runFlow(
+                flowId,
+                flowRunOptions {
+                    this.ref = sessionId
+                    this.enableHibernation = true
+                },
+            )
 
         // Store session in database
         sessionDao.insert(

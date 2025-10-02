@@ -2,29 +2,30 @@ package metisloop.workflows.flows.interviewsession.commands
 
 import java.time.OffsetDateTime
 import metisloop.shared.lib.ext.asProtoTimestamp
-import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.InputNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.interviewsession.v1.*
 
 class HandleSessionInput(private val nodeContext: NodeContext) :
-    PromptNodeVerticle<InterviewSessionInput, InterviewSessionAggregate, InterviewSessionEvent>() {
+    InputNodeVerticle<InterviewSessionInput, InterviewSessionAggregate, InterviewSessionEvent>() {
 
-    // Store aggregate for use in handlePromptResponse
-    private var currentAggregate: InterviewSessionAggregate? = null
-
-    override fun buildPromptEvent(aggregate: InterviewSessionAggregate): InterviewSessionEvent {
-        // Store aggregate so we can access active personas in handlePromptResponse
-        currentAggregate = aggregate
-        // This is a placeholder event to signal that we're waiting for input
-        // The actual input will be handled in handlePromptResponse
-        return interviewSessionEvent {}
+    override fun buildInputEvent(aggregate: InterviewSessionAggregate): InterviewSessionEvent {
+        return interviewSessionEvent {
+            awaitingInput =
+                InterviewSessionEventKt.awaitingInput {
+                    this.sessionId = aggregate.sessionInfo.sessionId
+                }
+        }
     }
 
-    override fun handlePromptResponse(input: InterviewSessionInput): InterviewSessionEvent {
+    override fun handleInputResponse(
+        aggregate: InterviewSessionAggregate,
+        input: InterviewSessionInput,
+    ): InterviewSessionEvent {
         return when {
             input.hasAddPersona() -> handleAddPersona(input.addPersona)
             input.hasRemovePersona() -> handleRemovePersona(input.removePersona)
-            input.hasSendMessage() -> handleSendMessage(input.sendMessage)
+            input.hasSendMessage() -> handleSendMessage(aggregate, input.sendMessage)
             else -> interviewSessionEvent {} // No-op for unrecognized input
         }
     }
@@ -69,10 +70,11 @@ class HandleSessionInput(private val nodeContext: NodeContext) :
     }
 
     private fun handleSendMessage(
-        sendMessage: InterviewSessionInput.SendMessageInput
+        aggregate: InterviewSessionAggregate,
+        sendMessage: InterviewSessionInput.SendMessageInput,
     ): InterviewSessionEvent {
         // Get active persona IDs in natural order
-        val personaIds = currentAggregate?.activePersonasList?.map { it.personaId } ?: emptyList()
+        val personaIds = aggregate.activePersonasList.map { it.personaId }
 
         // Emit the user message event with persona IDs in natural order
         return interviewSessionEvent {

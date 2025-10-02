@@ -1,7 +1,7 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
-import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.InputNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
 import metisloop.workflow.graph.EdgeType
@@ -46,7 +46,7 @@ class FluentParallelBuilder<
      */
     fun prompt(
         nodeId: String,
-        action: () -> PromptNodeVerticle<INPUT, AGGREGATE, EVENT>,
+        action: () -> InputNodeVerticle<INPUT, AGGREGATE, EVENT>,
     ): FluentParallelBuilder<INPUT, AGGREGATE, EVENT> {
         val node = parentBuilder.nodeMap.getOrPut(nodeId) { Node(nodeId, action) }
         parallelSteps.add(node)

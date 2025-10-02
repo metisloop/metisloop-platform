@@ -1,7 +1,7 @@
 package metisloop.workflow.graph.builder
 
 import com.google.protobuf.GeneratedMessage
-import metisloop.workflow.domain.verticle.PromptNodeVerticle
+import metisloop.workflow.domain.verticle.InputNodeVerticle
 import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.graph.Edge
 import metisloop.workflow.graph.EdgeType
@@ -113,9 +113,9 @@ class FluentLoopBuilder<
      * @param action Factory function that creates the PromptNodeVerticle to handle input requests
      * @return This loop builder for method chaining
      */
-    fun prompt(
+    fun input(
         nodeId: String,
-        action: () -> PromptNodeVerticle<INPUT, AGGREGATE, EVENT>,
+        action: () -> InputNodeVerticle<INPUT, AGGREGATE, EVENT>,
     ): FluentLoopBuilder<INPUT, AGGREGATE, EVENT> {
         val node = parentBuilder.nodeMap.getOrPut(nodeId) { Node(nodeId, action) }
 

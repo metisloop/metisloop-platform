@@ -89,7 +89,7 @@ class ControllerRestartTest {
                 runId = firstRunId,
                 workflowName = workflowId,
                 eventAddress = eventAddress,
-                codec = createDomain(),
+                domain = createDomain(),
             )
 
         val firstController = workflow.buildController(firstContext)
@@ -132,7 +132,7 @@ class ControllerRestartTest {
                     runId = secondRunId,
                     workflowName = workflowId,
                     eventAddress = eventAddress,
-                    codec = createDomain(),
+                    domain = createDomain(),
                 )
 
             val secondController = workflow.buildController(secondContext)

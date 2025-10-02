@@ -41,7 +41,7 @@ class SimpleFlowTest : VerticleTestCase() {
             runId = runId,
             workflowId = executionId,
             eventAddress = eventAddress,
-            codec = createTestDomain(),
+            domain = createTestDomain(),
         )
 
     override fun createVerticle(context: VertxTestContext): BaseVerticle {

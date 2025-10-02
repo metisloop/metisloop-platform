@@ -26,3 +26,9 @@ message NodeResult {
     NODE_RESULT_INPUT_REQUESTED = 2;
   }
 }
+
+// Payload for input node response containing both aggregate and input
+message InputNodePayload {
+  metisloop.shared.proto.ProtoBytes aggregate = 1;
+  metisloop.shared.proto.ProtoBytes input = 2;
+}
