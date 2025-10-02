@@ -50,10 +50,12 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
 
         val hasOptions = request.hasOptions()
 
-        val hibernate =
-            request.hasOptions() &&
-                request.options.hasEnableHibernation() &&
-                request.options.enableHibernation
+        val suspendOnInput =
+            if (request.options.hasSuspendOnInput()) {
+                request.options.suspendOnInput
+            } else {
+                false
+            }
 
         val deployment =
             controllerDeployer.deploy(
@@ -62,7 +64,7 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
                     flowName = flowName,
                     runId = runId,
                     eventAddress = VerticleAddress.FLOW_EVENTS_ADDRESS,
-                    hibernateEnabled = hibernate,
+                    suspendOnInput = suspendOnInput,
                     enableStateRecovery = false, // this is a fresh controller
                 )
             )
@@ -75,7 +77,7 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
             flowName = flowName,
             startedAt = OffsetDateTime.now(),
             ref = runRef,
-            enableHibernation = hibernate,
+            suspendOnInput = suspendOnInput,
         )
 
         // Recreate the envelope from stored bytes

@@ -51,11 +51,11 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
         val flowRunRecord =
             flowRunDao.findByFlowRunId(runId) ?: throw NotFoundException("Flow run not found")
 
-        val enableHibernation = flowRunRecord.enableHibernation ?: false
+        val suspendOnInput = flowRunRecord.suspendOnInput ?: false
 
-        if (enableHibernation) {
-            // Controller is hibernated - need to wake it up
-            logInfo("Flow run $runId has hibernation enabled - recreating controller")
+        if (suspendOnInput) {
+            // Controller is suspended - need to wake it up
+            logInfo("Flow run $runId has suspendOnInput enabled - recreating controller")
             recreateAndReplayController(runId, body, message)
         } else {
             // Controller is running - submit input directly
@@ -86,68 +86,67 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
         body: SubmitFlowRunInputRequest,
         message: Message<SubmitFlowRunInputRequest>,
     ) {
-
         val flowRunRecord = flowRunDao.findByFlowRunId(runId)!!
         val flowId = flowRunRecord.flowId!!
-        val flowName = flowRunRecord.flowName!!
-        val hibernateEnabled = flowRunRecord.enableHibernation ?: false
+        val flow = flowDao.findByFlowId(flowId) ?: throw NotFoundException("Flow not found")
 
-        logInfo("Recreating hibernated controller for run $runId (flow: $flowId)")
-
-        val deploymentResult =
-            controllerDeployer.deploy(
-                ControllerDeploymentParams(
-                    flowId = flowId,
-                    flowName = flowName,
-                    runId = runId,
-                    eventAddress = VerticleAddress.FLOW_EVENTS_ADDRESS,
-                    hibernateEnabled = hibernateEnabled,
-                    enableStateRecovery = hibernateEnabled,
-                )
-            )
-
-        val controllerAddress = deploymentResult.controllerAddress
-        val deploymentId = deploymentResult.deploymentId
-
-        logInfo("Controller deployed at $controllerAddress with deployment ID: $deploymentId")
-
-        // Step 5: Load all events from database
-
-        var controllerEvents = loadControllerEvents(runId, flowRunRecord)
-
-        val batches = batchEvents(controllerEvents)
-        logInfo("Split ${controllerEvents.size} events into ${batches.size} batch(es)")
-
-        // Step 7: Send batches and wait for responses
-        for ((index, batch) in batches.withIndex()) {
-            val isFinalBatch = (index == batches.size - 1)
-
-            logInfo(
-                "Sending batch ${index + 1}/${batches.size} with ${batch.size} events (final=$isFinalBatch)"
-            )
-
-            val response =
-                request<ReplayControllerEventsResponse>(
-                    controllerAddress,
-                    replayControllerEventsRequest {
-                        this.controllerEvents.addAll(batch)
-                        this.isFinalEvent = isFinalBatch
-                    },
+        val suspendOnInput = flowRunRecord.suspendOnInput ?: false
+        if (suspendOnInput) {
+            logInfo("Recreating suspended controller for run $runId (flow: $flowId)")
+            val deploymentResult =
+                controllerDeployer.deploy(
+                    ControllerDeploymentParams(
+                        flowId = flowId,
+                        runId = runId,
+                        flowName = flow.flowName!!,
+                        eventAddress = VerticleAddress.FLOW_EVENTS_ADDRESS,
+                        suspendOnInput = suspendOnInput,
+                        enableStateRecovery = suspendOnInput,
+                    )
                 )
 
-            if (!response.success) {
-                throw IllegalStateException(
-                    "Error replaying events: ${response.errorMessage ?: "unknown error"}"
+            val controllerAddress = deploymentResult.controllerAddress
+            val deploymentId = deploymentResult.deploymentId
+
+            logInfo("Controller deployed at $controllerAddress with deployment ID: $deploymentId")
+
+            // Step 5: Load all events from database
+            val controllerEvents = loadControllerEvents(runId, flowRunRecord)
+
+            val batches = batchEvents(controllerEvents)
+            logInfo("Split ${controllerEvents.size} events into ${batches.size} batch(es)")
+
+            // Step 7: Send batches and wait for responses
+            for ((index, batch) in batches.withIndex()) {
+                val isFinalBatch = (index == batches.size - 1)
+
+                logInfo(
+                    "Sending batch ${index + 1}/${batches.size} with ${batch.size} events (final=$isFinalBatch)"
                 )
+
+                val response =
+                    request<ReplayControllerEventsResponse>(
+                        controllerAddress,
+                        replayControllerEventsRequest {
+                            this.controllerEvents.addAll(batch)
+                            this.isFinalEvent = isFinalBatch
+                        },
+                    )
+
+                if (!response.success) {
+                    throw IllegalStateException(
+                        "Error replaying events: ${response.errorMessage ?: "unknown error"}"
+                    )
+                }
+
+                logInfo("Batch ${index + 1}/${batches.size} replayed successfully")
             }
 
-            logInfo("Batch ${index + 1}/${batches.size} replayed successfully")
+            logInfo("All events replayed successfully, controller is now ready")
+
+            // Step 8: Send the input to the controller
+            sendInputToController(runId, body, message)
         }
-
-        logInfo("All events replayed successfully, controller is now ready")
-
-        // Step 8: Send the input to the controller
-        sendInputToController(runId, body, message)
     }
 
     private fun loadControllerEvents(
@@ -170,8 +169,8 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
 
             controllerEvent = asControllerEvent(lastEvent, flowRunRecord)
             isSuspended =
-                controllerEvent.hasLifecycleEvent() &&
-                    controllerEvent.lifecycleEvent.hasFlowSuspended()
+                controllerEvent!!.hasLifecycleEvent() &&
+                    controllerEvent!!.lifecycleEvent.hasFlowSuspended()
 
             if (isSuspended) {
                 logInfo("Suspended event found after $attempt attempt(s)")

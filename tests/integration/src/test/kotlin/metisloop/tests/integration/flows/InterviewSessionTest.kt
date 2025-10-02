@@ -47,7 +47,7 @@ class InterviewSessionTest {
                     }
                 },
                 flowObserver.observe(),
-                flowRunOptions { this.enableHibernation = true },
+                flowRunOptions { this.suspendOnInput = true },
             )
 
         // Wait for session to start

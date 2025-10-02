@@ -56,7 +56,7 @@ class CreateSession(context: InterviewContext) : BaseVerticle() {
                 flowId,
                 flowRunOptions {
                     this.ref = sessionId
-                    this.enableHibernation = true
+                    this.suspendOnInput = true
                 },
             )
 
