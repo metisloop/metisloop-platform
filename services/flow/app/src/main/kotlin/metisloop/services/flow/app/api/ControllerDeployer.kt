@@ -37,7 +37,7 @@ class ControllerDeployer(private val vertx: Vertx, private val flowRegistry: Flo
                     workflowName = params.flowName,
                     eventAddress = params.eventAddress,
                     domain = flowDomain,
-                    hibernateEnabled = params.hibernateEnabled,
+                    suspendOnInput = params.suspendOnInput,
                     enableStateRecovery = params.enableStateRecovery,
                 )
             )
@@ -67,7 +67,7 @@ data class ControllerDeploymentParams(
     val flowName: String,
     val runId: String,
     val eventAddress: String,
-    val hibernateEnabled: Boolean = false,
+    val suspendOnInput: Boolean = false,
     val enableStateRecovery: Boolean = false,
 )
 

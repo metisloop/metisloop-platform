@@ -79,7 +79,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
         status: FlowRunStatus = FlowRunStatus.queued,
         startedAt: OffsetDateTime = OffsetDateTime.now(),
         ref: String? = null,
-        enableHibernation: Boolean = false,
+        suspendOnInput: Boolean = false,
     ) = withTransaction {
         it.insertInto(FLOW_RUNS)
             .set(FLOW_RUNS.FLOW_ID, flowId)
@@ -88,7 +88,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
             .set(FLOW_RUNS.STATUS, status)
             .set(FLOW_RUNS.STARTED_AT, startedAt)
             .set(FLOW_RUNS.REF, ref)
-            .set(FLOW_RUNS.ENABLE_HIBERNATION, enableHibernation)
+            .set(FLOW_RUNS.SUSPEND_ON_INPUT, suspendOnInput)
             .execute()
     }
 

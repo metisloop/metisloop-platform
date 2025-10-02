@@ -72,16 +72,16 @@ class ControllerResultHandler<
         logger.info("📬 Input Requested from [${node.nodeId}] with event id: [$eventId]")
         controllerPublisher.publishNodeInputRequested(node.nodeId, eventId, result.eventsList)
 
-        if (context.hibernateEnabled) {
+        if (context.suspendOnInput) {
             logger.info(
-                "💤 Entering hibernation - shutting down controller and nodes until input is received"
+                "💤 Entering suspension - shutting down controller and nodes until input is received"
             )
             controllerPublisher.publishFlowSuspendedEvent(
                 "Input requested from node ${node.nodeId}"
             )
             tidyUp()
         } else {
-            logger.info("⏸️  Input requested - hibernation disabled, controller remains active")
+            logger.info("⏸️  Input requested - suspension disabled, controller remains active")
         }
     }
 

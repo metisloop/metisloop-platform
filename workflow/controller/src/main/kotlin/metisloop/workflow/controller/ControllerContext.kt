@@ -15,7 +15,7 @@ data class ControllerContext<
     val eventAddress: String,
     val domain: Domain<INPUT, AGGREGATE, EVENT>,
     val enableStateRecovery: Boolean = false,
-    val hibernateEnabled: Boolean = false,
+    val suspendOnInput: Boolean = false,
 ) {
 
     fun inputNodeAddress(nodeId: String): String = "workflow.$flowName.$flowId.input.$nodeId"
@@ -33,7 +33,7 @@ data class ControllerContext<
             workflowName: String,
             eventAddress: String,
             domain: Domain<INPUT, AGGREGATE, EVENT>,
-            hibernateEnabled: Boolean = false,
+            suspendOnInput: Boolean = false,
             enableStateRecovery: Boolean = false,
         ): ControllerContext<INPUT, AGGREGATE, EVENT> {
             return ControllerContext(
@@ -43,7 +43,7 @@ data class ControllerContext<
                 controllerAddress = createControllerAddress(runId),
                 eventAddress = eventAddress,
                 domain = domain,
-                hibernateEnabled = hibernateEnabled,
+                suspendOnInput = suspendOnInput,
                 enableStateRecovery = enableStateRecovery,
             )
         }

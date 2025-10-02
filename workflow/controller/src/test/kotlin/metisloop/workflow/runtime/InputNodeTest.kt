@@ -53,7 +53,7 @@ class InputNodeTest : VerticleTestCase() {
             eventAddress = eventAddress,
             domain = createDomain(),
             enableStateRecovery = false,
-            hibernateEnabled = false,
+            suspendOnInput = false,
         )
 
     override fun createVerticle(context: VertxTestContext): BaseVerticle {

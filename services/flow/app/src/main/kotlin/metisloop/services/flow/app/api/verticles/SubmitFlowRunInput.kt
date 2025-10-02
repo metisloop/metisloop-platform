@@ -3,6 +3,8 @@ package metisloop.services.flow.app.api.verticles
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import java.time.OffsetDateTime
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import metisloop.services.flow.api.SubmitFlowRunInputRequest
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
@@ -10,12 +12,13 @@ import metisloop.services.flow.app.FlowContext
 import metisloop.services.flow.app.api.ControllerDeployer
 import metisloop.services.flow.app.api.ControllerDeploymentParams
 import metisloop.services.flow.app.api.asControllerEvent
-import metisloop.services.flow.db.tables.records.FlowRunEventsRecord
 import metisloop.services.flow.db.tables.records.FlowRunsRecord
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
+import metisloop.shared.lib.lang.ValidationException
 import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
+import metisloop.shared.proto.ProtoBytes
 import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.controller.ReplayControllerEventsResponse
 import metisloop.workflow.controller.createControllerAddress
@@ -32,9 +35,8 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
 
     private lateinit var controllerDeployer: ControllerDeployer
 
-    override fun resolveAddresses(config: JsonObject) = buildList {
-        add(VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS)
-    }
+    override fun resolveAddresses(config: JsonObject) =
+        listOf(VerticleAddress.SUBMIT_FLOW_RUN_INPUT_ADDRESS)
 
     override suspend fun onStarted(config: JsonObject) {
         super.onStarted(config)
@@ -43,94 +45,90 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
 
     @MessageHandler
     suspend fun onSubmitFlowRunInput(message: Message<SubmitFlowRunInputRequest>) {
-        val body = message.body()
-        val runId = body.runId
-        logInfo("Submitting Response Input Request for run $runId")
+        val request = message.body()
+        val runId = request.runId
+        val inputId = request.inputId
 
-        // Check if flow run exists in database
-        val flowRunRecord =
+        if (inputId.isBlank()) throw ValidationException("Input ID is required")
+
+        val flowRun =
             flowRunDao.findByFlowRunId(runId) ?: throw NotFoundException("Flow run not found")
+        logInfo("Submitting input for flow run $runId")
 
-        val enableHibernation = flowRunRecord.enableHibernation ?: false
-
-        if (enableHibernation) {
-            // Controller is hibernated - need to wake it up
-            logInfo("Flow run $runId has hibernation enabled - recreating controller")
-            recreateAndReplayController(runId, body, message)
+        if (flowRun.suspendOnInput == true) {
+            logInfo("Flow run $runId is suspended, recreating controller")
+            recreateAndReplayController(inputId, request.input, flowRun)
         } else {
-            // Controller is running - submit input directly
-            sendInputToController(runId, body, message)
+            sendInputToController(runId, inputId, request.input)
         }
+
+        message.reply(submitFlowRunInputResponse { status = successStatus() })
     }
 
-    private suspend fun sendInputToController(
-        runId: String,
-        body: SubmitFlowRunInputRequest,
-        message: Message<SubmitFlowRunInputRequest>,
-    ) {
+    private fun sendInputToController(runId: String, inputId: String, input: ProtoBytes) {
         val controllerAddress = createControllerAddress(runId)
         send(
             controllerAddress,
             submitInputControllerRequest {
-                this.inputId = body.inputId
-                this.input = body.input
+                this.inputId = inputId
+                this.input = input
             },
         )
-        // Update the flow run's updated_at timestamp
         flowRunDao.updateByFlowRunId(runId, OffsetDateTime.now())
-        message.reply(submitFlowRunInputResponse { this.status = successStatus() })
     }
 
     private suspend fun recreateAndReplayController(
-        runId: String,
-        body: SubmitFlowRunInputRequest,
-        message: Message<SubmitFlowRunInputRequest>,
+        inputId: String,
+        input: ProtoBytes,
+        flowRun: FlowRunsRecord,
     ) {
+        val flowRunId = flowRun.flowRunId!!
+        val flowId = flowRun.flowId!!
+        val suspendOnInput = flowRun.suspendOnInput ?: false
 
-        val flowRunRecord = flowRunDao.findByFlowRunId(runId)!!
-        val flowId = flowRunRecord.flowId!!
-        val flowName = flowRunRecord.flowName!!
-        val hibernateEnabled = flowRunRecord.enableHibernation ?: false
+        logInfo("Recreating suspended controller for run $flowRunId (flow: $flowId)")
 
-        logInfo("Recreating hibernated controller for run $runId (flow: $flowId)")
-
-        val deploymentResult =
+        val deployment =
             controllerDeployer.deploy(
                 ControllerDeploymentParams(
                     flowId = flowId,
-                    flowName = flowName,
-                    runId = runId,
+                    runId = flowRunId,
+                    flowName = flowRun.flowName!!,
                     eventAddress = VerticleAddress.FLOW_EVENTS_ADDRESS,
-                    hibernateEnabled = hibernateEnabled,
-                    enableStateRecovery = hibernateEnabled,
+                    suspendOnInput = suspendOnInput,
+                    enableStateRecovery = suspendOnInput,
                 )
             )
 
-        val controllerAddress = deploymentResult.controllerAddress
-        val deploymentId = deploymentResult.deploymentId
+        logInfo(
+            "Controller deployed at ${deployment.controllerAddress} with deployment ID: ${deployment.deploymentId}"
+        )
 
-        logInfo("Controller deployed at $controllerAddress with deployment ID: $deploymentId")
+        val events = loadControllerEvents(flowRunId, flowRun)
+        val batches = batchEvents(events)
+        logInfo("Split ${events.size} events into ${batches.size} batch(es)")
 
-        // Step 5: Load all events from database
+        sendReplayEvents(batches, deployment.controllerAddress)
+        logInfo("All events replayed successfully, controller is ready")
 
-        var controllerEvents = loadControllerEvents(runId, flowRunRecord)
+        sendInputToController(flowRunId, inputId, input)
+    }
 
-        val batches = batchEvents(controllerEvents)
-        logInfo("Split ${controllerEvents.size} events into ${batches.size} batch(es)")
-
-        // Step 7: Send batches and wait for responses
+    private suspend fun sendReplayEvents(
+        batches: List<List<ControllerEvent>>,
+        controllerAddress: String,
+    ) {
         for ((index, batch) in batches.withIndex()) {
-            val isFinalBatch = (index == batches.size - 1)
-
+            val isFinalBatch = index == batches.lastIndex
             logInfo(
                 "Sending batch ${index + 1}/${batches.size} with ${batch.size} events (final=$isFinalBatch)"
             )
 
-            val response =
-                request<ReplayControllerEventsResponse>(
+            val response: ReplayControllerEventsResponse =
+                request(
                     controllerAddress,
                     replayControllerEventsRequest {
-                        this.controllerEvents.addAll(batch)
+                        controllerEvents.addAll(batch)
                         this.isFinalEvent = isFinalBatch
                     },
                 )
@@ -143,81 +141,52 @@ class SubmitFlowRunInput(context: FlowContext) : BaseVerticle() {
 
             logInfo("Batch ${index + 1}/${batches.size} replayed successfully")
         }
-
-        logInfo("All events replayed successfully, controller is now ready")
-
-        // Step 8: Send the input to the controller
-        sendInputToController(runId, body, message)
     }
 
-    private fun loadControllerEvents(
+    private suspend fun loadControllerEvents(
         runId: String,
-        flowRunRecord: FlowRunsRecord,
+        flowRun: FlowRunsRecord,
     ): List<ControllerEvent> {
-        val maxAttempts = 5
-        var eventRecords: List<FlowRunEventsRecord> = emptyList()
-        var lastEvent: FlowRunEventsRecord? = null
-        var controllerEvent: ControllerEvent? = null
-        var isSuspended = false
+        repeat(5) { attempt ->
+            val events = flowRunEventsDao.findByRunId(runId)
+            val lastEvent = events.last()
 
-        repeat(maxAttempts) { attempt ->
-            eventRecords = flowRunEventsDao.findByRunId(runId)
-            lastEvent =
-                eventRecords.lastOrNull()
-                    ?: throw IllegalStateException(
-                        "No events found for flow run $runId (attempt $attempt)"
-                    )
-
-            controllerEvent = asControllerEvent(lastEvent, flowRunRecord)
-            isSuspended =
+            val controllerEvent = asControllerEvent(lastEvent, flowRun)
+            if (
                 controllerEvent.hasLifecycleEvent() &&
                     controllerEvent.lifecycleEvent.hasFlowSuspended()
-
-            if (isSuspended) {
-                logInfo("Suspended event found after $attempt attempt(s)")
-                return eventRecords.map { eventRecord ->
-                    asControllerEvent(eventRecord, flowRunRecord)
-                }
+            ) {
+                logInfo("Suspended event found after ${attempt + 1} attempt(s)")
+                return events.map { asControllerEvent(it, flowRun) }
             }
 
-            logInfo(
-                "Suspended event not found yet, retrying... (attempt ${attempt + 1}/$maxAttempts)"
-            )
-            if (attempt < maxAttempts - 1) {
-                Thread.sleep(250) // delay 100ms before retry
-            }
+            logInfo("Suspended event not found, retrying... (attempt ${attempt + 1}/5)")
+            if (attempt < 4) delay(250.milliseconds)
         }
 
         throw IllegalStateException(
-            "Flow run $runId did not reach suspended state after $maxAttempts attempts"
+            "Flow run $runId did not reach suspended state after 5 attempts"
         )
     }
 
     private fun batchEvents(events: List<ControllerEvent>): List<List<ControllerEvent>> {
-        val maxBatchSize = 1_000_000 // 1MB
-        val batches = mutableListOf<List<ControllerEvent>>()
+        val maxBatchSize = 1_000_000
+        val batches = mutableListOf<MutableList<ControllerEvent>>()
         var currentBatch = mutableListOf<ControllerEvent>()
         var currentBatchSize = 0
 
         for (event in events) {
             val eventSize = event.serializedSize
-
-            // If adding this event would exceed the limit, start a new batch
             if (currentBatchSize + eventSize > maxBatchSize && currentBatch.isNotEmpty()) {
                 batches.add(currentBatch)
                 currentBatch = mutableListOf()
                 currentBatchSize = 0
             }
-
             currentBatch.add(event)
             currentBatchSize += eventSize
         }
 
-        // Add the last batch if not empty
-        if (currentBatch.isNotEmpty()) {
-            batches.add(currentBatch)
-        }
-
+        if (currentBatch.isNotEmpty()) batches.add(currentBatch)
         return batches
     }
 }
