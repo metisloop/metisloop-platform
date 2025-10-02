@@ -21,6 +21,7 @@ service FlowService {
   rpc SubmitFlowRunInput(SubmitFlowRunInputRequest) returns (SubmitFlowRunInputResponse);
   rpc CancelFlowRun(CancelFlowRunRequest) returns (CancelFlowRunResponse);
   rpc GetLastFlowRunEvent(GetLastFlowRunEventRequest) returns (GetLastFlowRunEventResponse);
+  rpc ListPendingFlowRunInputs(ListPendingFlowRunInputsRequest) returns (ListPendingFlowRunInputsResponse);
 }
 message SubmitFlowRunInputRequest {
   string run_id = 1;
@@ -106,6 +107,21 @@ message GetLastFlowRunEventRequest {
 message GetLastFlowRunEventResponse {
   metisloop.shared.api.ResponseStatus status = 1;
   optional FlowRunEvent event = 2;
+}
+
+message ListPendingFlowRunInputsRequest {
+  string run_id = 1;
+}
+
+message ListPendingFlowRunInputsResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  repeated PendingFlowRunInput inputs = 2;
+
+  message PendingFlowRunInput {
+    string input_id = 1;
+    string node_id = 2;
+    google.protobuf.Timestamp created_at = 3;
+  }
 }
 
 message Flow {

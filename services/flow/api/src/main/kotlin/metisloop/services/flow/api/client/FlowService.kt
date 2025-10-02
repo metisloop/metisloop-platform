@@ -12,6 +12,7 @@ import metisloop.services.flow.api.StartFlowRunRequestKt.flowRunOptions
 import metisloop.services.flow.api.createFlowRequest
 import metisloop.services.flow.api.getLastFlowRunEventRequest
 import metisloop.services.flow.api.listFlowRunsRequest
+import metisloop.services.flow.api.listPendingFlowRunInputsRequest
 import metisloop.services.flow.api.startFlowRunRequest
 import metisloop.services.flow.api.streamFlowRunRequest
 import metisloop.services.flow.api.submitFlowRunInputRequest
@@ -112,5 +113,17 @@ class FlowService(val client: FlowServiceClient) {
         val response = client.getLastFlowRunEvent(getLastFlowRunEventRequest { this.runId = runId })
         require(response.status.isSuccess(), { "Error getting last flow run event" })
         return response
+    }
+
+    fun fetchPendingFlowRunInputs(flowRunId: String): List<String> {
+        val response =
+            client.listPendingFlowRunInputs(
+                listPendingFlowRunInputsRequest { this.runId = flowRunId }
+            )
+        require(
+            response.status.isSuccess(),
+            { "Error fetching pending flow run inputs for run id: $flowRunId" },
+        )
+        return response.inputsList.map { it.inputId }
     }
 }

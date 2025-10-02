@@ -13,6 +13,8 @@ import metisloop.services.flow.api.GetLastFlowRunEventRequest
 import metisloop.services.flow.api.GetLastFlowRunEventResponse
 import metisloop.services.flow.api.ListFlowRunsRequest
 import metisloop.services.flow.api.ListFlowRunsResponse
+import metisloop.services.flow.api.ListPendingFlowRunInputsRequest
+import metisloop.services.flow.api.ListPendingFlowRunInputsResponse
 import metisloop.services.flow.api.StartFlowRunRequest
 import metisloop.services.flow.api.StartFlowRunResponse
 import metisloop.services.flow.api.StreamFlowRunRequest
@@ -23,6 +25,7 @@ import metisloop.services.flow.api.createFlowResponse
 import metisloop.services.flow.api.getFlowResponse
 import metisloop.services.flow.api.getLastFlowRunEventResponse
 import metisloop.services.flow.api.listFlowRunsResponse
+import metisloop.services.flow.api.listPendingFlowRunInputsResponse
 import metisloop.services.flow.api.startFlowRunResponse
 import metisloop.services.flow.api.submitFlowRunInputResponse
 import metisloop.services.flow.app.FlowConst.VerticleAddress
@@ -88,5 +91,14 @@ class FlowService(val serviceRouter: ServiceRouter) :
             address = VerticleAddress.GET_LAST_FLOW_RUN_EVENT_ADDRESS,
             request = request,
             onError = { error -> getLastFlowRunEventResponse { this.status = error } },
+        )
+
+    override suspend fun listPendingFlowRunInputs(
+        request: ListPendingFlowRunInputsRequest
+    ): ListPendingFlowRunInputsResponse =
+        serviceRouter.request(
+            address = VerticleAddress.LIST_PENDING_FLOW_RUN_INPUTS_ADDRESS,
+            request = request,
+            onError = { error -> listPendingFlowRunInputsResponse { this.status = error } },
         )
 }
