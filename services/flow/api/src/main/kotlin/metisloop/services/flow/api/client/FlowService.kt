@@ -27,7 +27,7 @@ class FlowService(val client: FlowServiceClient) {
         options: StartFlowRunRequest.FlowRunOptions = flowRunOptions {},
     ): String {
         val workflowId = createFlow(flowName, input)
-        val runId = runFlow(workflowId)
+        val runId = runFlow(workflowId, options)
         streamFlow(runId, observer)
         return runId
     }
@@ -80,14 +80,12 @@ class FlowService(val client: FlowServiceClient) {
 
     fun runFlow(
         flowId: String,
-        ref: String? = null,
         options: StartFlowRunRequest.FlowRunOptions = flowRunOptions {},
     ): String {
         val response =
             client.startFlowRun(
                 startFlowRunRequest {
                     this.flowId = flowId
-                    ref?.let { this.ref = it }
                     this.options = options
                 }
             )

@@ -48,12 +48,12 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
         val flowName = flowRecord.flowName!!
         val runId = UUID.randomUUID().toString()
 
-        val enableHibernation =
-            if (request.hasOptions() && request.options.hasEnableHibernation()) {
+        val hasOptions = request.hasOptions()
+
+        val hibernate =
+            request.hasOptions() &&
+                request.options.hasEnableHibernation() &&
                 request.options.enableHibernation
-            } else {
-                false
-            }
 
         val deployment =
             controllerDeployer.deploy(
@@ -62,19 +62,20 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
                     flowName = flowName,
                     runId = runId,
                     eventAddress = VerticleAddress.FLOW_EVENTS_ADDRESS,
-                    hibernateEnabled = enableHibernation,
-                    enableStateRecovery = false,
+                    hibernateEnabled = hibernate,
+                    enableStateRecovery = false, // this is a fresh controller
                 )
             )
 
-        val ref = if (request.hasRef()) request.ref else null
+        val runRef = if (hasOptions && request.options.hasRef()) request.options.ref else null
+
         flowRunDao.insert(
             flowId = flowId,
             flowRunId = runId,
             flowName = flowName,
             startedAt = OffsetDateTime.now(),
-            ref = ref,
-            enableHibernation = enableHibernation,
+            ref = runRef,
+            enableHibernation = hibernate,
         )
 
         // Recreate the envelope from stored bytes
