@@ -30,7 +30,7 @@ data class ControllerContext<
             runId: String,
             workflowName: String,
             eventAddress: String,
-            codec: Domain<INPUT, AGGREGATE, EVENT>,
+            domain: Domain<INPUT, AGGREGATE, EVENT>,
         ): ControllerContext<INPUT, AGGREGATE, EVENT> {
             return ControllerContext(
                 flowId = workflowId,
@@ -38,7 +38,7 @@ data class ControllerContext<
                 flowName = workflowName,
                 controllerAddress = createControllerAddress(runId),
                 eventAddress = eventAddress,
-                domain = codec,
+                domain = domain,
             )
         }
     }

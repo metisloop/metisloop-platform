@@ -52,8 +52,8 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
                 return message.reply(startFlowRunResponse { this.status = notFoundStatus() })
             }
 
-            val (builder, decoder) = resolved
-            val flow = builder.build()
+            val (flowBuilder, flowDomain) = resolved
+            val flow = flowBuilder.build()
 
             logInfo("Graph structure for $flowName (flow: $flowId)")
             logInfo(WorkflowPrinter.printWorkflow(flow))
@@ -77,7 +77,7 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
                         runId,
                         flowName,
                         VerticleAddress.FLOW_EVENTS_ADDRESS,
-                        decoder,
+                        flowDomain,
                     )
                 )
 
