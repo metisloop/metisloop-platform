@@ -82,11 +82,11 @@ class StartFlowRun(context: FlowContext) : BaseVerticle() {
             val controller =
                 flow.buildController(
                     ControllerContext.create(
-                        flowId,
-                        runId,
-                        flowName,
-                        VerticleAddress.FLOW_EVENTS_ADDRESS,
-                        flowDomain,
+                        workflowId = flowId,
+                        runId = runId,
+                        workflowName = flowName,
+                        eventAddress = VerticleAddress.FLOW_EVENTS_ADDRESS,
+                        domain = flowDomain,
                         hibernateEnabled = enableHibernation,
                     )
                 )

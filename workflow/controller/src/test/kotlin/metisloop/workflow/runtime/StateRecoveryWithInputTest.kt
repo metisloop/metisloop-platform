@@ -13,8 +13,8 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.test.VerticleTestCase
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerEvent
-import metisloop.workflow.controller.controllerStateRecoveryCompleted
 import metisloop.workflow.controller.ext.buildController
+import metisloop.workflow.controller.replayControllerEventsRequest
 import metisloop.workflow.controller.submitInputControllerRequest
 import metisloop.workflow.domain.lambda
 import metisloop.workflow.domain.lifecycleEvent
@@ -152,104 +152,90 @@ class StateRecoveryWithInputTest : VerticleTestCase() {
             }
         }
 
-        // Step 1: Replay state events to rebuild the controller state
-        println("🔄 Starting state replay...")
+        // Step 1: Build all replay events
+        println("🔄 Building state replay events...")
 
         val timestamp = OffsetDateTime.now().asProtoTimestamp()
         var sequenceNum = 0
+        val pastEvents = mutableListOf<ControllerEvent>()
 
         // Event 1: FlowStarted
-        vertx
-            .eventBus()
-            .send(
-                ctrContext.controllerAddress,
-                createControllerEvent(timestamp, ++sequenceNum) {
-                    it.lifecycleEvent = lifecycleEvent {
-                        flowStarted = metisloop.workflow.domain.flowStarted {}
-                    }
-                },
-            )
+        pastEvents.add(
+            createControllerEvent(timestamp, ++sequenceNum) {
+                it.lifecycleEvent = lifecycleEvent {
+                    flowStarted = metisloop.workflow.domain.flowStarted {}
+                }
+            }
+        )
 
         // Event 2: NodeStarted (init node)
-        vertx
-            .eventBus()
-            .send(
-                ctrContext.controllerAddress,
-                createControllerEvent(timestamp, ++sequenceNum) {
-                    it.lifecycleEvent = lifecycleEvent {
-                        nodeStarted = nodeStarted { nodeId = "init" }
-                    }
-                },
-            )
+        pastEvents.add(
+            createControllerEvent(timestamp, ++sequenceNum) {
+                it.lifecycleEvent = lifecycleEvent { nodeStarted = nodeStarted { nodeId = "init" } }
+            }
+        )
 
         // Event 3: Flow event (WorkflowInitialized)
-        vertx
-            .eventBus()
-            .send(
-                ctrContext.controllerAddress,
-                createControllerEvent(timestamp, ++sequenceNum) {
-                    it.flowEvent =
-                        testEvent {
-                                workflowInitialized = workflowInitialized { name = "RecoveredUser" }
-                            }
-                            .pack()
-                },
-            )
+        pastEvents.add(
+            createControllerEvent(timestamp, ++sequenceNum) {
+                it.flowEvent =
+                    testEvent {
+                            workflowInitialized = workflowInitialized { name = "RecoveredUser" }
+                        }
+                        .pack()
+            }
+        )
 
         // Event 4: NodeCompleted (init node)
-        vertx
-            .eventBus()
-            .send(
-                ctrContext.controllerAddress,
-                createControllerEvent(timestamp, ++sequenceNum) {
-                    it.lifecycleEvent = lifecycleEvent {
-                        nodeCompleted = nodeCompleted {
-                            nodeId = "init"
-                            stepNumber = 1
-                        }
+        pastEvents.add(
+            createControllerEvent(timestamp, ++sequenceNum) {
+                it.lifecycleEvent = lifecycleEvent {
+                    nodeCompleted = nodeCompleted {
+                        nodeId = "init"
+                        stepNumber = 1
                     }
-                },
-            )
+                }
+            }
+        )
 
         // Event 5: NodeStarted (input node)
-        vertx
-            .eventBus()
-            .send(
-                ctrContext.controllerAddress,
-                createControllerEvent(timestamp, ++sequenceNum) {
-                    it.lifecycleEvent = lifecycleEvent {
-                        nodeStarted = nodeStarted { nodeId = "request-user-input" }
-                    }
-                },
-            )
+        pastEvents.add(
+            createControllerEvent(timestamp, ++sequenceNum) {
+                it.lifecycleEvent = lifecycleEvent {
+                    nodeStarted = nodeStarted { nodeId = "request-user-input" }
+                }
+            }
+        )
 
         // Event 6: NodeInputRequested (with flow events)
         val inputRequestEvent = testEvent {
             inputRequested = inputRequested { prompt = "Please enter your response" }
         }
 
-        vertx
-            .eventBus()
-            .send(
-                ctrContext.controllerAddress,
-                createControllerEvent(timestamp, ++sequenceNum) {
-                    it.lifecycleEvent = lifecycleEvent {
-                        nodeInputRequested = nodeInputRequested {
-                            nodeId = "request-user-input"
-                            inputId = testInputId
-                            flowEvents.add(inputRequestEvent.pack())
-                        }
+        pastEvents.add(
+            createControllerEvent(timestamp, ++sequenceNum) {
+                it.lifecycleEvent = lifecycleEvent {
+                    nodeInputRequested = nodeInputRequested {
+                        nodeId = "request-user-input"
+                        inputId = testInputId
+                        flowEvents.add(inputRequestEvent.pack())
                     }
-                },
-            )
+                }
+            }
+        )
 
-        println("🔄 State replay complete, waiting before sending recovery completion...")
-
-        // Step 2: Send ControllerStateRecoveryCompleted to trigger deployment and publish
-        // FlowRecovered
+        // Step 2: Send ReplayControllerEventsRequest with all past events
+        println("📤 Sending ReplayControllerEventsRequest with ${pastEvents.size} events")
         vertx.setTimer(500) {
-            println("📤 Sending ControllerStateRecoveryCompleted")
-            vertx.eventBus().send(ctrContext.controllerAddress, controllerStateRecoveryCompleted {})
+            vertx
+                .eventBus()
+                .send(
+                    ctrContext.controllerAddress,
+                    replayControllerEventsRequest {
+                        this.controllerEvents.addAll(pastEvents)
+                        this.isFinalEvent = true
+                    },
+                )
         }
 
         // Step 3: Wait for FlowRecovered event

@@ -9,17 +9,15 @@ import metisloop.shared.lib.verticle.MessageHandler
 import metisloop.workflow.controller.CancelControllerRequest
 import metisloop.workflow.controller.ControllerContext
 import metisloop.workflow.controller.ControllerDeployment
-import metisloop.workflow.controller.ControllerEvent
 import metisloop.workflow.controller.ControllerResultHandler
 import metisloop.workflow.controller.ControllerRouter
 import metisloop.workflow.controller.ControllerState
-import metisloop.workflow.controller.ControllerStateRecoveryCompleted
-import metisloop.workflow.controller.ControllerStateRecoveryStarted
 import metisloop.workflow.controller.ControllerStateReplayer
+import metisloop.workflow.controller.ReplayControllerEventsRequest
 import metisloop.workflow.controller.StartControllerRequest
 import metisloop.workflow.controller.SubmitInputControllerRequest
-import metisloop.workflow.controller.controllerEvent
 import metisloop.workflow.controller.publisher.ControllerPublisher
+import metisloop.workflow.controller.replayControllerEventsResponse
 import metisloop.workflow.domain.NodeResult
 import metisloop.workflow.graph.WorkflowGraph
 import metisloop.workflow.graph.WorkflowPrinter
@@ -66,28 +64,24 @@ class ControllerVerticle<
     }
 
     @MessageHandler
-    fun onStateRecoveryStarted(msg: Message<ControllerStateRecoveryStarted>) {
-        logInfo("🔄 State recovery started - ready to process controller events")
-    }
-
-    @MessageHandler
-    fun onControllerEvent(msg: Message<ControllerEvent>) {
-        val controllerEvent = msg.body()
+    suspend fun onReplayControllerEventsRequest(msg: Message<ReplayControllerEventsRequest>) {
+        val request = msg.body()
         logInfo(
-            "🔄 Replaying event #${controllerEvent.sequenceNumber}: ${controllerEvent.eventCase }}"
+            "🔄 State recovery started - ready to process ${request.controllerEventsList} controller events"
         )
-        stateReplayer.replay(controllerEvent)
-    }
+        request.controllerEventsList.forEach { stateReplayer.replay(it) }
 
-    @MessageHandler
-    suspend fun onStateRecoveryCompleted(msg: Message<ControllerStateRecoveryCompleted>) {
-        logInfo(
-            "✅ State recovery completed - ${state.pendingInputEvents.size} pending input(s), ${state.terminalDone.size} completed node(s)"
-        )
-        if (state.pendingInputEvents.isNotEmpty()) {
-            logInfo("⏳ Pending inputs: ${state.pendingInputEvents.keys.joinToString(", ")}")
+        msg.reply(replayControllerEventsResponse { this.success = true })
+
+        if (request.isFinalEvent) {
+            logInfo(
+                "✅ State recovery completed - ${state.pendingInputEvents.size} pending input(s), ${state.terminalDone.size} completed node(s)"
+            )
+            if (state.pendingInputEvents.isNotEmpty()) {
+                logInfo("⏳ Pending inputs: ${state.pendingInputEvents.keys.joinToString(", ")}")
+            }
+            setupController(state, publishRecoveryEvent = true)
         }
-        setupController(state, publishRecoveryEvent = true)
     }
 
     @MessageHandler
