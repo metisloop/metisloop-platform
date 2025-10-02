@@ -51,6 +51,8 @@ class InterviewSessionTest {
         // Wait for session to start
         flowObserver.pollFlowUntil(5.seconds) { it.hasSessionStarted() }
 
+        flowObserver.pollFlowUntil(5.seconds) { it.hasAwaitingInput() }
+
         // Wait for first input request and get the input ID
         val inputId1 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
@@ -73,6 +75,8 @@ class InterviewSessionTest {
         // Wait for persona added event
         flowObserver.pollFlowUntil(5.seconds) { it.hasPersonaAdded() }
 
+        flowObserver.pollFlowUntil(5.seconds) { it.hasAwaitingInput() }
+
         // Wait for next input request
         val inputId2 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
@@ -94,6 +98,8 @@ class InterviewSessionTest {
 
         flowObserver.pollFlowUntil(5.seconds) { it.hasPersonaAdded() }
 
+        flowObserver.pollFlowUntil(5.seconds) { it.hasAwaitingInput() }
+
         // Wait for next input request
         val inputId3 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
@@ -114,6 +120,8 @@ class InterviewSessionTest {
         )
 
         flowObserver.pollFlowUntil(5.seconds) { it.hasPersonaAdded() }
+
+        flowObserver.pollFlowUntil(5.seconds) { it.hasAwaitingInput() }
 
         // Wait for next input request
         val inputId4 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
@@ -157,6 +165,8 @@ class InterviewSessionTest {
             "Should have responses from all personas",
         )
 
+        flowObserver.pollFlowUntil(5.seconds) { it.hasAwaitingInput() }
+
         // Wait for next input request
         val inputId5 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
 
@@ -187,6 +197,8 @@ class InterviewSessionTest {
             secondMessageResponses.size,
             "All 3 personas should respond to second message",
         )
+
+        flowObserver.pollFlowUntil(5.seconds) { it.hasAwaitingInput() }
 
         // Wait for next input request
         val inputId6 = flowObserver.pollLifecycleUntil { it.hasNodeInputRequested() }
