@@ -39,7 +39,7 @@ object PersonaMapper {
     }
 
     fun toProtoAttribute(record: PersonaAttributesRecord) = attribute {
-        this.attribute = record.attribute ?: ""
+        this.attribute = record.attributeName ?: ""
         this.weight = record.weight ?: 0
     }
 

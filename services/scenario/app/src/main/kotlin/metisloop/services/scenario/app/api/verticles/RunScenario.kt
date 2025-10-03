@@ -8,7 +8,7 @@ import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
 import metisloop.services.scenario.app.ScenarioContext
-import metisloop.services.scenario.db.tables.records.ObjectivesRecord
+import metisloop.services.scenario.db.tables.records.ScenarioObjectivesRecord
 import metisloop.shared.lib.createUUID
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
@@ -102,7 +102,7 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
 
     private fun buildFlowInput(
         personaPrompt: String,
-        objectives: List<ObjectivesRecord>,
+        objectives: List<ScenarioObjectivesRecord>,
         initialUrl: String,
     ) = scenarioRunnerInput {
         this.scenarioInput = scenarioInput {

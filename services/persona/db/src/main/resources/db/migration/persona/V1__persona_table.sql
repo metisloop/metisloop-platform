@@ -42,15 +42,19 @@ CREATE TABLE IF NOT EXISTS persona_weights (
     name        VARCHAR(255) NOT NULL,
     description VARCHAR(500),
     weight      INTEGER NOT NULL CHECK (weight >= 0 AND weight <= 100),
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (persona_id, name)
 );
 
 -- Table for persona attributes
 CREATE TABLE IF NOT EXISTS persona_attributes (
-    id          SERIAL PRIMARY KEY,
-    persona_id  VARCHAR(40) NOT NULL REFERENCES personas(persona_id) ON DELETE CASCADE,
-    attribute   VARCHAR(255) NOT NULL,
-    weight      INTEGER NOT NULL CHECK (weight >= 0 AND weight <= 100),
-    created_by  created_by_type NOT NULL DEFAULT 'unspecified',
-    UNIQUE (persona_id, attribute)
+    id           SERIAL PRIMARY KEY,
+    persona_id   VARCHAR(40) NOT NULL REFERENCES personas(persona_id) ON DELETE CASCADE,
+    attribute_name VARCHAR(255) NOT NULL,
+    weight       INTEGER NOT NULL CHECK (weight >= 0 AND weight <= 100),
+    created_by   created_by_type NOT NULL DEFAULT 'unspecified',
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (persona_id, attribute_name)
 );

@@ -12,7 +12,7 @@ END$$;
 -- Main scenario table
 CREATE TABLE IF NOT EXISTS scenarios (
     id            SERIAL PRIMARY KEY,
-    org_id        VARCHAR(255) NOT NULL,
+    org_id        VARCHAR(40) NOT NULL,
     scenario_id   VARCHAR(40) UNIQUE NOT NULL,
     name          VARCHAR(255) NOT NULL,
     description   TEXT,
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS scenarios (
 );
 
 -- Objectives table with foreign key to scenarios
-CREATE TABLE IF NOT EXISTS objectives (
+CREATE TABLE IF NOT EXISTS scenario_objectives (
     id                    SERIAL PRIMARY KEY,
     objective_id          VARCHAR(40) UNIQUE NOT NULL,
     scenario_id           VARCHAR(40) NOT NULL REFERENCES scenarios(scenario_id) ON DELETE CASCADE,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS objectives (
 );
 
 -- Index for performance on foreign key lookups
-CREATE INDEX IF NOT EXISTS idx_objectives_scenario_id ON objectives(scenario_id);
+CREATE INDEX IF NOT EXISTS idx_scenario_objectives_scenario_id ON scenario_objectives(scenario_id);
 
 -- Scenario runs table with foreign key to scenarios
 CREATE TABLE IF NOT EXISTS scenario_runs (

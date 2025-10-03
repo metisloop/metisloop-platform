@@ -3,8 +3,8 @@ package metisloop.services.account.db
 import java.time.OffsetDateTime
 import metisloop.services.account.db.enums.OnboardingStatus
 import metisloop.services.account.db.enums.OrganizationStatus
-import metisloop.services.account.db.tables.records.OrganizationsRecord
-import metisloop.services.account.db.tables.references.ORGANIZATIONS
+import metisloop.services.account.db.tables.records.AccountOrganizationsRecord
+import metisloop.services.account.db.tables.references.ACCOUNT_ORGANIZATIONS
 import metisloop.shared.lib.db.Dao
 import org.jooq.DSLContext
 
@@ -17,67 +17,73 @@ class OrganizationDao(dslContext: DSLContext) : Dao(dslContext) {
         organizationStatus: OrganizationStatus,
         onboardingStatus: OnboardingStatus,
     ) = withTransactionReturning {
-        it.insertInto(ORGANIZATIONS)
-            .set(ORGANIZATIONS.ORGANIZATION_ID, organizationId)
-            .set(ORGANIZATIONS.NAME, name)
-            .set(ORGANIZATIONS.DOMAIN, domain)
-            .set(ORGANIZATIONS.ORGANIZATION_STATUS, organizationStatus)
-            .set(ORGANIZATIONS.ONBOARDING_STATUS, onboardingStatus)
+        it.insertInto(ACCOUNT_ORGANIZATIONS)
+            .set(ACCOUNT_ORGANIZATIONS.ORGANIZATION_ID, organizationId)
+            .set(ACCOUNT_ORGANIZATIONS.NAME, name)
+            .set(ACCOUNT_ORGANIZATIONS.DOMAIN, domain)
+            .set(ACCOUNT_ORGANIZATIONS.ORGANIZATION_STATUS, organizationStatus)
+            .set(ACCOUNT_ORGANIZATIONS.ONBOARDING_STATUS, onboardingStatus)
             .execute()
 
         organizationId
     }
 
-    fun findById(id: Int): OrganizationsRecord? {
-        return dslContext.selectFrom(ORGANIZATIONS).where(ORGANIZATIONS.ID.eq(id)).fetchOne()
-    }
-
-    fun findByOrganizationId(organizationId: String): OrganizationsRecord? {
+    fun findById(id: Int): AccountOrganizationsRecord? {
         return dslContext
-            .selectFrom(ORGANIZATIONS)
-            .where(ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
+            .selectFrom(ACCOUNT_ORGANIZATIONS)
+            .where(ACCOUNT_ORGANIZATIONS.ID.eq(id))
             .fetchOne()
     }
 
-    fun findByName(name: String): List<OrganizationsRecord> {
+    fun findByOrganizationId(organizationId: String): AccountOrganizationsRecord? {
         return dslContext
-            .selectFrom(ORGANIZATIONS)
-            .where(ORGANIZATIONS.NAME.eq(name))
-            .orderBy(ORGANIZATIONS.CREATED_AT.desc())
+            .selectFrom(ACCOUNT_ORGANIZATIONS)
+            .where(ACCOUNT_ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
+            .fetchOne()
+    }
+
+    fun findByName(name: String): List<AccountOrganizationsRecord> {
+        return dslContext
+            .selectFrom(ACCOUNT_ORGANIZATIONS)
+            .where(ACCOUNT_ORGANIZATIONS.NAME.eq(name))
+            .orderBy(ACCOUNT_ORGANIZATIONS.CREATED_AT.desc())
             .fetch()
     }
 
-    fun findByDomain(domain: String): OrganizationsRecord? {
+    fun findByDomain(domain: String): AccountOrganizationsRecord? {
         return dslContext
-            .selectFrom(ORGANIZATIONS)
-            .where(ORGANIZATIONS.DOMAIN.eq(domain))
+            .selectFrom(ACCOUNT_ORGANIZATIONS)
+            .where(ACCOUNT_ORGANIZATIONS.DOMAIN.eq(domain))
             .fetchOne()
     }
 
-    fun findAll(): List<OrganizationsRecord> {
-        return dslContext.selectFrom(ORGANIZATIONS).orderBy(ORGANIZATIONS.CREATED_AT.desc()).fetch()
+    fun findAll(): List<AccountOrganizationsRecord> {
+        return dslContext
+            .selectFrom(ACCOUNT_ORGANIZATIONS)
+            .orderBy(ACCOUNT_ORGANIZATIONS.CREATED_AT.desc())
+            .fetch()
     }
 
     fun update(organizationId: String, name: String, domain: String) = withTransaction {
-        it.update(ORGANIZATIONS)
-            .set(ORGANIZATIONS.UPDATED_AT, OffsetDateTime.now())
-            .set(ORGANIZATIONS.NAME, name)
-            .set(ORGANIZATIONS.DOMAIN, domain)
-            .where(ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
+        it.update(ACCOUNT_ORGANIZATIONS)
+            .set(ACCOUNT_ORGANIZATIONS.UPDATED_AT, OffsetDateTime.now())
+            .set(ACCOUNT_ORGANIZATIONS.NAME, name)
+            .set(ACCOUNT_ORGANIZATIONS.DOMAIN, domain)
+            .where(ACCOUNT_ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
             .execute()
     }
 
     fun markAsOnboarded(organizationId: String) = withTransaction {
-        it.update(ORGANIZATIONS)
-            .set(ORGANIZATIONS.UPDATED_AT, OffsetDateTime.now())
-            .set(ORGANIZATIONS.ONBOARDING_STATUS, OnboardingStatus.completed)
-            .where(ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
+        it.update(ACCOUNT_ORGANIZATIONS)
+            .set(ACCOUNT_ORGANIZATIONS.UPDATED_AT, OffsetDateTime.now())
+            .set(ACCOUNT_ORGANIZATIONS.ONBOARDING_STATUS, OnboardingStatus.completed)
+            .where(ACCOUNT_ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
             .execute()
     }
 
     fun delete(organizationId: String) = withTransaction {
-        it.deleteFrom(ORGANIZATIONS)
-            .where(ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
+        it.deleteFrom(ACCOUNT_ORGANIZATIONS)
+            .where(ACCOUNT_ORGANIZATIONS.ORGANIZATION_ID.eq(organizationId))
             .execute()
     }
 }

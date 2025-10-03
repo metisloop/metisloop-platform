@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS flow_runs (
     started_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     completed_at      TIMESTAMPTZ,
-    ref               VARCHAR(255)
+    external_reference VARCHAR(255)
 );
 
 -- Flow run events table to track events during flow execution
@@ -75,8 +75,8 @@ CREATE INDEX IF NOT EXISTS idx_flow_runs_flow_id ON flow_runs(flow_id);
 -- Index for performance on flow_run_id lookups
 CREATE INDEX IF NOT EXISTS idx_flow_runs_flow_run_id ON flow_runs(flow_run_id);
 
--- Index for performance on ref lookups
-CREATE INDEX IF NOT EXISTS idx_flow_runs_ref ON flow_runs(ref);
+-- Index for performance on external_reference lookups
+CREATE INDEX IF NOT EXISTS idx_flow_runs_external_reference ON flow_runs(external_reference);
 
 -- Index for performance on flow_name lookups
 CREATE INDEX IF NOT EXISTS idx_flow_runs_flow_name ON flow_runs(flow_name);

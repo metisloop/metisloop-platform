@@ -13,13 +13,13 @@ import metisloop.services.account.db.enums.OnboardingStatus as DbOnboardingStatu
 import metisloop.services.account.db.enums.OrganizationStatus as DbOrganizationStatus
 import metisloop.services.account.db.enums.UserRole as DbUserRole
 import metisloop.services.account.db.enums.UserStatus as DbUserStatus
-import metisloop.services.account.db.tables.records.OrganizationsRecord
-import metisloop.services.account.db.tables.records.UsersRecord
+import metisloop.services.account.db.tables.records.AccountOrganizationsRecord
+import metisloop.services.account.db.tables.records.AccountUsersRecord
 import metisloop.shared.lib.ext.asProtoTimestamp
 
 object AccountMapper {
 
-    fun toProtoUser(userRecord: UsersRecord, authUser: AuthUser): User = user {
+    fun toProtoUser(userRecord: AccountUsersRecord, authUser: AuthUser): User = user {
         id = userRecord.userId!!
         subId = userRecord.subjectId!!
         email = authUser.emailAddress
@@ -31,7 +31,7 @@ object AccountMapper {
         updatedAt = userRecord.updatedAt!!.asProtoTimestamp()
     }
 
-    fun toProtoOrganization(orgRecord: OrganizationsRecord): Organization = organization {
+    fun toProtoOrganization(orgRecord: AccountOrganizationsRecord): Organization = organization {
         id = orgRecord.organizationId!!
         name = orgRecord.name!!
         domain = orgRecord.domain ?: ""

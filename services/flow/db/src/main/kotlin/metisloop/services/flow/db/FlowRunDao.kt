@@ -43,7 +43,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
     fun findByRef(ref: String): List<FlowRunsRecord> {
         return dslContext
             .selectFrom(FLOW_RUNS)
-            .where(FLOW_RUNS.REF.eq(ref))
+            .where(FLOW_RUNS.EXTERNAL_REFERENCE.eq(ref))
             .orderBy(FLOW_RUNS.STARTED_AT.desc())
             .fetch()
     }
@@ -87,7 +87,7 @@ class FlowRunDao(dslContext: DSLContext) : Dao(dslContext) {
             .set(FLOW_RUNS.FLOW_NAME, flowName)
             .set(FLOW_RUNS.STATUS, status)
             .set(FLOW_RUNS.STARTED_AT, startedAt)
-            .set(FLOW_RUNS.REF, ref)
+            .set(FLOW_RUNS.EXTERNAL_REFERENCE, ref)
             .set(FLOW_RUNS.SUSPEND_ON_INPUT, suspendOnInput)
             .execute()
     }
