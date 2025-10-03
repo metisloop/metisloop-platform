@@ -8,6 +8,8 @@ import metisloop.services.persona.api.GenerateSummaryRequest
 import metisloop.services.persona.api.GenerateSummaryResponse
 import metisloop.services.persona.api.GenerateWeightsRequest
 import metisloop.services.persona.api.GenerateWeightsResponse
+import metisloop.services.persona.api.GetPersonaPromptRequest
+import metisloop.services.persona.api.GetPersonaPromptResponse
 import metisloop.services.persona.api.GetPersonaRequest
 import metisloop.services.persona.api.GetPersonaResponse
 import metisloop.services.persona.api.ListPersonasRequest
@@ -19,6 +21,7 @@ import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.generateAttributesResponse
 import metisloop.services.persona.api.generateSummaryResponse
 import metisloop.services.persona.api.generateWeightsResponse
+import metisloop.services.persona.api.getPersonaPromptResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
 import metisloop.services.persona.api.updatePersonaResponse
@@ -77,5 +80,14 @@ class PersonaService(val router: ServiceRouter) :
             PersonaConst.VerticleAddress.GENERATE_SUMMARY_ADDRESS,
             request,
             onError = { errorStatus -> generateSummaryResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun getPersonaPrompt(
+        request: GetPersonaPromptRequest
+    ): GetPersonaPromptResponse =
+        router.authRequest(
+            PersonaConst.VerticleAddress.GET_PERSONA_PROMPT_ADDRESS,
+            request,
+            onError = { errorStatus -> getPersonaPromptResponse { this.status = errorStatus } },
         )
 }
