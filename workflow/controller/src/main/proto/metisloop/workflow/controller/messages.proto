@@ -5,8 +5,8 @@ package metisloop.workflow.controller;
 import "google/protobuf/timestamp.proto";
 import "metisloop/shared/api/types.proto";
 import "metisloop/shared/proto/types.proto";
-import "metisloop/workflow/domain/lifecycle.proto";
 import "metisloop/workflow/controller/event.proto";
+import "metisloop/workflow/domain/lifecycle.proto";
 
 option java_multiple_files = true;
 
@@ -49,8 +49,7 @@ message ReplayControllerEventsRequest {
   bool is_final_event = 3;
 }
 
-message ReplayControllerEventsResponse  {
+message ReplayControllerEventsResponse {
   bool success = 1;
   optional string error_message = 2;
 }
-

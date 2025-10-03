@@ -74,5 +74,4 @@ message FlowSuspended {
   string reason = 1;
 }
 
-message FlowResumed {
-}
+message FlowResumed {}
