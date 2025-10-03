@@ -22,6 +22,17 @@ service PersonaService {
   rpc GenerateWeights(GenerateWeightsRequest) returns (GenerateWeightsResponse);
 
   rpc GenerateSummary(GenerateSummaryRequest) returns (GenerateSummaryResponse);
+
+  rpc GetPersonaPrompt(GetPersonaPromptRequest) returns (GetPersonaPromptResponse); // returns the prompt used for generating attributes, weights, summary
+}
+
+message GetPersonaPromptRequest {
+  string id = 1;
+}
+
+message GetPersonaPromptResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional string prompt = 2;
 }
 
 message GenerateSummaryRequest {

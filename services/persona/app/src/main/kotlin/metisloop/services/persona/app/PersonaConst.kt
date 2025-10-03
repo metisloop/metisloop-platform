@@ -14,5 +14,6 @@ object PersonaConst {
         const val GENERATE_ATTRIBUTES_ADDRESS = "persona.generate_attributes.address"
         const val GENERATE_WEIGHTS_ADDRESS = "persona.generate_weights.address"
         const val GENERATE_SUMMARY_ADDRESS = "persona.generate_summary.address"
+        const val GET_PERSONA_PROMPT_ADDRESS = "persona.get_persona_prompt.address"
     }
 }
