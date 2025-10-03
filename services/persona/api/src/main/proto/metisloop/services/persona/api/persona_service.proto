@@ -23,7 +23,7 @@ service PersonaService {
 
   rpc GenerateSummary(GenerateSummaryRequest) returns (GenerateSummaryResponse);
 
-  rpc GetPersonaPrompt(GetPersonaPromptRequest) returns (GetPersonaPromptResponse); // returns the prompt used for generating attributes, weights, summary
+  rpc GetPersonaPrompt(GetPersonaPromptRequest) returns (GetPersonaPromptResponse); 
 }
 
 message GetPersonaPromptRequest {
