@@ -57,6 +57,8 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
                 name = request.name,
                 description = request.description,
                 personaId = personaId,
+                generatedSummary = request.generatedSummary,
+                extendedSummary = request.extendedSummary.takeIf { it.isNotBlank() },
             )
             if (weights.isNotEmpty()) {
                 personaWeightDao.insertBatch(personaId, weights)
@@ -88,6 +90,7 @@ class CreatePersona(daoFactory: PersonaDaoFactory) : BaseVerticle() {
             when {
                 request.orgId.isBlank() -> "Org ID cannot be empty"
                 request.name.isBlank() -> "Name cannot be empty"
+                request.generatedSummary.isBlank() -> "Generated summary cannot be empty"
                 else -> null
             }
         if (error != null) throw ValidationException(error)

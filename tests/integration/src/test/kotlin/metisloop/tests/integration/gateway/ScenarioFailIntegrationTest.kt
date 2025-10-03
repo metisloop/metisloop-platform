@@ -150,6 +150,7 @@ class ScenarioFailIntegrationTest {
                                 this.weight = 80
                             }
                         )
+                        this.generatedSummary = "generatedSummary"
                     }
                 )
 

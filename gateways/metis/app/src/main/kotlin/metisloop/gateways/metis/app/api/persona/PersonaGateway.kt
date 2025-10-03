@@ -4,6 +4,8 @@ import metisloop.gateways.metis.api.persona.CreatePersonaRequest
 import metisloop.gateways.metis.api.persona.CreatePersonaResponse
 import metisloop.gateways.metis.api.persona.GenerateAttributesRequest
 import metisloop.gateways.metis.api.persona.GenerateAttributesResponse
+import metisloop.gateways.metis.api.persona.GenerateSummaryRequest
+import metisloop.gateways.metis.api.persona.GenerateSummaryResponse
 import metisloop.gateways.metis.api.persona.GenerateWeightsRequest
 import metisloop.gateways.metis.api.persona.GenerateWeightsResponse
 import metisloop.gateways.metis.api.persona.GetPersonaRequest
@@ -15,6 +17,7 @@ import metisloop.gateways.metis.api.persona.UpdatePersonaRequest
 import metisloop.gateways.metis.api.persona.UpdatePersonaResponse
 import metisloop.gateways.metis.api.persona.createPersonaResponse
 import metisloop.gateways.metis.api.persona.generateAttributesResponse
+import metisloop.gateways.metis.api.persona.generateSummaryResponse
 import metisloop.gateways.metis.api.persona.generateWeightsResponse
 import metisloop.gateways.metis.api.persona.getPersonaResponse
 import metisloop.gateways.metis.api.persona.listPersonasResponse
@@ -31,6 +34,7 @@ class PersonaGateway(private val router: ServiceRouter) :
     private val listPersonasAddress = MetisConst.PersonaAddress.LIST_PERSONAS_ADDRESS
     private val generateAttributesAddress = MetisConst.PersonaAddress.GENERATE_ATTRIBUTES_ADDRESS
     private val generateWeightsAddress = MetisConst.PersonaAddress.GENERATE_WEIGHTS_ADDRESS
+    private val generateSummaryAddress = MetisConst.PersonaAddress.GENERATE_SUMMARY_ADDRESS
 
     override suspend fun createPersona(request: CreatePersonaRequest): CreatePersonaResponse =
         router.authRequest(
@@ -74,5 +78,12 @@ class PersonaGateway(private val router: ServiceRouter) :
             generateWeightsAddress,
             request,
             onError = { errorStatus -> generateWeightsResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun generateSummary(request: GenerateSummaryRequest): GenerateSummaryResponse =
+        router.authRequest(
+            generateSummaryAddress,
+            request,
+            onError = { errorStatus -> generateSummaryResponse { this.status = errorStatus } },
         )
 }

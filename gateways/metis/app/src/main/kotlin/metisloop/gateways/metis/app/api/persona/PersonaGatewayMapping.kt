@@ -18,6 +18,10 @@ fun asGatewayPersona(persona: ServicePersona) = persona {
     this.description = persona.description
     this.weights.addAll(persona.weightsList.map { asGatewayPersonaWeight(it) })
     this.attributes.addAll(persona.attributesList.map { asGatewayAttribute(it) })
+    this.generatedSummary = persona.generatedSummary
+    if (persona.hasExtendedSummary()) {
+        this.extendedSummary = persona.extendedSummary
+    }
     this.status = asGatewayPersonaStatus(persona.status)
     this.createdAt = persona.createdAt
     this.updatedAt = persona.updatedAt

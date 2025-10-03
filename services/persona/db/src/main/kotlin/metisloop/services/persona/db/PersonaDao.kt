@@ -8,17 +8,25 @@ import org.jooq.DSLContext
 
 class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
 
-    fun insert(orgId: String, name: String, description: String?, personaId: String) =
-        withTransactionReturning {
-            it.insertInto(PERSONAS)
-                .set(PERSONAS.ORG_ID, orgId)
-                .set(PERSONAS.PERSONA_ID, personaId)
-                .set(PERSONAS.NAME, name)
-                .set(PERSONAS.DESCRIPTION, description)
-                .execute()
+    fun insert(
+        orgId: String,
+        name: String,
+        description: String?,
+        personaId: String,
+        generatedSummary: String,
+        extendedSummary: String? = null,
+    ) = withTransactionReturning {
+        it.insertInto(PERSONAS)
+            .set(PERSONAS.ORG_ID, orgId)
+            .set(PERSONAS.PERSONA_ID, personaId)
+            .set(PERSONAS.NAME, name)
+            .set(PERSONAS.DESCRIPTION, description)
+            .set(PERSONAS.GENERATED_SUMMARY, generatedSummary)
+            .set(PERSONAS.EXTENDED_SUMMARY, extendedSummary)
+            .execute()
 
-            personaId
-        }
+        personaId
+    }
 
     fun findById(id: Int): PersonasRecord? {
         return dslContext.selectFrom(PERSONAS).where(PERSONAS.ID.eq(id)).fetchOne()
@@ -44,11 +52,19 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
             .fetch()
     }
 
-    fun update(id: Int, name: String? = null, description: String? = null) = withTransaction {
+    fun update(
+        id: Int,
+        name: String? = null,
+        description: String? = null,
+        generatedSummary: String? = null,
+        extendedSummary: String? = null,
+    ) = withTransaction {
         val query = it.update(PERSONAS).set(PERSONAS.UPDATED_AT, OffsetDateTime.now())
 
         name?.let { n -> query.set(PERSONAS.NAME, n) }
         description?.let { d -> query.set(PERSONAS.DESCRIPTION, d) }
+        generatedSummary?.let { gs -> query.set(PERSONAS.GENERATED_SUMMARY, gs) }
+        extendedSummary?.let { es -> query.set(PERSONAS.EXTENDED_SUMMARY, es) }
 
         query.where(PERSONAS.ID.eq(id)).execute()
     }
@@ -58,12 +74,16 @@ class PersonaDao(dslContext: DSLContext) : Dao(dslContext) {
         name: String? = null,
         description: String? = null,
         status: metisloop.services.persona.db.enums.PersonaStatusType? = null,
+        generatedSummary: String? = null,
+        extendedSummary: String? = null,
     ) = withTransaction {
         val query = it.update(PERSONAS).set(PERSONAS.UPDATED_AT, OffsetDateTime.now())
 
         name?.let { n -> query.set(PERSONAS.NAME, n) }
         description?.let { d -> query.set(PERSONAS.DESCRIPTION, d) }
         status?.let { s -> query.set(PERSONAS.STATUS, s) }
+        generatedSummary?.let { gs -> query.set(PERSONAS.GENERATED_SUMMARY, gs) }
+        extendedSummary?.let { es -> query.set(PERSONAS.EXTENDED_SUMMARY, es) }
 
         query.where(PERSONAS.PERSONA_ID.eq(personaId)).execute()
     }

@@ -4,6 +4,8 @@ import metisloop.services.persona.api.CreatePersonaRequest
 import metisloop.services.persona.api.CreatePersonaResponse
 import metisloop.services.persona.api.GenerateAttributesRequest
 import metisloop.services.persona.api.GenerateAttributesResponse
+import metisloop.services.persona.api.GenerateSummaryRequest
+import metisloop.services.persona.api.GenerateSummaryResponse
 import metisloop.services.persona.api.GenerateWeightsRequest
 import metisloop.services.persona.api.GenerateWeightsResponse
 import metisloop.services.persona.api.GetPersonaRequest
@@ -15,6 +17,7 @@ import metisloop.services.persona.api.UpdatePersonaRequest
 import metisloop.services.persona.api.UpdatePersonaResponse
 import metisloop.services.persona.api.createPersonaResponse
 import metisloop.services.persona.api.generateAttributesResponse
+import metisloop.services.persona.api.generateSummaryResponse
 import metisloop.services.persona.api.generateWeightsResponse
 import metisloop.services.persona.api.getPersonaResponse
 import metisloop.services.persona.api.listPersonasResponse
@@ -67,5 +70,12 @@ class PersonaService(val router: ServiceRouter) :
             PersonaConst.VerticleAddress.GENERATE_WEIGHTS_ADDRESS,
             request,
             onError = { errorStatus -> generateWeightsResponse { this.status = errorStatus } },
+        )
+
+    override suspend fun generateSummary(request: GenerateSummaryRequest): GenerateSummaryResponse =
+        router.authRequest(
+            PersonaConst.VerticleAddress.GENERATE_SUMMARY_ADDRESS,
+            request,
+            onError = { errorStatus -> generateSummaryResponse { this.status = errorStatus } },
         )
 }

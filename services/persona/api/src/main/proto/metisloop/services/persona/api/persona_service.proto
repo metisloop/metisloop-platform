@@ -20,6 +20,20 @@ service PersonaService {
   rpc GenerateAttributes(GenerateAttributesRequest) returns (GenerateAttributesResponse);
 
   rpc GenerateWeights(GenerateWeightsRequest) returns (GenerateWeightsResponse);
+
+  rpc GenerateSummary(GenerateSummaryRequest) returns (GenerateSummaryResponse);
+}
+
+message GenerateSummaryRequest {
+  string name = 1;
+  string description = 2;
+  repeated PersonaWeight weights = 3;
+  repeated Attribute attributes = 4;
+}
+
+message GenerateSummaryResponse {
+  metisloop.shared.api.ResponseStatus status = 1;
+  optional string summary = 2;
 }
 
 message GenerateWeightsRequest {
@@ -69,6 +83,8 @@ message CreatePersonaRequest {
   string description = 3;
   repeated PersonaWeight weights = 4;
   repeated Attribute attributes = 5;
+  string generated_summary = 6; // generated summary from AI
+  optional string extended_summary = 7; // any additional details about the persona from user
 }
 
 message CreatePersonaResponse {
@@ -101,7 +117,9 @@ message Persona {
   string description = 4;
   repeated PersonaWeight weights = 5;
   repeated Attribute attributes = 6;
-  PersonaStatus status = 7;
+  string generated_summary = 7; // generated summary from AI
+  optional string extended_summary = 8; // any optional additional details about the persona from user
+  PersonaStatus status = 9;
   google.protobuf.Timestamp created_at = 10;
   google.protobuf.Timestamp updated_at = 11;
 }

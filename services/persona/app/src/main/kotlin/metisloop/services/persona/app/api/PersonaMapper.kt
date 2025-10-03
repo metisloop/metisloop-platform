@@ -25,6 +25,8 @@ object PersonaMapper {
         this.description = record.description ?: ""
         this.weights.addAll(weights.map { toProtoPersonaWeight(it) })
         this.attributes.addAll(attributes.map { toProtoAttribute(it) })
+        this.generatedSummary = record.generatedSummary ?: ""
+        record.extendedSummary?.let { this.extendedSummary = it }
         this.status = toProtoStatus(record.status)
         record.createdAt?.let { timestamp -> this.createdAt = timestamp.asProtoTimestamp() }
         record.updatedAt?.let { timestamp -> this.updatedAt = timestamp.asProtoTimestamp() }
