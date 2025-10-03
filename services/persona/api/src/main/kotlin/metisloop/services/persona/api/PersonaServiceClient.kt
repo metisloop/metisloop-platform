@@ -55,4 +55,11 @@ class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
     ): GenerateSummaryResponse = withBlockingRetry {
         withHeaders(personaService, busHeaders).generateSummary(request)
     }
+
+    fun getPersonaPrompt(
+        busHeaders: MultiMap,
+        request: GetPersonaPromptRequest,
+    ): GetPersonaPromptResponse = withBlockingRetry {
+        withHeaders(personaService, busHeaders).getPersonaPrompt(request)
+    }
 }

@@ -1,7 +1,7 @@
 -- Main interview sessions table
 CREATE TABLE IF NOT EXISTS interview_sessions (
     id              SERIAL PRIMARY KEY,
-    org_id          VARCHAR(255) NOT NULL,
+    org_id          VARCHAR(40) NOT NULL,
     session_id      VARCHAR(40) UNIQUE NOT NULL,
     flow_id         VARCHAR(40) NOT NULL,
     flow_run_id     VARCHAR(40) NOT NULL,
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS interview_session_messages (
     session_id      VARCHAR(40) NOT NULL REFERENCES interview_sessions(session_id) ON DELETE CASCADE,
     sender_type     VARCHAR(20) NOT NULL, -- 'user' or 'persona'
     sender_id       VARCHAR(40) NOT NULL,
-    message         TEXT NOT NULL,
+    message_content TEXT NOT NULL,
     sent_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 

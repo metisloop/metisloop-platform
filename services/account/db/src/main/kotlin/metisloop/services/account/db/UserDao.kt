@@ -3,8 +3,8 @@ package metisloop.services.account.db
 import java.time.OffsetDateTime
 import metisloop.services.account.db.enums.UserRole
 import metisloop.services.account.db.enums.UserStatus
-import metisloop.services.account.db.tables.records.UsersRecord
-import metisloop.services.account.db.tables.references.USERS
+import metisloop.services.account.db.tables.records.AccountUsersRecord
+import metisloop.services.account.db.tables.references.ACCOUNT_USERS
 import metisloop.shared.lib.db.Dao
 import org.jooq.DSLContext
 
@@ -17,50 +17,56 @@ class UserDao(dslContext: DSLContext) : Dao(dslContext) {
         status: UserStatus,
         organizationId: String,
     ) = withTransactionReturning {
-        it.insertInto(USERS)
-            .set(USERS.USER_ID, userId)
-            .set(USERS.SUBJECT_ID, subId)
-            .set(USERS.ROLE, role)
-            .set(USERS.STATUS, status)
-            .set(USERS.ORGANIZATION_ID, organizationId)
+        it.insertInto(ACCOUNT_USERS)
+            .set(ACCOUNT_USERS.USER_ID, userId)
+            .set(ACCOUNT_USERS.SUBJECT_ID, subId)
+            .set(ACCOUNT_USERS.ROLE, role)
+            .set(ACCOUNT_USERS.STATUS, status)
+            .set(ACCOUNT_USERS.ORGANIZATION_ID, organizationId)
             .execute()
 
         userId
     }
 
-    fun findById(id: Int): UsersRecord? {
-        return dslContext.selectFrom(USERS).where(USERS.ID.eq(id)).fetchOne()
+    fun findById(id: Int): AccountUsersRecord? {
+        return dslContext.selectFrom(ACCOUNT_USERS).where(ACCOUNT_USERS.ID.eq(id)).fetchOne()
     }
 
-    fun findByUserId(userId: String): UsersRecord? {
-        return dslContext.selectFrom(USERS).where(USERS.USER_ID.eq(userId)).fetchOne()
-    }
-
-    fun findBySubId(subId: String): UsersRecord? {
-        return dslContext.selectFrom(USERS).where(USERS.SUBJECT_ID.eq(subId)).fetchOne()
-    }
-
-    fun findByOrganizationId(organizationId: String): List<UsersRecord> {
+    fun findByUserId(userId: String): AccountUsersRecord? {
         return dslContext
-            .selectFrom(USERS)
-            .where(USERS.ORGANIZATION_ID.eq(organizationId))
-            .orderBy(USERS.CREATED_AT.desc())
+            .selectFrom(ACCOUNT_USERS)
+            .where(ACCOUNT_USERS.USER_ID.eq(userId))
+            .fetchOne()
+    }
+
+    fun findBySubId(subId: String): AccountUsersRecord? {
+        return dslContext
+            .selectFrom(ACCOUNT_USERS)
+            .where(ACCOUNT_USERS.SUBJECT_ID.eq(subId))
+            .fetchOne()
+    }
+
+    fun findByOrganizationId(organizationId: String): List<AccountUsersRecord> {
+        return dslContext
+            .selectFrom(ACCOUNT_USERS)
+            .where(ACCOUNT_USERS.ORGANIZATION_ID.eq(organizationId))
+            .orderBy(ACCOUNT_USERS.CREATED_AT.desc())
             .fetch()
     }
 
-    fun findAll(): List<UsersRecord> {
-        return dslContext.selectFrom(USERS).orderBy(USERS.CREATED_AT.desc()).fetch()
+    fun findAll(): List<AccountUsersRecord> {
+        return dslContext.selectFrom(ACCOUNT_USERS).orderBy(ACCOUNT_USERS.CREATED_AT.desc()).fetch()
     }
 
     fun update(userId: String, role: UserRole) = withTransaction {
-        it.update(USERS)
-            .set(USERS.UPDATED_AT, OffsetDateTime.now())
-            .set(USERS.ROLE, role)
-            .where(USERS.USER_ID.eq(userId))
+        it.update(ACCOUNT_USERS)
+            .set(ACCOUNT_USERS.UPDATED_AT, OffsetDateTime.now())
+            .set(ACCOUNT_USERS.ROLE, role)
+            .where(ACCOUNT_USERS.USER_ID.eq(userId))
             .execute()
     }
 
     fun delete(userId: String) = withTransaction {
-        it.deleteFrom(USERS).where(USERS.USER_ID.eq(userId)).execute()
+        it.deleteFrom(ACCOUNT_USERS).where(ACCOUNT_USERS.USER_ID.eq(userId)).execute()
     }
 }

@@ -19,7 +19,7 @@ class InterviewMessageDao(dslContext: DSLContext) : Dao(dslContext) {
             .set(INTERVIEW_SESSION_MESSAGES.SESSION_ID, sessionId)
             .set(INTERVIEW_SESSION_MESSAGES.SENDER_TYPE, senderType)
             .set(INTERVIEW_SESSION_MESSAGES.SENDER_ID, senderId)
-            .set(INTERVIEW_SESSION_MESSAGES.MESSAGE, message)
+            .set(INTERVIEW_SESSION_MESSAGES.MESSAGE_CONTENT, message)
             .set(INTERVIEW_SESSION_MESSAGES.SENT_AT, sentAt)
             .returning()
             .fetchOne()!!

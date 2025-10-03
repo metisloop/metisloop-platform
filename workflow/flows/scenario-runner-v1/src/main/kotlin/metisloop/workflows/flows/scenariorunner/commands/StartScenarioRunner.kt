@@ -31,12 +31,7 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                 val (stepModelSelection, extendUserPrompt) =
                     nodeContext.modelTemplateResolver.resolveTemplate(
                         PERSONA_USER_PROMPT_TEMPLATE,
-                        mapOf(
-                            "persona_name" to input.scenarioInput.persona.name,
-                            "persona_description" to input.scenarioInput.persona.description,
-                            "persona_weights" to input.scenarioInput.persona.weightsList,
-                            "persona_attributes" to input.scenarioInput.persona.attributesList,
-                        ),
+                        mapOf("persona_prompt" to input.scenarioInput.persona.personaPrompt),
                     )
 
                 val selectedModelSelection =
@@ -93,25 +88,5 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
     private fun createPersona(
         persona: ScenarioRunnerInput.InputPersona
     ): ScenarioRunnerEvent.ScenarioPersona =
-        ScenarioRunnerEventKt.scenarioPersona {
-            this.name = persona.name
-            this.description = persona.description
-            this.weights.addAll(
-                persona.weightsList.map { weight ->
-                    ScenarioRunnerEventKt.personaWeight {
-                        this.name = weight.name
-                        this.description = weight.description
-                        this.weight = weight.weight
-                    }
-                }
-            )
-            this.attributes.addAll(
-                persona.attributesList.map { attribute ->
-                    ScenarioRunnerEventKt.attribute {
-                        this.attribute = attribute.attribute
-                        this.weight = attribute.weight
-                    }
-                }
-            )
-        }
+        ScenarioRunnerEventKt.scenarioPersona { this.personaPrompt = persona.personaPrompt }
 }

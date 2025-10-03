@@ -24,8 +24,8 @@ class ModelCallsDao(dslContext: DSLContext) : Dao(dslContext) {
         errorMessage: String? = null,
     ): Int = withTransactionReturning {
         it.insertInto(MODEL_CALLS)
-            .set(MODEL_CALLS.START_TIME, startTime)
-            .set(MODEL_CALLS.END_TIME, endTime)
+            .set(MODEL_CALLS.STARTED_AT, startTime)
+            .set(MODEL_CALLS.ENDED_AT, endTime)
             .set(MODEL_CALLS.LATENCY_MS, latencyMs)
             .set(MODEL_CALLS.MODEL_VENDOR, modelProvider)
             .set(MODEL_CALLS.MODEL_NAME, modelName)
@@ -67,8 +67,8 @@ class ModelCallsDao(dslContext: DSLContext) : Dao(dslContext) {
     ): List<ModelCallsRecord> {
         return dslContext
             .selectFrom(MODEL_CALLS)
-            .where(MODEL_CALLS.START_TIME.between(startTime, endTime))
-            .orderBy(MODEL_CALLS.START_TIME.desc())
+            .where(MODEL_CALLS.STARTED_AT.between(startTime, endTime))
+            .orderBy(MODEL_CALLS.STARTED_AT.desc())
             .fetch()
     }
 
@@ -84,9 +84,9 @@ class ModelCallsDao(dslContext: DSLContext) : Dao(dslContext) {
         errorMessage: String? = null,
     ) = withTransaction { tx ->
         // We need at least one field set to avoid SQL error, so always set updated_at
-        val updateQuery = tx.update(MODEL_CALLS).set(MODEL_CALLS.CREATED_AT, OffsetDateTime.now())
+        val updateQuery = tx.update(MODEL_CALLS).set(MODEL_CALLS.UPDATED_AT, OffsetDateTime.now())
 
-        endTime?.let { e -> updateQuery.set(MODEL_CALLS.END_TIME, e) }
+        endTime?.let { e -> updateQuery.set(MODEL_CALLS.ENDED_AT, e) }
         latencyMs?.let { l -> updateQuery.set(MODEL_CALLS.LATENCY_MS, l) }
         responseOutput?.let { r -> updateQuery.set(MODEL_CALLS.RESPONSE_OUTPUT, r) }
         promptTokens?.let { p -> updateQuery.set(MODEL_CALLS.PROMPT_TOKENS, p) }

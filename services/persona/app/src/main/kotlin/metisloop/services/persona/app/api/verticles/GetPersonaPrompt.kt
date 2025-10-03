@@ -5,7 +5,7 @@ import io.vertx.core.json.JsonObject
 import metisloop.services.persona.api.GetPersonaPromptRequest
 import metisloop.services.persona.api.getPersonaPromptResponse
 import metisloop.services.persona.app.PersonaConst
-import metisloop.services.persona.db.PersonaDaoFactory
+import metisloop.services.persona.app.PersonaContext
 import metisloop.shared.lib.ext.successStatus
 import metisloop.shared.lib.lang.NotFoundException
 import metisloop.shared.lib.lang.ValidationException
@@ -13,9 +13,9 @@ import metisloop.shared.lib.verticle.BaseVerticle
 import metisloop.shared.lib.verticle.MessageHandler
 
 @Suppress("unused")
-class GetPersonaPrompt(daoFactory: PersonaDaoFactory) : BaseVerticle() {
+class GetPersonaPrompt(context: PersonaContext) : BaseVerticle() {
 
-    private val personaDao = daoFactory.createPersonaDao()
+    private val personaDao = context.daoFactory.createPersonaDao()
 
     override fun resolveAddresses(config: JsonObject) = buildList {
         add(PersonaConst.VerticleAddress.GET_PERSONA_PROMPT_ADDRESS)

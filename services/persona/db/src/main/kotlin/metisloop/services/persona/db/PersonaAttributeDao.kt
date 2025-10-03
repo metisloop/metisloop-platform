@@ -12,7 +12,7 @@ class PersonaAttributeDao(dslContext: DSLContext) : Dao(dslContext) {
         attributes.forEach { attribute ->
             it.insertInto(PERSONA_ATTRIBUTES)
                 .set(PERSONA_ATTRIBUTES.PERSONA_ID, personaId)
-                .set(PERSONA_ATTRIBUTES.ATTRIBUTE, attribute.attribute)
+                .set(PERSONA_ATTRIBUTES.ATTRIBUTE_NAME, attribute.attribute)
                 .set(PERSONA_ATTRIBUTES.WEIGHT, attribute.weight)
                 .set(PERSONA_ATTRIBUTES.CREATED_BY, attribute.createdBy)
                 .execute()

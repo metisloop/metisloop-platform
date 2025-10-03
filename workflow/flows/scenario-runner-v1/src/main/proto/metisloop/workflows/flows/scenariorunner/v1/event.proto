@@ -85,20 +85,6 @@ message ScenarioRunnerEvent {
   }
 
   message ScenarioPersona {
-    string name = 1;
-    string description = 2;
-    repeated PersonaWeight weights = 3;
-    repeated Attribute attributes = 4;
-  }
-
-  message PersonaWeight {
-    string name = 1;
-    optional string description = 2;
-    int32 weight = 3; // 0 to 100
-  }
-
-  message Attribute {
-    string attribute = 1;
-    int32 weight = 2; // 0 to 100
+    string persona_prompt = 1;
   }
 }

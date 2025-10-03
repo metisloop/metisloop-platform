@@ -77,7 +77,7 @@ class ListFlowRuns(context: FlowContext) : BaseVerticle() {
         this@toProtoFlowRun.startedAt?.let { this.createdAt = it.asProtoTimestamp() }
         this@toProtoFlowRun.updatedAt?.let { this.updatedAt = it.asProtoTimestamp() }
         this@toProtoFlowRun.completedAt?.let { this.completedAt = it.asProtoTimestamp() }
-        this@toProtoFlowRun.ref?.let { this.ref = it }
+        this@toProtoFlowRun.externalReference?.let { this.ref = it }
     }
 
     private fun mapDatabaseStatusToProtoStatus(dbStatus: DbFlowRunStatus?): FlowRun.FlowRunStatus {
