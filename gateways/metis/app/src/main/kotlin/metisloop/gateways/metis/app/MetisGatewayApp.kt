@@ -20,6 +20,7 @@ import metisloop.gateways.metis.app.api.interview.SendMessageGateway
 import metisloop.gateways.metis.app.api.interview.StreamSessionGateway
 import metisloop.gateways.metis.app.api.persona.CreatePersonaGateway
 import metisloop.gateways.metis.app.api.persona.GenerateAttributesGateway
+import metisloop.gateways.metis.app.api.persona.GenerateSummaryGateway
 import metisloop.gateways.metis.app.api.persona.GenerateWeightsGateway
 import metisloop.gateways.metis.app.api.persona.GetPersonaGateway
 import metisloop.gateways.metis.app.api.persona.ListPersonaGateway
@@ -68,6 +69,7 @@ class MetisGatewayApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOp
             addWorker { UpdatePersonaGateway(context) }
             addWorker { GenerateAttributesGateway(context) }
             addWorker { GenerateWeightsGateway(context) }
+            addWorker { GenerateSummaryGateway(context) }
             addWorker { ListScenariosGateway(context) }
             addWorker { ListScenarioRunsGateway(context) }
             addWorker { GetScenarioRunGateway(context) }

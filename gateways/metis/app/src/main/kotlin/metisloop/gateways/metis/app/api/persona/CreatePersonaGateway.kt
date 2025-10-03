@@ -33,6 +33,10 @@ class CreatePersonaGateway(context: MetisContext) : BaseVerticle() {
                     this.description = request.description
                     this.weights.addAll(request.weightsList.map { asServicePersonaWeight(it) })
                     this.attributes.addAll(request.attributesList.map { asServiceAttribute(it) })
+                    this.generatedSummary = request.generatedSummary
+                    if (request.hasExtendedSummary()) {
+                        this.extendedSummary = request.extendedSummary
+                    }
                 },
             )
 

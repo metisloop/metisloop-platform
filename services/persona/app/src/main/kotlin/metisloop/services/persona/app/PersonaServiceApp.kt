@@ -8,6 +8,7 @@ import metisloop.services.persona.app.PersonaConst.Config.APP_CONFIG
 import metisloop.services.persona.app.api.PersonaService
 import metisloop.services.persona.app.api.verticles.CreatePersona
 import metisloop.services.persona.app.api.verticles.GenerateAttributes
+import metisloop.services.persona.app.api.verticles.GenerateSummary
 import metisloop.services.persona.app.api.verticles.GenerateWeights
 import metisloop.services.persona.app.api.verticles.GetPersona
 import metisloop.services.persona.app.api.verticles.ListPersonas
@@ -56,6 +57,7 @@ class PersonaServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
             addWorker { ListPersonas(daoFactory) }
             addWorker { GenerateAttributes(personaContext) }
             addWorker { GenerateWeights(personaContext) }
+            addWorker { GenerateSummary(personaContext) }
 
             addGrpcInterceptor(ServiceAuthInterceptor(emptyList()))
 

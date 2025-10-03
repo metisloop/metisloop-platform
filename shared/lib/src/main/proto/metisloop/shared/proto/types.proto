@@ -14,5 +14,3 @@ enum ModelProvider {
   MODEL_PROVIDER_ANTHROPIC = 2;
   MODEL_PROVIDER_GROQ = 3;
 }
-
-

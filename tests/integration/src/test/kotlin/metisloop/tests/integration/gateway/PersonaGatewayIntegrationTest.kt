@@ -11,6 +11,7 @@ import metisloop.gateways.metis.api.persona.PersonaStatus
 import metisloop.gateways.metis.api.persona.attribute
 import metisloop.gateways.metis.api.persona.createPersonaRequest
 import metisloop.gateways.metis.api.persona.generateAttributesRequest
+import metisloop.gateways.metis.api.persona.generateSummaryRequest
 import metisloop.gateways.metis.api.persona.generateWeightsRequest
 import metisloop.gateways.metis.api.persona.getPersonaRequest
 import metisloop.gateways.metis.api.persona.listPersonasRequest
@@ -35,6 +36,8 @@ class PersonaGatewayIntegrationTest {
     data class WeightsList(val weights: List<WeightData>)
 
     data class WeightData(val name: String, val description: String, val weight: Int)
+
+    data class PersonaSummary(val summary: String)
 
     private fun createMockClerk(): Clerk {
         val mockClerk = mockk<Clerk>()
@@ -64,6 +67,18 @@ class PersonaGatewayIntegrationTest {
             // Setup: Start database and services
             val dbCredentials = testHarness.startDatabase()
 
+            // Start mock model service for summary generation BEFORE persona service
+            val mockSummary =
+                PersonaSummary(
+                    summary =
+                        "This is a software engineer persona with 75/100 experience level. " +
+                            "They are highly tech-savvy (85/100) and extremely curious (90/100), " +
+                            "always seeking to learn new technologies and solve complex problems."
+                )
+            testHarness.startMockModelService(
+                chatGenerator = { chatResponse { this.jsonResponse = mockSummary.toJsonStruct() } }
+            )
+
             testHarness.startPersonaService(
                 PERSONA_SERVICE_PORT,
                 createDbConfigStore(dbCredentials),
@@ -76,8 +91,46 @@ class PersonaGatewayIntegrationTest {
                     .createMetisGatewayClient()
                     .withUserId("d318f93a-df5b-43e9-9b06-df7fb21a76b7")
 
-            // Test 1: Create a persona
+            // Test 1: Generate summary for persona
             val orgId = "orgId"
+            val weights =
+                listOf(
+                    personaWeight {
+                        this.name = "experience"
+                        this.description = "Level of experience"
+                        this.weight = 75
+                    }
+                )
+            val attributes =
+                listOf(
+                    attribute {
+                        this.attribute = "tech_savvy"
+                        this.weight = 85
+                    },
+                    attribute {
+                        this.attribute = "curious"
+                        this.weight = 90
+                    },
+                )
+
+            val summaryResponse =
+                gatewayClient
+                    .persona()
+                    .generateSummary(
+                        generateSummaryRequest {
+                            this.name = "Test User"
+                            this.description = "Software Engineer persona"
+                            this.weights.addAll(weights)
+                            this.attributes.addAll(attributes)
+                        }
+                    )
+
+            summaryResponse.status.requireSuccess("Generate Summary failed")
+            Assertions.assertTrue(summaryResponse.hasSummary())
+            Assertions.assertTrue(summaryResponse.summary.isNotBlank())
+            assertEquals(mockSummary.summary, summaryResponse.summary)
+
+            // Test 2: Create a persona with the generated summary
             val createResponse =
                 gatewayClient
                     .persona()
@@ -86,25 +139,9 @@ class PersonaGatewayIntegrationTest {
                             this.orgId = orgId
                             this.name = "Test User"
                             this.description = "Software Engineer persona"
-                            this.weights.add(
-                                personaWeight {
-                                    this.name = "experience"
-                                    this.description = "Level of experience"
-                                    this.weight = 75
-                                }
-                            )
-                            this.attributes.add(
-                                attribute {
-                                    this.attribute = "tech_savvy"
-                                    this.weight = 85
-                                }
-                            )
-                            this.attributes.add(
-                                attribute {
-                                    this.attribute = "curious"
-                                    this.weight = 90
-                                }
-                            )
+                            this.weights.addAll(weights)
+                            this.attributes.addAll(attributes)
+                            this.generatedSummary = summaryResponse.summary
                         }
                     )
 
@@ -115,10 +152,11 @@ class PersonaGatewayIntegrationTest {
             assertEquals(1, createResponse.persona.weightsList.size)
             assertEquals("experience", createResponse.persona.weightsList[0].name)
             assertEquals(2, createResponse.persona.attributesList.size)
+            assertEquals(summaryResponse.summary, createResponse.persona.generatedSummary)
 
             val personaId = createResponse.persona.id
 
-            // Test 2: Create a second persona for list testing
+            // Test 3: Create a second persona for list testing
             val createResponse2 =
                 gatewayClient
                     .persona()
@@ -133,13 +171,15 @@ class PersonaGatewayIntegrationTest {
                                     this.weight = 30
                                 }
                             )
+                            this.generatedSummary =
+                                "A project manager persona with low technical skills (novice: 30/100)."
                         }
                     )
 
             createResponse2.status.requireSuccess("Create second Persona failed")
             val personaId2 = createResponse2.persona.id
 
-            // Test 3: Get the first persona by ID
+            // Test 4: Get the first persona by ID
             val getResponse =
                 gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId })
 
@@ -152,7 +192,7 @@ class PersonaGatewayIntegrationTest {
             Assertions.assertTrue(getResponse.persona.hasCreatedAt())
             Assertions.assertTrue(getResponse.persona.hasUpdatedAt())
 
-            // Test 4: List all personas
+            // Test 5: List all personas
             val listResponse =
                 gatewayClient.persona().listPersonas(listPersonasRequest { this.orgId = orgId })
 
@@ -177,7 +217,7 @@ class PersonaGatewayIntegrationTest {
             assertEquals(0, secondPersona.weightsList.size)
             assertEquals(1, secondPersona.attributesList.size)
 
-            // Test 5: Update the first persona's status to DEACTIVATED
+            // Test 6: Update the first persona's status to DEACTIVATED
             val updateResponse =
                 gatewayClient.updatePersona(
                     updatePersonaRequest {
@@ -192,7 +232,7 @@ class PersonaGatewayIntegrationTest {
 
             updateResponse.status.requireSuccess("Update Persona status failed")
 
-            // Test 6: Verify the persona status was updated
+            // Test 7: Verify the persona status was updated
             val getUpdatedResponse =
                 gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId })
 
@@ -203,7 +243,7 @@ class PersonaGatewayIntegrationTest {
             )
             assertEquals("Test User", getUpdatedResponse.persona.name) // Name should be unchanged
 
-            // Test 7: Update the persona's name
+            // Test 8: Update the persona's name
             val updateNameResponse =
                 gatewayClient.updatePersona(
                     updatePersonaRequest {
@@ -218,7 +258,7 @@ class PersonaGatewayIntegrationTest {
 
             updateNameResponse.status.requireSuccess("Update Persona name failed")
 
-            // Test 8: Verify the persona name was updated
+            // Test 9: Verify the persona name was updated
             val getUpdatedNameResponse =
                 gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId })
 
@@ -229,7 +269,7 @@ class PersonaGatewayIntegrationTest {
                 getUpdatedNameResponse.persona.status,
             ) // Status should be unchanged
 
-            // Test 9: Update both name and status together
+            // Test 10: Update both name and status together
             val updateBothResponse =
                 gatewayClient.updatePersona(
                     updatePersonaRequest {
@@ -245,7 +285,7 @@ class PersonaGatewayIntegrationTest {
 
             updateBothResponse.status.requireSuccess("Update Persona name and status failed")
 
-            // Test 10: Verify both fields were updated
+            // Test 11: Verify both fields were updated
             val getBothUpdatedResponse =
                 gatewayClient.persona().getPersona(getPersonaRequest { this.id = personaId2 })
 
@@ -295,6 +335,7 @@ class PersonaGatewayIntegrationTest {
                                 this.weight = 85
                             }
                         )
+                        this.generatedSummary = "A software engineer persona"
                     }
                 )
             Assertions.fail<String>("Expected authentication to fail, but request succeeded")

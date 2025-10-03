@@ -48,4 +48,11 @@ class PersonaServiceClient(vertx: Vertx, config: JsonObject) : AppClient(vertx) 
     ): GenerateWeightsResponse = withBlockingRetry {
         withHeaders(personaService, busHeaders).generateWeights(request)
     }
+
+    fun generateSummary(
+        busHeaders: MultiMap,
+        request: GenerateSummaryRequest,
+    ): GenerateSummaryResponse = withBlockingRetry {
+        withHeaders(personaService, busHeaders).generateSummary(request)
+    }
 }
