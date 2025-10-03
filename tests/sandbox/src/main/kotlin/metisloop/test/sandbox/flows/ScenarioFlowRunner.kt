@@ -3,10 +3,8 @@ package metisloop.test.sandbox.flows
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflows.flows.scenariorunner.ScenarioRunnerFlowDomain
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.attribute
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.inputPersona
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.personaWeight
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerInputKt.scenarioInput
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerInput
 
@@ -32,21 +30,15 @@ fun main() = testSafely { harness ->
                             )
                         )
                         persona = inputPersona {
-                            name = "Tech Manager"
-                            description = "A tech-savvy project manager"
-                            weights.add(
-                                personaWeight {
-                                    name = "curiosity"
-                                    description = "how curious they are about new features"
-                                    weight = 85
-                                }
-                            )
-                            attributes.add(
-                                attribute {
-                                    attribute = "detail-oriented"
-                                    weight = 90
-                                }
-                            )
+                            personaPrompt =
+                                """
+                                You are a Tech Manager - a tech-savvy project manager.
+
+                                Your behavioral traits:
+                                - Curiosity: 85/100 - You are highly curious about new features
+                                - Detail-oriented: 90/100 - You pay strong attention to details
+                            """
+                                    .trimIndent()
                         }
                     }
                 },

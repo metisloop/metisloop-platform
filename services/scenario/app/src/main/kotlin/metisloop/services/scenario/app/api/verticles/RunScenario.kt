@@ -3,8 +3,7 @@ package metisloop.services.scenario.app.api.verticles
 import io.vertx.core.eventbus.Message
 import io.vertx.core.json.JsonObject
 import metisloop.services.flow.api.StartFlowRunRequestKt.flowRunOptions
-import metisloop.services.persona.api.Persona
-import metisloop.services.persona.api.getPersonaRequest
+import metisloop.services.persona.api.getPersonaPromptRequest
 import metisloop.services.scenario.api.RunScenarioRequest
 import metisloop.services.scenario.api.runScenarioResponse
 import metisloop.services.scenario.app.ScenarioConst
@@ -59,27 +58,36 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
             throw ValidationException("No Objectives found for scenario")
         }
 
-        val personaResponse =
-            personaService.getPersona(busHeaders, getPersonaRequest { id = request.personaId })
-        if (!personaResponse.hasPersona()) {
-            throw ValidationException("Persona not found")
+        val personaPromptResponse =
+            personaService.getPersonaPrompt(
+                busHeaders,
+                getPersonaPromptRequest { id = request.personaId },
+            )
+        if (!personaPromptResponse.hasPrompt()) {
+            throw ValidationException("Persona prompt not found")
         }
-        val persona = personaResponse.persona
+        val personaPrompt = personaPromptResponse.prompt
 
         logInfo(
-            "Found scenario ${scenario.name} for id ${scenario.scenarioId} with persona id ${persona.id}"
+            "Found scenario ${scenario.name} for id ${scenario.scenarioId} with persona id ${request.personaId}"
         )
         val scenarioRunId = createUUID()
 
         val flowId =
             flowService.createFlow(
                 FlowName.SCENARIO_RUNNER_V1,
-                buildFlowInput(persona, objectives, scenario.initialUrl!!),
+                buildFlowInput(personaPrompt, objectives, scenario.initialUrl!!),
             )
 
         val flowRunId = flowService.runFlow(flowId, flowRunOptions { ref = request.scenarioId })
 
-        scenarioRunDao.insert(scenario.scenarioId!!, persona.id, scenarioRunId, flowId, flowRunId)
+        scenarioRunDao.insert(
+            scenario.scenarioId!!,
+            request.personaId,
+            scenarioRunId,
+            flowId,
+            flowRunId,
+        )
         logInfo("Inserted new scenario run with id $scenarioRunId linked to flowRunId: $flowRunId")
 
         notifySlack("Created new scenario run for '${scenario.name}'", ":runner: ")
@@ -93,12 +101,12 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
     }
 
     private fun buildFlowInput(
-        persona: Persona,
+        personaPrompt: String,
         objectives: List<ObjectivesRecord>,
         initialUrl: String,
     ) = scenarioRunnerInput {
         this.scenarioInput = scenarioInput {
-            this.persona = inputPersona { this.description = persona.description }
+            this.persona = inputPersona { this.personaPrompt = personaPrompt }
             this.initialUrl = initialUrl
             this.objectives.addAll(
                 objectives.map { obj ->
