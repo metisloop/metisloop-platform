@@ -1,5 +1,6 @@
 package metisloop.services.model.app.api.verticle
 
+import com.google.protobuf.InvalidProtocolBufferException
 import com.openai.client.OpenAIClient
 import com.openai.models.chat.completions.ChatCompletion
 import com.openai.models.chat.completions.ChatCompletionCreateParams
@@ -39,6 +40,10 @@ class ChatGeneration(
     private val toolResponseBuilder = ToolResponseBuilder()
     private val modelCallsDao: ModelCallsDao = daoFactory.createModelCallsDao()
 
+    companion object {
+        private const val MAX_RETRIES = 3
+    }
+
     override fun resolveAddresses(config: JsonObject) =
         listOf(ModelServiceConst.VerticleAddress.getChatGenerationAddress(provider))
 
@@ -52,67 +57,103 @@ class ChatGeneration(
         require(request.hasChatRequest()) { "Chat request is required for chat generation" }
 
         val chatRequest = request.chatRequest
-        val params = buildChatCompletionsRequest(chatRequest, request.model)
 
         val startTime = OffsetDateTime.now()
-        val requestJson = buildRequestJson(params)
+        var lastError: Exception? = null
+        var modelCallId: Int? = null
 
-        val modelCallId =
-            modelCallsDao.insert(
-                startTime = startTime,
-                modelProvider = asProviderName(request.vendor),
-                modelName = request.model,
-                requestPrompt = requestJson.encode(),
-                status = ModelCallStatus.success,
-            )
+        for (attempt in 1..MAX_RETRIES) {
+            try {
+                val params =
+                    buildChatCompletionsRequest(chatRequest, request.model, lastError, attempt)
+                val requestJson = buildRequestJson(params)
 
-        try {
-            val chatCompletion = client.chat().completions().create(params)
+                // Create database record on first attempt
+                if (attempt == 1) {
+                    modelCallId =
+                        modelCallsDao.insert(
+                            startTime = startTime,
+                            modelProvider = asProviderName(request.vendor),
+                            modelName = request.model,
+                            requestPrompt = requestJson.encode(),
+                            status = ModelCallStatus.success,
+                        )
+                }
 
-            val responses = buildGenerationResponse(chatRequest, chatCompletion)
+                val chatCompletion = client.chat().completions().create(params)
 
-            message.reply(
-                SubmitGenerationResponse.newBuilder()
-                    .setStatus(successStatus())
-                    .addAllResponses(responses)
-                    .build()
-            )
+                val responses = buildGenerationResponse(chatRequest, chatCompletion)
 
-            val endTime = OffsetDateTime.now()
-            val latencyMs = Duration.between(startTime, endTime).toMillis()
-            val responseJson = buildResponseJson(chatCompletion)
+                message.reply(
+                    SubmitGenerationResponse.newBuilder()
+                        .setStatus(successStatus())
+                        .addAllResponses(responses)
+                        .build()
+                )
 
-            val usage = chatCompletion.usage().get()
-            modelCallsDao.update(
-                id = modelCallId,
-                promptTokens = usage.promptTokens().toInt(),
-                completionTokens = usage.completionTokens().toInt(),
-                totalTokens = usage.totalTokens().toInt(),
-                endTime = endTime,
-                latencyMs = latencyMs.toInt(),
-                responseOutput = responseJson.encode(),
-                status = ModelCallStatus.success,
-            )
-        } catch (e: Exception) {
-            val endTime = OffsetDateTime.now()
-            val latencyMs = Duration.between(startTime, endTime).toMillis()
+                val endTime = OffsetDateTime.now()
+                val latencyMs = Duration.between(startTime, endTime).toMillis()
+                val responseJson = buildResponseJson(chatCompletion)
 
-            modelCallsDao.update(
-                id = modelCallId,
-                endTime = endTime,
-                latencyMs = latencyMs.toInt(),
-                status = ModelCallStatus.failure,
-                errorMessage = e.message ?: "Unknown error occurred",
-            )
+                val usage = chatCompletion.usage().get()
+                modelCallsDao.update(
+                    id = modelCallId!!,
+                    promptTokens = usage.promptTokens().toInt(),
+                    completionTokens = usage.completionTokens().toInt(),
+                    totalTokens = usage.totalTokens().toInt(),
+                    endTime = endTime,
+                    latencyMs = latencyMs.toInt(),
+                    responseOutput = responseJson.encode(),
+                    status = ModelCallStatus.success,
+                )
 
-            logError("Chat completion failed for ${request.vendor}/${request.model}", e)
-            throw e
+                return // Success - exit function
+            } catch (e: InvalidProtocolBufferException) {
+                logError(
+                    "Response parsing failed on attempt $attempt/${MAX_RETRIES} for ${request.vendor}/${request.model}",
+                    e,
+                )
+                lastError = e
+
+                if (attempt == MAX_RETRIES) {
+                    // Final attempt failed
+                    val endTime = OffsetDateTime.now()
+                    val latencyMs = Duration.between(startTime, endTime).toMillis()
+
+                    modelCallsDao.update(
+                        id = modelCallId!!,
+                        endTime = endTime,
+                        latencyMs = latencyMs.toInt(),
+                        status = ModelCallStatus.failure,
+                        errorMessage = "Parsing failed after $MAX_RETRIES attempts: ${e.message}",
+                    )
+
+                    throw lastError
+                }
+                // Continue to next retry attempt
+            } catch (e: Exception) {
+                val endTime = OffsetDateTime.now()
+                val latencyMs = Duration.between(startTime, endTime).toMillis()
+
+                modelCallsDao.update(
+                    id = modelCallId!!,
+                    endTime = endTime,
+                    latencyMs = latencyMs.toInt(),
+                    status = ModelCallStatus.failure,
+                    errorMessage = e.message ?: "Unknown error occurred",
+                )
+
+                logError("Chat completion failed for ${request.vendor}/${request.model}", e)
+                throw e
+            }
         }
     }
 
     private fun buildChatCompletionsRequest(
         chatRequest: ChatGenerationRequest,
         model: String,
+        lastError: Exception? = null,
+        attempt: Int = 1,
     ): ChatCompletionCreateParams {
         val builder =
             ChatCompletionCreateParams.builder().model(model).apply {
@@ -123,7 +164,31 @@ class ChatGeneration(
         toolRequestBuilder.build(builder, chatRequest)
         chatRequestBuilder.build(builder, chatRequest)
 
+        // Add reinforcement message on retry attempts
+        if (attempt > 1 && lastError != null) {
+            val reinforcementMessage = buildReinforcementMessage(lastError)
+            builder.addUserMessage(reinforcementMessage)
+        }
+
         return builder.build()
+    }
+
+    private fun buildReinforcementMessage(error: Exception): String {
+        return """
+            |CRITICAL ERROR CORRECTION REQUIRED:
+            |
+            |Your previous response failed to parse with the following error:
+            |${error.message}
+            |
+            |You MUST correct this error. Review the schema requirements carefully and ensure your response:
+            |1. Contains ONLY valid JSON (no text before or after the JSON)
+            |2. Matches the exact structure specified in the schema
+            |3. Uses correct data types for all fields (objects must be objects, not strings)
+            |4. Includes all required fields
+            |
+            |This is attempt to correct the error. Output valid JSON only.
+        """
+            .trimMargin()
     }
 
     private fun buildGenerationResponse(

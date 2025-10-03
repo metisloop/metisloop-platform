@@ -1,5 +1,6 @@
 plugins {
     id("metisloop.app-build")
+    id("metisloop.enable-tests")
 }
 dependencies {
     api(project(":shared:lib"))
