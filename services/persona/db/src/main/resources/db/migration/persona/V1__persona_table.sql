@@ -10,15 +10,29 @@ BEGIN
     END IF;
 END$$;
 
+-- Enum for persona status
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'persona_status_type') THEN
+        CREATE TYPE persona.persona_status_type AS ENUM (
+            'activated',
+            'deactivated'
+        );
+    END IF;
+END$$;
+
 -- Main persona table
 CREATE TABLE IF NOT EXISTS personas (
-    id          SERIAL PRIMARY KEY,
-    org_id      VARCHAR(40) NOT NULL,
-    persona_id  VARCHAR(40) UNIQUE NOT NULL,
-    name        VARCHAR(255) NOT NULL,
-    description VARCHAR(5000),
-    created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    id                 SERIAL PRIMARY KEY,
+    org_id             VARCHAR(40) NOT NULL,
+    persona_id         VARCHAR(40) UNIQUE NOT NULL,
+    name               VARCHAR(255) NOT NULL,
+    description        VARCHAR(5000),
+    status             persona.persona_status_type NOT NULL DEFAULT 'activated',
+    generated_summary  TEXT NOT NULL DEFAULT '',
+    extended_summary   TEXT,
+    created_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
 -- Table for persona weights
