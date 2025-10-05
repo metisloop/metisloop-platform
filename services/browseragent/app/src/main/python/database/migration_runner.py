@@ -11,8 +11,13 @@ from yoyo import get_backend, read_migrations
 logger = logging.getLogger(__name__)
 
 
+def is_localhost(host: str) -> bool:
+    """Check if the host is localhost"""
+    return host.lower() in ("localhost", "127.0.0.1", "::1")
+
+
 def get_database_url() -> str:
-    """Get database URL from environment variables"""
+    """Get database URL from environment variables with SSL support for remote connections"""
     host = os.getenv("DB_HOST")
     if not host:
         raise ValueError("DB_HOST environment variable is required")
@@ -33,7 +38,13 @@ def get_database_url() -> str:
     if not password:
         raise ValueError("DB_PASSWORD environment variable is required")
 
-    return f"postgresql://{user}:{password}@{host}:{port}/{name}"
+    base_url = f"postgresql://{user}:{password}@{host}:{port}/{name}"
+
+    # Add SSL mode for remote connections
+    if is_localhost(host):
+        return base_url
+    else:
+        return f"{base_url}?sslmode=require"
 
 
 def run_migrations():
