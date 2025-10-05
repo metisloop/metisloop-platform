@@ -40,11 +40,11 @@ def get_database_url() -> str:
 
     base_url = f"postgresql://{user}:{password}@{host}:{port}/{name}"
 
-    # Add SSL mode for remote connections
+    # Add SSL mode for remote connections and schema for Yoyo tracking tables
     if is_localhost(host):
-        return base_url
+        return f"{base_url}?schema=browseragent"
     else:
-        return f"{base_url}?sslmode=require"
+        return f"{base_url}?sslmode=require&schema=browseragent"
 
 
 def run_migrations():
