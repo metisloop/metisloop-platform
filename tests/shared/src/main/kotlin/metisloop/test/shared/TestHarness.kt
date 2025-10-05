@@ -62,12 +62,20 @@ class TestHarness : Closeable {
     private val createdClients = mutableListOf<AutoCloseable>()
     private var dbServer: DbServer? = null
 
-    data class DatabaseCredentials(val jdbcUrl: String, val user: String, val password: String)
+    data class DatabaseCredentials(
+        val dbName: String,
+        val host: String,
+        val port: Int,
+        val user: String,
+        val password: String,
+    )
 
     fun startDatabase(): DatabaseCredentials {
         dbServer = DbServer().start()
         return DatabaseCredentials(
-            dbServer!!.jdbcUrl(),
+            dbServer!!.dbName(),
+            dbServer!!.host(),
+            dbServer!!.port(),
             dbServer!!.username(),
             dbServer!!.password(),
         )

@@ -33,3 +33,4 @@ MANIFEST
 .idea/
 .vscode/
 /app/.env
+/app/src/main/python/migrations/

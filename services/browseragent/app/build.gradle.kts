@@ -111,6 +111,28 @@ val generatePythonGrpc by tasks.registering(Exec::class) {
 }
 
 
+// --- Copy SQL Migrations for Yoyo ---
+val copySqlMigrations by tasks.registering(Copy::class) {
+    group = "python"
+    description = "Copy SQL migration files for Yoyo migrations"
+
+    val migrationsSource = file("../db/src/main/resources/db/migration/browseragent")
+    val migrationsOutput = file("src/main/python/migrations")
+
+    from(migrationsSource) {
+        include("*.sql")
+    }
+    into(migrationsOutput)
+
+    doFirst {
+        migrationsOutput.mkdirs()
+    }
+
+    doLast {
+        println("✔ Copied SQL migrations to src/main/python/migrations")
+    }
+}
+
 // --- Copy Generated Stubs into src/main/python ---
 val copyProtoPythonStubs by tasks.registering(Copy::class) {
     group = "python"
@@ -146,11 +168,11 @@ val ensurePythonEnv by tasks.registering {
 
 // --- Hook Python tasks into build ---
 tasks.named("build") {
-    dependsOn(ensurePythonEnv, copyProtoPythonStubs)
+    dependsOn(ensurePythonEnv, copyProtoPythonStubs, copySqlMigrations)
 }
 
 // Make sure any task that might be run directly has the environment ready
-tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "runMain", "pythonTest") }.configureEach {
+tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "copySqlMigrations", "runMain", "pythonTest") }.configureEach {
     dependsOn(ensurePythonEnv)
 }
 
@@ -178,7 +200,8 @@ val cleanPython by tasks.registering(Delete::class) {
     description = "Clean Python artifacts"
     delete(venvDir)
     delete("build/generated")
-    delete("src/main/python/metisloop") // wipe generated stubs
+    delete("src/main/python/metisloop") // wipe generated proto stubs
+    delete("src/main/python/migrations") // wipe copied migration files
 }
 
 // --- Hook into standard clean ---

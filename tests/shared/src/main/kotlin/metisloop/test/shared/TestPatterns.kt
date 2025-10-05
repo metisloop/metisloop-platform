@@ -7,11 +7,17 @@ fun testSafely(block: suspend (TestHarness) -> Unit) {
     runBlocking { TestHarness().use { harness -> block(harness) } }
 }
 
-fun createDbConfigStore(dbCredentials: TestHarness.DatabaseCredentials) =
-    createPropertiesConfigStore(
+fun createDbConfigStore(
+    dbCredentials: TestHarness.DatabaseCredentials
+): io.vertx.config.ConfigStoreOptions {
+
+    return createPropertiesConfigStore(
         mapOf(
-            "JDBC_URL" to dbCredentials.jdbcUrl,
-            "JDBC_USER" to dbCredentials.user,
-            "JDBC_PASSWORD" to dbCredentials.password,
+            "DB_HOST" to dbCredentials.host,
+            "DB_PORT" to dbCredentials.port,
+            "DB_NAME" to dbCredentials.dbName,
+            "DB_USER" to dbCredentials.user,
+            "DB_PASSWORD" to dbCredentials.password,
         )
     )
+}
