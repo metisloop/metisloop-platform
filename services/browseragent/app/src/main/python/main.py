@@ -14,6 +14,7 @@ from agent.start_agent import start_agent
 from agent.run_agent import stream_run_agent
 from agent.stop_agent import stop_agent
 from util.slack_client import SlackClient
+from database.migration_runner import run_migrations
 from metisloop.services.browseragent.api import agent_service_pb2 as pb2
 from metisloop.services.browseragent.api import agent_service_pb2_grpc as pb2_grpc
 
@@ -144,6 +145,11 @@ async def serve():
 
 async def main():
     try:
+        # Run database migrations before starting the service
+        logger.info("Running database migrations...")
+        run_migrations()
+        logger.info("Database migrations completed")
+
         await serve()
     except Exception as e:
         logger.error(f"Failed to start service: {e}", exc_info=True)

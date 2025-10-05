@@ -111,30 +111,25 @@ val generatePythonGrpc by tasks.registering(Exec::class) {
 }
 
 
-// --- Generate Database Stubs ---
-val generateDbStubs by tasks.registering(GradleBuild::class) {
+// --- Copy SQL Migrations for Yoyo ---
+val copySqlMigrations by tasks.registering(Copy::class) {
     group = "python"
-    description = "Generate database stubs from browseragent db module"
-    dir = projectDir.resolve("../db")
-    tasks = listOf("generateDbStubs")
-}
+    description = "Copy SQL migration files for Yoyo migrations"
 
-// --- Copy Database Stubs ---
-val copyDbPythonStubs by tasks.registering(Copy::class) {
-    group = "python"
-    description = "Copy generated database stubs into src/main/python"
-    dependsOn(generateDbStubs)
+    val migrationsSource = file("../db/src/main/resources/db/migration/browseragent")
+    val migrationsOutput = file("src/main/python/migrations")
 
-    val dbStubsDir = file("../db/build/generated/source/main/kotlin")
-    val outputDir = file("src/main/python")
+    from(migrationsSource) {
+        include("*.sql")
+    }
+    into(migrationsOutput)
 
-    from(dbStubsDir)
-    into(outputDir)
-
-    doFirst { outputDir.mkdirs() }
+    doFirst {
+        migrationsOutput.mkdirs()
+    }
 
     doLast {
-        println("✔ Copied database stubs into src/main/python")
+        println("✔ Copied SQL migrations to src/main/python/migrations")
     }
 }
 
@@ -173,11 +168,11 @@ val ensurePythonEnv by tasks.registering {
 
 // --- Hook Python tasks into build ---
 tasks.named("build") {
-    dependsOn(ensurePythonEnv, copyProtoPythonStubs, copyDbPythonStubs)
+    dependsOn(ensurePythonEnv, copyProtoPythonStubs, copySqlMigrations)
 }
 
 // Make sure any task that might be run directly has the environment ready
-tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "copyDbPythonStubs", "runMain", "pythonTest") }.configureEach {
+tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "copySqlMigrations", "runMain", "pythonTest") }.configureEach {
     dependsOn(ensurePythonEnv)
 }
 
@@ -205,7 +200,8 @@ val cleanPython by tasks.registering(Delete::class) {
     description = "Clean Python artifacts"
     delete(venvDir)
     delete("build/generated")
-    delete("src/main/python/metisloop") // wipe generated stubs
+    delete("src/main/python/metisloop") // wipe generated proto stubs
+    delete("src/main/python/migrations") // wipe copied migration files
 }
 
 // --- Hook into standard clean ---
