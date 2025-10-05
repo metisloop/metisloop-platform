@@ -69,8 +69,8 @@ def run_migrations():
             logger.warning("Skipping migrations. Check MIGRATIONS_DIR or ensure db module exists.")
             return
 
-        # Get database backend
-        backend = get_backend(database_url)
+        # Get database backend with schema-qualified migration table
+        backend = get_backend(database_url, migration_table='browseragent._yoyo_migration')
 
         # Create browseragent schema if it doesn't exist and set search_path
         with backend.transaction():
