@@ -40,11 +40,11 @@ def get_database_url() -> str:
 
     base_url = f"postgresql://{user}:{password}@{host}:{port}/{name}"
 
-    # Add SSL mode for remote connections and schema for Yoyo tracking tables
+    # Add SSL mode for remote connections
     if is_localhost(host):
-        return f"{base_url}?schema=browseragent"
+        return base_url
     else:
-        return f"{base_url}?sslmode=require&schema=browseragent"
+        return f"{base_url}?sslmode=require"
 
 
 def run_migrations():
@@ -72,10 +72,11 @@ def run_migrations():
         # Get database backend
         backend = get_backend(database_url)
 
-        # Create browseragent schema if it doesn't exist
+        # Create browseragent schema if it doesn't exist and set search_path
         with backend.transaction():
             backend.execute("CREATE SCHEMA IF NOT EXISTS browseragent")
-            logger.info("Ensured browseragent schema exists")
+            backend.execute("SET search_path TO browseragent")
+            logger.info("Ensured browseragent schema exists and set search_path")
 
         # Read migrations from directory
         migrations = read_migrations(str(migrations_dir))
