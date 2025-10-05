@@ -77,12 +77,14 @@ jobs:
         run: |
           echo "BROWSERUSE_SERVICE_HOST: \"metis-browseragent-${{ vars.GCP_PROJECT_ID }}.${{ vars.GCP_REGION }}.run.app\"" >> platform-env.yaml
           echo "BROWSERUSE_SERVICE_PORT: \"443\"" >> platform-env.yaml
-          
+
           echo "BROWSER_AGENT_BUCKET: \"${{ vars.BROWSER_AGENT_BUCKET }}\"" >> platform-env.yaml
           echo "MODEL_PROMPTS_BUCKET: \"${{ vars.MODEL_PROMPTS_BUCKET }}\"" >> platform-env.yaml
-          
-          echo "JDBC_URL: \"${{ vars.JDBC_URL }}\"" >> platform-env.yaml
-          echo "JDBC_USER: \"${{ vars.JDBC_USER }}\"" >> platform-env.yaml
+
+          echo "DB_HOST: \"${{ vars.DB_HOST }}\"" >> platform-env.yaml
+          echo "DB_PORT: \"${{ vars.DB_PORT }}\"" >> platform-env.yaml
+          echo "DB_NAME: \"${{ vars.DB_NAME }}\"" >> platform-env.yaml
+          echo "DB_USER: \"${{ vars.DB_USER }}\"" >> platform-env.yaml
 
       - name: Deploy to Cloud Run
         run: |
@@ -105,7 +107,7 @@ jobs:
             --set-secrets=CLERK_API_KEY=CLERK_API_KEY:latest \
             --set-secrets=SLACK_WEBHOOK_NOTIFICATIONS=SLACK_WEBHOOK_NOTIFICATIONS:latest \
             --set-secrets=SLACK_WEBHOOK_ALERTS=SLACK_WEBHOOK_ALERTS:latest \
-            --set-secrets=JDBC_PASSWORD=METISLOOP_DB_PASSWORD:latest \
+            --set-secrets=DB_PASSWORD=METISLOOP_DB_PASSWORD:latest \
             --port 8080 \
             --timeout=900 \
             --memory 1G \

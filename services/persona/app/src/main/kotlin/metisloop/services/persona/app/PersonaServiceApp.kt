@@ -16,7 +16,6 @@ import metisloop.services.persona.app.api.verticles.ListPersonas
 import metisloop.services.persona.app.api.verticles.UpdatePersona
 import metisloop.services.persona.db.PersonaDaoFactory
 import metisloop.services.persona.db.PersonaDbConst
-import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
@@ -30,14 +29,7 @@ import metisloop.shared.tools.db.DbMigrator
 class PersonaServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertxOptions) {
 
     override fun beforeApp(cfg: JsonObject) {
-        val dbSchema = PersonaDbConst.SCHEMA
-        logger.info("Starting migration completed for schema $dbSchema")
-        val jdbcUrl = cfg.getString(SharedConst.Env.JDBC_URL)
-        val jdbcUser = cfg.getString(SharedConst.Env.JDBC_USER)
-        val jdbcPassword = cfg.getString(SharedConst.Env.JDBC_PASSWORD)
-        val dbMigrator = DbMigrator(jdbcUrl, jdbcUser, jdbcPassword, dbSchema)
-        dbMigrator.migrate()
-        logger.info("Database migration completed for schema $dbSchema")
+        DbMigrator.of(cfg, PersonaDbConst.SCHEMA).migrate()
     }
 
     override fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject) {

@@ -3,8 +3,10 @@ package metisloop.shared.tools.db
 object DbConstants {
 
     object Env {
-        const val JDBC_URL = "JDBC_URL"
-        const val JDBC_USER = "JDBC_USER"
-        const val JDBC_PASSWORD = "JDBC_PASSWORD"
+        const val DB_HOST = "DB_HOST"
+        const val DB_PORT = "DB_PORT"
+        const val DB_USER = "DB_USER"
+        const val DB_PASSWORD = "DB_PASSWORD"
+        const val DB_NAME = "DB_NAME"
     }
 }

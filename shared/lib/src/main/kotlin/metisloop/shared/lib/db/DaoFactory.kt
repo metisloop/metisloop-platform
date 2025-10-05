@@ -29,10 +29,14 @@ fun createDslContext(
     poolSize: Int,
     autoCommit: Boolean = false, // autoCommit is false by default
 ): DSLContext {
-    val jdbcUrl = config.getString(SharedConst.Env.JDBC_URL)
-    val jdbcUser = config.getString(SharedConst.Env.JDBC_USER)
-    val jdbcPassword = config.getString(SharedConst.Env.JDBC_PASSWORD)
-    return createDslContextWithPool(jdbcUrl, jdbcUser, jdbcPassword, poolSize, autoCommit)
+    val dbHost = config.getString(SharedConst.Env.DB_HOST)
+    val dbPort = config.getString(SharedConst.Env.DB_PORT)
+    val dbName = config.getString(SharedConst.Env.DB_NAME)
+    val dbUser = config.getString(SharedConst.Env.DB_USER)
+    val dbPassword = config.getString(SharedConst.Env.DB_PASSWORD)
+
+    val jdbcUrl = "jdbc:postgresql://$dbHost:$dbPort/$dbName"
+    return createDslContextWithPool(jdbcUrl, dbUser, dbPassword, poolSize, autoCommit)
 }
 
 fun createDslContextWithPool(

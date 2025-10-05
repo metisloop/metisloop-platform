@@ -15,7 +15,6 @@ import metisloop.services.account.app.api.verticles.UpdateOrganization
 import metisloop.services.account.app.api.verticles.UpdateUser
 import metisloop.services.account.db.AccountDaoFactory
 import metisloop.services.account.db.AccountDbConst
-import metisloop.shared.lib.SharedConst
 import metisloop.shared.lib.app.App
 import metisloop.shared.lib.app.AppBuilder
 import metisloop.shared.lib.app.createEnvConfigStore
@@ -35,14 +34,7 @@ class AccountServiceApp(vertxOptions: VertxOptions = VertxOptions()) : App(vertx
     }
 
     override fun beforeApp(cfg: JsonObject) {
-        val dbSchema = AccountDbConst.SCHEMA
-        logger.info("Starting migration for schema $dbSchema")
-        val jdbcUrl = cfg.getString(SharedConst.Env.JDBC_URL)
-        val jdbcUser = cfg.getString(SharedConst.Env.JDBC_USER)
-        val jdbcPassword = cfg.getString(SharedConst.Env.JDBC_PASSWORD)
-        val dbMigrator = DbMigrator(jdbcUrl, jdbcUser, jdbcPassword, dbSchema)
-        dbMigrator.migrate()
-        logger.info("Database migration completed for schema $dbSchema")
+        DbMigrator.of(cfg, AccountDbConst.SCHEMA).migrate()
     }
 
     override fun buildApp(builder: AppBuilder, vertx: Vertx, cfg: JsonObject) {

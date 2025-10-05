@@ -29,10 +29,14 @@ class DbMigrator(
 
     companion object {
         fun of(cfg: JsonObject, schema: String): DbMigrator {
-            val jdbcUrl = cfg.getString(DbConstants.Env.JDBC_URL)
-            val jdbcUser = cfg.getString(DbConstants.Env.JDBC_USER)
-            val jdbcPassword = cfg.getString(DbConstants.Env.JDBC_PASSWORD)
-            return DbMigrator(jdbcUrl, jdbcUser, jdbcPassword, schema)
+            val dbHost = cfg.getString(DbConstants.Env.DB_HOST)
+            val dbPort = cfg.getString(DbConstants.Env.DB_PORT)
+            val dbName = cfg.getString(DbConstants.Env.DB_NAME)
+            val dbUser = cfg.getString(DbConstants.Env.DB_USER)
+            val dbPassword = cfg.getString(DbConstants.Env.DB_PASSWORD)
+
+            val jdbcUrl = "jdbc:postgresql://$dbHost:$dbPort/$dbName"
+            return DbMigrator(jdbcUrl, dbUser, dbPassword, schema)
         }
     }
 }

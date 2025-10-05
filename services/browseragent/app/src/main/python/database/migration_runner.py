@@ -13,13 +13,27 @@ logger = logging.getLogger(__name__)
 
 def get_database_url() -> str:
     """Get database URL from environment variables"""
-    host = os.getenv("DB_HOST", "localhost")
-    port = os.getenv("DB_PORT", "5432")
-    user = os.getenv("DB_USER", "metisloop")
-    password = os.getenv("DB_PASSWORD", "metisloop")
-    database = os.getenv("DB_NAME", "metisloop")
+    host = os.getenv("DB_HOST")
+    if not host:
+        raise ValueError("DB_HOST environment variable is required")
 
-    return f"postgresql://{user}:{password}@{host}:{port}/{database}"
+    port = os.getenv("DB_PORT")
+    if not port:
+        raise ValueError("DB_PORT environment variable is required")
+
+    name = os.getenv("DB_NAME")
+    if not name:
+        raise ValueError("DB_NAME environment variable is required")
+
+    user = os.getenv("DB_USER")
+    if not user:
+        raise ValueError("DB_USER environment variable is required")
+
+    password = os.getenv("DB_PASSWORD")
+    if not password:
+        raise ValueError("DB_PASSWORD environment variable is required")
+
+    return f"postgresql://{user}:{password}@{host}:{port}/{name}"
 
 
 def run_migrations():

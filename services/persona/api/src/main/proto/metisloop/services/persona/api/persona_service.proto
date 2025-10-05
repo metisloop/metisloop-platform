@@ -23,7 +23,7 @@ service PersonaService {
 
   rpc GenerateSummary(GenerateSummaryRequest) returns (GenerateSummaryResponse);
 
-  rpc GetPersonaPrompt(GetPersonaPromptRequest) returns (GetPersonaPromptResponse); 
+  rpc GetPersonaPrompt(GetPersonaPromptRequest) returns (GetPersonaPromptResponse);
 }
 
 message GetPersonaPromptRequest {
