@@ -152,6 +152,11 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '  SLACK_WEBHOOK_NOTIFICATIONS="$SLACK_WEBHOOK_NOTIFICATIONS" \' >> /app/start.sh && \
     echo '  SLACK_WEBHOOK_ALERTS="$SLACK_WEBHOOK_ALERTS" \' >> /app/start.sh && \
     echo '  BROWSER_AGENT_BUCKET="$BROWSER_AGENT_BUCKET" \' >> /app/start.sh && \
+    echo '  DB_HOST="$DB_HOST" \' >> /app/start.sh && \
+    echo '  DB_PORT="$DB_PORT" \' >> /app/start.sh && \
+    echo '  DB_NAME="$DB_NAME" \' >> /app/start.sh && \
+    echo '  DB_USER="$DB_USER" \' >> /app/start.sh && \
+    echo '  DB_PASSWORD="$DB_PASSWORD" \' >> /app/start.sh && \
     echo '  /app/browseruse-venv/bin/python /app/browseruse/main.py' >> /app/start.sh && \
     chmod +x /app/start.sh
 
