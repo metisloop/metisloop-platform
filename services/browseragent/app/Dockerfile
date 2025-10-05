@@ -161,6 +161,7 @@ RUN echo '#!/bin/bash' > /app/start.sh && \
     echo '  DB_NAME="$DB_NAME" \' >> /app/start.sh && \
     echo '  DB_USER="$DB_USER" \' >> /app/start.sh && \
     echo '  DB_PASSWORD="$DB_PASSWORD" \' >> /app/start.sh && \
+    echo '  MIGRATIONS_DIR="$MIGRATIONS_DIR" \' >> /app/start.sh && \
     echo '  /app/browseruse-venv/bin/python /app/browseruse/main.py' >> /app/start.sh && \
     chmod +x /app/start.sh
 
