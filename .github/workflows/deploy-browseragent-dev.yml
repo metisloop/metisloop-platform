@@ -76,6 +76,11 @@ jobs:
       - name: Create env file for browseragent
         run: |
           echo "BROWSER_AGENT_BUCKET: \"${{ vars.BROWSER_AGENT_BUCKET }}\"" >> browseragent-env.yaml
+          
+          echo "DB_HOST: \"${{ vars.DB_HOST }}\"" >> browseragent-env.yaml
+          echo "DB_PORT: \"${{ vars.DB_PORT }}\"" >> browseragent-env.yaml
+          echo "DB_NAME: \"${{ vars.DB_NAME }}\"" >> browseragent-env.yaml
+          echo "DB_USER: \"${{ vars.DB_USER }}\"" >> browseragent-env.yaml
 
       - name: Deploy Browser Agent to Cloud Run
         run: |
@@ -95,6 +100,7 @@ jobs:
             --set-secrets=GROQ_API_KEY=GROQ_API_KEY:latest \
             --set-secrets=SLACK_WEBHOOK_NOTIFICATIONS=SLACK_WEBHOOK_NOTIFICATIONS:latest \
             --set-secrets=SLACK_WEBHOOK_ALERTS=SLACK_WEBHOOK_ALERTS:latest \
+            --set-secrets=DB_PASSWORD=METISLOOP_DB_PASSWORD:latest \
             --port 8110 \
             --timeout=600 \
             --memory 4G \

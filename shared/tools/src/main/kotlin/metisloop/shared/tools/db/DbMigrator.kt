@@ -35,7 +35,7 @@ class DbMigrator(
             val dbUser = cfg.getString(DbConstants.Env.DB_USER)
             val dbPassword = cfg.getString(DbConstants.Env.DB_PASSWORD)
 
-            val jdbcUrl = "jdbc:postgresql://$dbHost:$dbPort/$dbName"
+            val jdbcUrl = JdbcUrlBuilder.createJdbcUrl(dbHost, dbPort, dbName)
             return DbMigrator(jdbcUrl, dbUser, dbPassword, schema)
         }
     }

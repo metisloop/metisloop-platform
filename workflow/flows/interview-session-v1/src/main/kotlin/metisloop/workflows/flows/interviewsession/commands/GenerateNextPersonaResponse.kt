@@ -18,13 +18,6 @@ class GenerateNextPersonaResponse(private val nodeContext: NodeContext) :
 
     override fun onStep(aggregate: InterviewSessionAggregate): List<InterviewSessionEvent> =
         buildList {
-            if (aggregate.sessionState.pendingPersonaResponsesCount == 0) {
-                // No more personas to process
-                return@buildList
-            }
-
-            // Get the next persona ID from the shuffled list (creating the "living" randomized
-            // effect)
             val nextPersonaId = aggregate.sessionState.pendingPersonaResponsesList.first()
 
             // Find the persona details

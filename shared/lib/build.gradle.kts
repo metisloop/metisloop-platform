@@ -58,6 +58,9 @@ dependencies {
     api(libs.hikaricp)
     api(libs.postgresql)
 
+    // shared tools
+    api(project(":shared:tools"))
+
     // template engine
     api(libs.pebble)
 }

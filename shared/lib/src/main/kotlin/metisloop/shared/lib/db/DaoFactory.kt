@@ -5,6 +5,7 @@ import com.zaxxer.hikari.HikariDataSource
 import io.vertx.core.json.JsonObject
 import kotlin.math.max
 import metisloop.shared.lib.SharedConst
+import metisloop.shared.tools.db.JdbcUrlBuilder
 import org.jooq.DSLContext
 import org.jooq.ExecuteContext
 import org.jooq.ExecuteListener
@@ -35,7 +36,7 @@ fun createDslContext(
     val dbUser = config.getString(SharedConst.Env.DB_USER)
     val dbPassword = config.getString(SharedConst.Env.DB_PASSWORD)
 
-    val jdbcUrl = "jdbc:postgresql://$dbHost:$dbPort/$dbName"
+    val jdbcUrl = JdbcUrlBuilder.createJdbcUrl(dbHost, dbPort, dbName)
     return createDslContextWithPool(jdbcUrl, dbUser, dbPassword, poolSize, autoCommit)
 }
 
