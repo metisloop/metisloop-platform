@@ -6,6 +6,7 @@ import logging
 import os
 from pathlib import Path
 
+import psycopg2
 from yoyo import get_backend, read_migrations
 
 logger = logging.getLogger(__name__)
@@ -69,14 +70,22 @@ def run_migrations():
             logger.warning("Skipping migrations. Check MIGRATIONS_DIR or ensure db module exists.")
             return
 
+        # Create browseragent schema BEFORE instantiating Yoyo backend
+        # This ensures _yoyo_migration table is created in the correct schema
+        conn = psycopg2.connect(database_url)
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute("CREATE SCHEMA IF NOT EXISTS browseragent;")
+                logger.info("Ensured browseragent schema exists")
+        conn.close()
+
         # Get database backend with schema-qualified migration table
         backend = get_backend(database_url, migration_table='browseragent._yoyo_migration')
 
-        # Create browseragent schema if it doesn't exist and set search_path
+        # Set search_path for unqualified table names in migrations
         with backend.transaction():
-            backend.execute("CREATE SCHEMA IF NOT EXISTS browseragent")
             backend.execute("SET search_path TO browseragent")
-            logger.info("Ensured browseragent schema exists and set search_path")
+            logger.info("Set search_path to browseragent for migrations")
 
         # Read migrations from directory
         migrations = read_migrations(str(migrations_dir))
