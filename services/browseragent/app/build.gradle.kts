@@ -168,11 +168,11 @@ val ensurePythonEnv by tasks.registering {
 
 // --- Hook Python tasks into build ---
 tasks.named("build") {
-    dependsOn(ensurePythonEnv, copyProtoPythonStubs, copySqlMigrations)
+    dependsOn(ensurePythonEnv, copyProtoPythonStubs)
 }
 
 // Make sure any task that might be run directly has the environment ready
-tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "copySqlMigrations", "runMain", "pythonTest") }.configureEach {
+tasks.matching { it.name in listOf("generatePythonGrpc", "copyProtoPythonStubs", "runMain", "pythonTest") }.configureEach {
     dependsOn(ensurePythonEnv)
 }
 
@@ -201,7 +201,6 @@ val cleanPython by tasks.registering(Delete::class) {
     delete(venvDir)
     delete("build/generated")
     delete("src/main/python/metisloop") // wipe generated proto stubs
-    delete("src/main/python/migrations") // wipe copied migration files
 }
 
 // --- Hook into standard clean ---

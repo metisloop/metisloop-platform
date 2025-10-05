@@ -16,7 +16,8 @@ ENV TZ=UTC \
 # User config for browser automation
 ENV BROWSERUSE_USER="browseruse" \
     DEFAULT_PUID=911 \
-    DEFAULT_PGID=911
+    DEFAULT_PGID=911 \
+    MIGRATIONS_DIR=/app/migrations
 
 # Paths
 ENV CODE_DIR=/app \
@@ -102,6 +103,10 @@ WORKDIR /app
 COPY requirements.txt ./
 COPY src/main/python/ ./browseruse/
 COPY src/main/resources/browseragent_config.json ./browseruse/resources/
+
+# Copy database migrations
+RUN mkdir -p /app/migrations
+COPY ../db/src/main/resources/db/migration/browseragent/*.sql /app/migrations/
 
 # Setup Python virtual environment for browseruse service
 RUN python3 -m venv /app/browseruse-venv && \
