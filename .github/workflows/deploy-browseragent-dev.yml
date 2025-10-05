@@ -66,8 +66,8 @@ jobs:
 
       - name: Build Browser Agent Docker image
         run: |
-          cd services/browseragent/app
-          docker build -t $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-browseragent:$GITHUB_SHA .
+          cd services/browseragent
+          docker build -f app/Dockerfile -t $ARTIFACTS_LOCATION/$ARTIFACTS_BUCKET/metis-browseragent:$GITHUB_SHA .
 
       - name: Push Browser Agent Docker image to GCR
         run: |
