@@ -8,7 +8,7 @@ BEGIN
     END IF;
 END$$;
 
-CREATE TABLE IF NOT EXISTS browseragent_calls (
+CREATE TABLE IF NOT EXISTS browseragent.browseragent_calls (
     id SERIAL PRIMARY KEY,
     started_at TIMESTAMPTZ NOT NULL,
     ended_at TIMESTAMPTZ,

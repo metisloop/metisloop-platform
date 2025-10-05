@@ -67,6 +67,11 @@ def run_migrations():
         # Get database backend
         backend = get_backend(database_url)
 
+        # Create browseragent schema if it doesn't exist
+        with backend.transaction():
+            backend.execute("CREATE SCHEMA IF NOT EXISTS browseragent")
+            logger.info("Ensured browseragent schema exists")
+
         # Read migrations from directory
         migrations = read_migrations(str(migrations_dir))
 
