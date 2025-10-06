@@ -37,7 +37,12 @@ class BrowseragentCall(Base):
     completion_tokens = Column(Integer, nullable=True)
     total_tokens = Column(Integer, nullable=True)
     status = Column(
-        SQLAlchemyEnum(BrowseragentCallStatus, name="browseragent_call_status", schema="browseragent"),
+        SQLAlchemyEnum(
+            BrowseragentCallStatus,
+            name="browseragent_call_status",
+            schema="browseragent",
+            values_callable=lambda x: [e.value for e in x]
+        ),
         nullable=False,
         default=BrowseragentCallStatus.SUCCESS,
         server_default="success"

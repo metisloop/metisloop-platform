@@ -11,6 +11,9 @@ from typing import List, Optional
 from browser_use.llm.base import BaseChatModel
 from browser_use.llm.messages import BaseMessage, UserMessage
 
+from agent.llm_call_tracker import LLMCallTracker
+from database.client import DatabaseClient
+
 logger = logging.getLogger(__name__)
 
 
@@ -20,9 +23,11 @@ class ChatModelWrapper(BaseChatModel):
     def __init__(
             self,
             base_llm: BaseChatModel,
+            db_client: DatabaseClient,
             extend_step_prompt: Optional[str] = None
     ):
         self.base_llm = base_llm
+        self.db_client = db_client
         self.extend_step_prompt = extend_step_prompt
 
         logger.info(f"🔍 ChatModelWrapper initialized for {base_llm.model} with extend_step_prompt: {bool(extend_step_prompt)}")
@@ -51,9 +56,27 @@ class ChatModelWrapper(BaseChatModel):
 
         logger.info(f"🔍 Processing {len(messages)} messages")
 
-        model_output = await self.base_llm.ainvoke(messages, output_format=output_format)
+        # Create tracker and start tracking
+        tracker = LLMCallTracker(
+            db_client=self.db_client,
+            model_provider=self.provider,
+            model_name=self.model
+        )
+        await tracker.start_tracking(messages)
 
-        return model_output
+        try:
+            model_output = await self.base_llm.ainvoke(messages, output_format=output_format)
+
+            # Record success in database
+            await tracker.record_success(model_output)
+
+            return model_output
+
+        except Exception as e:
+            # Record failure in database
+            await tracker.record_failure(str(e))
+            # Re-raise the exception
+            raise
 
     # Delegate any other attributes/methods to the base LLM
     def __getattr__(self, name):

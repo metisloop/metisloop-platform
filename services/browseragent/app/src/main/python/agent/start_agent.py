@@ -9,6 +9,7 @@ from .agent_state import AgentState
 from .agent_browser import AgentBrowser
 from .agent_model import ChatModelWrapper
 from .llm_factory import LLMFactory
+from database.client import DatabaseClient
 from util.slack_client import SlackClient
 from metisloop.services.browseragent.api import agent_service_pb2 as pb2
 from metisloop.shared.api import types_pb2 as common_pb
@@ -64,9 +65,16 @@ async def start_agent(request: pb2.StartAgentRequest, context, agent_states: dic
         # Create LLM using factory
         base_llm = LLMFactory.create_llm(model_vendor, model_name)
 
+        # Create database client for LLM call tracking
+        db_client = DatabaseClient()
+
         # Always wrap with ChatModelWrapper for DB persistence and optional extend_step_prompt
         logger.info(f"Wrapping LLM with ChatModelWrapper")
-        agent_state.llm = ChatModelWrapper(base_llm=base_llm, extend_step_prompt=extend_step_prompt)
+        agent_state.llm = ChatModelWrapper(
+            base_llm=base_llm,
+            db_client=db_client,
+            extend_step_prompt=extend_step_prompt
+        )
 
         # Create and launch browser separately (with optional video recording)
         record_video_dir = str(agent_state.file_session_dir()) if record_session else None
