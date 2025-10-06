@@ -186,16 +186,16 @@ private fun printEvent(count: Int, event: ScenarioRunnerEvent) {
             println("     Objectives: ${e.objectivesCount}")
             println("     Persona Prompt Length: ${e.persona.personaPrompt.length} chars")
         }
-        event.hasPersonaScenarioThinking() -> {
-            val e = event.personaScenarioThinking
-            println("  💭 Persona Scenario Thinking")
-            println("     Thinking: ${e.thinking}")
+        event.hasPersonaScenarioThought() -> {
+            val e = event.personaScenarioThought
+            println("  💭 Persona Scenario Thought")
+            println("     Thought: ${e.thought}")
         }
-        event.hasPersonaObjectiveThinking() -> {
-            val e = event.personaObjectiveThinking
-            println("  💭 Persona Objective Thinking")
+        event.hasPersonaObjectiveThought() -> {
+            val e = event.personaObjectiveThought
+            println("  💭 Persona Objective Thought")
             println("     Objective ID: ${e.objectiveId}")
-            println("     Thinking: ${e.thinking}")
+            println("     Thought: ${e.thought}")
         }
         event.hasObjectiveStarted() -> {
             val e = event.objectiveStarted

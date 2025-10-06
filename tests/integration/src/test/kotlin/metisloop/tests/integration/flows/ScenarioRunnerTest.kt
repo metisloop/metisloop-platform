@@ -89,12 +89,12 @@ class ScenarioRunnerTest {
         assertTrue { flowEvents[eventIndex++].hasScenarioStarted() }
 
         // Persona scenario thinking
-        assertTrue { flowEvents[eventIndex++].hasPersonaScenarioThinking() }
+        assertTrue { flowEvents[eventIndex++].hasPersonaScenarioThought() }
 
         // First objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
 
-        assertTrue { flowEvents[eventIndex++].hasPersonaObjectiveThinking() }
+        assertTrue { flowEvents[eventIndex++].hasPersonaObjectiveThought() }
 
         // Find ObjectiveCompleted for first objective (skip step events)
         while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
@@ -111,7 +111,7 @@ class ScenarioRunnerTest {
         // Second objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
 
-        assertTrue { flowEvents[eventIndex++].hasPersonaObjectiveThinking() }
+        assertTrue { flowEvents[eventIndex++].hasPersonaObjectiveThought() }
 
         // Find ObjectiveCompleted for second objective (skip step events)
         while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {

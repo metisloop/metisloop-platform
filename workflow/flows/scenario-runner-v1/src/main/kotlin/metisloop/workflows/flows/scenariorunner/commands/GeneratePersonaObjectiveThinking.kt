@@ -7,7 +7,7 @@ import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.personaObjectiveThinking
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.personaObjectiveThought
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerEvent
 
 class GeneratePersonaObjectiveThinking(private val nodeContext: NodeContext) :
@@ -22,19 +22,19 @@ class GeneratePersonaObjectiveThinking(private val nodeContext: NodeContext) :
             aggregate.getCurrentObjective()
                 ?: error("No current objective to generate thinking for")
 
-        val thinking = generateThinking(aggregate, currentObjective)
+        val thought = generateThought(aggregate, currentObjective)
 
         return listOf(
             scenarioRunnerEvent {
-                personaObjectiveThinking = personaObjectiveThinking {
+                personaObjectiveThought = personaObjectiveThought {
                     this.objectiveId = currentObjective.id
-                    this.thinking = thinking
+                    this.thought = thought
                 }
             }
         )
     }
 
-    private fun generateThinking(
+    private fun generateThought(
         aggregate: ScenarioRunnerAggregate,
         currentObjective: ScenarioRunnerAggregate.ScenarioInputs.Objective,
     ): String {

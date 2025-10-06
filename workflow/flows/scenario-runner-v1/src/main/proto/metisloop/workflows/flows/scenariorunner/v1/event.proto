@@ -20,9 +20,9 @@ message ScenarioRunnerEvent {
     ObjectiveStepCompleted step_completed = 8;
 
     // Persona thinking
-    PersonaScenarioThinking persona_scenario_thinking = 9;
-    PersonaObjectiveThinking persona_objective_thinking = 10;
-    PersonaObjectiveStepThinking persona_objective_step_thinking = 11;
+    PersonaScenarioThought persona_scenario_thought = 9;
+    PersonaObjectiveThought persona_objective_thought = 10;
+    PersonaObjectiveStepThought persona_objective_step_thought = 11;
   }
 
   // === Scenario events ===
@@ -84,19 +84,19 @@ message ScenarioRunnerEvent {
     optional string next_goal = 9;
   }
 
-  message PersonaScenarioThinking {
-    string thinking = 1;
+  message PersonaScenarioThought {
+    string thought = 1;
   }
 
-  message PersonaObjectiveThinking {
+  message PersonaObjectiveThought {
     string objective_id = 1;
-    string thinking = 2;
+    string thought = 2;
   }
 
-  message PersonaObjectiveStepThinking {
+  message PersonaObjectiveStepThought {
     string objective_id = 1;
     int32 step_number = 2;
-    string thinking = 3;
+    string thought = 3;
   }
 
 

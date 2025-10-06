@@ -6,7 +6,7 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.personaScenarioThinking
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.personaScenarioThought
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerEvent
 
 class GeneratePersonaScenarioThinking(private val nodeContext: NodeContext) :
@@ -17,16 +17,16 @@ class GeneratePersonaScenarioThinking(private val nodeContext: NodeContext) :
     }
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> {
-        val thinking = generateThinking(aggregate)
+        val thought = generateThought(aggregate)
 
         return listOf(
             scenarioRunnerEvent {
-                personaScenarioThinking = personaScenarioThinking { this.thinking = thinking }
+                personaScenarioThought = personaScenarioThought { this.thought = thought }
             }
         )
     }
 
-    private fun generateThinking(aggregate: ScenarioRunnerAggregate): String {
+    private fun generateThought(aggregate: ScenarioRunnerAggregate): String {
         val objectivesSummary =
             aggregate.inputs.objectivesList.joinToString("\n") { objective ->
                 "- ${objective.goal} (Assertion: ${objective.assertion})"
