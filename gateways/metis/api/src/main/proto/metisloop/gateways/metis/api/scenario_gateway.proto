@@ -148,8 +148,7 @@ message ScenarioRunEvent {
   }
 
   message PersonaThinking {
-    string objective_id = 1;
-    string thinking = 2; // what the persona is thinking
+    string thinking = 1; // what the persona is thinking
   }
 }
 
