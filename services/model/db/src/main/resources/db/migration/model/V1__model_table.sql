@@ -8,7 +8,7 @@ BEGIN
     END IF;
 END$$;
 
-CREATE TABLE IF NOT EXISTS model_calls (
+CREATE TABLE IF NOT EXISTS model_llm_calls (
     id SERIAL PRIMARY KEY,
     started_at TIMESTAMPTZ NOT NULL,
     ended_at TIMESTAMPTZ,
