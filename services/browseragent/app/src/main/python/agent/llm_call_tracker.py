@@ -38,50 +38,36 @@ class LLMCallTracker:
         Serialize messages list to JSON format.
 
         Args:
-            messages: List of BaseMessage objects
+            messages: List of BaseMessage objects (Pydantic models)
 
         Returns:
             JSON string representation of messages
         """
         serialized_messages = []
         for msg in messages:
-            # Extract role and content from each message
-            # BaseMessage objects have role and content attributes
-            message_dict = {
-                "role": getattr(msg, "role", "unknown"),
-                "content": getattr(msg, "content", "")
-            }
+            # Use Pydantic's model_dump with mode='json' to handle complex types
+            # This properly serializes ContentPartTextParam and other nested objects
+            message_dict = msg.model_dump(mode='json')
             serialized_messages.append(message_dict)
 
-        return json.dumps(serialized_messages, indent=2)
+        # Use default=str as fallback for any remaining non-serializable objects
+        return json.dumps(serialized_messages, indent=2, default=str)
 
     def _serialize_response_to_json(self, model_output: ChatInvokeCompletion) -> str:
         """
         Serialize model output to JSON format.
 
         Args:
-            model_output: ChatInvokeCompletion response from LLM
+            model_output: ChatInvokeCompletion response from LLM (Pydantic model)
 
         Returns:
             JSON string representation of response
         """
-        response_dict = {
-            "completion": str(model_output.completion),
-            "thinking": model_output.thinking,
-            "redacted_thinking": model_output.redacted_thinking,
-        }
+        # Use Pydantic's model_dump with mode='json' to handle complex types
+        response_dict = model_output.model_dump(mode='json')
 
-        if model_output.usage:
-            response_dict["usage"] = {
-                "prompt_tokens": model_output.usage.prompt_tokens,
-                "completion_tokens": model_output.usage.completion_tokens,
-                "total_tokens": model_output.usage.total_tokens,
-                "prompt_cached_tokens": model_output.usage.prompt_cached_tokens,
-                "prompt_cache_creation_tokens": model_output.usage.prompt_cache_creation_tokens,
-                "prompt_image_tokens": model_output.usage.prompt_image_tokens,
-            }
-
-        return json.dumps(response_dict, indent=2)
+        # Use default=str as fallback for any remaining non-serializable objects
+        return json.dumps(response_dict, indent=2, default=str)
 
     async def start_tracking(self, request_messages: List[BaseMessage]) -> int:
         """
@@ -120,8 +106,7 @@ class LLMCallTracker:
             model_output: The completion response from the LLM
         """
         if self.call_id is None:
-            logger.warning("Cannot record success: tracking not started")
-            return
+            raise RuntimeError("Cannot record success: tracking not started")
 
         end_time = datetime.now(timezone.utc)
         latency_ms = int((end_time - self.start_time).total_seconds() * 1000)
@@ -158,8 +143,7 @@ class LLMCallTracker:
             error_message: Description of the error that occurred
         """
         if self.call_id is None:
-            logger.warning("Cannot record failure: tracking not started")
-            return
+            raise RuntimeError("Cannot record failure: tracking not started")
 
         end_time = datetime.now(timezone.utc)
         latency_ms = int((end_time - self.start_time).total_seconds() * 1000)
