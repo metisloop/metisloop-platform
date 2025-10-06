@@ -21,8 +21,8 @@ class BrowseragentCallStatus(str, enum.Enum):
 
 
 class BrowseragentCall(Base):
-    """Model for browseragent_calls table"""
-    __tablename__ = "browseragent_calls"
+    """Model for browseragent_llm_calls table"""
+    __tablename__ = "browseragent_llm_calls"
     __table_args__ = {"schema": "browseragent"}
 
     id = Column(Integer, primary_key=True, autoincrement=True)
