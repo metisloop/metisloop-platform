@@ -104,8 +104,11 @@ COPY app/requirements.txt ./
 COPY app/src/main/python/ ./browseruse/
 COPY app/src/main/resources/browseragent_config.json ./browseruse/resources/
 
-# Copy database migrations directly from db module
-COPY db/src/main/resources/db/migration/browseragent/*.sql /app/migrations/
+# Copy Alembic configuration
+COPY app/alembic.ini /app/alembic.ini
+
+# Copy database migrations directly from db module (Alembic format)
+COPY db/src/main/resources/db/migration/browseragent/ /app/migrations/
 
 # Setup Python virtual environment for browseruse service
 RUN python3 -m venv /app/browseruse-venv && \
