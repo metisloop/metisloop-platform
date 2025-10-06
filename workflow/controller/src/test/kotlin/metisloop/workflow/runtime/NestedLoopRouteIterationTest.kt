@@ -185,7 +185,8 @@ class NestedLoopRouteIterationTest : VerticleTestCase() {
                 
                 This demonstrates that the route only fires once per outer iteration instead of 
                 on each inner loop iteration when the condition is true.
-                """.trimIndent(),
+                """
+                    .trimIndent(),
             )
         }
 

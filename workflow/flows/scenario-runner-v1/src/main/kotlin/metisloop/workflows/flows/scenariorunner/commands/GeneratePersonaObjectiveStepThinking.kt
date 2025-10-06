@@ -117,7 +117,7 @@ class GeneratePersonaObjectiveStepThinking(private val nodeContext: NodeContext)
 
         val chatService = nodeContext.modelServiceClient.chatService()
 
-        val response: ThoughtResponse =
+        val response: ThinkingResponse =
             chatService.runChatRequest(
                 singleTextMessage(prompt),
                 ModelChatService.ChatOptions(
@@ -126,8 +126,8 @@ class GeneratePersonaObjectiveStepThinking(private val nodeContext: NodeContext)
                 ),
             )
 
-        return response.thought.trim()
+        return response.thinking.trim()
     }
 
-    private data class ThoughtResponse(val thought: String)
+    private data class ThinkingResponse(val thinking: String)
 }

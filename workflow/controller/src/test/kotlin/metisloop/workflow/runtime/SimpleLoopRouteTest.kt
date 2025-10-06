@@ -21,10 +21,7 @@ import test.metisloop.workflow.flows.TestInput
 import test.metisloop.workflow.flows.testEvent
 import test.metisloop.workflow.flows.testInput
 
-/**
- * Simplified test to isolate route-in-loop bug.
- * Single loop with a route at the end.
- */
+/** Simplified test to isolate route-in-loop bug. Single loop with a route at the end. */
 class SimpleLoopRouteTest : VerticleTestCase() {
 
     private val workflowId = "simple-loop-route-test"
@@ -65,9 +62,7 @@ class SimpleLoopRouteTest : VerticleTestCase() {
                             }
                         }
                 }
-                .finish("done") {
-                    lambda<TestAggregate, TestEvent> { _ -> listOf(testEvent {}) }
-                }
+                .finish("done") { lambda<TestAggregate, TestEvent> { _ -> listOf(testEvent {}) } }
                 .build()
 
         return workflow.buildController(ctrContext)

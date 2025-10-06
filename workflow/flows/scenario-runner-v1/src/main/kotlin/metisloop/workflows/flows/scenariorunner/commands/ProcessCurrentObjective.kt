@@ -33,7 +33,8 @@ class ProcessCurrentObjective(private val nodeContext: NodeContext) :
             throw NodeException("Browser agent is not running")
         }
 
-        val event = nextEvent() ?: throw NodeException("Failed to get next event from browser agent")
+        val event =
+            nextEvent() ?: throw NodeException("Failed to get next event from browser agent")
 
         return handleAgentEvent(event, aggregate)
     }
