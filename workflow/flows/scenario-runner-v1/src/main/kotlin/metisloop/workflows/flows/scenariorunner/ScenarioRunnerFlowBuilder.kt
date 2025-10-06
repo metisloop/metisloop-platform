@@ -71,12 +71,14 @@ internal fun ScenarioRunnerAggregate.allObjectivesPassed(): Boolean {
     val totalObjectives = inputs.objectivesCount
     val currentIndex = progressState.currentObjectiveIndex
 
-    // Only return true if we've completed all objectives and the last one passed
-    return currentIndex >= totalObjectives && hasLastObjectiveResult() && lastObjectiveResult.passed
+    // Only return true if we've completed all objectives and all results are present and passed
+    return currentIndex >= totalObjectives &&
+        objectiveResultsCount == totalObjectives &&
+        objectiveResultsList.all { it.passed }
 }
 
 internal fun ScenarioRunnerAggregate.anyObjectiveFailed(): Boolean {
-    return hasLastObjectiveResult() && !lastObjectiveResult.passed
+    return objectiveResultsList.any { !it.passed }
 }
 
 internal fun ScenarioRunnerAggregate.hasFailedObjective(): Boolean {

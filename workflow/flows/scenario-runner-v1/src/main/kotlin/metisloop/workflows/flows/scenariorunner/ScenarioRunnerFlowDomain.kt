@@ -98,8 +98,8 @@ class ScenarioRunnerFlowDomain :
         event: ScenarioRunnerEvent.ObjectiveCompleted,
     ): ScenarioRunnerAggregate =
         aggregate.copy {
-            // Store the completed objective result
-            this.lastObjectiveResult =
+            // Add the completed objective result to the list
+            this.objectiveResults.add(
                 ScenarioRunnerAggregateKt.objectiveResult {
                     this.objectiveId = event.objectiveId
                     this.objectiveGoal = event.objectiveGoal
@@ -107,8 +107,8 @@ class ScenarioRunnerFlowDomain :
                     this.completed = true
                     this.passed = event.overallPassed
                     this.totalStepsForObjective = event.totalSteps
-                    // Steps will be populated by the command that generates this event
                 }
+            )
 
             // Update progress state to move to next objective and reset step index
             this.progressState =

@@ -9,20 +9,19 @@ class FailScenario(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     override fun onStep(aggregate: ScenarioRunnerAggregate): List<ScenarioRunnerEvent> = buildList {
-        // Extract error message from the failed objective if available
+        // Find the first failed objective from the results list
+        val failedObjective = aggregate.objectiveResultsList.firstOrNull { !it.passed }
+
         val errorMessage =
-            if (aggregate.hasLastObjectiveResult() && !aggregate.lastObjectiveResult.passed) {
-                aggregate.lastObjectiveResult.objectiveGoal +
-                    " - " +
-                    (aggregate.lastObjectiveResult.stepsList.find { !it.passed }?.resultMessage
-                        ?: "Objective failed")
+            if (failedObjective != null) {
+                "Objective failed: ${failedObjective.objectiveGoal}"
             } else {
                 "One or more objectives failed"
             }
 
         val errorStep =
-            if (aggregate.hasLastObjectiveResult()) {
-                "Objective: ${aggregate.lastObjectiveResult.objectiveId}"
+            if (failedObjective != null) {
+                "Objective: ${failedObjective.objectiveId}"
             } else {
                 "Unknown objective"
             }

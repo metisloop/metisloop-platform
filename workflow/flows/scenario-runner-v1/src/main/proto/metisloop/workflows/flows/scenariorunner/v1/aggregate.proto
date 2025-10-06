@@ -7,8 +7,7 @@ option java_multiple_files = true;
 message ScenarioRunnerAggregate {
   ScenarioInputs inputs = 1;
   ProgressState progress_state = 2;
-  optional ObjectiveResult last_objective_result = 3;
-  optional BrowserAgentResult last_browser_agent_result = 4;
+  repeated ObjectiveResult objective_results = 3;
 
   message ScenarioInputs {
     repeated Objective objectives = 1;
@@ -29,11 +28,9 @@ message ScenarioRunnerAggregate {
   message ProgressState {
     int32 current_objective_index = 1;
     string browser_session_id = 2;
-    string last_browser_run_id = 3;
-    bool runner_complete = 4;
-    bool last_task_completed = 5;
-    int32 current_step_index = 6;
-    bool agent_running = 7;
+    bool runner_complete = 3;
+    int32 current_step_index = 4;
+    bool agent_running = 5;
   }
 
   message ObjectiveResult {
@@ -42,32 +39,6 @@ message ScenarioRunnerAggregate {
     string objective_assertion = 3;
     bool completed = 4;
     bool passed = 5;
-    repeated StepResult steps = 6;
-    int32 total_steps_for_objective = 7;
-
-    message StepResult {
-      string step_id = 1;
-      string step_name = 2;
-      string step_description = 3;
-      bool executed = 4;
-      bool passed = 5;
-      string result_message = 6;
-      int32 step_number = 7;
-      repeated string screenshot_urls = 8;
-      optional string gif_url = 9;
-    }
-  }
-
-  message BrowserAgentResult {
-    repeated BrowserAgentStep browser_step_history = 1;
-    optional string last_gif_url = 2;
-
-    message BrowserAgentStep {
-      string url_visited = 1;
-      string thought = 2;
-      string memory = 3;
-      string action = 4;
-      optional string screenshot_url = 5;
-    }
+    int32 total_steps_for_objective = 6;
   }
 }

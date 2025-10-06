@@ -15,9 +15,10 @@ class PassScenario(private val nodeContext: NodeContext) :
         // Count passed objectives - since we only reach this point if all objectives passed
         val passedObjectives = aggregate.progressState.currentObjectiveIndex
 
-        // Use the last objective result for step statistics
-        val totalSteps = aggregate.lastObjectiveResult?.totalStepsForObjective ?: 0
-        val passedSteps = aggregate.lastObjectiveResult?.stepsList?.count { it.passed } ?: 0
+        // Sum all steps from all objective results
+        val totalSteps = aggregate.objectiveResultsList.sumOf { it.totalStepsForObjective }
+        // Since we don't track individual step results, assume all steps passed if objective passed
+        val passedSteps = totalSteps
 
         add(
             scenarioRunnerEvent {
