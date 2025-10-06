@@ -6,10 +6,10 @@ import metisloop.workflow.domain.verticle.StepNodeVerticle
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.personaScenarioThought
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.scenarioThought
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerEvent
 
-class GeneratePersonaScenarioThinking(private val nodeContext: NodeContext) :
+class GenerateScenarioThinking(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     companion object {
@@ -20,9 +20,7 @@ class GeneratePersonaScenarioThinking(private val nodeContext: NodeContext) :
         val thought = generateThought(aggregate)
 
         return listOf(
-            scenarioRunnerEvent {
-                personaScenarioThought = personaScenarioThought { this.thought = thought }
-            }
+            scenarioRunnerEvent { scenarioThought = scenarioThought { this.thought = thought } }
         )
     }
 

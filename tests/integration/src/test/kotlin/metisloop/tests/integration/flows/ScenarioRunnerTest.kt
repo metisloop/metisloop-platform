@@ -80,12 +80,12 @@ class ScenarioRunnerTest {
         assertTrue { flowEvents[eventIndex++].hasScenarioStarted() }
 
         // Persona scenario thinking
-        assertTrue { flowEvents[eventIndex++].hasPersonaScenarioThought() }
+        assertTrue { flowEvents[eventIndex++].hasScenarioThought() }
 
         // First objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
 
-        assertTrue { flowEvents[eventIndex++].hasPersonaObjectiveThought() }
+        assertTrue { flowEvents[eventIndex++].hasObjectiveThought() }
 
         // Find ObjectiveCompleted for first objective (skip step events)
         while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
@@ -93,7 +93,7 @@ class ScenarioRunnerTest {
             assertTrue("Event should be step-related or persona step thought") {
                 event.hasStepStarted() ||
                     event.hasStepCompleted() ||
-                    event.hasPersonaObjectiveStepThought()
+                    event.hasObjectiveStepThought()
             }
             eventIndex++
         }
@@ -104,7 +104,7 @@ class ScenarioRunnerTest {
         // Second objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
 
-        assertTrue { flowEvents[eventIndex++].hasPersonaObjectiveThought() }
+        assertTrue { flowEvents[eventIndex++].hasObjectiveThought() }
 
         // Find ObjectiveCompleted for second objective (skip step events)
         while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
@@ -112,7 +112,7 @@ class ScenarioRunnerTest {
             assertTrue("Event should be step-related or persona step thought") {
                 event.hasStepStarted() ||
                     event.hasStepCompleted() ||
-                    event.hasPersonaObjectiveStepThought()
+                    event.hasObjectiveStepThought()
             }
             eventIndex++
         }

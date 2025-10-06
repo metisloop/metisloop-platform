@@ -198,23 +198,23 @@ class ScenarioRunnerFlowDomainTest {
         val aggregate = createAggregateWithScenarioStarted()
 
         val scenarioThought = scenarioRunnerEvent {
-            personaScenarioThought =
-                ScenarioRunnerEventKt.personaScenarioThought {
+            scenarioThought =
+                ScenarioRunnerEventKt.scenarioThought {
                     thought = "I'm thinking about the scenario"
                 }
         }
 
         val objectiveThought = scenarioRunnerEvent {
-            personaObjectiveThought =
-                ScenarioRunnerEventKt.personaObjectiveThought {
+            objectiveThought =
+                ScenarioRunnerEventKt.objectiveThought {
                     objectiveId = "obj1"
                     thought = "I'm thinking about the objective"
                 }
         }
 
         val stepThought = scenarioRunnerEvent {
-            personaObjectiveStepThought =
-                ScenarioRunnerEventKt.personaObjectiveStepThought {
+            objectiveStepThought =
+                ScenarioRunnerEventKt.objectiveStepThought {
                     objectiveId = "obj1"
                     stepNumber = 1
                     thought = "I'm thinking about the step"

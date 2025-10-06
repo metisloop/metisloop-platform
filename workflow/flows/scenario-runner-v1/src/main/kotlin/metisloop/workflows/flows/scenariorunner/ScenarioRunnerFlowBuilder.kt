@@ -4,6 +4,7 @@ import metisloop.workflow.flows.shared.FlowBuilder
 import metisloop.workflow.flows.shared.FlowName
 import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflow.flows.shared.buildFlow
+import metisloop.workflow.graph.WorkflowGraph
 import metisloop.workflows.flows.scenariorunner.commands.ScenarioRunnerCommands
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
@@ -21,20 +22,22 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
         private const val PROCESS_CURRENT_OBJECTIVE = "process-current-objective"
         private const val HANDLE_ERROR = "handle-error"
         private const val FINISH_SCENARIO_RUNNER = "finish-scenario-runner"
+        private const val GENERATE_OBJECTIVE_THINKING = "generate-objective-thinking"
+        private const val GENERATE_SCENARIO_THINKING = "generate-scenario-thinking"
+        private const val GENERATE_OBJECTIVE_STEP_THINKING = "generate-objective-step-thinking"
     }
 
     override fun name() = FlowName.SCENARIO_RUNNER_V1
 
-    override fun build() =
+    override fun build():
+        WorkflowGraph<ScenarioRunnerInput, ScenarioRunnerAggregate, ScenarioRunnerEvent> =
         buildFlow()
             .start(nodeId = START_SCENARIO_RUNNER) { commands.startScenarioRunner() }
-            .step(nodeId = "generate-persona-scenario-thinking") {
-                commands.generatePersonaScenarioThinking()
-            }
+            .step(nodeId = GENERATE_SCENARIO_THINKING) { commands.generateScenarioThinking() }
             .whileTrue({ it.hasMoreObjectivesToProcess() && !it.hasFailedObjective() }) { objLoop ->
                 objLoop.step(nodeId = START_NEXT_OBJECTIVE) { commands.startNextObjective() }
-                objLoop.step(nodeId = "generate-persona-objective-thinking") {
-                    commands.generatePersonaObjectiveThinking()
+                objLoop.step(nodeId = GENERATE_OBJECTIVE_THINKING) {
+                    commands.generateObjectiveThinking()
                 }
                 objLoop.whileTrue({ it.isCurrentObjectiveRunning() }) { processLoop ->
                     processLoop.step(nodeId = PROCESS_CURRENT_OBJECTIVE) {
@@ -43,8 +46,8 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
                     processLoop.route({
                         it.isObjectiveStepCompleted() && it.isCurrentObjectiveRunning()
                     }) { route ->
-                        route.step("generate-persona-objective-step-thinking") {
-                            commands.generatePersonaObjectiveStepThinking()
+                        route.step(GENERATE_OBJECTIVE_STEP_THINKING) {
+                            commands.generateObjectiveStepThinking()
                         }
                     }
                 }
@@ -61,7 +64,6 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
 }
 
 // aggregate extension functions
-
 internal fun ScenarioRunnerAggregate.hasMoreObjectivesToProcess(): Boolean {
     val totalObjectives = inputs.objectivesCount
     val currentIndex = progressState.currentObjectiveIndex

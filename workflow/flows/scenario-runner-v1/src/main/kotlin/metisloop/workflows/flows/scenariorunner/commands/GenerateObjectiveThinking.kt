@@ -7,10 +7,10 @@ import metisloop.workflow.flows.shared.NodeContext
 import metisloop.workflows.flows.scenariorunner.getCurrentObjective
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerAggregate
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
-import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.personaObjectiveThought
+import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.objectiveThought
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerEvent
 
-class GeneratePersonaObjectiveThinking(private val nodeContext: NodeContext) :
+class GenerateObjectiveThinking(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     companion object {
@@ -26,7 +26,7 @@ class GeneratePersonaObjectiveThinking(private val nodeContext: NodeContext) :
 
         return listOf(
             scenarioRunnerEvent {
-                personaObjectiveThought = personaObjectiveThought {
+                objectiveThought = objectiveThought {
                     this.objectiveId = currentObjective.id
                     this.thought = thought
                 }

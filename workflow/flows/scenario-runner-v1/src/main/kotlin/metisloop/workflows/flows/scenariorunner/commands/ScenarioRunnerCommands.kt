@@ -18,9 +18,9 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
 
     fun failScenario() = FailScenario(nodeContext)
 
-    fun generatePersonaScenarioThinking() = GeneratePersonaScenarioThinking(nodeContext)
+    fun generateScenarioThinking() = GenerateScenarioThinking(nodeContext)
 
-    fun generatePersonaObjectiveThinking() = GeneratePersonaObjectiveThinking(nodeContext)
+    fun generateObjectiveThinking() = GenerateObjectiveThinking(nodeContext)
 
-    fun generatePersonaObjectiveStepThinking() = GeneratePersonaObjectiveStepThinking(nodeContext)
+    fun generateObjectiveStepThinking() = GenerateObjectiveStepThinking(nodeContext)
 }
