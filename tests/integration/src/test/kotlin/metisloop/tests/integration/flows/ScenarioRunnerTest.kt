@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test
 
 class ScenarioRunnerTest {
 
-    data class ThinkingResponse(val thinking: String)
+    private data class ThinkingResponse(val thinking: String)
 
     @Test
     fun testScenarioRunner() = testSafely { testHarness ->

@@ -88,11 +88,31 @@ message StreamScenarioRunRequest {
 message ScenarioRunEvent {
   oneof event {
     ScenarioRunStarted scenario_run_started = 1;
-    ObjectiveStarted objective_started = 2;
-    ObjectiveCompleted objective_completed = 3;
-    ObjectiveStepStarted objective_step_started = 5;
-    ObjectiveStepCompleted objective_step_completed = 6;
-    ScenarioRunCompleted scenario_run_completed = 7;
+    ScenarioRunCompleted scenario_run_completed = 2;
+    ScenarioThought scenario_thought = 3;
+
+    ObjectiveStarted objective_started = 4;
+    ObjectiveCompleted objective_completed = 5;
+    ObjectiveThought objective_thought = 6;
+
+    ObjectiveStepStarted objective_step_started = 7;
+    ObjectiveStepCompleted objective_step_completed = 8;
+    ObjectiveStepThought objective_step_thought = 9;
+  }
+
+  message ScenarioThought {
+    string thought = 1;
+  }
+
+  message ObjectiveThought {
+    string objective_id = 1;
+    string thought = 2;
+  }
+
+  message ObjectiveStepThought {
+    string objective_id = 1;
+    int32 step_number = 2;
+    string thought = 3;
   }
 
   message ScenarioRunStarted {

@@ -119,6 +119,18 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                     asScenarioEvent(scenarioRun, flowEvent.scenarioFailed, metadata)
                 }
 
+                EventCase.SCENARIO_THOUGHT -> {
+                    asScenarioEvent(flowEvent.scenarioThought, metadata)
+                }
+
+                EventCase.OBJECTIVE_THOUGHT -> {
+                    asScenarioEvent(flowEvent.objectiveThought, metadata)
+                }
+
+                EventCase.OBJECTIVE_STEP_THOUGHT -> {
+                    asScenarioEvent(flowEvent.objectiveStepThought, metadata)
+                }
+
                 else -> {
                     logInfo("Unexpected event received : $flowEvent")
                     null
@@ -236,6 +248,36 @@ class StreamScenario(private val context: ScenarioContext) : BaseVerticle() {
                 successful = false
                 details = event.errorMessage
                 completedAt = metadata.createdAt
+            }
+    }
+
+    fun asScenarioEvent(
+        event: ScenarioRunnerEvent.ScenarioThought,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        scenarioThought = ScenarioRunEventKt.scenarioThought { thought = event.thought }
+    }
+
+    fun asScenarioEvent(
+        event: ScenarioRunnerEvent.ObjectiveThought,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        objectiveThought =
+            ScenarioRunEventKt.objectiveThought {
+                objectiveId = event.objectiveId
+                thought = event.thought
+            }
+    }
+
+    fun asScenarioEvent(
+        event: ScenarioRunnerEvent.ObjectiveStepThought,
+        metadata: FlowRunEvent.Metadata,
+    ) = scenarioRunEvent {
+        objectiveStepThought =
+            ScenarioRunEventKt.objectiveStepThought {
+                objectiveId = event.objectiveId
+                stepNumber = event.stepNumber
+                thought = event.thought
             }
     }
 }

@@ -251,6 +251,9 @@ class ScenarioPassIntegrationTest {
             var stepsExecuted = 0
             var successfulSteps = 0
             var failedSteps = 0
+            var scenarioThoughtsReceived = 0
+            var objectiveThoughtsReceived = 0
+            var objectiveStepThoughtsReceived = 0
 
             runBlocking {
                 withTimeout(testData.timeoutMinutes.minutes) {
@@ -347,6 +350,57 @@ class ScenarioPassIntegrationTest {
                                     break
                                 }
 
+                                ScenarioRunEvent.EventCase.SCENARIO_THOUGHT -> {
+                                    scenarioThoughtsReceived++
+                                    val thought = event.scenarioThought
+                                    assertTrue(
+                                        thought.thought.isNotEmpty(),
+                                        "Scenario thought should not be empty",
+                                    )
+                                    assertTrue(
+                                        thought.thought.length > 10,
+                                        "Scenario thought should be meaningful (>10 chars), got: '${thought.thought}'",
+                                    )
+                                }
+
+                                ScenarioRunEvent.EventCase.OBJECTIVE_THOUGHT -> {
+                                    objectiveThoughtsReceived++
+                                    val thought = event.objectiveThought
+                                    assertNotNull(
+                                        thought.objectiveId,
+                                        "Objective thought should have objective ID",
+                                    )
+                                    assertTrue(
+                                        thought.thought.isNotEmpty(),
+                                        "Objective thought should not be empty",
+                                    )
+                                    assertTrue(
+                                        thought.thought.length > 10,
+                                        "Objective thought should be meaningful (>10 chars)",
+                                    )
+                                }
+
+                                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_THOUGHT -> {
+                                    objectiveStepThoughtsReceived++
+                                    val thought = event.objectiveStepThought
+                                    assertNotNull(
+                                        thought.objectiveId,
+                                        "Step thought should have objective ID",
+                                    )
+                                    assertTrue(
+                                        thought.stepNumber > 0,
+                                        "Step thought should have valid step number",
+                                    )
+                                    assertTrue(
+                                        thought.thought.isNotEmpty(),
+                                        "Step thought should not be empty",
+                                    )
+                                    assertTrue(
+                                        thought.thought.length > 10,
+                                        "Step thought should be meaningful (>10 chars)",
+                                    )
+                                }
+
                                 else -> {
                                     // Ignore other event types
                                 }
@@ -413,6 +467,20 @@ class ScenarioPassIntegrationTest {
             assertTrue(stepsStarted > 0, "Should have started some steps")
             assertTrue(stepsExecuted > 0, "Should have executed some steps")
             assertTrue(collectedEvents.isNotEmpty(), "Should have collected events")
+
+            // Verify thinking events were generated
+            assertTrue(
+                scenarioThoughtsReceived >= 1,
+                "Should have received at least 1 scenario thought, got $scenarioThoughtsReceived",
+            )
+            assertTrue(
+                objectiveThoughtsReceived >= testData.expectedObjectiveCount,
+                "Should have received at least ${testData.expectedObjectiveCount} objective thoughts (one per objective), got $objectiveThoughtsReceived",
+            )
+            assertTrue(
+                objectiveStepThoughtsReceived >= stepsExecuted,
+                "Should have received at least $stepsExecuted step thoughts (one per executed step), got $objectiveStepThoughtsReceived",
+            )
 
             // Type-specific validations
             if (testData.type == ScenarioType.SCENARIO_TYPE_REGRESSION) {
@@ -650,6 +718,22 @@ class ScenarioPassIntegrationTest {
 
                     val timestamp = event.scenarioRunCompleted.completedAt.seconds
                     timestampSequence.add("SCENARIO_RUN_COMPLETED" to timestamp)
+                }
+
+                ScenarioRunEvent.EventCase.SCENARIO_THOUGHT -> {
+                    eventSequence.add("[$index] SCENARIO_THOUGHT")
+                }
+
+                ScenarioRunEvent.EventCase.OBJECTIVE_THOUGHT -> {
+                    val thought = event.objectiveThought
+                    eventSequence.add("[$index] OBJECTIVE_THOUGHT[${thought.objectiveId}]")
+                }
+
+                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_THOUGHT -> {
+                    val thought = event.objectiveStepThought
+                    eventSequence.add(
+                        "[$index] OBJECTIVE_STEP_THOUGHT[${thought.objectiveId}:${thought.stepNumber}]"
+                    )
                 }
 
                 else -> {
