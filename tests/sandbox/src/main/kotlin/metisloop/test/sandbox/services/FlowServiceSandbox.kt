@@ -4,8 +4,6 @@ import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import metisloop.services.flow.api.observer.FlowEventsObserver
-import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
-import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.test.shared.MODEL_SERVICE_PORT
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
@@ -20,7 +18,7 @@ data class ThinkingResponse(val thinking: String)
 
 fun main() = testSafely {
     println("🚀 Starting FlowServiceSandbox - Scenario Runner with Nervous Persona")
-    println("=" .repeat(80))
+    println("=".repeat(80))
 
     // Start database
     val dbCredentials = it.startDatabase()
@@ -34,10 +32,9 @@ fun main() = testSafely {
     it.startModelService(MODEL_SERVICE_PORT, createDbConfigStore(dbCredentials))
     println("✓  Model Service started")
 
-
-    println("\n" + "=" .repeat(80))
+    println("\n" + "=".repeat(80))
     println("🎭 Creating Scenario with Nervous Persona")
-    println("=" .repeat(80))
+    println("=".repeat(80))
 
     val flowService = it.createFlowServiceClient().service()
     val flowObserver = FlowEventsObserver(ScenarioRunnerEvent.parser())
@@ -55,7 +52,8 @@ fun main() = testSafely {
                 this.objectives.add(
                     inputObjective {
                         this.id = "obj_001"
-                        this.goal = "Navigate to the product page and add an item to the shopping cart"
+                        this.goal =
+                            "Navigate to the product page and add an item to the shopping cart"
                         this.assertion =
                             "Shopping cart should show 1 item with correct product name and price"
                     }
@@ -147,16 +145,18 @@ fun main() = testSafely {
         flowObserver.observe(),
     )
 
-    println("\n" + "=" .repeat(80))
+    println("\n" + "=".repeat(80))
     println("📊 Streaming Scenario Events")
-    println("=" .repeat(80) + "\n")
+    println("=".repeat(80) + "\n")
 
     // Wait for completion with timeout
     runBlocking {
         withTimeout(5.minutes) {
             try {
                 // Wait for scenario to complete
-                flowObserver.awaitEvent(5.minutes) { it.hasScenarioPassed() || it.hasScenarioFailed() }
+                flowObserver.awaitEvent(5.minutes) {
+                    it.hasScenarioPassed() || it.hasScenarioFailed()
+                }
 
                 // Print all collected events
                 val events = flowObserver.flowEvents()
@@ -168,14 +168,14 @@ fun main() = testSafely {
         }
     }
 
-    println("\n" + "=" .repeat(80))
+    println("\n" + "=".repeat(80))
     println("✅ Scenario Run Completed")
-    println("=" .repeat(80))
+    println("=".repeat(80))
 }
 
 private fun printEvent(count: Int, event: ScenarioRunnerEvent) {
     println("Event #$count - ${event.eventCase}")
-    println("-" .repeat(80))
+    println("-".repeat(80))
 
     when {
         event.hasScenarioStarted() -> {
@@ -189,6 +189,12 @@ private fun printEvent(count: Int, event: ScenarioRunnerEvent) {
         event.hasPersonaScenarioThinking() -> {
             val e = event.personaScenarioThinking
             println("  💭 Persona Scenario Thinking")
+            println("     Thinking: ${e.thinking}")
+        }
+        event.hasPersonaObjectiveThinking() -> {
+            val e = event.personaObjectiveThinking
+            println("  💭 Persona Objective Thinking")
+            println("     Objective ID: ${e.objectiveId}")
             println("     Thinking: ${e.thinking}")
         }
         event.hasObjectiveStarted() -> {

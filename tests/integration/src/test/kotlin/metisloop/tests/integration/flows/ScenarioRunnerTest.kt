@@ -94,6 +94,8 @@ class ScenarioRunnerTest {
         // First objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
 
+        assertTrue { flowEvents[eventIndex++].hasPersonaObjectiveThinking() }
+
         // Find ObjectiveCompleted for first objective (skip step events)
         while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
             val event = flowEvents[eventIndex]
@@ -108,6 +110,8 @@ class ScenarioRunnerTest {
 
         // Second objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }
+
+        assertTrue { flowEvents[eventIndex++].hasPersonaObjectiveThinking() }
 
         // Find ObjectiveCompleted for second objective (skip step events)
         while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {

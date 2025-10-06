@@ -9,7 +9,7 @@ import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEvent
 import metisloop.workflows.flows.scenariorunner.v1.ScenarioRunnerEventKt.personaScenarioThinking
 import metisloop.workflows.flows.scenariorunner.v1.scenarioRunnerEvent
 
-class GeneratePersonaScenarioThought(private val nodeContext: NodeContext) :
+class GeneratePersonaScenarioThinking(private val nodeContext: NodeContext) :
     StepNodeVerticle<ScenarioRunnerAggregate, ScenarioRunnerEvent>() {
 
     companion object {
