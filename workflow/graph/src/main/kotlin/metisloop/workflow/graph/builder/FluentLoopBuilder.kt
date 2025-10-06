@@ -180,7 +180,10 @@ class FluentLoopBuilder<
         // Connect from current lastNode
         lastNode?.let { last ->
             routeBuilder.startNode?.let { startNode ->
-                last.children += Edge(startNode, condition = condition)
+                // Use CONDITIONAL_ENTRY edge type to ensure route is evaluated before loop-back
+                // This ensures routes inside loops fire on each iteration when condition is true
+                last.children +=
+                    Edge(startNode, condition = condition, edgeType = EdgeType.CONDITIONAL_ENTRY)
             }
             if (routeSourceNode == null) routeSourceNode = last
         }
