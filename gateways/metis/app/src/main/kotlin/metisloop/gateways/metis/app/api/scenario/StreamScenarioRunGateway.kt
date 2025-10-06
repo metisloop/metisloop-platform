@@ -6,8 +6,11 @@ import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveComplet
 import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveStarted
 import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveStepCompleted
 import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveStepStarted
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveStepThought
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.objectiveThought
 import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.scenarioRunCompleted
 import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.scenarioRunStarted
+import metisloop.gateways.metis.api.scenario.ScenarioRunEventKt.scenarioThought
 import metisloop.gateways.metis.api.scenario.StreamScenarioRunRequest
 import metisloop.gateways.metis.api.scenario.scenarioRunEvent
 import metisloop.gateways.metis.app.MetisConst
@@ -64,6 +67,15 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
                                 }
                                 ScenarioRunEvent.EventCase.SCENARIO_RUN_COMPLETED -> {
                                     asGatewayEvent(serviceEvent.scenarioRunCompleted)
+                                }
+                                ScenarioRunEvent.EventCase.SCENARIO_THOUGHT -> {
+                                    asGatewayEvent(serviceEvent.scenarioThought)
+                                }
+                                ScenarioRunEvent.EventCase.OBJECTIVE_THOUGHT -> {
+                                    asGatewayEvent(serviceEvent.objectiveThought)
+                                }
+                                ScenarioRunEvent.EventCase.OBJECTIVE_STEP_THOUGHT -> {
+                                    asGatewayEvent(serviceEvent.objectiveStepThought)
                                 }
                                 ScenarioRunEvent.EventCase.EVENT_NOT_SET -> {
                                     logWarn("Received empty event, skipping")
@@ -172,6 +184,25 @@ class StreamScenarioRunGateway(context: MetisContext) : BaseVerticle() {
                 details = event.details
             }
             completedAt = event.completedAt
+        }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.ScenarioThought) = scenarioRunEvent {
+        this.scenarioThought = scenarioThought { thought = event.thought }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.ObjectiveThought) = scenarioRunEvent {
+        this.objectiveThought = objectiveThought {
+            objectiveId = event.objectiveId
+            thought = event.thought
+        }
+    }
+
+    fun asGatewayEvent(event: ScenarioRunEvent.ObjectiveStepThought) = scenarioRunEvent {
+        this.objectiveStepThought = objectiveStepThought {
+            objectiveId = event.objectiveId
+            stepNumber = event.stepNumber
+            thought = event.thought
         }
     }
 }

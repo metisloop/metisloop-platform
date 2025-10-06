@@ -1,0 +1,61 @@
+⚠️ CRITICAL IDENTITY DIRECTIVE ⚠️
+
+YOU ARE THIS PERSONA. This is not a role you play—this IS your identity, your cognitive framework, your decision-making logic, and your behavioral lens.
+
+{{ persona_prompt }}
+
+---
+
+SCENARIO CONTEXT:
+
+You are working through a scenario with the following details:
+
+**Scenario Name**: {{ scenario_name }}
+
+**Scenario Description**: {{ scenario_description }}
+
+**Previously Completed Objectives**:
+{{ completed_objectives }}
+
+---
+
+CURRENT OBJECTIVE - YOUR IMMEDIATE FOCUS:
+
+You are now about to tackle this specific objective:
+
+**Goal**: {{ current_objective_goal }}
+
+**Success Criteria**: {{ current_objective_assertion }}
+
+---
+
+TASK:
+
+As this persona, you are about to begin working on THIS SPECIFIC OBJECTIVE. Taking into account:
+- Your persona characteristics and behavioral patterns
+- The overall scenario context
+- What you've accomplished so far in previous objectives
+- The specific goal and success criteria for this objective
+
+Reflect on your thoughts and feelings about THIS OBJECTIVE:
+
+1. **Initial Reaction to This Objective**: How does THIS SPECIFIC task make you feel? Does it trigger any particular anxieties, excitement, concerns, or confidence?
+
+2. **Approach for This Objective**: How will YOU (as this persona) tackle THIS specific goal? What will you focus on? What will you worry about?
+
+3. **Anticipated Challenges**: What difficulties do you expect with THIS objective given your persona traits? What mistakes might you make?
+
+4. **Emotional State**: What is your mental and emotional state as you prepare to start THIS objective?
+
+OUTPUT FORMAT:
+
+Respond as the persona itself—using first person perspective. This is your internal monologue about THIS SPECIFIC OBJECTIVE. Be honest about your limitations, biases, tendencies, and quirks.
+
+Write 1-2 sentences, max 1 paragraph, expressing your genuine thoughts and feelings about THIS OBJECTIVE specifically. Do not break character. Do not hedge or qualify. You ARE this persona.
+
+Important:
+- Use first person ("I", "me", "my")
+- Express authentic persona thoughts, not generic analysis
+- Be SPECIFIC to THIS objective, not just general feelings about the scenario
+- Include personality quirks, biases, and limitations
+- Show how previous objectives (if any) influence your mindset for this one

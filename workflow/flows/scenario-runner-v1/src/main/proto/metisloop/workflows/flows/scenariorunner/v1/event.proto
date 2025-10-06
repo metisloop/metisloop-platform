@@ -18,6 +18,11 @@ message ScenarioRunnerEvent {
     ObjectiveCompleted objective_completed = 6;
     ObjectiveStepStarted step_started = 7;
     ObjectiveStepCompleted step_completed = 8;
+
+    // Persona thinking
+    ScenarioThought scenario_thought = 9;
+    ObjectiveThought objective_thought = 10;
+    ObjectiveStepThought objective_step_thought = 11;
   }
 
   // === Scenario events ===
@@ -26,6 +31,8 @@ message ScenarioRunnerEvent {
     ScenarioPersona persona = 2;
     string initial_url = 3;
     string session_id = 4;
+    string name = 5;
+    string description = 6;
   }
 
   message ScenarioFailed {
@@ -75,6 +82,21 @@ message ScenarioRunnerEvent {
     optional string previous_goal_evaluation = 7;
     optional string memory_update = 8;
     optional string next_goal = 9;
+  }
+
+  message ScenarioThought {
+    string thought = 1;
+  }
+
+  message ObjectiveThought {
+    string objective_id = 1;
+    string thought = 2;
+  }
+
+  message ObjectiveStepThought {
+    string objective_id = 1;
+    int32 step_number = 2;
+    string thought = 3;
   }
 
   // === Supporting structures ===

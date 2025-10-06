@@ -62,6 +62,8 @@ class StartScenarioRunner(private val nodeContext: NodeContext) :
                             this.objectives.addAll(objectives)
                             this.initialUrl = input.scenarioInput.initialUrl
                             this.sessionId = sessionId
+                            this.name = input.scenarioInput.name
+                            this.description = input.scenarioInput.description
                         }
                     }
                 )

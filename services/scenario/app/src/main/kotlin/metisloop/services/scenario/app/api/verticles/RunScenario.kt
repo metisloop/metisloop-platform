@@ -76,7 +76,13 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
         val flowId =
             flowService.createFlow(
                 FlowName.SCENARIO_RUNNER_V1,
-                buildFlowInput(personaPrompt, objectives, scenario.initialUrl!!),
+                buildFlowInput(
+                    scenario.name!!,
+                    scenario.description!!,
+                    personaPrompt,
+                    objectives,
+                    scenario.initialUrl!!,
+                ),
             )
 
         val flowRunId = flowService.runFlow(flowId, flowRunOptions { ref = request.scenarioId })
@@ -101,11 +107,15 @@ class RunScenario(context: ScenarioContext) : BaseVerticle() {
     }
 
     private fun buildFlowInput(
+        scenarioName: String,
+        scenarioDescription: String,
         personaPrompt: String,
         objectives: List<ScenarioObjectivesRecord>,
         initialUrl: String,
     ) = scenarioRunnerInput {
         this.scenarioInput = scenarioInput {
+            this.name = name
+            this.description = description
             this.persona = inputPersona { this.personaPrompt = personaPrompt }
             this.initialUrl = initialUrl
             this.objectives.addAll(
