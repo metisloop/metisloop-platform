@@ -41,11 +41,12 @@ def get_database_url() -> str:
 
     base_url = f"postgresql://{user}:{password}@{host}:{port}/{name}"
 
-    # Add SSL mode for remote connections
+    # Add SSL mode and search_path for remote connections
+    # search_path ensures all Yoyo tables (including yoyo_lock) are created in browseragent schema
     if is_localhost(host):
-        return base_url
+        return f"{base_url}?options=-csearch_path%3Dbrowseragent"
     else:
-        return f"{base_url}?sslmode=require"
+        return f"{base_url}?sslmode=require&options=-csearch_path%3Dbrowseragent"
 
 
 def run_migrations():
@@ -60,7 +61,7 @@ def run_migrations():
         # Get migrations directory from env var or use default relative path
         migrations_dir_str = os.getenv(
             "MIGRATIONS_DIR",
-            str(Path(__file__).parent.parent.parent.parent.parent / "db/src/main/resources/db/migration/browseragent")
+            str(Path(__file__).parent.parent.parent.parent.parent.parent / "db/src/main/resources/db/migration/browseragent")
         )
         migrations_dir = Path(migrations_dir_str)
         logger.info(f"Using migrations directory: {migrations_dir}")
