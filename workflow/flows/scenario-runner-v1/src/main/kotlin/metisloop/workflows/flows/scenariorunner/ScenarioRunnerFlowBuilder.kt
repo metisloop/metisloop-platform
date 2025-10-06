@@ -65,6 +65,10 @@ internal fun ScenarioRunnerAggregate.isCurrentObjectiveRunning(): Boolean {
     return progressState.agentRunning
 }
 
+internal fun ScenarioRunnerAggregate.isObjectiveStepRunning(): Boolean {
+    return progressState.objectiveStepRunning
+}
+
 internal fun ScenarioRunnerAggregate.getCurrentObjective():
     ScenarioRunnerAggregate.ScenarioInputs.Objective? {
     val currentIndex = progressState.currentObjectiveIndex
@@ -77,14 +81,14 @@ internal fun ScenarioRunnerAggregate.allObjectivesPassed(): Boolean {
     val totalObjectives = inputs.objectivesCount
     val currentIndex = progressState.currentObjectiveIndex
 
-    // Only return true if we've completed all objectives and all results are present and passed
+    // Only return true if we've completed all objectives and all states are present and passed
     return currentIndex >= totalObjectives &&
-        objectiveResultsCount == totalObjectives &&
-        objectiveResultsList.all { it.passed }
+        objectiveStatesCount == totalObjectives &&
+        objectiveStatesList.all { it.passed }
 }
 
 internal fun ScenarioRunnerAggregate.anyObjectiveFailed(): Boolean {
-    return objectiveResultsList.any { !it.passed }
+    return objectiveStatesList.any { !it.passed }
 }
 
 internal fun ScenarioRunnerAggregate.hasFailedObjective(): Boolean {

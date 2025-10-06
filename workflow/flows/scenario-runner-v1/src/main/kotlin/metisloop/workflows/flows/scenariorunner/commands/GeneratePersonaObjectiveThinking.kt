@@ -40,11 +40,14 @@ class GeneratePersonaObjectiveThinking(private val nodeContext: NodeContext) :
     ): String {
         // Build summary of completed objectives
         val completedObjectivesSummary =
-            if (aggregate.objectiveResultsCount > 0) {
-                aggregate.objectiveResultsList.joinToString("\n") { result ->
-                    val status = if (result.passed) "✓ COMPLETED" else "✗ FAILED"
-                    "- [$status] ${result.objectiveGoal}"
-                }
+            if (aggregate.objectiveStatesCount > 0) {
+                aggregate.objectiveStatesList
+                    .filter { it.completed }
+                    .joinToString("\n") { state ->
+                        val status = if (state.passed) "✓ COMPLETED" else "✗ FAILED"
+                        "- [$status] ${state.objectiveGoal}"
+                    }
+                    .ifEmpty { "No objectives completed yet - this is your first objective." }
             } else {
                 "No objectives completed yet - this is your first objective."
             }

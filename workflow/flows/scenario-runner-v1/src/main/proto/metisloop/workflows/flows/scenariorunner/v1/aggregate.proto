@@ -7,7 +7,7 @@ option java_multiple_files = true;
 message ScenarioRunnerAggregate {
   ScenarioInputs inputs = 1;
   ProgressState progress_state = 2;
-  repeated ObjectiveResult objective_results = 3;
+  repeated ObjectiveState objective_states = 3;
 
   message ScenarioInputs {
     repeated Objective objectives = 1;
@@ -33,14 +33,27 @@ message ScenarioRunnerAggregate {
     bool runner_complete = 3;
     int32 current_step_index = 4;
     bool agent_running = 5;
+    bool objective_step_running = 6;
   }
 
-  message ObjectiveResult {
+  message ObjectiveState {
     string objective_id = 1;
     string objective_goal = 2;
     string objective_assertion = 3;
     bool completed = 4;
     bool passed = 5;
     int32 total_steps_for_objective = 6;
+    repeated ObjectiveStepState steps = 7;
+  }
+
+  message ObjectiveStepState {
+    int32 step_number = 1;
+    bool successful = 2;
+    optional string url_visited = 3;
+    optional string screenshot_url = 4;
+    optional string thinking = 5;
+    optional string previous_goal_evaluation = 6;
+    optional string memory_update = 7;
+    optional string next_goal = 8;
   }
 }
