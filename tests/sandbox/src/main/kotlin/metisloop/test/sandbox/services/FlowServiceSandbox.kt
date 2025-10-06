@@ -197,6 +197,13 @@ private fun printEvent(count: Int, event: ScenarioRunnerEvent) {
             println("     Objective ID: ${e.objectiveId}")
             println("     Thought: ${e.thought}")
         }
+        event.hasPersonaObjectiveStepThought() -> {
+            val e = event.personaObjectiveStepThought
+            println("  💭 Persona Objective Step Thought")
+            println("     Objective ID: ${e.objectiveId}")
+            println("     Step #${e.stepNumber}")
+            println("     Thought: ${e.thought}")
+        }
         event.hasObjectiveStarted() -> {
             val e = event.objectiveStarted
             println("  🎯 Objective Started")

@@ -28,6 +28,7 @@ class ScenarioRunnerFlowDomain :
             event.hasScenarioStarted() -> apply(aggregate, event.scenarioStarted)
             event.hasPersonaScenarioThought() -> aggregate // No state change needed
             event.hasPersonaObjectiveThought() -> aggregate // No state change needed
+            event.hasPersonaObjectiveStepThought() -> aggregate // No state change needed
             event.hasObjectiveStarted() -> apply(aggregate, event.objectiveStarted)
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)

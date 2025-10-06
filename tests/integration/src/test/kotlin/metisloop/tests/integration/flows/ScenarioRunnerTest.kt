@@ -71,15 +71,6 @@ class ScenarioRunnerTest {
 
         val flowEvents = flowObserver.flowEvents()
 
-        // With the simplified workflow, the event structure is:
-        // 1. ScenarioStarted
-        // 2. PersonaScenarioThinking (new!)
-        // 3. ObjectiveStarted (first)
-        // 4-N. StepStarted/StepCompleted pairs from agent progress events
-        // N+1. ObjectiveCompleted
-        // Repeat for second objective...
-        // Final: ScenarioPassed
-
         // Note: Event count will vary based on agent progress events
         assertTrue("Should have at least base events") { flowEvents.size >= 7 }
 
@@ -99,8 +90,10 @@ class ScenarioRunnerTest {
         // Find ObjectiveCompleted for first objective (skip step events)
         while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
             val event = flowEvents[eventIndex]
-            assertTrue("Event should be step-related") {
-                event.hasStepStarted() || event.hasStepCompleted()
+            assertTrue("Event should be step-related or persona step thought") {
+                event.hasStepStarted() ||
+                    event.hasStepCompleted() ||
+                    event.hasPersonaObjectiveStepThought()
             }
             eventIndex++
         }
@@ -116,8 +109,10 @@ class ScenarioRunnerTest {
         // Find ObjectiveCompleted for second objective (skip step events)
         while (eventIndex < flowEvents.size && !flowEvents[eventIndex].hasObjectiveCompleted()) {
             val event = flowEvents[eventIndex]
-            assertTrue("Event should be step-related") {
-                event.hasStepStarted() || event.hasStepCompleted()
+            assertTrue("Event should be step-related or persona step thought") {
+                event.hasStepStarted() ||
+                    event.hasStepCompleted() ||
+                    event.hasPersonaObjectiveStepThought()
             }
             eventIndex++
         }

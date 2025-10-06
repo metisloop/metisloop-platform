@@ -21,4 +21,6 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     fun generatePersonaScenarioThinking() = GeneratePersonaScenarioThinking(nodeContext)
 
     fun generatePersonaObjectiveThinking() = GeneratePersonaObjectiveThinking(nodeContext)
+
+    fun generatePersonaObjectiveStepThinking() = GeneratePersonaObjectiveStepThinking(nodeContext)
 }

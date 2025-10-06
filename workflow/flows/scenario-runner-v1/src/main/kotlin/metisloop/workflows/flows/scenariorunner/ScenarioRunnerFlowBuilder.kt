@@ -40,6 +40,13 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
                     processLoop.step(nodeId = PROCESS_CURRENT_OBJECTIVE) {
                         commands.processCurrentObjective()
                     }
+                    processLoop.route({
+                        it.isObjectiveStepCompleted() && it.isCurrentObjectiveRunning()
+                    }) { route ->
+                        route.step("generate-persona-objective-step-thinking") {
+                            commands.generatePersonaObjectiveStepThinking()
+                        }
+                    }
                 }
             }
             .route({ !it.hasMoreObjectivesToProcess() && it.allObjectivesPassed() }) { route ->
@@ -67,6 +74,14 @@ internal fun ScenarioRunnerAggregate.isCurrentObjectiveRunning(): Boolean {
 
 internal fun ScenarioRunnerAggregate.isObjectiveStepRunning(): Boolean {
     return progressState.objectiveStepRunning
+}
+
+internal fun ScenarioRunnerAggregate.isObjectiveStepCompleted(): Boolean {
+    // A step is completed if we have steps in the current objective state
+    val currentObjectiveIndex = progressState.currentObjectiveIndex
+    return currentObjectiveIndex < objectiveStatesCount &&
+        objectiveStatesList[currentObjectiveIndex].stepsCount > 0 &&
+        !progressState.objectiveStepRunning
 }
 
 internal fun ScenarioRunnerAggregate.getCurrentObjective():
