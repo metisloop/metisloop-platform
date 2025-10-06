@@ -93,6 +93,7 @@ message ScenarioRunEvent {
     ObjectiveStepStarted objective_step_started = 5;
     ObjectiveStepCompleted objective_step_completed = 6;
     ScenarioRunCompleted scenario_run_completed = 7;
+    PersonaThinking persona_thinking = 8;
   }
 
   message ScenarioRunStarted {
@@ -144,6 +145,11 @@ message ScenarioRunEvent {
     bool successful = 2; // whether the entire scenario run was successful
     optional string details = 3; // details about the scenario completion
     google.protobuf.Timestamp completed_at = 4; // timestamp when the scenario run completed
+  }
+
+  message PersonaThinking {
+    string objective_id = 1;
+    string thinking = 2; // what the persona is thinking
   }
 }
 
