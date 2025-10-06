@@ -72,7 +72,7 @@ class DatabaseClient:
             session.add(call)
             await session.commit()
             await session.refresh(call)
-            logger.info(f"Created browseragent_call with id={call.id}")
+            logger.info(f"Created browseragent_llm_call with id={call.id}")
             return call
 
     async def get_browseragent_call(self, call_id: int) -> Optional[BrowseragentCall]:
@@ -105,7 +105,7 @@ class DatabaseClient:
             merged = await session.merge(call)
             await session.commit()
             await session.refresh(merged)
-            logger.info(f"Updated browseragent_call with id={merged.id}")
+            logger.info(f"Updated browseragent_llm_call with id={merged.id}")
             return merged
 
     async def close(self):
