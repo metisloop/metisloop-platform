@@ -26,6 +26,7 @@ class ScenarioRunnerFlowDomain :
     ): ScenarioRunnerAggregate {
         return when {
             event.hasScenarioStarted() -> apply(aggregate, event.scenarioStarted)
+            event.hasPersonaScenarioThinking() -> aggregate // No state change needed
             event.hasObjectiveStarted() -> apply(aggregate, event.objectiveStarted)
             event.hasStepStarted() -> apply(aggregate, event.stepStarted)
             event.hasStepCompleted() -> apply(aggregate, event.stepCompleted)
@@ -56,6 +57,8 @@ class ScenarioRunnerFlowDomain :
                         this.personaPrompt = event.persona.personaPrompt
                     }
                 this.initialUrl = event.initialUrl
+                this.name = event.name
+                this.description = event.description
             }
         this.progressState =
             ScenarioRunnerAggregateKt.progressState {

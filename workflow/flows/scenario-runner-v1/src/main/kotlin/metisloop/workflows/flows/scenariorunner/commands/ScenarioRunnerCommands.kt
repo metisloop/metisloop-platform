@@ -17,4 +17,6 @@ class ScenarioRunnerCommands(private val nodeContext: NodeContext) {
     fun passScenario() = PassScenario(nodeContext)
 
     fun failScenario() = FailScenario(nodeContext)
+
+    fun generatePersonaScenarioThought() = GeneratePersonaScenarioThought(nodeContext)
 }

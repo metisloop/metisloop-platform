@@ -4,6 +4,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import metisloop.services.flow.api.observer.FlowEventsObserver
+import metisloop.services.model.api.SubmitGenerationResponseKt.chatResponse
+import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.testSafely
 import metisloop.workflow.flows.shared.FlowName
@@ -16,6 +18,8 @@ import org.junit.jupiter.api.Test
 
 class ScenarioRunnerTest {
 
+    data class ThinkingResponse(val thinking: String)
+
     @Test
     fun testScenarioRunner() = testSafely { testHarness ->
         val dbCredentials = testHarness.startDatabase()
@@ -25,7 +29,18 @@ class ScenarioRunnerTest {
             createDbConfigStore(dbCredentials),
         )
 
-        testHarness.startMockModelService()
+        testHarness.startMockModelService(
+            chatGenerator = {
+                chatResponse {
+                    this.jsonResponse =
+                        ThinkingResponse(
+                                thinking =
+                                    "I'm ready to tackle these objectives with my strong attention to detail and high curiosity."
+                            )
+                            .toJsonStruct()
+                }
+            }
+        )
 
         testHarness.startMockBrowserAgentService()
 
@@ -45,6 +60,8 @@ class ScenarioRunnerTest {
                     )
                     this.persona = createPersona()
                     this.initialUrl = "https://example.com"
+                    this.name = "Test Scenario"
+                    this.description = "A test scenario for scenario runner"
                 }
             },
             flowObserver.observe(),
@@ -56,19 +73,23 @@ class ScenarioRunnerTest {
 
         // With the simplified workflow, the event structure is:
         // 1. ScenarioStarted
-        // 2. ObjectiveStarted (first)
-        // 3-N. StepStarted/StepCompleted pairs from agent progress events
+        // 2. PersonaScenarioThinking (new!)
+        // 3. ObjectiveStarted (first)
+        // 4-N. StepStarted/StepCompleted pairs from agent progress events
         // N+1. ObjectiveCompleted
         // Repeat for second objective...
         // Final: ScenarioPassed
 
         // Note: Event count will vary based on agent progress events
-        assertTrue("Should have at least base events") { flowEvents.size >= 6 }
+        assertTrue("Should have at least base events") { flowEvents.size >= 7 }
 
         var eventIndex = 0
 
         // Scenario started
         assertTrue { flowEvents[eventIndex++].hasScenarioStarted() }
+
+        // Persona scenario thinking
+        assertTrue { flowEvents[eventIndex++].hasPersonaScenarioThinking() }
 
         // First objective
         assertTrue { flowEvents[eventIndex++].hasObjectiveStarted() }

@@ -21,7 +21,6 @@ import metisloop.shared.lib.ext.requireSuccess
 import metisloop.shared.lib.ext.toJsonStruct
 import metisloop.test.shared.createDbConfigStore
 import metisloop.test.shared.servers.Step
-import metisloop.test.shared.servers.StepsResponse
 import metisloop.test.shared.testSafely
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
@@ -43,6 +42,8 @@ class ScenarioFailIntegrationTest {
         val expectedObjectiveCount: Int,
         val failingObjectiveIndex: Int, // Which objective should fail (0-based)
     )
+
+    private data class ThinkingResponse(val thinking: String)
 
     companion object {
         @JvmStatic
@@ -114,8 +115,13 @@ class ScenarioFailIntegrationTest {
         testHarness.startMockModelService(
             chatGenerator = {
                 chatResponse {
-                    val response = StepsResponse(testData.steps)
-                    this.jsonResponse = response.toJsonStruct()
+                    // Return thinking response for persona scenario thinking
+                    this.jsonResponse =
+                        ThinkingResponse(
+                                thinking =
+                                    "I'm prepared to test this failure scenario systematically."
+                            )
+                            .toJsonStruct()
                 }
             }
         )

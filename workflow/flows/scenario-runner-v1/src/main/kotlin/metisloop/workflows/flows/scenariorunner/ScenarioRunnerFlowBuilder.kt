@@ -28,6 +28,9 @@ class ScenarioRunnerFlowBuilder(nodeContext: NodeContext) :
     override fun build() =
         buildFlow()
             .start(nodeId = START_SCENARIO_RUNNER) { commands.startScenarioRunner() }
+            .step(nodeId = "generate-persona-scenario-thought") {
+                commands.generatePersonaScenarioThought()
+            }
             .whileTrue({ it.hasMoreObjectivesToProcess() && !it.hasFailedObjective() }) { objLoop ->
                 objLoop.step(nodeId = START_NEXT_OBJECTIVE) { commands.startNextObjective() }
                 objLoop.whileTrue({ it.isCurrentObjectiveRunning() }) { processLoop ->
