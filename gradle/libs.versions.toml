@@ -2,7 +2,7 @@
 vertx = "5.0.4"
 grpc = "1.75.0"
 grpcKotlinStub = "1.5.0"
-protobuf = "4.32.1"
+protobuf = "4.33.0"
 kotlinCoroutines = "1.10.2"
 hikari = "7.0.2"
 dotenv = "6.5.1"
